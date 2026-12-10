@@ -138,6 +138,8 @@ Auto-Sammeln, Tribe-Tod) findet sich in [docs/GAMEPLAY.md](docs/GAMEPLAY.md).
 
 ## Weiterführende Doku
 
+- [docs/GRAFIK-NEU.md](docs/GRAFIK-NEU.md) — Konzept „Lebendiges Diorama“:
+  neue 3D-Grafik (Three.js) inkl. spielbarem Prototyp unter `/proto3d.html`.
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — VPS-Pfade und rsync+docker-Deploy
   für `js.tobis.io`.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Architektur, Netzwerkprotokoll,
