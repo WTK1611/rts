@@ -25,13 +25,51 @@ TIER_R0 = 0.62         # Radius des untersten Kranzes (Ø 1,24 ≈ 1¼ Kacheln)
 TIER_RTOP = 0.22       # Radius des obersten Kranzes
 SIDES = 8              # Ecken je Kranz (zackig durch Wechsel der Radien)
 
-# ----------------------------------------------------------------- Farben (sRGB)
-COLORS = {
-    "Rinde":            (0.42, 0.27, 0.14),
-    "Nadeln_Dunkel":    (0.16, 0.42, 0.29),
-    "Nadeln_Hell":      (0.25, 0.56, 0.36),
-    "Nadeln_Unterseite":(0.11, 0.30, 0.22),
+# ----------------------------------------------------------------- Farben (sRGB) je Jahreszeit
+# Gleiche Geometrie, nur die Farben wechseln. "Nadeln_Spitze" ist die obere Zone jedes Kranzes:
+# Frühling hellgrüne Maitriebe, Sommer wie der Kranz, Herbst leicht olive, Winter Schnee.
+# "Nadeln_*_Oben" ist die Zone darunter: sonst Kranzfarbe, im Winter ebenfalls Schnee.
+SEASONS = {
+    "Sommer": {
+        "Rinde":            (0.42, 0.27, 0.14),
+        "Nadeln_Dunkel":    (0.16, 0.42, 0.29),
+        "Nadeln_Hell":      (0.25, 0.56, 0.36),
+        "Nadeln_Unterseite":(0.11, 0.30, 0.22),
+        "Nadeln_Spitze":    (0.25, 0.56, 0.36),
+        "Nadeln_Dunkel_Oben":(0.16, 0.42, 0.29),
+        "Nadeln_Hell_Oben":  (0.25, 0.56, 0.36),
+    },
+    "Fruehling": {
+        "Rinde":            (0.44, 0.29, 0.16),
+        "Nadeln_Dunkel":    (0.18, 0.45, 0.28),
+        "Nadeln_Hell":      (0.30, 0.60, 0.34),
+        "Nadeln_Unterseite":(0.12, 0.32, 0.21),
+        "Nadeln_Spitze":    (0.62, 0.82, 0.38),
+        "Nadeln_Dunkel_Oben":(0.18, 0.45, 0.28),
+        "Nadeln_Hell_Oben":  (0.3, 0.6, 0.34),
+    },
+    "Herbst": {
+        "Rinde":            (0.40, 0.25, 0.13),
+        "Nadeln_Dunkel":    (0.16, 0.38, 0.25),
+        "Nadeln_Hell":      (0.30, 0.50, 0.28),
+        "Nadeln_Unterseite":(0.11, 0.27, 0.19),
+        "Nadeln_Spitze":    (0.42, 0.55, 0.24),
+        "Nadeln_Dunkel_Oben":(0.16, 0.38, 0.25),
+        "Nadeln_Hell_Oben":  (0.3, 0.5, 0.28),
+    },
+    "Winter": {
+        "Rinde":            (0.34, 0.24, 0.16),
+        "Nadeln_Dunkel":    (0.12, 0.33, 0.30),
+        "Nadeln_Hell":      (0.18, 0.43, 0.36),
+        "Nadeln_Unterseite":(0.08, 0.23, 0.22),
+        "Nadeln_Spitze":    (0.93, 0.96, 0.98),
+        "Nadeln_Dunkel_Oben":(0.93, 0.96, 0.98),
+        "Nadeln_Hell_Oben":  (0.93, 0.96, 0.98),
+    },
 }
+COLORS = SEASONS["Sommer"]
+GROUND = {"Fruehling": (0.62, 0.78, 0.40), "Sommer": (0.70, 0.78, 0.46), "Herbst": (0.72, 0.64, 0.32), "Winter": (0.93, 0.95, 0.97)}
+ORDER = ["Fruehling", "Sommer", "Herbst", "Winter"]
 
 import lowpoly as lp
 
@@ -65,7 +103,7 @@ def build_tree(seed):
     bm = bmesh.new()
     faces_mat = []
     mats = list(COLORS)
-    M_RINDE, M_DUNKEL, M_HELL, M_UNTEN = range(4)
+    M_RINDE, M_DUNKEL, M_HELL, M_UNTEN, M_SPITZE, M_DUNKEL_OBEN, M_HELL_OBEN = range(7)
 
     # Stamm: 6-seitig, Wurzelansatz, Verjüngung bis in die Krone hinein.
     trunk_top = TRUNK_H + (HEIGHT - TRUNK_H) * 0.55
@@ -86,8 +124,20 @@ def build_tree(seed):
         r = TIER_R0 + (TIER_RTOP - TIER_R0) * f
         rot = (t % 2) * math.pi / SIDES + rng.uniform(-0.1, 0.1)
         rim = ring(bm, SIDES, r, z0, rot, 0.06, rng, rz=0.03)
-        apex = bm.verts.new((rng.uniform(-0.02, 0.02), rng.uniform(-0.02, 0.02), z0 + tier_h))
-        skirt(bm, faces_mat, rim, apex, M_HELL if t % 2 else M_DUNKEL)
+        ax, ay = rng.uniform(-0.02, 0.02), rng.uniform(-0.02, 0.02)
+        apex = bm.verts.new((ax, ay, z0 + tier_h))
+        # Drei Zonen je Kranz. Der nächste Kranz überdeckt die obere Hälfte, sichtbar bleibt
+        # 0–50 %: Rand (0–12 %) immer Kranzfarbe, "Oben" (12–28 %) im Winter Schnee,
+        # "Spitze" (ab 28 %) Maitriebe im Frühling, Schnee im Winter.
+        def between(v, t):
+            return bm.verts.new((v.co.x + (ax - v.co.x) * t, v.co.y + (ay - v.co.y) * t,
+                                 v.co.z + (z0 + tier_h - v.co.z) * t))
+        mid1 = [between(v, 0.12) for v in rim]
+        mid2 = [between(v, 0.28) for v in rim]
+        dark = t % 2 == 0
+        tube(bm, faces_mat, rim, mid1, M_DUNKEL if dark else M_HELL)
+        tube(bm, faces_mat, mid1, mid2, M_DUNKEL_OBEN if dark else M_HELL_OBEN)
+        skirt(bm, faces_mat, mid2, apex, M_SPITZE)
         # Unterseite: flacher Kegel nach innen/unten, dunkler.
         under = bm.verts.new((0, 0, z0 - tier_h * 0.12))
         n = len(rim)
@@ -99,7 +149,7 @@ def build_tree(seed):
     z0 = TRUNK_H + span * 0.78
     rim = ring(bm, 6, TIER_RTOP * 0.55, z0, 0.0, 0.04, rng)
     apex = bm.verts.new((0, 0, HEIGHT))
-    skirt(bm, faces_mat, rim, apex, M_DUNKEL)
+    skirt(bm, faces_mat, rim, apex, M_SPITZE)
     under = bm.verts.new((0, 0, z0 - 0.04))
     for i in range(6):
         fc = bm.faces.new((rim[(i + 1) % 6], rim[i], under)); faces_mat.append((fc, M_UNTEN))
@@ -109,19 +159,25 @@ def build_tree(seed):
         fc.material_index = mi
     return bm, mats
 
-def make_object(name, seed):
+def make_object(name, seed, season="Sommer"):
+    """Objekt für eine Jahreszeit; Materialnamen tragen die Jahreszeit (z. B. Rinde_Winter)."""
     bm, mat_names = build_tree(seed)
-    return lp.finish_mesh(name, bm, mat_names, COLORS)
+    colors = {f"{m}_{season}": rgb for m, rgb in SEASONS[season].items()}
+    return lp.finish_mesh(name, bm, [f"{m}_{season}" for m in mat_names], colors), colors
 
 def main():
     a = lp.default_args(argparse.ArgumentParser(), "Baeume").parse_args()
     lp.new_scene()
-    name = "Nadelbaum_%02d" % a.seed
-    ob = make_object(name, a.seed)
-    print(lp.stats(ob))
-    lp.export(ob, a.out, name, COLORS)
+    objs = []
+    for k, season in enumerate(ORDER):
+        name = "Nadelbaum_%02d_%s" % (a.seed, season)
+        ob, colors = make_object(name, a.seed, season)
+        print(lp.stats(ob))
+        lp.export(ob, a.out, name, colors, save_blend=(k == len(ORDER) - 1))
+        objs.append(ob)
     if a.render:
-        lp.render(ob, a.render_dir, name, HEIGHT)
+        lp.render_row(objs, a.render_dir, "Nadelbaum_%02d_Jahreszeiten" % a.seed, HEIGHT,
+                      [GROUND[s] for s in ORDER], [s for s in ORDER])
 
 if __name__ == "__main__":
     main()

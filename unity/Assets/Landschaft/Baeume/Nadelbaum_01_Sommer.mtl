@@ -1,7 +1,7 @@
 # Blender 5.3.1 MTL File: 'None'
 # www.blender.org
 
-newmtl Nadeln_Dunkel
+newmtl Nadeln_Dunkel_Oben_Sommer
 Ns 10.000005
 Ka 1.000000 1.000000 1.000000
 Kd 0.160000 0.420000 0.290000
@@ -11,7 +11,17 @@ Ni 1.500000
 d 1.000000
 illum 2
 
-newmtl Nadeln_Hell
+newmtl Nadeln_Dunkel_Sommer
+Ns 10.000005
+Ka 1.000000 1.000000 1.000000
+Kd 0.160000 0.420000 0.290000
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+
+newmtl Nadeln_Hell_Oben_Sommer
 Ns 10.000005
 Ka 1.000000 1.000000 1.000000
 Kd 0.250000 0.560000 0.360000
@@ -21,7 +31,27 @@ Ni 1.500000
 d 1.000000
 illum 2
 
-newmtl Nadeln_Unterseite
+newmtl Nadeln_Hell_Sommer
+Ns 10.000005
+Ka 1.000000 1.000000 1.000000
+Kd 0.250000 0.560000 0.360000
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+
+newmtl Nadeln_Spitze_Sommer
+Ns 10.000005
+Ka 1.000000 1.000000 1.000000
+Kd 0.250000 0.560000 0.360000
+Ks 0.100000 0.100000 0.100000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+
+newmtl Nadeln_Unterseite_Sommer
 Ns 10.000005
 Ka 1.000000 1.000000 1.000000
 Kd 0.110000 0.300000 0.220000
@@ -31,7 +61,7 @@ Ni 1.500000
 d 1.000000
 illum 2
 
-newmtl Rinde
+newmtl Rinde_Sommer
 Ns 10.000005
 Ka 1.000000 1.000000 1.000000
 Kd 0.420000 0.270000 0.140000

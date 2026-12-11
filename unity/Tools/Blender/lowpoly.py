@@ -72,7 +72,7 @@ def join(objs):
     bpy.ops.object.join()
     return objs[0]
 
-def export(ob, out, name, colors):
+def export(ob, out, name, colors, save_blend=True):
     """FBX und OBJ. Unity liest Materialfarben als sRGB, Blender rechnet linear: für den Export
     werden die Farben vorübergehend als sRGB-Zahlen eingetragen, damit sie in Unity stimmen."""
     os.makedirs(out, exist_ok=True)
@@ -103,9 +103,10 @@ def export(ob, out, name, colors):
         for m in ob.data.materials:
             bsdf = m.node_tree.nodes.get("Principled BSDF")
             bsdf.inputs["Base Color"].default_value, m.diffuse_color = saved[m.name]
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, name + ".blend"))
-    b1 = os.path.join(out, name + ".blend1")
-    if os.path.exists(b1): os.remove(b1)
+    if save_blend:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, name + ".blend"))
+        b1 = os.path.join(out, name + ".blend1")
+        if os.path.exists(b1): os.remove(b1)
 
 def stats(ob):
     me = ob.data
@@ -143,9 +144,44 @@ def render(ob, out, name, height, samples=48):
     sc.render.filepath = os.path.join(out, name + "_vorschau.png")
     bpy.ops.render.render(write_still=True)
 
+def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, samples=48):
+    """Mehrere Varianten nebeneinander (z. B. Jahreszeiten), je Variante ein Bodenstreifen."""
+    sc = bpy.context.scene
+    n = len(objs)
+    for i, ob in enumerate(objs):
+        x = (i - (n - 1) / 2) * gap
+        ob.location = (x, 0, 0)
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(x, 0, -0.002))
+        pl = bpy.context.object; pl.scale = (gap, 3.0, 1)
+        pl.data.materials.append(make_material("Boden_%d" % i, ground_colors[i]))
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=1, y_subdivisions=3, size=1, location=(x, 0, 0))
+        gr = bpy.context.object; gr.scale = (gap, 3.0, 1)
+        gr.data.materials.append(make_material("Kachel", (0.45, 0.52, 0.28)))
+        bpy.ops.object.modifier_add(type="WIREFRAME"); gr.modifiers[-1].thickness = 0.012
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.09, depth=0.68, location=((n - 1) / 2 * gap + 1.0, -0.6, 0.34))
+    man = bpy.context.object; man.data.materials.append(make_material("Mensch", (0.85, 0.55, 0.35)))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.09, location=((n - 1) / 2 * gap + 1.0, -0.6, 0.74))
+    bpy.context.object.data.materials.append(bpy.data.materials["Mensch"])
+    width = n * gap + 2
+    dist = width * 1.15
+    bpy.ops.object.camera_add(location=(0.4 * dist, -dist, height * 1.1 + 0.6))
+    cam = bpy.context.object; cam.data.lens = 50; sc.camera = cam
+    target = bpy.data.objects.new("Ziel", None); sc.collection.objects.link(target); target.location = (0, 0, height * 0.5)
+    c = cam.constraints.new("TRACK_TO"); c.target = target; c.track_axis = "TRACK_NEGATIVE_Z"; c.up_axis = "UP_Y"
+    bpy.ops.object.light_add(type="SUN", rotation=(math.radians(40), math.radians(15), math.radians(30)))
+    sun = bpy.context.object; sun.data.energy = 4; sun.data.angle = math.radians(5)
+    sc.world = bpy.data.worlds.new("Welt"); sc.world.use_nodes = True
+    bg = sc.world.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.55, 0.70, 0.90, 1); bg.inputs[1].default_value = 1.0
+    sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = samples; sc.cycles.use_denoising = False
+    sc.render.resolution_x = 2048; sc.render.resolution_y = 1024
+    sc.view_settings.view_transform = "Standard"
+    os.makedirs(out, exist_ok=True)
+    sc.render.filepath = os.path.join(out, name + ".png")
+    bpy.ops.render.render(write_still=True)
+
 def default_args(parser, sub):
     here = os.path.dirname(os.path.abspath(__file__))
-    parser.add_argument("--out", default=os.path.join(here, "..", "..", "Assets", "JaegerUndSammler", "Models", sub))
+    parser.add_argument("--out", default=os.path.join(here, "..", "..", "Assets", "Landschaft", sub))
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--render-dir", default=os.path.join(here, "..", "..", "Docs", "Modelle"))
