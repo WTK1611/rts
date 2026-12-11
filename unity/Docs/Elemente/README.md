@@ -76,6 +76,19 @@ Sie dienen als Stilvorlage für Modelle, Karten, Ladebildschirme und Menüs.
 Für Bilder mit Menschen wird dem Stilzusatz dieser Satz vorangestellt (und „no people“ weggelassen):
 *„The people are stylised low poly stone-age humans with simple faceted faces and chunky friendly proportions, wearing fur and leather clothing, natural hair, bone and shell ornaments, family-friendly, no gore.“*
 
+## Jagd in der Steinzeit
+
+| Bild | Jagd | Im Spiel |
+|---|---|---|
+| ![](jagd-mammut.png) | Mammutjagd mit Speeren und Fackeln am sumpfigen Flussufer | `Mammoth` |
+| ![](jagd-rentiere.png) | Rentierherde an der Furt, Jäger mit Bogen und Hund | `Reindeer` |
+| ![](jagd-wisent.png) | Wisentjagd mit Speerschleudern in der Steppe | neu |
+| ![](jagd-hirsch.png) | Hirschjagd mit dem Langbogen im Wald (Mittelsteinzeit) | `Deer` |
+| ![](jagd-voegel.png) | Wasservögel mit Netz und Schleuder | neu |
+| ![](jagd-robben.png) | Robbenjagd mit Harpunen an der Küste, Fellboot | neu |
+| ![](jagd-fischwehr.png) | Fischwehr aus Weidengeflecht, Reuse voller Fische, Hecht mit dem Fischspeer | Fischen |
+| ![](jagd-fallen.png) | Schlingenfallen im Schnee für Schneehase, Schneehuhn, Murmeltier | `Rabbit` |
+
 Erzeugt mit dem Bildmodell `gpt-image-2`. Gemeinsamer Stilzusatz im Prompt:
 „Low poly 3D illustration, faceted flat-shaded polygons, vibrant saturated colours, warm soft
 sunlight with clear long shadows, gentle ambient occlusion, stylised game art for a stone-age
