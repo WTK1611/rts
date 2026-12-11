@@ -34,6 +34,19 @@ Sie dienen als Stilvorlage für Modelle, Karten, Ladebildschirme und Menüs.
 | ![](tiere-hoehlenbaer.png) | Höhlenbär vor seiner Höhle | `Bear` |
 | ![](tiere-riesenhirsch.png) | Riesenhirsch (*Megaloceros*) | `Megaloceros` |
 
+## Landschaften
+
+| Bild | Landschaft | Biom im Spiel |
+|---|---|---|
+| ![](landschaft-tundra.png) | Tundra mit Flechten, Schneeflecken und Gletscherrand | neu (heute Winter-Palette) |
+| ![](landschaft-berge.png) | Gebirge mit Schneegipfeln, Nadelwald und Bergbach | `Gebirge`, `Felsen` |
+| ![](landschaft-savanne.png) | Savanne mit goldenem Gras und Schirmbäumen | `Savanne` |
+| ![](landschaft-wueste.png) | Wüste mit Dünen, Tafelbergen und Oase | `Wueste`, `Canyon` |
+| ![](landschaft-kueste.png) | Felsküste mit Strand und Gezeitentümpeln | Ufer und tiefes Wasser |
+| ![](landschaft-wald.png) | Mischwald mit Lichtung und Bach | `Wald` |
+| ![](landschaft-wiesen.png) | Blumenwiese mit Hügeln | `Wiesen` |
+| ![](landschaft-mammutsteppe.png) | Mammutsteppe mit Flussarmen und Eisschild | neu |
+
 Erzeugt mit dem Bildmodell `gpt-image-2`. Gemeinsamer Stilzusatz im Prompt:
 „Low poly 3D illustration, faceted flat-shaded polygons, vibrant saturated colours, warm soft
 sunlight with clear long shadows, gentle ambient occlusion, stylised game art for a stone-age
