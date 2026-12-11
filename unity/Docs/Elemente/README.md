@@ -102,6 +102,19 @@ Für Bilder mit Menschen wird dem Stilzusatz dieser Satz vorangestellt (und „n
 | ![](werkzeug-keule-schleuder.png) | Keule, Wurfholz, Schleuder mit Steinen, Bola | `club`, `stones` |
 | ![](werkzeug-klingen-nadeln.png) | Klingen, Schaber, Bohrer, Knochennadeln, Ahle, Sehnenfaden, Birkenpech | neu (Felle verarbeiten) |
 
+## Unterkünfte der Steinzeit
+
+| Bild | Unterkunft | Im Spiel |
+|---|---|---|
+| ![](unterkunft-hoehle.png) | Bewohnter Höhleneingang mit Feuer, Fellen, Windschutz, Trockengestell | neu |
+| ![](unterkunft-abri.png) | Abri: Wohnplatz unter einem Felsüberhang mit Herd und Holzwand | neu |
+| ![](unterkunft-zelt.png) | Stangenzelt aus Rentierfellen, mit Steinen beschwert | Zelt (neu) |
+| ![](unterkunft-lagerfeuer.png) | Herdstelle mit Bratspieß, Kochbeutel mit heißen Steinen, Kochgrube, Feuerholz | Lagerfeuer |
+| ![](unterkunft-mammutknochenhuette.png) | Rundhütte aus Mammutknochen, Stoßzähne als Eingangsbogen | neu |
+| ![](unterkunft-grubenhaus.png) | Grubenhaus mit Dach aus Ästen, Schilf und Grassoden, Vorratsgrube | neu |
+| ![](unterkunft-windschirm.png) | Sommerlager am See: Kuppelhütten aus Haselruten, Windschirm, Einbaum | neu |
+| ![](unterkunft-pfahlbau.png) | Pfahlbaudorf der Jungsteinzeit mit Stegen, Palisade und Feldern | neu |
+
 Erzeugt mit dem Bildmodell `gpt-image-2`. Gemeinsamer Stilzusatz im Prompt:
 „Low poly 3D illustration, faceted flat-shaded polygons, vibrant saturated colours, warm soft
 sunlight with clear long shadows, gentle ambient occlusion, stylised game art for a stone-age
