@@ -80,14 +80,14 @@ Für Bilder mit Menschen wird dem Stilzusatz dieser Satz vorangestellt (und „n
 
 | Bild | Jagd | Im Spiel |
 |---|---|---|
-| ![](jagd-mammut.png) | Mammutjagd mit Speeren und Fackeln am sumpfigen Flussufer | `Mammoth` |
-| ![](jagd-rentiere.png) | Rentierherde an der Furt, Jäger mit Bogen und Hund | `Reindeer` |
-| ![](jagd-wisent.png) | Wisentjagd mit Speerschleudern in der Steppe | neu |
-| ![](jagd-hirsch.png) | Hirschjagd mit dem Langbogen im Wald (Mittelsteinzeit) | `Deer` |
+| ![](jagd-mammut.png) | Mammutjagd mit Speeren und Fackeln am sumpfigen Flussufer | `mammoth` |
+| ![](jagd-rentiere.png) | Rentierherde an der Furt, Jäger mit Bogen und Hund | `reindeer` |
+| ![](jagd-wisent.png) | Wisentjagd mit Speerschleudern in der Steppe | `bison` |
+| ![](jagd-hirsch.png) | Hirschjagd mit dem Langbogen im Wald (Mittelsteinzeit) | neu (Rothirsch) |
 | ![](jagd-voegel.png) | Wasservögel mit Netz und Schleuder | neu |
 | ![](jagd-robben.png) | Robbenjagd mit Harpunen an der Küste, Fellboot | neu |
 | ![](jagd-fischwehr.png) | Fischwehr aus Weidengeflecht, Reuse voller Fische, Hecht mit dem Fischspeer | Fischen |
-| ![](jagd-fallen.png) | Schlingenfallen im Schnee für Schneehase, Schneehuhn, Murmeltier | `Rabbit` |
+| ![](jagd-fallen.png) | Schlingenfallen im Schnee für Schneehase, Schneehuhn, Murmeltier | `hare` |
 
 Erzeugt mit dem Bildmodell `gpt-image-2`. Gemeinsamer Stilzusatz im Prompt:
 „Low poly 3D illustration, faceted flat-shaded polygons, vibrant saturated colours, warm soft
