@@ -89,6 +89,19 @@ Für Bilder mit Menschen wird dem Stilzusatz dieser Satz vorangestellt (und „n
 | ![](jagd-fischwehr.png) | Fischwehr aus Weidengeflecht, Reuse voller Fische, Hecht mit dem Fischspeer | Fischen |
 | ![](jagd-fallen.png) | Schlingenfallen im Schnee für Schneehase, Schneehuhn, Murmeltier | `hare` |
 
+## Werkzeuge und Waffen der Steinzeit
+
+| Bild | Inhalt | Im Spiel (`HuntWeapon`) |
+|---|---|---|
+| ![](werkzeug-faustkeil.png) | Faustkeil aus Feuerstein, Schlagstein, Geweihschlägel, Abschläge | neu (Werkzeug) |
+| ![](werkzeug-speere.png) | Holzspeer und Speere mit Feuersteinspitze, mit Birkenpech und Sehne geschäftet | `spear` |
+| ![](werkzeug-speerschleuder.png) | Speerschleuder aus Geweih mit Pferdefigur, eingelegter Speer | neu |
+| ![](werkzeug-bogen.png) | Eibenbogen, Köcher mit gefiederten Pfeilen und Feuersteinspitzen | neu |
+| ![](werkzeug-harpunen.png) | Harpunen und Angelhaken aus Knochen, Fischspeer, kleines Netz | Fischen |
+| ![](werkzeug-steinbeil.png) | Geschliffenes Steinbeil und Dechsel mit Holzstiel, Schleifstein (Jungsteinzeit) | neu (Holz fällen) |
+| ![](werkzeug-keule-schleuder.png) | Keule, Wurfholz, Schleuder mit Steinen, Bola | `club`, `stones` |
+| ![](werkzeug-klingen-nadeln.png) | Klingen, Schaber, Bohrer, Knochennadeln, Ahle, Sehnenfaden, Birkenpech | neu (Felle verarbeiten) |
+
 Erzeugt mit dem Bildmodell `gpt-image-2`. Gemeinsamer Stilzusatz im Prompt:
 „Low poly 3D illustration, faceted flat-shaded polygons, vibrant saturated colours, warm soft
 sunlight with clear long shadows, gentle ambient occlusion, stylised game art for a stone-age
