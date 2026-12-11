@@ -1,0 +1,19 @@
+# Bilder der Spielelemente
+
+Low-Poly-Illustrationen im Format 1:1 (1024 × 1024 px), farbenfroh und mit warmem Sonnenlicht.
+Sie dienen als Stilvorlage für Modelle, Karten, Ladebildschirme und Menüs.
+
+## Bäume im Wald
+
+| Bild | Motiv | Element im Spiel |
+|---|---|---|
+| ![](baeume-wald-uebersicht.png) | Waldlichtung mit Bach, Beerenbüschen, Pilzen, Felsen | Biom Wald |
+| ![](baeume-laubbaum.png) | einzelner Laubbaum | `TreeDeciduous` |
+| ![](baeume-nadelbaum.png) | Gruppe Nadelbäume mit Farnen und Moosfelsen | `TreeConifer` |
+| ![](baeume-mammutbaum.png) | Mammutbaum über dem Wald | `Sequoia` |
+
+Erzeugt mit dem Bildmodell `gpt-image-2`. Gemeinsamer Stilzusatz im Prompt:
+„Low poly 3D illustration, faceted flat-shaded polygons, vibrant saturated colours, warm soft
+sunlight with clear long shadows, gentle ambient occlusion, stylised game art for a stone-age
+strategy game, clean background, no text, no people, no logos, square composition.“
+Mit diesem Zusatz bleiben weitere Elemente im gleichen Stil.
