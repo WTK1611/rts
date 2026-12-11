@@ -47,6 +47,19 @@ Sie dienen als Stilvorlage für Modelle, Karten, Ladebildschirme und Menüs.
 | ![](landschaft-wiesen.png) | Blumenwiese mit Hügeln | `Wiesen` |
 | ![](landschaft-mammutsteppe.png) | Mammutsteppe mit Flussarmen und Eisschild | neu |
 
+## Gesammelte Nahrung
+
+| Bild | Sammelgut | Im Spiel |
+|---|---|---|
+| ![](sammeln-beeren.png) | Beeren: Himbeeren, Brombeeren, Heidelbeeren, Johannisbeeren, Hagebutten, mit Rindenkorb | `Bush` / Beeren |
+| ![](sammeln-pilze.png) | Pilze: Steinpilz, Pfifferling, Parasol am Baumstumpf | `Mushroom` / Pilze |
+| ![](sammeln-nuesse.png) | Nüsse: Haselnuss, Eicheln, Walnuss, Esskastanien, Knackstein | neu |
+| ![](sammeln-obst.png) | Wildobst: Holzäpfel, Wildbirnen, Schlehen, Holunder, Vogelkirschen | neu |
+| ![](sammeln-kraeuter-wurzeln.png) | Kräuter und Wurzeln: Bärlauch, Brennnessel, Löwenzahn, Schafgarbe, Kamille, Knollen, Grabstock | `Herb` / Kräuter |
+| ![](sammeln-honig.png) | Wildhonig in einem hohlen Baumstamm | neu |
+| ![](sammeln-eier.png) | Vogeleier: Bodennest im Gras, Entennest am Teich | neu |
+| ![](sammeln-muscheln.png) | Muscheln und Schnecken bei Ebbe: Miesmuscheln, Austern, Herzmuscheln | neu |
+
 Erzeugt mit dem Bildmodell `gpt-image-2`. Gemeinsamer Stilzusatz im Prompt:
 „Low poly 3D illustration, faceted flat-shaded polygons, vibrant saturated colours, warm soft
 sunlight with clear long shadows, gentle ambient occlusion, stylised game art for a stone-age
