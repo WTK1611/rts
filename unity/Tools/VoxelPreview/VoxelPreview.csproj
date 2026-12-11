@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Exports meshes of the core for the browser preview (see unity/README.md, section Werkzeuge). -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><Nullable>disable</Nullable><LangVersion>9.0</LangVersion><ImplicitUsings>disable</ImplicitUsings><UseAppHost>false</UseAppHost></PropertyGroup>
+  <ItemGroup><Compile Include="../../Assets/JaegerUndSammler/Scripts/Core/**/*.cs" /></ItemGroup>
+</Project>

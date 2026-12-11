@@ -10,6 +10,14 @@ anzufassen.
 (kein Server nötig, die Welt kommt direkt aus `shared/worldgen.ts`).
 URL-Parameter: `?seed=81&season=winter&hour=22&fog=0&zoom=0.5&ui=0&spawn=3`.
 
+> **Nachtrag: Unity-Client im Voxel-Low-Poly-Stil.** Die Umsetzung geht jetzt in
+> Unity weiter, plattformübergreifend für Desktop, Mobil und WebGL. Die ganze Welt,
+> auch Tiere und Menschen, ist dort aus Voxeln gebaut. Die Weltgenerierung ist
+> exakt nach C# portiert, der Seed ergibt also dieselbe Welt wie auf dem Server.
+> Alles dazu steht in [`unity/README.md`](../unity/README.md).
+>
+> ![Voxel-Welt im Herbst](../unity/Docs/voxel-herbst.jpg)
+
 ---
 
 ## 1. Kurzfassung
@@ -82,7 +90,7 @@ und Labels.
 | Phaser behalten, nur neue Sprites | Am günstigsten, aber ohne echtes Licht, Schatten, Saisonwechsel und Kameradrehung. Vorgerenderte Sprites bräuchten 4 Blickrichtungen × 4 Jahreszeiten × Animationen: eine Asset-Explosion. |
 | **Three.js (empfohlen)** | Gleiche Sprache und gleiches Bundle-System (TS + Vite). `shared/worldgen.ts` wird direkt importiert. Licht, Schatten, Instancing und Shader gibt es von Haus aus. Der Prototyp-Build (Three.js + Worldgen) ist ~140 KB gzip groß. |
 | Babylon.js | Ebenfalls geeignet, aber schwerer. Für diesen Stil bringt es keinen Vorteil. |
-| Unity / Godot (WebGL-Export) | Große Downloads, langsamer Start auf dem Handy, die TS-Worldgen müsste portiert werden, und die PWA-Integration ist schlechter. |
+| Unity / Godot (WebGL-Export) | Große Downloads, langsamer Start auf dem Handy, die TS-Worldgen müsste portiert werden, und die PWA-Integration ist schlechter. **Nachtrag:** Für native Apps und bessere Grafik fiel die Wahl doch auf Unity. Die Portierung der Worldgen ist erledigt und geprüft (siehe [`unity/README.md`](../unity/README.md)). |
 
 Wichtig: Die Welt bleibt **eine Funktion des Seeds**. Client und Server
 rechnen weiter getrennt, über das Netz gehen nur Mutationen. Der neue Renderer
