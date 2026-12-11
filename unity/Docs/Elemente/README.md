@@ -115,6 +115,19 @@ Für Bilder mit Menschen wird dem Stilzusatz dieser Satz vorangestellt (und „n
 | ![](unterkunft-windschirm.png) | Sommerlager am See: Kuppelhütten aus Haselruten, Windschirm, Einbaum | neu |
 | ![](unterkunft-pfahlbau.png) | Pfahlbaudorf der Jungsteinzeit mit Stegen, Palisade und Feldern | neu |
 
+## Heilige Orte der Steinzeit
+
+| Bild | Ort | Zeit |
+|---|---|---|
+| ![](heilig-steingrab.png) | Großsteingrab (Dolmen, „Hünengrab“) mit Deckstein, Gang und Steinumfassung | Jungsteinzeit, ab ca. 5.500 J. |
+| ![](heilig-opferplatz.png) | Opferplatz am Moorsee: Opferstein mit Beilen, Bernstein, Tongefäß, geschnitzte Pfahlfiguren | Jungsteinzeit |
+| ![](heilig-stonehenge.png) | Steinkreis nach dem Vorbild von Stonehenge, Sonnenaufgang durch die Steine | ca. 5.000–4.000 J. |
+| ![](heilig-carnac.png) | Steinreihen (Menhire) nach dem Vorbild von Carnac in der Bretagne | ca. 6.500–5.000 J. |
+| ![](heilig-goebekli-tepe.png) | Bergheiligtum mit T-Pfeilern und Tierreliefs nach dem Vorbild von Göbekli Tepe | ca. 11.500 J. |
+| ![](heilig-kreisgraben.png) | Kreisgrabenanlage mit Palisaden, Tore zur Wintersonnenwende (wie Goseck) | ca. 7.000 J. |
+| ![](heilig-schamane.png) | Schamane mit Hirschgeweih und Rahmentrommel am heiligen Feuer | Altsteinzeit bis Mittelsteinzeit |
+| ![](heilig-hoehlenheiligtum.png) | Höhlenheiligtum mit Malereien, Löwenmensch-Figur, Knochenflöte, Höhlenbärenschädel | Altsteinzeit, ab ca. 40.000 J. |
+
 Erzeugt mit dem Bildmodell `gpt-image-2`. Gemeinsamer Stilzusatz im Prompt:
 „Low poly 3D illustration, faceted flat-shaded polygons, vibrant saturated colours, warm soft
 sunlight with clear long shadows, gentle ambient occlusion, stylised game art for a stone-age
