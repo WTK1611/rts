@@ -60,6 +60,22 @@ Sie dienen als Stilvorlage für Modelle, Karten, Ladebildschirme und Menüs.
 | ![](sammeln-eier.png) | Vogeleier: Bodennest im Gras, Entennest am Teich | neu |
 | ![](sammeln-muscheln.png) | Muscheln und Schnecken bei Ebbe: Miesmuscheln, Austern, Herzmuscheln | neu |
 
+## Menschen der Steinzeit bei der Arbeit
+
+| Bild | Tätigkeit | Im Spiel |
+|---|---|---|
+| ![](menschen-feuer.png) | Feuer machen mit dem Feuerbohrer, Zunder anblasen | Lagerfeuer |
+| ![](menschen-werkzeug.png) | Feuerstein schlagen: Faustkeile, Klingen, Speerspitzen | Werkzeug (neu) |
+| ![](menschen-jagd.png) | Jäger mit Speer und Speerschleuder pirschen sich an Wildpferde | Jagen |
+| ![](menschen-sammeln.png) | Frauen und Kind sammeln Beeren und Nüsse in Körbe | Sammeln |
+| ![](menschen-fischen.png) | Fischen mit Harpune und Reuse, Einbaum am Ufer | Fischen |
+| ![](menschen-felle.png) | Felle schaben, mit Knochennadel nähen, Häute trocknen | Felle (neu) |
+| ![](menschen-lagerbau.png) | Zelt aus Stangen und Fellen aufstellen | Zelt (neu) |
+| ![](menschen-hoehlenmalerei.png) | Höhlenmalerei mit Ocker im Fackellicht | Totem / Kultur (neu) |
+
+Für Bilder mit Menschen wird dem Stilzusatz dieser Satz vorangestellt (und „no people“ weggelassen):
+*„The people are stylised low poly stone-age humans with simple faceted faces and chunky friendly proportions, wearing fur and leather clothing, natural hair, bone and shell ornaments, family-friendly, no gore.“*
+
 Erzeugt mit dem Bildmodell `gpt-image-2`. Gemeinsamer Stilzusatz im Prompt:
 „Low poly 3D illustration, faceted flat-shaded polygons, vibrant saturated colours, warm soft
 sunlight with clear long shadows, gentle ambient occlusion, stylised game art for a stone-age
