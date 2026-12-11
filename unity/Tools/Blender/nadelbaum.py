@@ -12,9 +12,8 @@ Maßstab (siehe unity/Docs/Modelle/README.md):
 
 Aufruf:  python3 nadelbaum.py [--out DIR] [--seed N] [--render]
 """
-import argparse, math, os, random, sys
+import argparse, math, random
 import bpy, bmesh
-from mathutils import Vector
 
 # ----------------------------------------------------------------- Maße
 HEIGHT = 2.60          # Gesamthöhe in Einheiten (Kacheln)
@@ -34,21 +33,7 @@ COLORS = {
     "Nadeln_Unterseite":(0.11, 0.30, 0.22),
 }
 
-def srgb_to_linear(c):
-    return tuple((v / 12.92) if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c)
-
-def make_material(name, rgb):
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    bsdf = m.node_tree.nodes.get("Principled BSDF")
-    lin = srgb_to_linear(rgb)
-    bsdf.inputs["Base Color"].default_value = (*lin, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.9
-    if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.1
-    m.diffuse_color = (*lin, 1.0)   # für Workbench-Render und OBJ/MTL
-    m.roughness = 0.9
-    return m
+import lowpoly as lp
 
 # ----------------------------------------------------------------- Geometrie
 def ring(bm, n, r, z, rot, jitter, rng, rz=0.0):
@@ -126,103 +111,17 @@ def build_tree(seed):
 
 def make_object(name, seed):
     bm, mat_names = build_tree(seed)
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me); bm.free()
-    for n in mat_names:
-        me.materials.append(bpy.data.materials.get(n) or make_material(n, COLORS[n]))
-    # Flat Shading und Vertex-Farben als zweite Quelle derselben Farbe
-    me.shade_flat()
-    col = me.color_attributes.new("Farbe", "BYTE_COLOR", "CORNER")
-    for poly in me.polygons:
-        rgb = srgb_to_linear(COLORS[mat_names[poly.material_index]])
-        for li in poly.loop_indices:
-            col.data[li].color = (*rgb, 1.0)
-    ob = bpy.data.objects.new(name, me)
-    bpy.context.scene.collection.objects.link(ob)
-    return ob
-
-# ----------------------------------------------------------------- Export
-def export(ob, out, name):
-    """FBX und OBJ. Unity liest Materialfarben als sRGB, Blender rechnet linear: für den Export
-    werden die Farben vorübergehend als sRGB-Zahlen eingetragen, damit sie in Unity stimmen."""
-    os.makedirs(out, exist_ok=True)
-    bpy.ops.object.select_all(action="DESELECT")
-    ob.select_set(True); bpy.context.view_layer.objects.active = ob
-    saved = {}
-    for m in ob.data.materials:
-        bsdf = m.node_tree.nodes.get("Principled BSDF")
-        saved[m.name] = (tuple(bsdf.inputs["Base Color"].default_value), tuple(m.diffuse_color))
-        rgb = COLORS[m.name]
-        bsdf.inputs["Base Color"].default_value = (*rgb, 1.0); m.diffuse_color = (*rgb, 1.0)
-    try:
-        _export_files(ob, out, name)
-    finally:
-        for m in ob.data.materials:
-            bsdf = m.node_tree.nodes.get("Principled BSDF")
-            bsdf.inputs["Base Color"].default_value, m.diffuse_color = saved[m.name]
-
-def _export_files(ob, out, name):
-    bpy.ops.export_scene.fbx(
-        filepath=os.path.join(out, name + ".fbx"), use_selection=True,
-        apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", global_scale=1.0,
-        axis_forward="-Z", axis_up="Y", bake_space_transform=True,
-        object_types={"MESH"}, mesh_smooth_type="FACE", use_mesh_modifiers=True,
-        add_leaf_bones=False, path_mode="STRIP", colors_type="SRGB")
-    import json
-    json.dump({m: {"srgb": [round(v, 3) for v in rgb], "hex": "#%02X%02X%02X" % tuple(int(round(v * 255)) for v in rgb)}
-               for m, rgb in COLORS.items()}, open(os.path.join(out, name + ".farben.json"), "w"), indent=2)
-    bpy.ops.wm.obj_export(
-        filepath=os.path.join(out, name + ".obj"), export_selected_objects=True,
-        forward_axis="NEGATIVE_Z", up_axis="Y", export_materials=True,
-        export_colors=True, export_triangulated_mesh=False, path_mode="STRIP")
-
-def render(ob, out, name):
-    """Vorschau mit Cycles auf der CPU (läuft ohne GPU): Baum, Mensch-Platzhalter (0,68), Kachelraster (1×1)."""
-    sc = bpy.context.scene
-    bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, -0.002))
-    bpy.context.object.data.materials.append(make_material("Boden", (0.70, 0.78, 0.46)))
-    bpy.ops.mesh.primitive_grid_add(x_subdivisions=6, y_subdivisions=6, size=6, location=(0, 0, 0))
-    grid = bpy.context.object; grid.name = "Kacheln"
-    grid.data.materials.append(make_material("Kachel", (0.45, 0.52, 0.28)))
-    bpy.ops.object.modifier_add(type="WIREFRAME"); grid.modifiers[-1].thickness = 0.012
-    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.09, depth=0.68, location=(1.1, -0.3, 0.34))
-    man = bpy.context.object; man.name = "Mensch_0.68"
-    man.data.materials.append(make_material("Mensch", (0.85, 0.55, 0.35)))
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.09, location=(1.1, -0.3, 0.74))
-    bpy.context.object.data.materials.append(bpy.data.materials["Mensch"])
-    bpy.ops.object.camera_add(location=(5.0, -4.6, 3.4))
-    cam = bpy.context.object; cam.data.lens = 50; sc.camera = cam
-    target = bpy.data.objects.new("Ziel", None); sc.collection.objects.link(target); target.location = (0, 0, HEIGHT * 0.5)
-    c = cam.constraints.new("TRACK_TO"); c.target = target; c.track_axis = "TRACK_NEGATIVE_Z"; c.up_axis = "UP_Y"
-    bpy.ops.object.light_add(type="SUN", rotation=(math.radians(40), math.radians(15), math.radians(30)))
-    sun = bpy.context.object; sun.data.energy = 4; sun.data.angle = math.radians(5)
-    sc.world = bpy.data.worlds.new("Welt"); sc.world.use_nodes = True
-    bg = sc.world.node_tree.nodes["Background"]; bg.inputs[0].default_value = (0.55, 0.70, 0.90, 1); bg.inputs[1].default_value = 1.0
-    sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = 48; sc.cycles.use_denoising = False
-    sc.render.resolution_x = sc.render.resolution_y = 1024
-    sc.render.filepath = os.path.join(out, name + "_vorschau.png")
-    bpy.ops.render.render(write_still=True)
+    return lp.finish_mesh(name, bm, mat_names, COLORS)
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "..", "Assets", "JaegerUndSammler", "Models", "Baeume"))
-    ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--render", action="store_true")
-    ap.add_argument("--render-dir", default=None)
-    a = ap.parse_args()
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc = bpy.context.scene
-    sc.unit_settings.system = "METRIC"; sc.unit_settings.scale_length = 1.0
+    a = lp.default_args(argparse.ArgumentParser(), "Baeume").parse_args()
+    lp.new_scene()
     name = "Nadelbaum_%02d" % a.seed
     ob = make_object(name, a.seed)
-    me = ob.data
-    print(f"{name}: {len(me.vertices)} Vertices, {len(me.polygons)} Flächen, "
-          f"Höhe {max(v.co.z for v in me.vertices):.2f}, Ø {2*max(math.hypot(v.co.x, v.co.y) for v in me.vertices):.2f}")
-    out = os.path.abspath(a.out)
-    export(ob, out, name)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, name + ".blend"))
+    print(lp.stats(ob))
+    lp.export(ob, a.out, name, COLORS)
     if a.render:
-        render(ob, a.render_dir or out, name)
+        lp.render(ob, a.render_dir, name, HEIGHT)
 
 if __name__ == "__main__":
     main()

@@ -24,6 +24,7 @@ damit Form, Farben und Maße nachvollziehbar und wiederholbar sind.
 | 1 Einheit (Blender = Unity) | 1 Spielfeld (Kachel) | `TerrainSampler.TileVox = 8`, Voxel 1/8 |
 | Mensch | 0,68 hoch (19 Voxel × 1/28) | `VoxelCreatures.Human` |
 | Nadelbaum (prozedural, Voxel) | 2,25–2,75 hoch, Ø bis 1,33 | `VoxelModels.Conifer` |
+| Laubbaum (prozedural, Voxel) | bis 2,67 hoch, Ø etwa 1,5 | `VoxelModels.Deciduous` |
 | Mammut | 1,45 hoch, 1,30 lang | `VoxelCreatures` |
 
 Wer in Metern denkt: Ein Mensch im Spiel ist 0,68 Einheiten, also entspricht **1 Einheit etwa
@@ -40,7 +41,7 @@ erkennt.
 | | |
 |---|---|
 | Dateien | `Assets/JaegerUndSammler/Models/Baeume/Nadelbaum_01.{fbx,obj,mtl,blend,farben.json}` |
-| Skript | `Tools/Blender/nadelbaum.py` (`python3 nadelbaum.py --render --render-dir ../../Docs/Modelle`) |
+| Skript | `Tools/Blender/nadelbaum.py` (`python3 nadelbaum.py --render`) |
 | Maße | Höhe 2,68, Ø 1,29 (unterster Kranz), Stamm Ø 0,17 am Fuß |
 | Geometrie | 72 Vertices, 96 Flächen (Stamm 6-seitig, 4 Nadelkränze zu 8 Zacken, Spitze) |
 | Materialien | `Rinde` #6B4524, `Nadeln_Dunkel` #296B4A, `Nadeln_Hell` #408F5C, `Nadeln_Unterseite` #1C4C38 |
@@ -50,6 +51,28 @@ Aufbau: ein sich verjüngender Stamm mit Wurzelansatz, darüber vier überlappen
 Kranz ist ein Kegel mit acht Zacken (jeder zweite Punkt liegt weiter innen), die Kränze sind
 gegeneinander verdreht, abwechselnd dunkel und hell, die Unterseiten dunkler. `--seed N` erzeugt
 Varianten mit anderen Zacken und Neigungen.
+
+## Laubbaum_01
+
+![Laubbaum_01](Laubbaum_01_vorschau.png)
+
+| | |
+|---|---|
+| Dateien | `Assets/JaegerUndSammler/Models/Baeume/Laubbaum_01.{fbx,obj,mtl,blend,farben.json}` |
+| Skript | `Tools/Blender/laubbaum.py` (`python3 laubbaum.py --render`) |
+| Maße | Höhe 2,43, Krone Ø 1,87, Stamm Ø 0,30 am Fuß |
+| Geometrie | 266 Vertices, 204 Flächen (Stamm 7-seitig, 5 Wurzeln, 3–4 Äste, Krone aus 8–9 vereinigten Ikosaeder-Kugeln) |
+| Materialien | `Rinde` #734A26, `Laub_Dunkel` #4D8F29, `Laub_Hell` #7DBD33, `Laub_Unterseite` #386B21 |
+| Entspricht | `PropKind.TreeDeciduous`, Palette `Bark`, `Leaf` |
+
+Aufbau: Stamm mit fünf Wurzelkeilen und Ästen, die in die Krone hineinragen (im Winter wären sie
+nach Entfernen der Krone sichtbar). Die Krone besteht aus Ikosaeder-Kugeln (eine Unterteilung),
+die mit einem exakten Boolean zu einem Mesh vereinigt sind; Flächen werden nach ihrer Neigung
+gefärbt: nach oben hell, nach unten dunkel, dazwischen zufällig gemischt. `--seed N` erzeugt
+Varianten.
+
+Gemeinsamer Code für alle Modelle liegt in `Tools/Blender/lowpoly.py` (Materialien, Export mit
+sRGB-Farben, Vertex-Farben, Vorschau-Render mit Cycles).
 
 ## In Unity verwenden
 
