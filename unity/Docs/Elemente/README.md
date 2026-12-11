@@ -21,6 +21,19 @@ Sie dienen als Stilvorlage für Modelle, Karten, Ladebildschirme und Menüs.
 | ![](wasser-wasserfall.png) | Wasserfall über Felsterrassen, Lachse springen hinauf | neu: wo ein Fluss eine Geländestufe hinabfällt |
 | ![](wasser-fische.png) | Forelle, Lachs, Hecht und Barsche im klaren Wasser | `Fish` (4 Varianten), Ressource Fischfleisch |
 
+## Tiere der Steinzeit
+
+| Bild | Tier | Im Spiel |
+|---|---|---|
+| ![](tiere-mammut.png) | Wollhaarmammut mit Kalb | `Mammoth` |
+| ![](tiere-saebelzahntiger.png) | Säbelzahnkatze (*Homotherium*) | neu |
+| ![](tiere-wildschweine.png) | Wildschweine mit Frischlingen | neu |
+| ![](tiere-rentiere.png) | Rentierherde in der Tundra | `Reindeer` |
+| ![](tiere-adler.png) | Steinadler über Felsen | neu (Vogel) |
+| ![](tiere-wollnashorn.png) | Wollnashorn | neu |
+| ![](tiere-hoehlenbaer.png) | Höhlenbär vor seiner Höhle | `Bear` |
+| ![](tiere-riesenhirsch.png) | Riesenhirsch (*Megaloceros*) | `Megaloceros` |
+
 Erzeugt mit dem Bildmodell `gpt-image-2`. Gemeinsamer Stilzusatz im Prompt:
 „Low poly 3D illustration, faceted flat-shaded polygons, vibrant saturated colours, warm soft
 sunlight with clear long shadows, gentle ambient occlusion, stylised game art for a stone-age
