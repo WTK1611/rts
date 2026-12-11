@@ -12,6 +12,15 @@ Sie dienen als Stilvorlage für Modelle, Karten, Ladebildschirme und Menüs.
 | ![](baeume-nadelbaum.png) | Gruppe Nadelbäume mit Farnen und Moosfelsen | `TreeConifer` |
 | ![](baeume-mammutbaum.png) | Mammutbaum über dem Wald | `Sequoia` |
 
+## Flüsse, Seen und Wasserfälle mit Fischen
+
+| Bild | Motiv | Element im Spiel |
+|---|---|---|
+| ![](wasser-fluss.png) | Flusslauf mit Kiesufer, Schilf und springendem Fisch | Wasserkacheln `river`, Ufer mit Sand und Kies |
+| ![](wasser-see.png) | Waldsee mit Seerosen, Schilf und Fischschwarm | `shallow` und `deep`, Fischen am Ufer |
+| ![](wasser-wasserfall.png) | Wasserfall über Felsterrassen, Lachse springen hinauf | neu: wo ein Fluss eine Geländestufe hinabfällt |
+| ![](wasser-fische.png) | Forelle, Lachs, Hecht und Barsche im klaren Wasser | `Fish` (4 Varianten), Ressource Fischfleisch |
+
 Erzeugt mit dem Bildmodell `gpt-image-2`. Gemeinsamer Stilzusatz im Prompt:
 „Low poly 3D illustration, faceted flat-shaded polygons, vibrant saturated colours, warm soft
 sunlight with clear long shadows, gentle ambient occlusion, stylised game art for a stone-age
