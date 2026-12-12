@@ -36,14 +36,14 @@ Legende: ✅ fertig · 🔧 in Arbeit · ⬜ offen · Jz = vier Jahreszeiten
 | Totholz_01 umgefallener Stamm mit Wurzelteller, Totholz_02 abgebrochen mit Aststummeln | ✅ Jz |
 | Totbaum_01 stehender toter Baum | ✅ Jz |
 
-## 4. Steine und Felsen (`Assets/Landschaft/Steine`) ⬜ nächster Schritt
+## 4. Steine und Felsen (`Assets/Landschaft/Steine`) ✅
 | Modell | Spiel |
 |---|---|
-| Stein_01–03 (Feldsteine, drei Größen) | `Stone` |
-| Kiesel_01 (Gruppe) | `Pebbles` |
-| Fels_01–02 (Felsblöcke mit Moos), Felsplateau_01 (Kante) | `Felsen`-Biom |
-| Feuerstein_01 (Rohstoff, Abbaustelle) | neu (Werkzeuge) |
-| Vulkan_01 | `Volcano` |
+| Stein_01–03 (Feldsteine, drei Größen) ✅ | `Stone` |
+| Kiesel_01 (Gruppe) ✅ | `Pebbles` |
+| Fels_01–02 (Felsblöcke mit Moos) ✅, Felsplateau_01 (Kante) ✅ | `Felsen`-Biom |
+| Feuerstein_01 (Rohstoff, Abbaustelle) ✅ | neu (Werkzeuge) |
+| Vulkan_01 ✅ | `Volcano` |
 
 ## 5. Wasser und Ufer (`Assets/Landschaft/Wasser`) ⬜
 | Modell | Hinweis |
@@ -121,8 +121,8 @@ Kleine Modelle für Figuren-Hände, Lagerplätze und Ressourcen-Symbole.
 
 ## Reihenfolge
 1. ✅ Bäume → ✅ Sträucher → ✅ Pilze/Gras/Kraut → ✅ Totholz
-2. ⬜ Steine, Felsen, Vulkan
-3. ⬜ restliche Pflanzen (Trockengras, Schilf, Kakteen, Farn)
+2. ✅ Steine, Felsen, Vulkan
+3. ⬜ restliche Pflanzen (nächster Schritt) (Trockengras, Schilf, Kakteen, Farn)
 4. ⬜ Lager: Lagerfeuer, Totem, Zelt, Holzstapel (die Props, die das Spiel schon hat)
 5. ⬜ Menschen (Grundfigur, dann Rollen)
 6. ⬜ Tiere (erst die, die das Spiel hat: Mammut, Wisent, Rentier, Hirsch, Riesenhirsch, Hase, Höhlenlöwe, Bär, Wolf, Fisch)

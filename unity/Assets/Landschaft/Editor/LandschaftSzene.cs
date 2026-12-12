@@ -235,8 +235,8 @@ namespace Landschaft.EditorTools
             // Boden unter allem
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Boden"; ground.transform.SetParent(rootGo.transform);
-            float groundW = colWidth * 2.6f + 14f + colWidth * 4f + 8f, groundD = Mathf.Max(14f, totalDepth) + 16f;
-            ground.transform.position = new Vector3((colWidth * 2.6f + 14f - colWidth * 3f) * 0.5f, -0.01f, groundD * 0.5f - 8f);
+            float groundW = colWidth * 2.6f + 16f + colWidth * 4f + 8f, groundD = Mathf.Max(16f, totalDepth) + 16f;
+            ground.transform.position = new Vector3((colWidth * 2.6f + 16f - colWidth * 3f) * 0.5f, -0.01f, groundD * 0.5f - 8f);
             ground.transform.localScale = new Vector3(groundW / 10f, 1, groundD / 10f);
             ground.GetComponent<MeshRenderer>().sharedMaterial = Mat("Boden", new Color(0.45f, 0.58f, 0.30f));
             ground.isStatic = true;
@@ -258,12 +258,13 @@ namespace Landschaft.EditorTools
             // jeweils die Sommer-Variante. Große Dinge zuerst, Kleines füllt die Lücken.
             {
                 var land = new GameObject("Probelandschaft"); land.transform.SetParent(rootGo.transform);
-                float fx = colWidth * 2.6f, fz = 0f, fw = 14f, fd = Mathf.Max(14f, totalDepth);
+                float fx = colWidth * 2.6f, fz = 0f, fw = 16f, fd = Mathf.Max(16f, totalDepth);
                 var rng = new System.Random(1);
                 var placed = new List<(Vector3 p, float r)>();
                 // (Gruppe, Namensanfang, Anzahl, Radiusfaktor für den Mindestabstand)
                 var wants = new (string group, string prefix, int count, float rf)[]
                 {
+                    ("Steine",   "Vulkan",     1, 0.50f),
                     ("Baeume",  "Mammutbaum", 3,  0.45f),
                     ("Baeume",  "Nadelbaum", 22, 0.45f),
                     ("Baeume",  "Laubbaum",  18, 0.45f),
@@ -275,7 +276,9 @@ namespace Landschaft.EditorTools
                     ("Pflanzen", "Kraut",     14, 0.35f),
                     ("Pflanzen", "Pilze",     12, 0.30f),
                     ("Pflanzen", "Gras",      70, 0.25f),
+                    ("Steine",   "Felsplateau", 2, 0.45f),
                     ("Steine",   "Fels",       4, 0.45f),
+                    ("Steine",   "Feuerstein", 1, 0.45f),
                     ("Steine",   "Stein",     12, 0.40f),
                     ("Steine",   "Kiesel",    10, 0.30f),
                 };

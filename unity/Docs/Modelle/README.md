@@ -32,6 +32,8 @@ Der Plan für alle Modelle (fertig und offen) steht in [PLAN.md](PLAN.md).
 | Pilzgruppe (prozedural, Voxel) | bis 0,67 breit, 0,5 hoch | `VoxelModels.Mushrooms` (16×12×16 bei 1/24) |
 | Kraut (prozedural, Voxel) | 0,6 breit, 0,55 hoch | `VoxelModels.Herb` (12×11×12 bei 1/20) |
 | Blumen (prozedural, Voxel) | 0,56 breit, 0,44 hoch | `VoxelModels.Flowers` (9×7×9 bei 1/16) |
+| Stein (prozedural, Voxel) | Ø bis 0,75, bis 0,5 hoch | `VoxelModels.Stone` (12×9×12 bei 1/12) |
+| Vulkan (prozedural, Voxel) | Ø 5,75, 3,25 über dem Boden | `VoxelModels.Volcano` (46×34×46 bei 1/8, 8 Voxel versenkt) |
 | Mammut | 1,45 hoch, 1,30 lang | `VoxelCreatures` |
 
 Wer in Metern denkt: Ein Mensch im Spiel ist 0,68 Einheiten, also entspricht **1 Einheit etwa
@@ -202,6 +204,38 @@ am Boden rund um Stümpfe und Stämme. Moos und Bruchholz sind im Winter weiß, 
 Gemeinsamer Code für alle Modelle liegt in `Tools/Blender/lowpoly.py` (Materialien, Export mit
 sRGB-Farben, Vertex-Farben, Vorschau-Render mit Cycles).
 
+## Kiesel_01, Stein_01–03, Feuerstein_01, Fels_01/02, Felsplateau_01, Vulkan_01 (vier Jahreszeiten)
+
+![Steine Jahreszeiten](Steine_Jahreszeiten.png)
+
+*Von vorn: Kiesel, Stein klein / mittel / groß, Feuerstein-Abbaustelle, Fels_01, Fels_02, Felsplateau; je Frühling, Sommer, Herbst, Winter.*
+
+![Vulkan Jahreszeiten](Vulkan_Jahreszeiten.png)
+
+| | |
+|---|---|
+| Dateien | `Assets/Landschaft/Steine/{Kiesel_01,Stein_01,Stein_02,Stein_03,Feuerstein_01,Fels_01,Fels_02,Felsplateau_01,Vulkan_01}_{Fruehling,Sommer,Herbst,Winter}.*` je `.fbx`, `.obj`/`.mtl`, `.farben.json`; `*_Winter.blend` |
+| Skript | `Tools/Blender/steine.py` (`python3 steine.py --render`) |
+| Maße | Kiesel Ø 0,4 (Gruppe); Stein Ø 0,46 / 0,72 / 1,35 (mit Begleitsteinen), 0,22 / 0,33 / 0,48 hoch; Feuerstein Ø 1,3, 0,5 hoch; Fels_01 Ø 1,7, 1,0 hoch; Fels_02 Ø 2,2, 1,34 hoch; Felsplateau Ø 2,8, 0,74 hoch; Vulkan Ø 6,2, 3,26 hoch |
+| Geometrie | 220 / 80 / 80 / 240 / ≈230 / 160 / 320 / 290 / ≈580 Flächen; in allen Jahreszeiten identisch |
+| Materialien | je Jahreszeit mit Suffix: `Stein`, `Stein_Hell`, `Stein_Dunkel`, `Decke` (Moos/Schnee), `Kreide*`, `Feuerstein*`, `Vulkan_Fels*`, `Asche`, `Lava`, `Lava_Hell` |
+| Entspricht | `Stone` (Stein_01–03), `Pebbles` (Kiesel), `Felsen`-Biom (Fels, Felsplateau), `Volcano` (Vulkan); Feuerstein neu als Rohstoff für Werkzeuge |
+
+Steine und Felsen entstehen aus Ikosphären (80 Flächen), radial gezackt, anisotrop skaliert,
+zufällig gedreht und unten abgeschnitten, sodass sie ein Stück im Boden stecken. Die Flächen
+sind nach Normale gefärbt: Oberseiten hell, Seiten mittel, Unterseiten dunkel, dazu zufällige
+Flecken; ein Teil der Oberseiten trägt die `Decke`. Einzelne Vertices sind herausgezogen, das gibt
+Kanten. Kiesel sind elf flache Ikosaeder in drei Grautönen. Die Feuerstein-Abbaustelle ist ein
+Kreidefelsen mit acht dunklen Knollen auf der Oberfläche und Abschlägen am Boden. Das Felsplateau
+ist ein unregelmäßiges Zehneck mit gezackter Klippe, Kantenfase und Fächer-Oberseite.
+Der Vulkan: 16-seitiger Kegel aus sechs Ringen, Kraterrand ausgezackt, Innenhang zum Lavasee,
+drei Lavaströme als Streifen auf der Flanke, Brocken am Fuß.
+
+**Jahreszeiten nur über Farben:** `Decke` ist Moos (Frühling frisch, Sommer grün, Herbst olive)
+und im Winter Schnee; Stein wird im Winter etwas kühler. Am Vulkan wird die `Asche` der oberen
+Flanke im Winter zu Schnee, die Lava bleibt. In Unity sollten `Lava` und `Lava_Hell` ein
+Emissions-Material bekommen, damit sie nachts leuchten (die FBX trägt nur die Farbe).
+
 ## In Unity verwenden
 
 Liegt das Unity-Projekt woanders (z. B. `/Volumes/Dock/unity/staemme3d/My project (1)/Assets`
@@ -223,10 +257,10 @@ neuer FBX (z. B. nach `sync-landschaft.sh`) über einen `AssetPostprocessor`; vo
   Spaltenbreite richtet sich nach der breitesten Reihe der Gruppe, sodass Pilze und Gras nicht so
   weit auseinanderstehen wie Mammutbäume. Modelle ohne Jahreszeiten (Pilze) stehen in allen vier Spalten.
 - **Maßstab:** ein Mensch-Platzhalter mit 0,68 Höhe neben der ersten Reihe.
-- **Probelandschaft:** rechts der Reihen eine Fläche von 14 × 14 Einheiten mit allen Elementen
-  gemischt, jeweils die Sommer-Variante: Mammutbäume selten, Nadel- und Laubbäume, tote Bäume,
-  liegende Stämme, Stümpfe, Beerensträucher, Büsche, Kräuter, Pilze, viel Gras, später Steine und
-  Felsen. Große Dinge werden zuerst gesetzt, Kleines füllt die Lücken (Mindestabstand nach Breite).
+- **Probelandschaft:** rechts der Reihen eine Fläche von 16 × 16 Einheiten mit allen Elementen
+  gemischt, jeweils die Sommer-Variante: ein Vulkan, Mammutbäume selten, Nadel- und Laubbäume, tote Bäume,
+  liegende Stämme, Stümpfe, Beerensträucher, Büsche, Kräuter, Pilze, viel Gras, Felsplateaus, Felsen,
+  Steine, Kiesel und eine Feuerstein-Abbaustelle. Große Dinge werden zuerst gesetzt, Kleines füllt die Lücken (Mindestabstand nach Breite).
   Modelle aus Ordnern, die das Skript noch nicht kennt, werden je zweimal verteilt.
 - **Licht und Kamera:** Sonne mit weichen Schatten, Umgebungslicht, Kamera schräg von vorn auf alles.
 

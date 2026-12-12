@@ -1,0 +1,114 @@
+{
+  "Stein_Winter": {
+    "srgb": [
+      0.58,
+      0.59,
+      0.6
+    ],
+    "hex": "#949699"
+  },
+  "Stein_Hell_Winter": {
+    "srgb": [
+      0.7,
+      0.71,
+      0.72
+    ],
+    "hex": "#B2B5B8"
+  },
+  "Stein_Dunkel_Winter": {
+    "srgb": [
+      0.43,
+      0.44,
+      0.46
+    ],
+    "hex": "#6E7075"
+  },
+  "Kreide_Winter": {
+    "srgb": [
+      0.86,
+      0.84,
+      0.76
+    ],
+    "hex": "#DBD6C2"
+  },
+  "Kreide_Hell_Winter": {
+    "srgb": [
+      0.93,
+      0.91,
+      0.84
+    ],
+    "hex": "#EDE8D6"
+  },
+  "Kreide_Dunkel_Winter": {
+    "srgb": [
+      0.7,
+      0.68,
+      0.6
+    ],
+    "hex": "#B2AD99"
+  },
+  "Feuerstein_Winter": {
+    "srgb": [
+      0.17,
+      0.16,
+      0.16
+    ],
+    "hex": "#2B2929"
+  },
+  "Feuerstein_Hell_Winter": {
+    "srgb": [
+      0.32,
+      0.3,
+      0.29
+    ],
+    "hex": "#524C4A"
+  },
+  "Vulkan_Fels_Winter": {
+    "srgb": [
+      0.27,
+      0.23,
+      0.22
+    ],
+    "hex": "#453B38"
+  },
+  "Vulkan_Fels_Dunkel_Winter": {
+    "srgb": [
+      0.19,
+      0.16,
+      0.15
+    ],
+    "hex": "#302926"
+  },
+  "Lava_Winter": {
+    "srgb": [
+      1.0,
+      0.42,
+      0.1
+    ],
+    "hex": "#FF6B1A"
+  },
+  "Lava_Hell_Winter": {
+    "srgb": [
+      1.0,
+      0.69,
+      0.23
+    ],
+    "hex": "#FFB03B"
+  },
+  "Decke_Winter": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  },
+  "Asche_Winter": {
+    "srgb": [
+      0.9,
+      0.92,
+      0.94
+    ],
+    "hex": "#E6EBF0"
+  }
+}
