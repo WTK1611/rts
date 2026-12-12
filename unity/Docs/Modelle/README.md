@@ -118,15 +118,39 @@ sRGB-Farben, Vertex-Farben, Vorschau-Render mit Cycles).
 ## In Unity verwenden
 
 Liegt das Unity-Projekt woanders (z. B. `/Volumes/Dock/unity/staemme3d/My project (1)/Assets`
-auf dem Mac), kopiert `unity/Tools/sync-landschaft.sh [Ziel-Assets-Ordner]` die FBX-Dateien
-samt Farblisten nach `<Assets>/Landschaft/`; ohne Argument nimmt es diesen Mac-Pfad. Vorher
-`git lfs pull`, damit die FBX keine LFS-Zeiger sind.
+auf dem Mac), kopiert `unity/Tools/sync-landschaft.sh [Ziel-Assets-Ordner]` die FBX-Dateien,
+Farblisten und das Editor-Skript nach `<Assets>/Landschaft/`; ohne Argument nimmt es diesen
+Mac-Pfad. Vorher `git lfs pull`, damit die FBX keine LFS-Zeiger sind.
+
+### Schauszene „Landschaft“
+
+`Assets/Landschaft/Editor/LandschaftSzene.cs` baut die Szene `Assets/Landschaft/Szenen/Landschaft.unity`
+mit allen Modellen: beim ersten Öffnen des Projekts von selbst (sobald FBX unter `Assets/Landschaft`
+liegen), später über das Menü **Landschaft → Schauszene erzeugen (neu)** bzw. **Schauszene öffnen**.
+
+- **Reihen:** je Modell eine Reihe (nach Ordner, dann Höhe sortiert), vier Spalten für
+  Frühling, Sommer, Herbst, Winter, jede auf einem Bodenfeld in der Jahreszeitenfarbe, mit
+  Beschriftung. Modelle ohne Jahreszeiten-Suffix stehen in allen vier Spalten.
+- **Maßstab:** ein Mensch-Platzhalter (Zylinder + Kugel, 0,68 hoch) neben der ersten Reihe.
+- **Probewald:** rechts der Reihen 60 zufällig gestreute Sommer-Bäume (Mammutbäume selten,
+  Drehung und Größe 0,9–1,1 variiert), damit man die Bäume als Wald sieht.
+- **Licht und Kamera:** Sonne mit weichen Schatten, Dreifarb-Umgebungslicht, Kamera schräg
+  von vorn auf alle Reihen. Hilfsmaterialien (Boden, Felder, Mensch) entstehen unter
+  `Assets/Landschaft/Materialien/` mit dem Standard-Shader der aktiven Pipeline.
+
+Das Skript findet jedes `.fbx` unter `Assets/Landschaft/**`; neue Modelle (Büsche, Steine,
+Tiere …) erscheinen beim nächsten „Schauszene erzeugen (neu)“ automatisch als weitere Reihen.
+Geprüft ist es gegen die Unity-2021-Referenzbibliotheken (kompiliert fehlerfrei); in Unity 6
+selbst ist es noch nicht gelaufen.
+
+### Modelle einzeln
 
 1. Unity importiert die FBX aus `Assets/Landschaft/Baeume/` selbst; die
    Materialien entstehen beim Import (unter URP mit `Universal Render Pipeline/Lit`).
 2. Das Modell als Prefab in die Szene ziehen, Skalierung 1 lassen.
-3. Jahreszeiten: Die vier Nadelbaum-FBX haben dieselbe Geometrie; zum Wechsel genügt es, die
-   Materialien des Renderers gegen den Satz der nächsten Jahreszeit zu tauschen.
+3. Jahreszeiten: Die vier FBX eines Baums haben dieselbe Geometrie (Ausnahme: Laubbaum im
+   Winter, zweites Mesh); zum Wechsel genügt es, die Materialien des Renderers gegen den Satz
+   der nächsten Jahreszeit zu tauschen.
 
 Noch offen: Die Welt-Streaming-Pipeline (`WorldStreamer`, `PropPlacer`) setzt bisher nur
 Voxel-Modelle. Ein Umschalter, der je `PropKind` ein FBX-Prefab statt des Voxel-Modells
