@@ -16,13 +16,15 @@ namespace Landschaft
         public float Pause = 1.5f;
         public float Drehen = 300f;
         public Transform Korb;
+        [Tooltip("Halbbreite für das Ausweichen")] public float Koerper = 0.2f;
         public int Seed;
 
         enum Zustand { Hin, Sammeln, Zurueck, Abladen }
         Zustand zustand;
         Vector3 ziel;
         Transform strauch;
-        float rest;
+        float rest, bestAbstand, stockt;
+        int seite;
         ClipSpieler clips;
         System.Random rng;
 
@@ -42,7 +44,7 @@ namespace Landschaft
             var seit = Vector3.Cross(Vector3.up, zumLager);
             ziel = strauch.position + zumLager * 0.5f + seit * ((float)rng.NextDouble() - 0.5f) * 0.4f;
             ziel.y = transform.position.y;
-            zustand = Zustand.Hin;
+            zustand = Zustand.Hin; Neu();
             clips?.Spiele("Laufen");
         }
 
@@ -66,7 +68,7 @@ namespace Landschaft
                         zustand = Zustand.Zurueck;
                         double a = rng.NextDouble() * Mathf.PI * 2.0; float r = 0.6f + (float)rng.NextDouble() * 0.6f;
                         ziel = Lager + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r); ziel.y = transform.position.y;
-                        clips?.Spiele("Tragen");
+                        Neu(); clips?.Spiele("Tragen");
                     }
                     break;
                 case Zustand.Zurueck:
@@ -85,15 +87,24 @@ namespace Landschaft
             }
         }
 
-        /// <summary>Dreht sich zum Ziel und geht hin; true, sobald es erreicht ist.</summary>
+        void Neu() { seite = 0; bestAbstand = float.MaxValue; stockt = 0f; }
+
+        /// <summary>Dreht sich zum Ziel und geht hin, um Hindernisse herum; true, sobald es erreicht ist
+        /// (oder der Weg seit Sekunden nicht kürzer wird, damit niemand ewig vor einem Felsen tritt).</summary>
         bool Geh(Vector3 z)
         {
             var p = transform.position;
             var d = z - p; d.y = 0f;
-            if (d.magnitude < 0.05f) return true;
-            var soll = Quaternion.LookRotation(d.normalized, Vector3.up);
+            float abstand = d.magnitude;
+            if (abstand < 0.05f) return true;
+            if (abstand < bestAbstand - 0.02f) { bestAbstand = abstand; stockt = 0f; }
+            else if ((stockt += Time.deltaTime) > 5f) return true;
+            var richtung = Hindernisse.Lenke(p, z, Koerper, ref seite, true);
+            if (richtung.sqrMagnitude < 1e-6f) richtung = d.normalized;
+            var soll = Quaternion.LookRotation(richtung, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, soll, Drehen * Time.deltaTime);
-            if (Quaternion.Angle(transform.rotation, soll) < 50f) transform.position = Gelaende.AufBoden(Vector3.MoveTowards(p, z, Tempo * Time.deltaTime));
+            if (Quaternion.Angle(transform.rotation, soll) < 50f)
+                transform.position = Gelaende.AufBoden(Hindernisse.Schiebe(p + richtung * Mathf.Min(Tempo * Time.deltaTime, abstand), Koerper));
             return false;
         }
 

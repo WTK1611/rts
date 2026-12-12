@@ -101,6 +101,14 @@ namespace Landschaft
     /// <summary>Gemeinsame Partikel-Hilfen: schlichte Farb-Materialien für Mesh-Partikel (URP oder Standard).</summary>
     public static class Partikel
     {
+        static Mesh wuerfel;
+        public static Mesh Wuerfel()
+        {
+            if (wuerfel != null) return wuerfel;
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); wuerfel = go.GetComponent<MeshFilter>().sharedMesh; UnityEngine.Object.Destroy(go);
+            return wuerfel;
+        }
+
         public static Material Material(Color c)
         {
             var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Universal Render Pipeline/Lit")
@@ -110,7 +118,45 @@ namespace Landschaft
             return m;
         }
 
-        /// <summary>Rauchsäule über einem Feuer: aufsteigende, größer werdende, verblassende Würfel.</summary>
+        static Texture2D scheibe;
+        /// <summary>Weiche runde Scheibe (Alpha fällt nach außen ab) für Rauch, Regen und Nebelschwaden.</summary>
+        public static Texture2D WeicheScheibe()
+        {
+            if (scheibe != null) return scheibe;
+            const int n = 64; scheibe = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[n * n];
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n - 0.5f, dy = (y + 0.5f) / n - 0.5f; float r = Mathf.Sqrt(dx * dx + dy * dy) * 2f;
+                float a = Mathf.Clamp01(1f - r); a = a * a * (3f - 2f * a);
+                px[y * n + x] = new Color(1f, 1f, 1f, a);
+            }
+            scheibe.SetPixels(px); scheibe.Apply();
+            return scheibe;
+        }
+
+        /// <summary>Halbdurchsichtiges Partikelmaterial mit weicher Scheibe; lit = reagiert auf Tageslicht (Rauch nachts dunkel).</summary>
+        public static Material Weich(Color c, bool lit)
+        {
+            var sh = (lit ? Shader.Find("Universal Render Pipeline/Particles/Lit") : Shader.Find("Universal Render Pipeline/Particles/Unlit"))
+                     ?? (lit ? Shader.Find("Universal Render Pipeline/Lit") : Shader.Find("Universal Render Pipeline/Unlit")) ?? Shader.Find("Standard");
+            var m = new Material(sh) { color = c };
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", WeicheScheibe());
+            if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", WeicheScheibe());
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_Surface"))
+            {
+                m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+                m.SetOverrideTag("RenderType", "Transparent");
+                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_ZWrite", 0); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            }
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0f);
+            return m;
+        }
+
+        /// <summary>Rauchsäule über einem Feuer: weiche graue Schwaden, die aufsteigen, größer werden, verwehen und verblassen.</summary>
         public static ParticleSystem Rauch(Transform parent, Vector3 localPos, float staerke = 1f)
         {
             var go = new GameObject("Rauch");
@@ -118,28 +164,30 @@ namespace Landschaft
             go.transform.localPosition = localPos;
             var ps = go.AddComponent<ParticleSystem>();
             var r = go.GetComponent<ParticleSystemRenderer>();
-            r.renderMode = ParticleSystemRenderMode.Mesh;
-            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube); r.mesh = cube.GetComponent<MeshFilter>().sharedMesh; UnityEngine.Object.Destroy(cube);
-            r.material = Material(new Color(0.55f, 0.55f, 0.58f));
+            r.renderMode = ParticleSystemRenderMode.Billboard;
+            r.material = Weich(new Color(0.62f, 0.62f, 0.64f, 1f), true);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            r.sortingFudge = -10f;
             var main = ps.main;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(2.5f, 4f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.14f);
-            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.6f, 0.6f, 0.62f, 0.8f), new Color(0.4f, 0.4f, 0.42f, 0.8f));
-            main.maxParticles = 60;
-            var em = ps.emission; em.rateOverTime = 9f * staerke;
-            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 8f; shape.radius = 0.08f;
-            var sol = ps.sizeOverLifetime; sol.enabled = true; sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2.6f));
+            main.startLifetime = new ParticleSystem.MinMaxCurve(4f, 7f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.35f, 0.6f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.4f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.75f, 0.75f, 0.77f, 0.5f), new Color(0.55f, 0.55f, 0.58f, 0.5f));
+            main.maxParticles = 120;
+            var em = ps.emission; em.rateOverTime = 7f * staerke;
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Cone; shape.angle = 6f; shape.radius = 0.06f;
+            var sol = ps.sizeOverLifetime; sol.enabled = true; sol.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, 3.2f));
             var col = ps.colorOverLifetime; col.enabled = true;
             var g = new Gradient();
             g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
-                      new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0.5f, 0.5f), new GradientAlphaKey(0f, 1f) });
+                      new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.55f, 0.15f), new GradientAlphaKey(0.3f, 0.6f), new GradientAlphaKey(0f, 1f) });
             col.color = g;
+            var rot = ps.rotationOverLifetime; rot.enabled = true; rot.z = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
             var vel = ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
-            vel.x = new ParticleSystem.MinMaxCurve(0.1f, 0.3f); vel.y = new ParticleSystem.MinMaxCurve(0.4f, 0.7f); vel.z = new ParticleSystem.MinMaxCurve(-0.1f, 0.1f);
-            var noise = ps.noise; noise.enabled = true; noise.strength = 0.25f; noise.frequency = 0.4f;
+            vel.x = new ParticleSystem.MinMaxCurve(0.05f, 0.2f); vel.y = new ParticleSystem.MinMaxCurve(0.35f, 0.6f); vel.z = new ParticleSystem.MinMaxCurve(-0.1f, 0.1f);
+            var noise = ps.noise; noise.enabled = true; noise.strength = 0.3f; noise.frequency = 0.35f; noise.scrollSpeed = 0.4f;
             return ps;
         }
     }

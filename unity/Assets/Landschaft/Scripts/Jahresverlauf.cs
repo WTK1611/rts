@@ -16,11 +16,12 @@ namespace Landschaft
 
         public static readonly string[] Namen = { "Fruehling", "Sommer", "Herbst", "Winter" };
 
-        [Tooltip("Dauer einer Jahreszeit in Sekunden")] public float JahreszeitDauer = 60f;
+        [Tooltip("Dauer einer Jahreszeit in Sekunden")] public float JahreszeitDauer = 240f;
         [Range(0, 3)] public int Jahreszeit = 1;
         public bool Laufen = true;
         public List<Satz> Objekte = new List<Satz>();
-        public MeshRenderer Gelaende, Wasser;
+        [Tooltip("Wasser: Submesh 0 See (friert im Winter zu), Submesh 1 Fluss (bleibt offen)")] public MeshRenderer Gelaende, Wasser, Meer;
+        [Range(0f, 1f), Tooltip("Deckkraft des Wassers (Fische darunter bleiben sichtbar)")] public float WasserDeckkraft = 0.72f;
 
         // Materialreihenfolge des Geländes: Gras, Gras_Dunkel, Sand, Fels, Erde, Gras_Hell
         public Color[] Gras = { new Color(0.52f, 0.70f, 0.34f), new Color(0.47f, 0.60f, 0.30f), new Color(0.64f, 0.56f, 0.28f), new Color(0.91f, 0.93f, 0.96f) };
@@ -29,6 +30,8 @@ namespace Landschaft
         public Color[] Sand = { new Color(0.76f, 0.70f, 0.50f), new Color(0.78f, 0.72f, 0.52f), new Color(0.74f, 0.66f, 0.46f), new Color(0.84f, 0.84f, 0.82f) };
         public Color[] Fels = { new Color(0.55f, 0.53f, 0.49f), new Color(0.55f, 0.53f, 0.49f), new Color(0.56f, 0.52f, 0.46f), new Color(0.74f, 0.76f, 0.80f) };
         public Color[] WasserFarbe = { new Color(0.38f, 0.64f, 0.84f), new Color(0.36f, 0.64f, 0.86f), new Color(0.34f, 0.56f, 0.76f), new Color(0.80f, 0.90f, 0.97f) };
+        public Color[] FlussFarbe = { new Color(0.38f, 0.63f, 0.84f), new Color(0.36f, 0.62f, 0.84f), new Color(0.33f, 0.54f, 0.74f), new Color(0.30f, 0.44f, 0.60f) };
+        public Color[] MeerFarbe = { new Color(0.24f, 0.50f, 0.76f), new Color(0.24f, 0.48f, 0.74f), new Color(0.22f, 0.42f, 0.66f), new Color(0.26f, 0.36f, 0.50f) };
 
         float zeit; int angewandt = -1;
         MaterialPropertyBlock block;
@@ -70,8 +73,21 @@ namespace Landschaft
             }
             if (Wasser != null)
             {
-                block.Clear(); block.SetColor(BaseColor, WasserFarbe[Jahreszeit]); block.SetColor(ColorId, WasserFarbe[Jahreszeit]);
-                Wasser.SetPropertyBlock(block);
+                var w = WasserFarbe[Jahreszeit]; w.a = Jahreszeit == 3 ? Mathf.Max(WasserDeckkraft, 0.94f) : WasserDeckkraft;   // Eis ist undurchsichtig
+                block.Clear(); block.SetColor(BaseColor, w); block.SetColor(ColorId, w);
+                Wasser.SetPropertyBlock(block, 0);
+                if (Wasser.sharedMaterials.Length > 1)
+                {
+                    var f = FlussFarbe[Jahreszeit]; f.a = Jahreszeit == 3 ? 0.86f : WasserDeckkraft;     // der Fluss fließt auch im Winter (dunkel vor dem Schnee)
+                    block.Clear(); block.SetColor(BaseColor, f); block.SetColor(ColorId, f);
+                    Wasser.SetPropertyBlock(block, 1);
+                }
+            }
+            if (Meer != null)
+            {
+                var m = MeerFarbe[Jahreszeit]; m.a = 0.92f;
+                block.Clear(); block.SetColor(BaseColor, m); block.SetColor(ColorId, m);
+                Meer.SetPropertyBlock(block);
             }
         }
     }
