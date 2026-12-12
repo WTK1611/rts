@@ -59,24 +59,31 @@ im Herbst Olivgrün und im Winter Schnee. So bleibt im Winter nur ein schmaler g
 jedem Kranz. In Unity kann deshalb ein Mesh mit vier Materialsätzen genügen; die vier FBX-Dateien
 liefern die Materialsätze fertig mit. `--seed N` erzeugt Varianten mit anderen Zacken.
 
-## Laubbaum_01
+## Laubbaum_01 (vier Jahreszeiten)
 
-![Laubbaum_01](Laubbaum_01_vorschau.png)
+![Laubbaum_01 Jahreszeiten](Laubbaum_01_Jahreszeiten.png)
+
+*Frühling mit Blüten, Sommer, Herbst, Winter kahl.*
 
 | | |
 |---|---|
-| Dateien | `Assets/Landschaft/Baeume/Laubbaum_01.{fbx,obj,mtl,blend,farben.json}` |
+| Dateien | `Assets/Landschaft/Baeume/Laubbaum_01_{Fruehling,Sommer,Herbst,Winter}.{fbx,obj,mtl,farben.json}`, `Laubbaum_01_Winter.blend` (enthält alle vier) |
 | Skript | `Tools/Blender/laubbaum.py` (`python3 laubbaum.py --render`) |
-| Maße | Höhe 2,43, Krone Ø 1,87, Stamm Ø 0,30 am Fuß |
-| Geometrie | 266 Vertices, 204 Flächen (Stamm 7-seitig, 5 Wurzeln, 3–4 Äste, Krone aus 8–9 vereinigten Ikosaeder-Kugeln) |
-| Materialien | `Rinde` #734A26, `Laub_Dunkel` #4D8F29, `Laub_Hell` #7DBD33, `Laub_Unterseite` #386B21 |
-| Entspricht | `PropKind.TreeDeciduous`, Palette `Bark`, `Leaf` |
+| Maße | Höhe 2,44, Krone Ø 1,77, Stamm Ø 0,30 am Fuß; Winter (kahl) Höhe 1,68, Ø 1,29 |
+| Geometrie | Frühling–Herbst 298 Vertices, 231 Flächen (Stamm 7-seitig, 5 Wurzeln, 3–4 Äste mit je 2–3 Zweigen, Krone aus 8–9 vereinigten Ikosaeder-Kugeln); Winter 140 Vertices, 102 Flächen (nur Stamm, Wurzeln, Äste, Zweige) |
+| Materialien | je Jahreszeit mit Suffix, z. B. `Laub_Hell_Herbst`: `Rinde`, `Laub_Dunkel`, `Laub_Hell`, `Laub_Unterseite`, `Laub_Akzent`; Winter nur `Rinde_Winter` |
+| Entspricht | `PropKind.TreeDeciduous`, Palette `Bark`, `Leaf`, `Blossom`; im Winter schneidet die Voxel-Palette das Laub ebenfalls weg |
 
-Aufbau: Stamm mit fünf Wurzelkeilen und Ästen, die in die Krone hineinragen (im Winter wären sie
-nach Entfernen der Krone sichtbar). Die Krone besteht aus Ikosaeder-Kugeln (eine Unterteilung),
-die mit einem exakten Boolean zu einem Mesh vereinigt sind; Flächen werden nach ihrer Neigung
-gefärbt: nach oben hell, nach unten dunkel, dazwischen zufällig gemischt. `--seed N` erzeugt
-Varianten.
+Aufbau: Stamm mit fünf Wurzelkeilen, Äste mit Zweigen, die in die Krone hineinragen und im
+Winter den kahlen Baum bilden. Die Krone besteht aus Ikosaeder-Kugeln (eine Unterteilung), die
+mit einem exaktem Boolean zu einem Mesh vereinigt sind; Flächen werden nach ihrer Neigung gefärbt:
+nach oben hell, nach unten dunkel, dazwischen zufällig gemischt, dazu 22 % Akzent-Facetten.
+
+**Jahreszeiten nur über Farben:** Frühling–Herbst haben dieselbe Krone, nur die fünf Farben
+wechseln: im Frühling frisches Hellgrün mit rosa Blüten-Facetten, im Sommer Grün, im Herbst
+Orange und Gold mit roten Facetten. Der Winterbaum ist derselbe Stamm ohne Krone, das heißt ein
+zweites Mesh; in Unity blendet man zum Winter die Krone aus (eigenes Objekt oder zweites Mesh)
+statt Materialien zu tauschen. `--seed N` erzeugt Varianten.
 
 Gemeinsamer Code für alle Modelle liegt in `Tools/Blender/lowpoly.py` (Materialien, Export mit
 sRGB-Farben, Vertex-Farben, Vorschau-Render mit Cycles).

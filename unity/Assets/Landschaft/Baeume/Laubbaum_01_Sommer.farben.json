@@ -1,5 +1,5 @@
 {
-  "Rinde": {
+  "Rinde_Sommer": {
     "srgb": [
       0.45,
       0.29,
@@ -7,7 +7,7 @@
     ],
     "hex": "#734A26"
   },
-  "Laub_Dunkel": {
+  "Laub_Dunkel_Sommer": {
     "srgb": [
       0.3,
       0.56,
@@ -15,7 +15,7 @@
     ],
     "hex": "#4C8F29"
   },
-  "Laub_Hell": {
+  "Laub_Hell_Sommer": {
     "srgb": [
       0.49,
       0.74,
@@ -23,12 +23,20 @@
     ],
     "hex": "#7DBD33"
   },
-  "Laub_Unterseite": {
+  "Laub_Unterseite_Sommer": {
     "srgb": [
       0.22,
       0.42,
       0.13
     ],
     "hex": "#386B21"
+  },
+  "Laub_Akzent_Sommer": {
+    "srgb": [
+      0.56,
+      0.78,
+      0.24
+    ],
+    "hex": "#8FC73D"
   }
 }
