@@ -472,6 +472,10 @@ die Prop-Variante wählt daraus.
   Drehung statt Mesh-Tausch. Dazu kommt eine Rauchsäule (`Landschaft.Partikel.Rauch`).
 - `Assets/Landschaft/Scripts/WetterEffekte.cs` hängt in `GameBootstrap.StartWorld` an der Welt: Partikel
   um den Kamerafokus, Herbst Laub, Frühling Blüten, Winter Schnee, Sommer nichts.
+- `Assets/Landschaft/Scripts/NebelDesKrieges.cs`: Nebel des Krieges auf Chunk-Ebene. Chunks, die kein
+  Stammesmitglied je gesehen hat, bleiben unsichtbar; erkundete ohne Sicht werden abgedunkelt und entsättigt
+  (MaterialPropertyBlock `_BaseColor`, kein eigener Shader); Chunks in Sichtweite (9 Kacheln um Stamm und Lager)
+  sind normal. Schalter `GameBootstrap.nebelDesKrieges`.
 - Fehlt der Katalog (z. B. Projekt ohne `Assets/Landschaft`), läuft alles wie vorher mit Voxeln.
 
 Geprüft ist das nur als Kompilat gegen die Unity-Referenzen; in Unity selbst ist der Umschalter noch

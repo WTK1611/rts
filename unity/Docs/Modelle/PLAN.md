@@ -141,14 +141,14 @@ Kleine Modelle für Figuren-Hände, Lagerplätze und Ressourcen-Symbole.
 | Opferstein_01, Heiliges Feuer, Höhlenmalerei (Wandstück) | neu |
 | Hünengrab_01, Menhir-Reihe | spätere Epoche |
 
-## 11. Gelände und Effekte 🔧 (Spielcode, keine Modelle)
+## 11. Gelände und Effekte ✅ (Spielcode, keine Modelle)
 | Element | Stand |
 |---|---|
 | Kachel-Terrassen mit Erdkante | ✅ kommt aus `TerrainBuilder` (Voxel-Boden bleibt), Farbpalette je Jahreszeit über `VoxelMaterials.SetSeason` |
 | Biom-Übergänge, Schnee-Decke | ✅ Vertex-Farben im Boden-Mesh, Jahreszeiten-Blend in `DayNightCycle` |
 | Rauch, Funken | ✅ Rauchsäule als Partikelsystem am Lagerfeuer (`Landschaft.Partikel.Rauch`), Funken wie bisher in `CampfireView` |
 | Blätter, Blüten, Schneeflocken | ✅ `Landschaft/Scripts/WetterEffekte.cs`: Partikel um den Kamerafokus, Herbst Laub, Frühling Blüten, Winter Schnee |
-| Nebel des Krieges | ⬜ Shader, offen (Spiellogik, kommt mit der Server-Anbindung) |
+| Nebel des Krieges | ✅ einfache Fassung je Chunk in `Landschaft/Scripts/NebelDesKrieges.cs` (Unerkundetes unsichtbar, Erkundetes abgedunkelt per MaterialPropertyBlock, kein eigener Shader); feinere Fassung je Kachel als Shader später mit der Server-Anbindung |
 
 ## Reihenfolge
 1. ✅ Bäume → ✅ Sträucher → ✅ Pilze/Gras/Kraut → ✅ Totholz

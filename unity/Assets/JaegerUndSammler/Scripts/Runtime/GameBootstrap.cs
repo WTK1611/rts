@@ -107,6 +107,16 @@ namespace JaegerUndSammler
 
         // ------------------------------------------------------------ world
 
+        [Tooltip("Nebel des Krieges auf Chunk-Ebene: Unerkundetes bleibt unsichtbar, Erkundetes ohne Sicht wird abgedunkelt.")]
+        public bool nebelDesKrieges = true;
+        public Landschaft.NebelDesKrieges Nebel { get; private set; }
+
+        IEnumerable<Vector3> Sichtquellen()
+        {
+            yield return CampPosition;
+            foreach (var m in Tribe) if (m != null) yield return m.transform.position;
+        }
+
         public void StartWorld(int worldSeed)
         {
             seed = worldSeed;
@@ -139,6 +149,8 @@ namespace JaegerUndSammler
             CampfireView.Create(worldRoot.transform, World, camp, playerColor, Clock);
             if (Clock != null) World.SetSeason(Clock.Season);
             Landschaft.WetterEffekte.Create(worldRoot.transform, Clock, Rig);   // Schnee, Laub, Blüten
+            if (nebelDesKrieges)
+                Nebel = Landschaft.NebelDesKrieges.Create(worldRoot.transform, World, Sichtquellen);
 
             for (int i = 0; i < tribeSize; i++)
             {
@@ -223,7 +235,7 @@ namespace JaegerUndSammler
         void Update()
         {
             if (Clock != null) Clock.timeScale = timeScale;
-            if (Clock != null && World != null) World.SetSeason(Clock.Season);
+            if (Clock != null && World != null && World.Season != Clock.Season) { World.SetSeason(Clock.Season); Nebel?.Auffrischen(); }
             if (InputShim.KeyDown(KeyId.Digit1)) Clock.JumpToSeason(Season.Spring);
             if (InputShim.KeyDown(KeyId.Digit2)) Clock.JumpToSeason(Season.Summer);
             if (InputShim.KeyDown(KeyId.Digit3)) Clock.JumpToSeason(Season.Autumn);
