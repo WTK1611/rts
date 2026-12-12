@@ -145,6 +145,37 @@ BIRDS = {   # body (l,w,h), Standhöhe, Flügelspanne, Schnabel, Hals
     "Gans":       dict(body=(0.34, 0.16, 0.17), stand=0.32, span=0.70, beak=0.05, neck=0.16, legs=0.09, hook=False, cap=None),
     "Ente":       dict(body=(0.22, 0.11, 0.11), stand=0.20, span=0.46, beak=0.04, neck=0.06, legs=0.05, hook=False, cap="Kopf_Gruen"),
 }
+# Maßstab: der Mensch ist 0,68 Einheiten für 1,70 m (menschen.py), also 0,4 Einheiten je Meter.
+# Reale Schulterhöhen in Metern (Vögel: Standhöhe); build_quad/build_bird skalieren das fertige Modell
+# samt Skelett darauf, die Bauparameter oben bleiben Proportionen.
+MASSSTAB = 0.68 / 1.70
+SCHULTER = {
+    "Mammut": 3.0, "Mammut_Kalb": 1.2, "Wollnashorn": 1.8, "Wisent": 1.8, "Auerochse": 1.6, "Rentier": 1.1, "Hirsch": 1.25,
+    "Riesenhirsch": 1.9, "Wildpferd": 1.35, "Wildschwein": 0.85, "Hase": 0.30, "Hoehlenloewe": 1.2, "Saebelzahnkatze": 1.0,
+    "Hoehlenbaer": 1.5, "Wolf": 0.8, "Hund": 0.5, "Biber": 0.30, "Otter": 0.25,
+    "Steinadler": 0.75, "Gans": 0.80, "Ente": 0.38,
+}
+
+def groesse(name, ist):
+    """Skalierungsfaktor, damit die Schulter- bzw. Standhöhe `ist` der realen Höhe aus SCHULTER entspricht."""
+    soll = SCHULTER.get(name)
+    return 1.0 if soll is None or ist <= 0 else soll * MASSSTAB / ist
+
+def skaliere(ob, rig, k):
+    """Mesh und Skelett gleichmäßig um k skalieren (vor den Clips; die Posen sind Winkel und bleiben gültig)."""
+    if abs(k - 1.0) < 1e-6: return
+    for v in ob.data.vertices: v.co *= k
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    for eb in rig.data.edit_bones: eb.head *= k; eb.tail *= k
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+def skaliere_d(d, k, keys):
+    d = dict(d)
+    for key in keys:
+        if key in d and isinstance(d[key], (int, float)): d[key] *= k
+    return d
+
 ORDER_Q = list(QUADS.keys())
 ORDER_B = list(BIRDS.keys())
 CLIPS_Q = ["Stehen", "Laufen", "Rennen", "Fressen", "Liegen", "Angriff"]
@@ -453,8 +484,10 @@ def build_quad(name, s, x=0.0):
                                              hy=hy, hz=hz, hl=hl, up_len=up_len, foot_h=foot_h, lr=lr, W=W, trunk=trunk_pts,
                                              tail=(ty0, tz0, tlen, tup), sit=s["sit"], lo_len=lo_len, hock=s["hock"]))
     ob.parent = rig; mod = ob.modifiers.new("Skelett", "ARMATURE"); mod.object = rig
+    k = groesse(name, Hs); skaliere(ob, rig, k)
     rig.location = (x, 0, 0)
-    return ob, rig, cols, dict(s, belly_z=belly_z, top=top_f, up_len=up_len, lo_len=lo_len, lr=lr)
+    return ob, rig, cols, skaliere_d(dict(s, belly_z=belly_z, top=top_f, up_len=up_len, lo_len=lo_len, lr=lr), k,
+                                     ("L", "Hs", "W", "neck_len", "belly_z", "top", "up_len", "lo_len", "lr"))
 
 
 def quad_armature(name, s, g):
@@ -567,8 +600,9 @@ def build_bird(name, s, x=0.0):
     bpy.ops.object.mode_set(mode="OBJECT")
     for pb in rig.pose.bones: pb.rotation_mode = "QUATERNION"
     ob.parent = rig; mod = ob.modifiers.new("Skelett", "ARMATURE"); mod.object = rig
+    k = groesse(name, s["stand"]); skaliere(ob, rig, k)
     rig.location = (x, 0, 0)
-    return ob, rig, cols, dict(s, H=hz2 + hs * 0.8)
+    return ob, rig, cols, skaliere_d(dict(s, H=hz2 + hs * 0.8), k, ("stand", "span", "legs", "H"))
 
 
 # ----------------------------------------------------------------- Posen
@@ -592,7 +626,7 @@ def pose_quad(rig, clip, t, d):
     reset_pose(rig)
     s = lambda ph: math.sin(2 * math.pi * ph)
     c = lambda ph: math.cos(2 * math.pi * ph)
-    big = d["Hs"] > 0.8
+    big = d["Hs"] > 0.58   # Mammut, Wollnashorn, Wisent, Auerochse, Riesenhirsch, Höhlenbär: schwerer Gang
     amp = 18 if big else 26
     has_trunk = "Trunk1" in rig.pose.bones
     if clip == "Stehen":

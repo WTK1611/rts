@@ -32,7 +32,7 @@ def tier(name):
         if name in ti.QUADS:
             s = ti.QUADS[name]
             ob, rig, cols, d = ti.build_quad(name, s); ti.pose_quad(rig, "Stehen", 0.0, d)
-            hoehe, gap = s["Hs"] * 1.7, s["L"] * 1.3           # Platz für Geweih und Hörner, Abstand nach Körperlänge
+            hoehe, gap = d["Hs"] * 1.7, d["L"] * 1.3           # Platz für Geweih und Hörner, Abstand nach Körperlänge
         else:
             s = ti.BIRDS[name]
             ob, rig, cols, d = ti.build_bird(name, s); ti.pose_bird(rig, "Stehen", 0.0, d)
