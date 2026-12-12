@@ -23,6 +23,7 @@ namespace Landschaft.EditorTools
         const string SceneDir = Root + "/Szenen";
         const string MatDir = Root + "/Materialien";
         public const string ScenePath = SceneDir + "/Landschaft.unity";
+        const string ListPath = SceneDir + "/Landschaft.modelle.txt";   // womit die Szene gebaut wurde
 
         static readonly string[] Seasons = { "Fruehling", "Sommer", "Herbst", "Winter" };
         static readonly string[] SeasonLabels = { "Frühling", "Sommer", "Herbst", "Winter" };
@@ -40,10 +41,14 @@ namespace Landschaft.EditorTools
             EditorApplication.delayCall += () =>
             {
                 if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode) return;
-                if (File.Exists(ScenePath) || SessionState.GetBool("Landschaft.szeneErzeugt", false)) return;
-                if (FindModels().Count == 0) return;
-                SessionState.SetBool("Landschaft.szeneErzeugt", true);
-                Debug.Log("[Landschaft] Erstes Öffnen: Schauszene wird erzeugt ...");
+                if (SessionState.GetBool("Landschaft.szeneGeprueft", false)) return;
+                SessionState.SetBool("Landschaft.szeneGeprueft", true);
+                var models = FindModels();
+                if (models.Count == 0) return;
+                if (File.Exists(ScenePath) && File.Exists(ListPath) && File.ReadAllText(ListPath) == ModelList(models)) return;
+                Debug.Log(File.Exists(ScenePath)
+                    ? "[Landschaft] Modelle haben sich geändert: Schauszene wird neu gebaut ..."
+                    : "[Landschaft] Erstes Öffnen: Schauszene wird erzeugt ...");
                 Build(true);
             };
         }
@@ -119,6 +124,19 @@ namespace Landschaft.EditorTools
             return byKey.Values.OrderBy(m => m.Group).ThenBy(m => m.Height).ToList();
         }
 
+        /// <summary>Alle Varianten-Namen, sortiert: so merkt sich die Szene, womit sie gebaut wurde.</summary>
+        static string ModelList(List<Model> models)
+        {
+            var names = new List<string>();
+            foreach (var m in models)
+            {
+                if (m.Single != null) names.Add(m.Group + "/" + m.Single.name);
+                foreach (var v in m.Variants) if (v != null) names.Add(m.Group + "/" + v.name);
+            }
+            names.Sort(StringComparer.Ordinal);
+            return string.Join("\n", names);
+        }
+
         static Bounds Bounds(GameObject go)
         {
             var b = new Bounds(Vector3.zero, Vector3.zero); bool first = true;
@@ -157,7 +175,7 @@ namespace Landschaft.EditorTools
                     float depth = m.Width + RowGap;
                     var rowGo = new GameObject(m.Name); rowGo.transform.SetParent(groupGo.transform);
                     rowGo.transform.position = new Vector3(0, 0, z);
-                    Label(rowGo.transform, m.Name, new Vector3(-colWidth * 2.1f, 0.02f, 0), 0.45f, Color.black, TextAnchor.MiddleRight);
+                    Label(rowGo.transform, m.Name, new Vector3(-colWidth * 2.1f, 0.02f, z), 0.45f, Color.black, TextAnchor.MiddleRight);
                     for (int s = 0; s < 4; s++)
                     {
                         float x = (s - 1.5f) * colWidth;
@@ -252,6 +270,8 @@ namespace Landschaft.EditorTools
             cam.fieldOfView = 45f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 500f;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+            File.WriteAllText(ListPath, ModelList(models));
+            AssetDatabase.ImportAsset(ListPath);
             AssetDatabase.SaveAssets();
             Debug.Log($"[Landschaft] Schauszene erzeugt: {ScenePath} ({models.Count} Modelle, {models.Sum(m => m.Variants.Count(v => v != null) + (m.Single ? 1 : 0))} Varianten)");
             if (openScene) Selection.activeGameObject = rootGo;
