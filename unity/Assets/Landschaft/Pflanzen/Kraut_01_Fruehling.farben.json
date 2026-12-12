@@ -1,0 +1,42 @@
+{
+  "Stengel_Fruehling": {
+    "srgb": [
+      0.4,
+      0.64,
+      0.26
+    ],
+    "hex": "#66A342"
+  },
+  "Blatt_Dunkel_Fruehling": {
+    "srgb": [
+      0.33,
+      0.6,
+      0.26
+    ],
+    "hex": "#549942"
+  },
+  "Blatt_Hell_Fruehling": {
+    "srgb": [
+      0.48,
+      0.76,
+      0.32
+    ],
+    "hex": "#7AC252"
+  },
+  "Dolde_Fruehling": {
+    "srgb": [
+      0.96,
+      0.95,
+      0.9
+    ],
+    "hex": "#F5F2E6"
+  },
+  "Dolde_Mitte_Fruehling": {
+    "srgb": [
+      0.97,
+      0.82,
+      0.24
+    ],
+    "hex": "#F7D13D"
+  }
+}

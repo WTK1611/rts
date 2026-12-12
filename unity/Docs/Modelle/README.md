@@ -27,6 +27,9 @@ damit Form, Farben und Maße nachvollziehbar und wiederholbar sind.
 | Laubbaum (prozedural, Voxel) | bis 2,67 hoch, Ø etwa 1,5 | `VoxelModels.Deciduous` |
 | Mammutbaum (prozedural, Voxel) | etwa 5,5 hoch, Ø bis 2,67, Stamm Ø 0,83 | `VoxelModels.Sequoia` (Raster 32×66×32 bei 1/12) |
 | Busch (prozedural, Voxel) | bis 1,0 breit, 0,75 hoch, mit Beeren | `VoxelModels.Bush` (Raster 16×12×16 bei 1/16) |
+| Pilzgruppe (prozedural, Voxel) | bis 0,67 breit, 0,5 hoch | `VoxelModels.Mushrooms` (16×12×16 bei 1/24) |
+| Kraut (prozedural, Voxel) | 0,6 breit, 0,55 hoch | `VoxelModels.Herb` (12×11×12 bei 1/20) |
+| Blumen (prozedural, Voxel) | 0,56 breit, 0,44 hoch | `VoxelModels.Flowers` (9×7×9 bei 1/16) |
 | Mammut | 1,45 hoch, 1,30 lang | `VoxelCreatures` |
 
 Wer in Metern denkt: Ein Mensch im Spiel ist 0,68 Einheiten, also entspricht **1 Einheit etwa
@@ -140,6 +143,34 @@ Blüten-Facetten und weißen „Beeren“ (Blüten), Sommergrün mit roten Himbe
 Heidelbeeren, Herbst orange-braun mit dunkelroten Hagebutten bzw. dunkelblauen Beeren. Winter ist
 ein zweites Mesh (Zweige und Schnee), wie beim Laubbaum.
 
+## Pilze_01–03, Gras_01–02, Kraut_01
+
+![Pilze](Pilze_Uebersicht.png)
+
+*Pilze_01 Steinpilze, Pilze_02 Pfifferlinge, Pilze_03 Fliegenpilze; rechts der Mensch (0,68).*
+
+![Gras und Kraut Jahreszeiten](Gras_Kraut_Jahreszeiten.png)
+
+*Vorn Gras_01 (Büschel), Mitte Gras_02 (Blumenwiese), hinten Kraut_01 (Staude mit Dolden), je Frühling, Sommer, Herbst, Winter.*
+
+| | |
+|---|---|
+| Dateien | `Assets/Landschaft/Pflanzen/Pilze_0{1,2,3}.*` (ohne Jahreszeit), `Gras_01_*`, `Gras_02_*`, `Kraut_01_*` je `.fbx`, `.obj`/`.mtl`, `.farben.json`, `.blend` |
+| Skript | `Tools/Blender/kleinpflanzen.py` (`python3 kleinpflanzen.py --render`, erzeugt alle sechs) |
+| Maße | Steinpilze 0,25 hoch, Ø 0,52; Pfifferlinge 0,13 hoch, Ø 0,35; Fliegenpilze 0,32 hoch, Ø 0,51; Gras 0,34 hoch, Ø 0,53; Kraut 0,45 hoch, Ø 0,50 |
+| Geometrie | Pilze 153 / 240 / 166 Flächen; Gras_01 64 Flächen (16 Halme), Gras_02 120 (13 Halme, 4 Blüten); Kraut_01 229 (7 Stängel mit je 6 Blättern und Dolde, Bodenrosette). Halme, Blätter und Blüten sind beidseitig (Rückseite eingebaut), da Unity Rückseiten nicht zeichnet |
+| Materialien | Pilze: `Stiel`, `Lamellen`, `Hut_Braun(_Hell)`, `Hut_Rot(_Hell)`, `Punkte`, `Pfifferling(_Innen/_Stiel)`; Gras je Jahreszeit `Gras_Dunkel`, `Gras_Hell`, `Stiel`, `Bluete`, `Bluete_Mitte`; Kraut `Stengel`, `Blatt_Dunkel`, `Blatt_Hell`, `Dolde`, `Dolde_Mitte` |
+| Entspricht | `PropKind.Mushroom` (Palette `MushroomCap/Dots/Stem`), `PropKind.Herb` (`Herb`, `Herb2`, `HerbFlower`), Grasbüschel und Blumen (`Grass`, `Flower*`) |
+
+Pilze haben keine Jahreszeiten (im Spiel wachsen sie im Sommer und Herbst; der `PropPlacer`
+blendet sie dann ein). Hutpilze: 7-seitiger Stiel, Hut als Kuppel mit zwei Rindentönen im
+Wechsel und flacher Lamellen-Unterseite; Fliegenpilz mit kleinen Punkt-Scheiben auf dem Hut.
+Pfifferlinge: Stiel geht in einen welligen Trichter über, innen dunkler.
+
+**Gras und Kraut, Jahreszeiten nur über Farben** (gleiche Geometrie): Frühling frisches
+Hellgrün mit weißen Blüten, Sommer Grün mit roten (Gras_02) bzw. lila Blüten (Kraut),
+Herbst trocken-gelb mit braunen Samenständen, Winter fahles Beige mit Schnee-weißen Blüten.
+
 Gemeinsamer Code für alle Modelle liegt in `Tools/Blender/lowpoly.py` (Materialien, Export mit
 sRGB-Farben, Vertex-Farben, Vorschau-Render mit Cycles).
 
@@ -166,8 +197,9 @@ liegen), später über das Menü **Landschaft → Schauszene erzeugen (neu)** bz
   von vorn auf alle Reihen. Hilfsmaterialien (Boden, Felder, Mensch) entstehen unter
   `Assets/Landschaft/Materialien/` mit dem Standard-Shader der aktiven Pipeline.
 
-Das Skript findet jedes `.fbx` unter `Assets/Landschaft/**` (`Baeume`, `Pflanzen`, …); neue Modelle (Steine,
-Tiere …) erscheinen beim nächsten „Schauszene erzeugen (neu)“ automatisch als weitere Reihen.
+Das Skript findet jedes `.fbx` unter `Assets/Landschaft/**` (`Baeume`, `Pflanzen`, …). Werden dort neue
+FBX importiert (z. B. nach `sync-landschaft.sh`), baut ein `AssetPostprocessor` die Schauszene von selbst neu;
+sonst „Schauszene erzeugen (neu)“. Neue Modelle (Steine, Tiere …) erscheinen so als weitere Reihen.
 Geprüft ist es gegen die Unity-2021-Referenzbibliotheken (kompiliert fehlerfrei); in Unity 6
 selbst ist es noch nicht gelaufen.
 

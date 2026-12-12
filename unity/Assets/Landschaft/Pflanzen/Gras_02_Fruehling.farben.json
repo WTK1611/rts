@@ -1,0 +1,42 @@
+{
+  "Gras_Dunkel_Fruehling": {
+    "srgb": [
+      0.42,
+      0.72,
+      0.26
+    ],
+    "hex": "#6BB842"
+  },
+  "Gras_Hell_Fruehling": {
+    "srgb": [
+      0.58,
+      0.84,
+      0.34
+    ],
+    "hex": "#94D657"
+  },
+  "Stiel_Fruehling": {
+    "srgb": [
+      0.42,
+      0.66,
+      0.26
+    ],
+    "hex": "#6BA842"
+  },
+  "Bluete_Fruehling": {
+    "srgb": [
+      0.96,
+      0.95,
+      0.9
+    ],
+    "hex": "#F5F2E6"
+  },
+  "Bluete_Mitte_Fruehling": {
+    "srgb": [
+      0.97,
+      0.82,
+      0.24
+    ],
+    "hex": "#F7D13D"
+  }
+}

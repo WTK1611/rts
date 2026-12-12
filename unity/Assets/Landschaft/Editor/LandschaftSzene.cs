@@ -48,6 +48,32 @@ namespace Landschaft.EditorTools
             };
         }
 
+        /// <summary>
+        /// Neue oder geänderte FBX unter Assets/Landschaft: Schauszene nach dem Import neu bauen,
+        /// damit frisch kopierte Modelle (sync-landschaft.sh) ohne Menüklick erscheinen.
+        /// </summary>
+        class ModelWatcher : AssetPostprocessor
+        {
+            static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
+            {
+                bool hit = false;
+                foreach (var p in imported)
+                    if (p.StartsWith(Root + "/") && p.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase)) { hit = true; break; }
+                if (!hit) foreach (var p in deleted)
+                    if (p.StartsWith(Root + "/") && p.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase)) { hit = true; break; }
+                if (!hit || Application.isBatchMode || !File.Exists(ScenePath)) return;
+                if (SessionState.GetBool("Landschaft.rebuildPending", false)) return;
+                SessionState.SetBool("Landschaft.rebuildPending", true);
+                EditorApplication.delayCall += () =>
+                {
+                    SessionState.SetBool("Landschaft.rebuildPending", false);
+                    if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+                    Debug.Log("[Landschaft] Neue Modelle importiert: Schauszene wird neu gebaut ...");
+                    Build(true);
+                };
+            }
+        }
+
         [MenuItem("Landschaft/Schauszene erzeugen (neu)", priority = 1)]
         public static void BuildMenu() => Build(true);
 
@@ -111,7 +137,9 @@ namespace Landschaft.EditorTools
             var models = FindModels();
             if (models.Count == 0) { Debug.LogWarning("[Landschaft] Keine FBX-Modelle unter " + Root + " gefunden."); return; }
             Folder(Root); Folder(SceneDir); Folder(MatDir);
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            var active = SceneManager.GetActiveScene();
+            bool ownScene = active.path == ScenePath;
+            if (!ownScene && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var rootGo = new GameObject("Landschaft");
