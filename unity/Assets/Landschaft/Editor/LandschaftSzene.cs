@@ -137,7 +137,7 @@ namespace Landschaft.EditorTools
 
         // ------------------------------------------------------------------ Modelle finden
         /// <summary>Ein Modell mit seinen Jahreszeiten-Varianten, z. B. Baeume/Nadelbaum_01.</summary>
-        class Model
+        internal class Model
         {
             public string Group;                       // Unterordner, z. B. "Baeume"
             public string Name;                        // z. B. "Nadelbaum_01"
@@ -146,7 +146,7 @@ namespace Landschaft.EditorTools
             public float Width, Height;
         }
 
-        static List<Model> FindModels()
+        internal static List<Model> FindModels()
         {
             var byKey = new Dictionary<string, Model>();
             foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Root }))
@@ -185,7 +185,7 @@ namespace Landschaft.EditorTools
 
         /// <summary>Ausdehnung des Prefabs im Raum des Wurzelobjekts, über alle Meshes, auch die
         /// geskinnten (Tiere, Menschen) – sonst zählten die als 0 m breit und ihre Felder wurden zu schmal.</summary>
-        static Bounds Bounds(GameObject go)
+        internal static Bounds Bounds(GameObject go)
         {
             var toRoot = go.transform.worldToLocalMatrix;
             var b = new Bounds(Vector3.zero, Vector3.zero); bool first = true;
@@ -502,7 +502,7 @@ namespace Landschaft.EditorTools
             if (w > maxWidth) go.transform.localScale = Vector3.one * (maxWidth / w);
         }
 
-        static Material Mat(string name, Color c)
+        internal static Material Mat(string name, Color c)
         {
             var path = MatDir + "/" + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);

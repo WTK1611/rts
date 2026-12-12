@@ -564,3 +564,25 @@ In der Konsole steht nach dem Bau, wie viele Modelle je Gruppe gefunden wurden
 (`[Landschaft] Schauszene erzeugt: … (33 Modelle: Baeume 3, Totholz 5, Pflanzen 9 …)`).
 Fehlt eine Gruppe, sind ihre FBX nicht im Projekt: `git pull && git lfs pull` und `sync-landschaft.sh`
 erneut laufen lassen.
+
+### Sammel-Testszene
+
+`Assets/Landschaft/Editor/SammeltestSzene.cs` baut über das Menü **Landschaft → Sammel-Testszene erzeugen (neu)**
+die Szene `Assets/Landschaft/Szenen/Sammeltest.unity`: eine ausgewogene Welt zum Ausprobieren von Sammeln
+und Animation. Lager in der Mitte (Feuer, drei Zelte, Holzstapel, Trockengestell, Vorratsgrube, Totem),
+See mit Schilf, Seerosen, Einbaum, Fischen und Enten im Nordwesten, Wald im Norden und Osten, drei
+Beerenfelder, Felsplateau, Steinkreis mit Opferstein und Monolith, dazu Gras, Kräuter und Pilze.
+Alles wird mit Mindestabstand gesetzt, Großes zuerst.
+
+Im Play-Modus laufen die Figuren über drei Laufzeitskripte in `Assets/Landschaft/Scripts`:
+
+- **ClipSpieler** spielt die FBX-Clips (`<Figur>_Rig|<Clip>`) über die Playables-API mit Überblenden
+  und eigener Schleife ab, weil die Clips aus Blender nicht als „loop“ markiert sind.
+- **Streuner** lässt Tiere und Müßiggänger in einem Kreis um einen Mittelpunkt umherziehen: ruhen mit
+  zufälligem Ruheclip (Stehen, Fressen, Liegen …), drehen, laufen. Vögel mit Flughöhe fliegen dauernd.
+- **Sammler** geht mit „Laufen“ zu einem Beerenstrauch, sammelt („Sammeln“), trägt den Korb zurück
+  zum Lager („Tragen“), lädt ab und beginnt von vorn. Der Korb hängt am Handknochen.
+
+Herden: Rentiere, Wildpferde, Hirsche, Wildschweine, Mammut mit Kalb, Wölfe, Hasen, Gänse, Enten,
+ein Hund und ein kreisender Steinadler. Fünf Sammler (Frauen, Mann, Mädchen, Junge), eine kniende
+Frau, ein alter Mann, ein Kleinkind und zwei Umherstreifende. Die Kamera „Kamera“ blickt schräg auf das Lager.
