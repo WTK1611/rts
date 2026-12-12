@@ -14,7 +14,7 @@ Legende: ✅ fertig · 🔧 in Arbeit · ⬜ offen · Jz = vier Jahreszeiten
 | Nadelbaum_01 | `TreeConifer` | ✅ Jz |
 | Laubbaum_01 | `TreeDeciduous` | ✅ Jz (Winter kahl, Schneehauben) |
 | Mammutbaum_01 | `Sequoia` | ✅ Jz |
-| Nadelbaum_02, Laubbaum_02 (Varianten per `--seed`) | | ⬜ später, wenn die Welt sie braucht |
+| Nadelbaum_02/03, Laubbaum_02/03 (Varianten per `--seed 2`, `--seed 3`) | | ✅ Jz; Nadelbaum-Varianten höher/schlanker bzw. breiter, Laubbaum mit anderer Krone |
 
 ## 2. Pflanzen (`Assets/Landschaft/Pflanzen`) ✅
 | Modell | Spiel | Status |

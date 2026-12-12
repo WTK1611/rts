@@ -1,0 +1,42 @@
+{
+  "Rinde_Herbst": {
+    "srgb": [
+      0.42,
+      0.27,
+      0.14
+    ],
+    "hex": "#6B4524"
+  },
+  "Laub_Dunkel_Herbst": {
+    "srgb": [
+      0.8,
+      0.42,
+      0.12
+    ],
+    "hex": "#CC6B1F"
+  },
+  "Laub_Hell_Herbst": {
+    "srgb": [
+      0.93,
+      0.7,
+      0.18
+    ],
+    "hex": "#EDB22E"
+  },
+  "Laub_Unterseite_Herbst": {
+    "srgb": [
+      0.55,
+      0.3,
+      0.1
+    ],
+    "hex": "#8C4C1A"
+  },
+  "Laub_Akzent_Herbst": {
+    "srgb": [
+      0.78,
+      0.18,
+      0.1
+    ],
+    "hex": "#C72E1A"
+  }
+}

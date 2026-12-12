@@ -68,6 +68,10 @@ im Herbst Olivgrün und im Winter Schnee. So bleibt im Winter nur ein schmaler g
 jedem Kranz. In Unity kann deshalb ein Mesh mit vier Materialsätzen genügen; die vier FBX-Dateien
 liefern die Materialsätze fertig mit. `--seed N` erzeugt Varianten mit anderen Zacken.
 
+**Varianten:** `--seed 2` und `--seed 3` liefern `Nadelbaum_02`/`_03` (Höhe 2,48 breit bzw. 2,73 schlank, leicht geneigt), gleiche Materialien.
+
+![Nadelbaum_02](Nadelbaum_02_Jahreszeiten.png)
+
 ## Laubbaum_01 (vier Jahreszeiten)
 
 ![Laubbaum_01 Jahreszeiten](Laubbaum_01_Jahreszeiten.png)
@@ -93,6 +97,10 @@ wechseln: im Frühling frisches Hellgrün mit rosa Blüten-Facetten, im Sommer G
 Orange und Gold mit roten Facetten. Der Winterbaum ist derselbe Stamm ohne Krone, mit flachen
 Schneehauben auf Astgabel, Astspitzen und Zweigen, das heißt ein zweites Mesh; in Unity blendet man zum Winter die Krone aus (eigenes Objekt oder zweites Mesh)
 statt Materialien zu tauschen. `--seed N` erzeugt Varianten.
+
+**Varianten:** `--seed 2` und `--seed 3` liefern `Laubbaum_02`/`_03` mit anderer Astverteilung und Krone.
+
+![Laubbaum_02](Laubbaum_02_Jahreszeiten.png)
 
 ## Mammutbaum_01 (vier Jahreszeiten)
 

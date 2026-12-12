@@ -154,6 +154,14 @@ def build_tree(seed):
     for i in range(6):
         fc = bm.faces.new((rim[(i + 1) % 6], rim[i], under)); faces_mat.append((fc, M_UNTEN))
 
+    # Varianten (seed > 1): schlanker und höher oder breiter und gedrungener, leicht geneigte Spitze
+    if seed != 1:
+        v_rng = random.Random(seed * 7919)
+        hs, rs = v_rng.uniform(0.88, 1.18), v_rng.uniform(0.85, 1.12)
+        if hs > 1.0: rs = min(rs, 0.95)
+        lean = v_rng.uniform(-0.05, 0.05)
+        for v in bm.verts:
+            v.co.x = v.co.x * rs + v.co.z * lean; v.co.y *= rs; v.co.z *= hs
     bm.normal_update()
     for fc, mi in faces_mat:
         fc.material_index = mi
