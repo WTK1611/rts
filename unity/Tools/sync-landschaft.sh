@@ -23,6 +23,12 @@ fi
   mkdir -p "$ZIEL/Landschaft/$(dirname "$f")"
   cp -v "$QUELLE/$f" "$ZIEL/Landschaft/$f"
 done
+# Skripte, die es in der Quelle nicht mehr gibt, im Ziel entfernen (sonst Compilerfehler durch Altlasten)
+( cd "$ZIEL/Landschaft" && find . -type f -name '*.cs' ) | while read -r f; do
+  if [ ! -f "$QUELLE/$f" ]; then
+    echo "entferne veraltet: Landschaft/$f"; rm -f "$ZIEL/Landschaft/$f" "$ZIEL/Landschaft/$f.meta"
+  fi
+done
 echo
 echo "Fertig: $(find "$ZIEL/Landschaft" -name '*.fbx' | wc -l | tr -d ' ') FBX-Dateien in $ZIEL/Landschaft"
 for d in "$ZIEL"/Landschaft/*/; do
