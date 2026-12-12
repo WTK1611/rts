@@ -456,10 +456,22 @@ Erdhügel des Hünengrabs wird im Winter weiß.
 
 ## In Unity verwenden
 
-Liegt das Unity-Projekt woanders (z. B. `/Volumes/Dock/unity/staemme3d/My project (1)/Assets`
-auf dem Mac), kopiert `unity/Tools/sync-landschaft.sh [Ziel-Assets-Ordner]` die FBX-Dateien,
-Farblisten und das Editor-Skript nach `<Assets>/Landschaft/`; ohne Argument nimmt es diesen
-Mac-Pfad. Vorher `git lfs pull`, damit die FBX keine LFS-Zeiger sind.
+**Ohne manuelles Kopieren:** `unity/` im Repo ist selbst ein vollständiges Unity-Projekt
+(ProjectSettings, Packages, Assets). Am einfachsten öffnet man in Unity Hub direkt `~/rts/unity`.
+Dann liegen alle Modelle schon an Ort und Stelle.
+
+Das Editor-Skript `Assets/Landschaft/Editor/LandschaftGitSync.cs` holt neue Commits selbst:
+Sobald Unity den Fokus bekommt (frühestens alle 45 s), führt es im Repo `git fetch`,
+`git merge --ff-only` und `git lfs pull` aus und importiert die Änderungen. Liegt das Projekt
+*nicht* im Repo (z. B. `/Volumes/Dock/unity/staemme3d/My project (1)`), zieht es im Repo
+(Standard `~/rts`, änderbar unter **Landschaft → Git: Repo-Pfad setzen…**) und kopiert danach
+`unity/Assets/Landschaft` ins Projekt, veraltete Skripte werden dabei entfernt.
+Menü: **Landschaft → Git: jetzt holen** (sofort) und **Git: automatisch beim Fokus** (Schalter).
+Das Skript ruft `git` über eine Login-Shell auf, Homebrew-Pfade sind enthalten.
+
+Nur noch für den allerersten Abgleich oder ohne das Skript: `unity/Tools/sync-landschaft.sh
+[Ziel-Assets-Ordner]` kopiert FBX, Farblisten und Editor-Skripte nach `<Assets>/Landschaft/`;
+ohne Argument nimmt es den Mac-Pfad oben. Vorher `git lfs pull`.
 
 ### Blender MCP auf dem Mac
 
