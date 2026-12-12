@@ -46,6 +46,7 @@ SEASONS = {
     },
     "Winter": {
         "Rinde":           (0.36, 0.26, 0.18),
+        "Schnee":          (0.93, 0.96, 0.98),
     },
 }
 COLORS = SEASONS["Sommer"]
@@ -74,6 +75,7 @@ def trunk(rng):
         parts.append(o)
     # Äste: aus der Gabel schräg nach oben in die Krone
     tips = []
+    twig_tips = []
     nb = rng.randint(3, 4)
     for b in range(nb):
         a = (b + rng.uniform(0.1, 0.6)) / nb * 2 * math.pi
@@ -96,13 +98,36 @@ def trunk(rng):
             zo = cone_obj("Zweig", 0.028, 0.008, zl, 4, tip - d * 0.08 + zd * (zl / 2))
             zo.rotation_euler = zd.to_track_quat("Z", "Y").to_euler()
             parts.append(zo)
+            twig_tips.append(tip - d * 0.08 + zd * zl)
     for o in parts:
         o.data.materials.append(lp.make_material("Rinde", COLORS["Rinde"]))
     bpy.ops.object.select_all(action="DESELECT")
     for o in parts: o.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    return lp.join(parts), tips
+    return lp.join(parts), tips, twig_tips
+
+def snow(rng, tips, twig_tips):
+    """Winter: flache Schneehauben auf Astgabel, Astspitzen und Zweigen (eigenes Material)."""
+    caps = []
+    def cap(p, r, sq):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=r, location=p)
+        o = bpy.context.object; o.name = "Schnee"
+        o.scale = (1.0 + rng.uniform(-0.1, 0.2), 1.0 + rng.uniform(-0.1, 0.2), sq)
+        o.rotation_euler = (0, 0, rng.uniform(0, 3))
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        caps.append(o)
+    cap(Vector((0, 0, TRUNK_H + 0.05)), 0.21, 0.35)                     # Astgabel
+    for t in tips:
+        cap(t + Vector((0, 0, 0.03)), rng.uniform(0.10, 0.14), 0.4)      # Astspitzen
+    for t in twig_tips:
+        if rng.random() < 0.7:
+            cap(t + Vector((0, 0, 0.015)), rng.uniform(0.05, 0.07), 0.45)  # Zweige
+    s = lp.join(caps)
+    s.data.materials.clear()
+    s.data.materials.append(lp.make_material("Schnee", SEASONS["Winter"]["Schnee"]))
+    for p in s.data.polygons: p.material_index = 0
+    return s
 
 def blob(name, r, loc, rng, squash=0.8):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=r, location=loc)
@@ -141,9 +166,9 @@ def crown(rng, tips):
 def build(seed, season="Sommer"):
     """Baum einer Jahreszeit. Gleicher Seed = gleiche Geometrie; Winter ohne Krone."""
     rng = random.Random(seed)
-    tr, tips = trunk(rng)
+    tr, tips, twig_tips = trunk(rng)
     if season == "Winter":
-        ob = tr
+        ob = lp.join([tr, snow(rng, tips, twig_tips)])
     else:
         cr = crown(rng, tips)
         ob = lp.join([tr, cr])

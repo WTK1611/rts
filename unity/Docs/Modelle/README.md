@@ -63,15 +63,15 @@ liefern die Materialsätze fertig mit. `--seed N` erzeugt Varianten mit anderen 
 
 ![Laubbaum_01 Jahreszeiten](Laubbaum_01_Jahreszeiten.png)
 
-*Frühling mit Blüten, Sommer, Herbst, Winter kahl.*
+*Frühling mit Blüten, Sommer, Herbst, Winter kahl mit Schneehauben.*
 
 | | |
 |---|---|
 | Dateien | `Assets/Landschaft/Baeume/Laubbaum_01_{Fruehling,Sommer,Herbst,Winter}.{fbx,obj,mtl,farben.json}`, `Laubbaum_01_Winter.blend` (enthält alle vier) |
 | Skript | `Tools/Blender/laubbaum.py` (`python3 laubbaum.py --render`) |
-| Maße | Höhe 2,44, Krone Ø 1,77, Stamm Ø 0,30 am Fuß; Winter (kahl) Höhe 1,68, Ø 1,29 |
-| Geometrie | Frühling–Herbst 298 Vertices, 231 Flächen (Stamm 7-seitig, 5 Wurzeln, 3–4 Äste mit je 2–3 Zweigen, Krone aus 8–9 vereinigten Ikosaeder-Kugeln); Winter 140 Vertices, 102 Flächen (nur Stamm, Wurzeln, Äste, Zweige) |
-| Materialien | je Jahreszeit mit Suffix, z. B. `Laub_Hell_Herbst`: `Rinde`, `Laub_Dunkel`, `Laub_Hell`, `Laub_Unterseite`, `Laub_Akzent`; Winter nur `Rinde_Winter` |
+| Maße | Höhe 2,44, Krone Ø 1,77, Stamm Ø 0,30 am Fuß; Winter (kahl) Höhe 1,71, Ø 1,33 |
+| Geometrie | Frühling–Herbst 298 Vertices, 231 Flächen (Stamm 7-seitig, 5 Wurzeln, 3–4 Äste mit je 2–3 Zweigen, Krone aus 8–9 vereinigten Ikosaeder-Kugeln); Winter 248 Vertices, 282 Flächen (Stamm, Wurzeln, Äste, Zweige, Schneehauben) |
+| Materialien | je Jahreszeit mit Suffix, z. B. `Laub_Hell_Herbst`: `Rinde`, `Laub_Dunkel`, `Laub_Hell`, `Laub_Unterseite`, `Laub_Akzent`; Winter `Rinde_Winter` und `Schnee_Winter` |
 | Entspricht | `PropKind.TreeDeciduous`, Palette `Bark`, `Leaf`, `Blossom`; im Winter schneidet die Voxel-Palette das Laub ebenfalls weg |
 
 Aufbau: Stamm mit fünf Wurzelkeilen, Äste mit Zweigen, die in die Krone hineinragen und im
@@ -81,8 +81,8 @@ nach oben hell, nach unten dunkel, dazwischen zufällig gemischt, dazu 22 % Akze
 
 **Jahreszeiten nur über Farben:** Frühling–Herbst haben dieselbe Krone, nur die fünf Farben
 wechseln: im Frühling frisches Hellgrün mit rosa Blüten-Facetten, im Sommer Grün, im Herbst
-Orange und Gold mit roten Facetten. Der Winterbaum ist derselbe Stamm ohne Krone, das heißt ein
-zweites Mesh; in Unity blendet man zum Winter die Krone aus (eigenes Objekt oder zweites Mesh)
+Orange und Gold mit roten Facetten. Der Winterbaum ist derselbe Stamm ohne Krone, mit flachen
+Schneehauben auf Astgabel, Astspitzen und Zweigen, das heißt ein zweites Mesh; in Unity blendet man zum Winter die Krone aus (eigenes Objekt oder zweites Mesh)
 statt Materialien zu tauschen. `--seed N` erzeugt Varianten.
 
 Gemeinsamer Code für alle Modelle liegt in `Tools/Blender/lowpoly.py` (Materialien, Export mit
