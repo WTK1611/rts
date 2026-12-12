@@ -24,8 +24,8 @@ namespace Landschaft.EditorTools
         public const string ScenePath = SceneDir + "/Sammeltest.unity";
 
         // Gelände: Raster ±28 mit 1er-Zellen, Insel-Rand bei 23–27, Wasserspiegel −0,45
-        const int N = 57;
-        const float Zelle = 1f, Ursprung = -28f, Wasser = -0.45f;
+        const int N = 113;
+        const float Zelle = 0.5f, Ursprung = -28f, Wasser = -0.45f;
         static readonly Vector2 seeMitte = new Vector2(-13f, 10f);
         static readonly Vector2[] fluss =
         {
@@ -37,6 +37,8 @@ namespace Landschaft.EditorTools
         static System.Random rng;
         static Transform welt, tiere, menschen;
         static Gelaende gel;
+        static Jahresverlauf jahr;
+        static MeshRenderer gelRenderer, wasserRenderer;
         static readonly List<(Vector3 p, float r)> belegt = new List<(Vector3, float)>();
         static readonly List<(Vector3 p, float r)> sperre = new List<(Vector3, float)>();   // Lager: hier wächst nichts
         static int seedZaehler;
@@ -79,9 +81,12 @@ namespace Landschaft.EditorTools
             RenderSettings.ambientGroundColor = new Color(0.30f, 0.35f, 0.22f);
 
             // ---------------------------------------------------------------- Gelände, Wasser, Himmel, Wolken
+            jahr = root.AddComponent<Jahresverlauf>(); jahr.Jahreszeit = 1; jahr.Laufen = true;
             BaueGelaende();
             BaueWasser();
-            BaueHimmel(root.transform, -sun.transform.forward);
+            jahr.Gelaende = gelRenderer; jahr.Wasser = wasserRenderer;
+            var himmel = BaueHimmel(root.transform);
+            BaueGestirne(himmel.transform, out var sonneScheibe, out var mondScheibe, out var sterne);
             BaueWolken(root.transform);
 
             // ---------------------------------------------------------------- Lager in der Mitte (dort ist das Gelände eben)
@@ -131,8 +136,8 @@ namespace Landschaft.EditorTools
             }
 
             // ---------------------------------------------------------------- Wald am Nord- und Ostrand, Mammutbäume auf dem Nordosthügel
-            Setze("Baeume", "Mammutbaum", new Vector3(15f, 0, 15f), 0f, 1f, true);
-            Setze("Baeume", "Mammutbaum", new Vector3(18f, 0, 10f), 0f, 1f, true);
+            Setze("Baeume", "Mammutbaum", new Vector3(15f, 0, 15f), Zufall() * 360f, 1f, true);
+            Setze("Baeume", "Mammutbaum", new Vector3(18f, 0, 10f), Zufall() * 360f, 1f, true);
             Streue("Baeume", "Nadelbaum", 40, new Rect(-24f, 13f, 48f, 12f), 0.36f);
             Streue("Baeume", "Laubbaum", 26, new Rect(-24f, 13f, 48f, 12f), 0.36f);
             Streue("Baeume", "Nadelbaum", 22, new Rect(13f, -24f, 12f, 37f), 0.36f);
@@ -176,9 +181,9 @@ namespace Landschaft.EditorTools
             Streue("Steine", "Kiesel", 16, new Rect(-24f, -24f, 48f, 48f), 0.3f);
 
             // ---------------------------------------------------------------- Gras und Kraut überall (zuletzt: füllt die Lücken)
-            Streue("Pflanzen", "Gras", 160, new Rect(-24f, -24f, 48f, 48f), 0.2f);
-            Streue("Pflanzen", "Trockengras", 30, new Rect(-24f, -24f, 48f, 48f), 0.2f);
-            Streue("Pflanzen", "Kraut", 12, new Rect(-24f, -24f, 48f, 48f), 0.3f);
+            Streue("Pflanzen", "Gras", 480, new Rect(-24f, -24f, 48f, 48f), 0.16f);
+            Streue("Pflanzen", "Trockengras", 70, new Rect(-24f, -24f, 48f, 48f), 0.16f);
+            Streue("Pflanzen", "Kraut", 30, new Rect(-24f, -24f, 48f, 48f), 0.3f);
 
             // ---------------------------------------------------------------- Tiere
             Herde("Rentier", 5, new Vector3(-4f, 0, -10f), 3.2f, 0.6f, new[] { "Stehen", "Fressen", "Fressen" });
@@ -240,6 +245,13 @@ namespace Landschaft.EditorTools
             cam.transform.position = new Vector3(-9f, 7.5f, -12f);
             cam.transform.LookAt(new Vector3(0.5f, 0.3f, 1.5f));
             cam.fieldOfView = 42f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 500f;
+
+            // ---------------------------------------------------------------- Tag und Jahr
+            var tag = root.AddComponent<Tagesverlauf>();
+            tag.Licht = sun; tag.SonneScheibe = sonneScheibe; tag.MondScheibe = mondScheibe; tag.Himmel = himmel; tag.Sterne = sterne; tag.Kamera = cam;
+            tag.Baender = HimmelRinge; tag.Zenit = HimmelZenit; tag.Horizont = HimmelHorizont; tag.Zeit = 0.4f; tag.TagDauer = 120f;
+            tag.Anwenden();
+            jahr.Setze(1);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -303,6 +315,8 @@ namespace Landschaft.EditorTools
             float h = n * 3.0f + 0.25f;
             h = Mathf.Log(1f + Mathf.Exp(3f * h)) / 3f;   // weicher Boden bei 0: Senken nur dort, wo See und Fluss sind
             h += Huegel(x, z, -13f, -12f, 7f, 2.4f) + Huegel(x, z, 16f, 14f, 10f, 2.8f) + Huegel(x, z, 6f, -16f, 7f, 1.3f) + Huegel(x, z, -20f, 2f, 6f, 1.0f);
+            // Feinrelief: Buckel und Mulden, damit der Boden nicht wie eine Platte wirkt
+            h += (Mathf.PerlinNoise(200f + x * 0.9f, 200f + z * 0.9f) - 0.5f) * 0.18f + (Mathf.PerlinNoise(400f + x * 2.6f, 400f + z * 2.6f) - 0.5f) * 0.06f;
             // See: Senke, Rauschen am Ufer gedämpft
             float a = Mathf.Atan2(z - seeMitte.y, x - seeMitte.x);
             float seeR = 5.2f + 1.6f * (Mathf.PerlinNoise(7.7f + Mathf.Cos(a) * 1.1f, 3.3f + Mathf.Sin(a) * 1.1f) - 0.5f) * 2f;
@@ -342,7 +356,7 @@ namespace Landschaft.EditorTools
             gel.N = N; gel.Zelle = Zelle; gel.Ursprung = Ursprung; gel.Wasser = Wasser; gel.Hoehen = new float[N * N];
             for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) gel.Hoehen[j * N + i] = Form(Ursprung + i * Zelle, Ursprung + j * Zelle);
 
-            var verts = new List<Vector3>(); var sub = new List<int>[5]; for (int k = 0; k < 5; k++) sub[k] = new List<int>();
+            var verts = new List<Vector3>(); var sub = new List<int>[6]; for (int k = 0; k < 6; k++) sub[k] = new List<int>();
             var kanten = new Dictionary<long, int>();
             Func<int, int, Vector3> P = (i, j) => new Vector3(Ursprung + i * Zelle, gel.Hoehen[j * N + i], Ursprung + j * Zelle);
             Func<int, int, bool> In = (i, j) => Innen(Ursprung + i * Zelle, Ursprung + j * Zelle, 0f);
@@ -350,9 +364,10 @@ namespace Landschaft.EditorTools
             Func<Vector3, Vector3, Vector3, int> Stoff = (p0, p1, p2) =>
             {
                 if (Mathf.Min(p0.y, Mathf.Min(p1.y, p2.y)) < Wasser + 0.12f) return 2;                 // Sand: nur direkt am Ufer
-                if (Mathf.Abs(Vector3.Cross(p1 - p0, p2 - p0).normalized.y) < 0.78f) return 3;         // Fels an Steilhängen
+                if (Mathf.Abs(Vector3.Cross(p1 - p0, p2 - p0).normalized.y) < 0.72f) return 3;         // Fels an Steilhängen
                 var c = (p0 + p1 + p2) / 3f;
-                return Mathf.PerlinNoise(50f + c.x * 0.33f, 50f + c.z * 0.33f) > 0.56f ? 1 : 0;           // zwei Grasfarben
+                float g = Mathf.PerlinNoise(50f + c.x * 0.33f, 50f + c.z * 0.33f) + (Mathf.PerlinNoise(80f + c.x * 1.7f, 80f + c.z * 1.7f) - 0.5f) * 0.25f;
+                return g > 0.60f ? 5 : g < 0.44f ? 1 : 0;                                                  // drei Grasfarben
             };
             Action<Vector3, Vector3, Vector3, int, int, int, int> Dreieck = (p0, p1, p2, m, a, b, c) =>
             {
@@ -393,17 +408,19 @@ namespace Landschaft.EditorTools
                 for (int q = 0; q < 6; q++) sub[4].Add(k + q);
             }
             var mesh = new Mesh { name = "Sammeltest_Gelaende", indexFormat = IndexFormat.UInt32 };
-            mesh.SetVertices(verts); mesh.subMeshCount = 5;
-            for (int k = 0; k < 5; k++) mesh.SetTriangles(sub[k], k);
+            mesh.SetVertices(verts); mesh.subMeshCount = 6;
+            for (int k = 0; k < 6; k++) mesh.SetTriangles(sub[k], k);
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Gelaende");
-            go.AddComponent<MeshRenderer>().sharedMaterials = new[]
+            gelRenderer = go.AddComponent<MeshRenderer>();
+            gelRenderer.sharedMaterials = new[]
             {
                 LandschaftSzene.Mat("Gelaende_Gras", new Color(0.47f, 0.60f, 0.30f)),
                 LandschaftSzene.Mat("Gelaende_Gras_Dunkel", new Color(0.40f, 0.54f, 0.27f)),
                 LandschaftSzene.Mat("Gelaende_Sand", new Color(0.78f, 0.72f, 0.52f)),
                 LandschaftSzene.Mat("Gelaende_Fels", new Color(0.55f, 0.53f, 0.49f)),
                 LandschaftSzene.Mat("Gelaende_Erde", new Color(0.42f, 0.31f, 0.21f)),
+                LandschaftSzene.Mat("Gelaende_Gras_Hell", new Color(0.54f, 0.66f, 0.33f)),
             };
         }
 
@@ -445,17 +462,19 @@ namespace Landschaft.EditorTools
             mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
             var go = new GameObject("Wasser"); go.transform.SetParent(welt); go.isStatic = true;
             go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Wasser");
-            var mr = go.AddComponent<MeshRenderer>();
+            var mr = go.AddComponent<MeshRenderer>(); wasserRenderer = mr;
             mr.sharedMaterial = LandschaftSzene.Mat("Gelaende_Wasser", new Color(0.36f, 0.64f, 0.86f));
             mr.shadowCastingMode = ShadowCastingMode.Off;
         }
 
         static readonly Color HimmelZenit = new Color(0.30f, 0.52f, 0.88f), HimmelHorizont = new Color(0.80f, 0.87f, 0.95f);
 
-        /// <summary>Low-Poly-Himmelskuppel: facettierte Kugel von innen, Farbverlauf in Bändern, dazu eine Sonnenscheibe.</summary>
-        static void BaueHimmel(Transform parent, Vector3 sonnenRichtung)
+        const int HimmelRinge = 9;
+
+        /// <summary>Low-Poly-Himmelskuppel: facettierte Kugel von innen, Farbverlauf in Bändern (Tagesfarben; der Tagesverlauf färbt sie um).</summary>
+        static MeshRenderer BaueHimmel(Transform parent)
         {
-            const float R = 220f; const int ringe = 9, segmente = 28; const float unten = -12f;
+            const float R = 220f; const int ringe = HimmelRinge, segmente = 28; const float unten = -12f;
             var verts = new List<Vector3>(); var subs = new List<List<int>>(); var mats = new List<Material>();
             Func<int, int, int> Stoff = (band, schatt) =>
             {
@@ -487,17 +506,6 @@ namespace Landschaft.EditorTools
                     if (r == ringe - 2) { Dreieck(a, b, c, Stoff(r, rng.Next(2))); continue; }   // Kappe: c == d == Zenit
                     Dreieck(a, b, d, Stoff(r, rng.Next(2))); Dreieck(a, d, c, Stoff(r, rng.Next(2)));
                 }
-            // Sonnenscheibe
-            {
-                var dir = sonnenRichtung.normalized; var mitte = dir * (R - 15f);
-                var u = Vector3.Cross(dir, Vector3.up).normalized; if (u.sqrMagnitude < 0.5f) u = Vector3.right; var v = Vector3.Cross(dir, u);
-                int m = subs.Count; mats.Add(MatUnlit("Himmel_Sonne", new Color(1f, 0.96f, 0.78f))); subs.Add(new List<int>());
-                for (int s = 0; s < 12; s++)
-                {
-                    float a0 = s * Mathf.PI * 2f / 12f, a1 = (s + 1) * Mathf.PI * 2f / 12f;
-                    Dreieck(mitte, mitte + (u * Mathf.Cos(a0) + v * Mathf.Sin(a0)) * 9f, mitte + (u * Mathf.Cos(a1) + v * Mathf.Sin(a1)) * 9f, m);
-                }
-            }
             var mesh = new Mesh { name = "Sammeltest_Himmel", indexFormat = IndexFormat.UInt32 };
             mesh.SetVertices(verts); mesh.subMeshCount = subs.Count;
             for (int k = 0; k < subs.Count; k++) mesh.SetTriangles(subs[k], k);
@@ -506,6 +514,48 @@ namespace Landschaft.EditorTools
             go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Himmel");
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterials = mats.ToArray();
             mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+            return mr;
+        }
+
+        /// <summary>Sonnen- und Mondscheibe (der Tagesverlauf setzt sie an die Kuppel) und Sterne.</summary>
+        static void BaueGestirne(Transform himmel, out Transform sonne, out Transform mond, out MeshRenderer sterne)
+        {
+            Func<string, float, int, Material, GameObject> Scheibe = (name, radius, ecken, mat) =>
+            {
+                var verts = new List<Vector3>(); var tris = new List<int>();
+                for (int s = 0; s < ecken; s++)
+                {
+                    float a0 = s * Mathf.PI * 2f / ecken, a1 = (s + 1) * Mathf.PI * 2f / ecken;
+                    int k = verts.Count; verts.Add(Vector3.zero);
+                    verts.Add(new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), 0) * radius); verts.Add(new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), 0) * radius);
+                    tris.Add(k); tris.Add(k + 2); tris.Add(k + 1);   // Vorderseite nach −z: zur Mitte, wenn das Objekt nach außen blickt
+                }
+                var mesh = new Mesh { name = "Sammeltest_" + name }; mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                var go = new GameObject(name); go.transform.SetParent(himmel, false);
+                go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_" + name);
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+                return go;
+            };
+            sonne = Scheibe("Sonne_Scheibe", 10f, 12, MatUnlit("Himmel_Sonne", new Color(1f, 0.96f, 0.78f))).transform;
+            mond = Scheibe("Mond_Scheibe", 7f, 10, MatUnlit("Himmel_Mond", new Color(0.86f, 0.89f, 0.96f))).transform;
+            // Sterne: kleine Dreiecke an der Kuppel, nur nachts sichtbar
+            {
+                var verts = new List<Vector3>(); var tris = new List<int>();
+                for (int i = 0; i < 180; i++)
+                {
+                    float el = Mathf.Lerp(8f, 88f, Mathf.Sqrt(Zufall())) * Mathf.Deg2Rad, az = Zufall() * Mathf.PI * 2f;
+                    var d = new Vector3(Mathf.Cos(el) * Mathf.Cos(az), Mathf.Sin(el), Mathf.Cos(el) * Mathf.Sin(az));
+                    var u = Vector3.Cross(d, Vector3.up).normalized; var v = Vector3.Cross(d, u); float g = 0.5f + 0.7f * Zufall();
+                    Vector3 c = d * 214f, p0 = c + u * g, p1 = c + (u * -0.5f + v * 0.87f) * g, p2 = c + (u * -0.5f - v * 0.87f) * g;
+                    if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), c) > 0f) { var t = p1; p1 = p2; p2 = t; }
+                    int k = verts.Count; verts.Add(p0); verts.Add(p1); verts.Add(p2); tris.Add(k); tris.Add(k + 1); tris.Add(k + 2);
+                }
+                var mesh = new Mesh { name = "Sammeltest_Sterne" }; mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                var go = new GameObject("Sterne"); go.transform.SetParent(himmel, false);
+                go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Sterne");
+                sterne = go.AddComponent<MeshRenderer>(); sterne.sharedMaterial = MatUnlit("Himmel_Stern", new Color(0.95f, 0.95f, 1f));
+                sterne.shadowCastingMode = ShadowCastingMode.Off; sterne.receiveShadows = false;
+            }
         }
 
         /// <summary>Wolken aus abgeflachten Icosphere-Klumpen mit flacher Unterseite, treiben langsam über die Insel.</summary>
@@ -612,18 +662,39 @@ namespace Landschaft.EditorTools
             return pool.Count == 0 ? null : pool[rng.Next(pool.Count)];
         }
 
-        static GameObject Instanz(LandschaftSzene.Model m, Transform parent, Vector3 pos, float yaw, float scale)
+        /// <summary>
+        /// Prefab-Instanz. Modelle mit Jahreszeiten bekommen einen Halter mit vier Kindern (eins je Jahreszeit,
+        /// nur die aktuelle aktiv), die der Jahresverlauf umschaltet. Spiegeln und Neigung für Baumvariation.
+        /// </summary>
+        static GameObject Instanz(LandschaftSzene.Model m, Transform parent, Vector3 pos, float yaw, float scale, bool spiegeln = false, float neigung = 0f)
         {
-            var src = m.Variants[1] ?? m.Single ?? m.Variants.FirstOrDefault(v => v != null);
-            if (src == null) return null;
-            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
-            inst.name = m.Name;
-            inst.transform.SetParent(parent);
-            inst.transform.position = pos;
-            inst.transform.rotation = Quaternion.Euler(0, yaw, 0);
-            inst.transform.localScale = Vector3.one * scale;
-            return inst;
+            var rot = Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(neigung, 0, 0);
+            var ls = new Vector3(spiegeln ? -scale : scale, scale, scale);
+            if (m.Variants.Count(v => v != null) < 2)
+            {
+                var src = m.Single ?? m.Variants.FirstOrDefault(v => v != null);
+                if (src == null) return null;
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+                inst.name = m.Name; inst.transform.SetParent(parent);
+                inst.transform.position = pos; inst.transform.rotation = rot; inst.transform.localScale = ls;
+                return inst;
+            }
+            var halter = new GameObject(m.Name); halter.transform.SetParent(parent);
+            halter.transform.position = pos; halter.transform.rotation = rot; halter.transform.localScale = ls;
+            var satz = new Jahresverlauf.Satz();
+            for (int s = 0; s < 4; s++)
+            {
+                var src = m.Variants[s] ?? m.Variants[1] ?? m.Variants.First(v => v != null);
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+                inst.name = Jahresverlauf.Namen[s]; inst.transform.SetParent(halter.transform, false);
+                inst.transform.localPosition = Vector3.zero; inst.transform.localRotation = Quaternion.identity; inst.transform.localScale = Vector3.one;
+                inst.SetActive(s == jahr.Jahreszeit); satz.Varianten[s] = inst;
+            }
+            jahr.Objekte.Add(satz);
+            return halter;
         }
+
+        static void Statisch(GameObject go) { foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = true; }
 
         /// <summary>Ein Weltobjekt (Sommer-Variante) auf Geländehöhe (oder fester Höhe y). Mit pruefen: nur, wenn der Platz frei, an Land und auf der Insel ist.</summary>
         static GameObject Setze(string group, string prefix, Vector3 pos, float yaw, float scale = 1f, bool pruefen = false, float? y = null)
@@ -637,7 +708,7 @@ namespace Landschaft.EditorTools
             pos.y = y ?? h;
             var inst = Instanz(m, welt, pos, yaw, scale);
             if (inst == null) return null;
-            inst.isStatic = true;
+            Statisch(inst);
             belegt.Add((pos, r));
             return inst;
         }
@@ -653,13 +724,15 @@ namespace Landschaft.EditorTools
                 if (!Innen(p.x, p.z, 1.2f)) continue;
                 p.y = gel.Hoehe(p.x, p.z);
                 if (p.y < Wasser + 0.25f || Steil(p.x, p.z) > maxSteil) continue;
-                float scale = 0.9f + 0.2f * Zufall();
+                // Bäume: breitere Größenstreuung, zufällig gespiegelt und leicht geneigt, damit sich kein Baum gleicht
+                bool baum = group == "Baeume";
+                float scale = baum ? 0.8f + 0.45f * Zufall() : 0.9f + 0.2f * Zufall();
                 float r = Mathf.Max(0.12f, m.Width * rf * scale);
                 if (belegt.Any(q => Vector3.Distance(q.p, p) < q.r + r)) continue;
                 if (sperre.Any(q => Vector3.Distance(q.p, p) < q.r)) continue;
-                var inst = Instanz(m, welt, p, Zufall() * 360f, scale);
+                var inst = Instanz(m, welt, p, Zufall() * 360f, scale, baum && Zufall() < 0.5f, baum ? (Zufall() - 0.5f) * 7f : 0f);
                 if (inst == null) return;
-                inst.isStatic = true;
+                Statisch(inst);
                 belegt.Add((p, r));
                 done++;
             }
