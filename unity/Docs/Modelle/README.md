@@ -461,6 +461,10 @@ auf dem Mac), kopiert `unity/Tools/sync-landschaft.sh [Ziel-Assets-Ordner]` die 
 Farblisten und das Editor-Skript nach `<Assets>/Landschaft/`; ohne Argument nimmt es diesen
 Mac-Pfad. Vorher `git lfs pull`, damit die FBX keine LFS-Zeiger sind.
 
+### Blender MCP auf dem Mac
+
+Für die Arbeit direkt in Blender mit Viewport-Bildern siehe [BLENDER-MCP.md](BLENDER-MCP.md).
+
 ### Im Spiel: Umschalter Voxel → FBX
 
 `Assets/Landschaft/Scripts/LandschaftModelle.cs` ist der Modellkatalog: ein ScriptableObject unter
