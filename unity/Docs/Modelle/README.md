@@ -568,20 +568,42 @@ erneut laufen lassen.
 ### Sammel-Testszene
 
 `Assets/Landschaft/Editor/SammeltestSzene.cs` baut über das Menü **Landschaft → Sammel-Testszene erzeugen (neu)**
-die Szene `Assets/Landschaft/Szenen/Sammeltest.unity`: eine ausgewogene Welt zum Ausprobieren von Sammeln
-und Animation. Lager in der Mitte (Feuer, drei Zelte, Holzstapel, Trockengestell, Vorratsgrube, Totem),
-See mit Schilf, Seerosen, Einbaum, Fischen und Enten im Nordwesten, Wald im Norden und Osten, drei
-Beerenfelder, Felsplateau, Steinkreis mit Opferstein und Monolith, dazu Gras, Kräuter und Pilze.
-Alles wird mit Mindestabstand gesetzt, Großes zuerst.
+die Szene `Assets/Landschaft/Szenen/Sammeltest.unity`: eine organisch geformte Insel zum Ausprobieren von
+Sammeln und Animation.
+
+- **Gelände:** ein Höhenfeld aus Perlin-Rauschen und vier Hügeln (Südwest mit Felsplateau, Nordost mit
+  Mammutbäumen, Süd mit Steinkreis, West), unter dem Rauschen ein weicher Boden, damit nur See und Fluss
+  Wasser führen. Das Lager in der Mitte liegt eben auf Höhe 0. Der Inselrand ist ein Kreis mit welligem
+  Radius (23–27); außerhalb gibt es kein Mesh, die Randkanten werden als Erdwand nach unten gezogen
+  (Diorama-Scheibe). Das Mesh ist flach schattiert mit fünf Materialien: zwei Grasfarben nach Rauschen,
+  Sand direkt am Ufer, Fels an Steilhängen, Erde für die Wand. Die Komponente `Gelaende`
+  (`Assets/Landschaft/Scripts/Gelaende.cs`) hält die Knotenhöhen und liefert mit `Hoehe(x, z)` die
+  Bodenhöhe an jeder Stelle, genau wie die Dreiecke des Meshes geteilt sind.
+- **See und Fluss:** der See ist eine Senke mit welligem Rand im Nordwesten; der Fluss entspringt ihm,
+  fließt nördlich am Lager vorbei nach Osten und verlässt die Insel durch den Ostwald (Polylinie
+  `fluss`, als Rinne unter den Wasserspiegel −0,45 geschnitten). Die Wasserfläche ist ein eigenes, leicht
+  gewelltes Mesh über allen Zellen, die unter den Wasserspiegel reichen. Schilf steht an den Ufern von See
+  und Fluss (`Ufer()` sucht vom Wasser aus den ersten Punkt knapp über dem Spiegel), Seerosen und Fische
+  im Tiefen, der Einbaum am Strand auf der Lagerseite.
+- **Himmel:** eine Low-Poly-Kuppel (Radius 220) von innen, neun Breitenbänder mit Farbverlauf vom hellen
+  Horizont zum Zenitblau, je Band zwei Schattierungen zufällig gemischt (Unlit-Materialien
+  `Himmel_*`), dazu eine Sonnenscheibe in Richtung des Lichts.
+- **Wolken:** drei Wolkenformen aus abgeflachten Icosphere-Klumpen mit flacher Unterseite, zwölf
+  Instanzen in 19–27 m Höhe; `Wolke.cs` lässt sie langsam nach Osten treiben und auf der Gegenseite
+  wieder hereinkommen.
+- **Welt:** Lager (Feuer, drei Zelte, Holzstapel, Trockengestell, Vorratsgrube, Totem), Wald im Norden
+  und Osten, drei Beerenfelder diesseits des Flusses, Felsen, Steinkreis mit Opferstein, Monolith, Gras,
+  Kräuter und Pilze. Alles wird auf Geländehöhe gesetzt, nur an Land, nicht zu steil, mit Mindestabstand.
 
 Im Play-Modus laufen die Figuren über drei Laufzeitskripte in `Assets/Landschaft/Scripts`:
 
 - **ClipSpieler** spielt die FBX-Clips (`<Figur>_Rig|<Clip>`) über die Playables-API mit Überblenden
   und eigener Schleife ab, weil die Clips aus Blender nicht als „loop“ markiert sind.
 - **Streuner** lässt Tiere und Müßiggänger in einem Kreis um einen Mittelpunkt umherziehen: ruhen mit
-  zufälligem Ruheclip (Stehen, Fressen, Liegen …), drehen, laufen. Vögel mit Flughöhe fliegen dauernd.
+  zufälligem Ruheclip (Stehen, Fressen, Liegen …), drehen, laufen. Landtiere folgen dem Gelände und
+  verwerfen Ziele im Wasser; Enten (`AmBoden = false`) schwimmen auf dem See; Vögel mit Flughöhe fliegen dauernd.
 - **Sammler** geht mit „Laufen“ zu einem Beerenstrauch, sammelt („Sammeln“), trägt den Korb zurück
-  zum Lager („Tragen“), lädt ab und beginnt von vorn. Der Korb hängt am Handknochen.
+  zum Lager („Tragen“), lädt ab und beginnt von vorn, immer auf Geländehöhe. Der Korb hängt am Handknochen.
 
 Herden: Rentiere, Wildpferde, Hirsche, Wildschweine, Mammut mit Kalb, Wölfe, Hasen, Gänse, Enten,
 ein Hund und ein kreisender Steinadler. Fünf Sammler (Frauen, Mann, Mädchen, Junge), eine kniende

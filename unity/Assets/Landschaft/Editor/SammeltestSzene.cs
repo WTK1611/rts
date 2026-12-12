@@ -11,22 +11,34 @@ using UnityEngine.SceneManagement;
 namespace Landschaft.EditorTools
 {
     /// <summary>
-    /// Baut die Sammel-Testszene: eine ausgewogene kleine Welt (Lager in der Mitte, See, Wald am Rand,
-    /// Beerenfelder, Felsen, Steinkreis, Gras) mit animierten Menschen, die Beeren sammeln und zum Lager
-    /// tragen, und Tieren, die umherstreifen (Rentiere, Hasen, Wildpferde, Mammut, Wölfe, Enten, Adler ...).
-    /// Menü "Landschaft → Sammel-Testszene". Play drücken: die Figuren laufen los.
+    /// Baut die Sammel-Testszene: eine organisch geformte Insel mit Hügeln, einem See in einer Senke, einem
+    /// Fluss, der aus dem See nach Osten abfließt, Wald, Beerenfeldern, Felsen, Steinkreis, Lager in der
+    /// Mitte, Wolken und einer Low-Poly-Himmelskuppel; dazu animierte Menschen, die Beeren sammeln, und
+    /// Tiere, die umherstreifen. Menü "Landschaft → Sammel-Testszene". Play drücken: die Figuren laufen los.
     /// </summary>
     public static class SammeltestSzene
     {
         const string Root = "Assets/Landschaft";
         const string SceneDir = Root + "/Szenen";
+        const string MatDir = Root + "/Materialien";
         public const string ScenePath = SceneDir + "/Sammeltest.unity";
+
+        // Gelände: Raster ±28 mit 1er-Zellen, Insel-Rand bei 23–27, Wasserspiegel −0,45
+        const int N = 57;
+        const float Zelle = 1f, Ursprung = -28f, Wasser = -0.45f;
+        static readonly Vector2 seeMitte = new Vector2(-13f, 10f);
+        static readonly Vector2[] fluss =
+        {
+            new Vector2(-9.5f, 10.5f), new Vector2(-4f, 11.5f), new Vector2(2f, 10.5f), new Vector2(7f, 7f),
+            new Vector2(10.5f, 2f), new Vector2(13f, -4f), new Vector2(16f, -10f), new Vector2(20f, -16f), new Vector2(27f, -23f),
+        };
 
         static List<LandschaftSzene.Model> models;
         static System.Random rng;
         static Transform welt, tiere, menschen;
+        static Gelaende gel;
         static readonly List<(Vector3 p, float r)> belegt = new List<(Vector3, float)>();
-        static readonly List<(Vector3 p, float r)> sperre = new List<(Vector3, float)>();   // Lager, See: hier wächst nichts
+        static readonly List<(Vector3 p, float r)> sperre = new List<(Vector3, float)>();   // Lager: hier wächst nichts
         static int seedZaehler;
 
         [MenuItem("Landschaft/Sammel-Testszene erzeugen (neu)", priority = 3)]
@@ -44,6 +56,7 @@ namespace Landschaft.EditorTools
             models = LandschaftSzene.FindModels();
             if (models.Count == 0) { Debug.LogWarning("[Landschaft] Keine FBX-Modelle unter " + Root + " gefunden."); return; }
             if (!AssetDatabase.IsValidFolder(SceneDir)) AssetDatabase.CreateFolder(Root, "Szenen");
+            if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder(Root, "Materialien");
             var active = SceneManager.GetActiveScene();
             if (active.path != ScenePath && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
@@ -54,14 +67,24 @@ namespace Landschaft.EditorTools
             tiere = new GameObject("Tiere").transform; tiere.SetParent(root.transform);
             menschen = new GameObject("Menschen").transform; menschen.SetParent(root.transform);
 
-            // Boden 56 × 56, Welt spielt sich in ±22 ab
-            var boden = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            boden.name = "Boden"; boden.transform.SetParent(welt); boden.transform.position = new Vector3(0, -0.01f, 0);
-            boden.transform.localScale = new Vector3(5.6f, 1, 5.6f);
-            boden.GetComponent<MeshRenderer>().sharedMaterial = LandschaftSzene.Mat("Boden", new Color(0.45f, 0.58f, 0.30f));
-            boden.isStatic = true;
+            // ---------------------------------------------------------------- Licht (vor dem Himmel: die Sonne steht am Himmel)
+            var sun = new GameObject("Sonne").AddComponent<Light>();
+            sun.transform.SetParent(root.transform);
+            sun.type = LightType.Directional; sun.intensity = 1.4f; sun.color = new Color(1f, 0.96f, 0.88f);
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(48f, 35f, 0f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.55f, 0.70f, 0.90f);
+            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.58f, 0.50f);
+            RenderSettings.ambientGroundColor = new Color(0.30f, 0.35f, 0.22f);
 
-            // ---------------------------------------------------------------- Lager in der Mitte
+            // ---------------------------------------------------------------- Gelände, Wasser, Himmel, Wolken
+            BaueGelaende();
+            BaueWasser();
+            BaueHimmel(root.transform, -sun.transform.forward);
+            BaueWolken(root.transform);
+
+            // ---------------------------------------------------------------- Lager in der Mitte (dort ist das Gelände eben)
             var feuer = Vector3.zero;
             sperre.Add((feuer, 4.8f));
             Setze("Lager", "Lagerfeuer", feuer, 0f);
@@ -75,42 +98,56 @@ namespace Landschaft.EditorTools
             Setze("Gegenstaende", "Beerenkorb", new Vector3(1.0f, 0, 1.1f), 40f);
             Setze("Gegenstaende", "Fellbuendel", new Vector3(-2.2f, 0, 0.2f), 0f);
 
-            // ---------------------------------------------------------------- See im Nordwesten
-            var see = new Vector3(-13f, 0, 10f); const float seeR = 5f;
-            sperre.Add((see, seeR + 0.6f));
-            var wasser = Setze("Wasser", "Wasserflaeche_04", see, 0f);
-            float wasserHoehe = 0.01f;
-            if (wasser != null) { wasser.transform.localScale = new Vector3(seeR / 2f, 1f, seeR / 2f); wasserHoehe = LandschaftSzene.Bounds(wasser).max.y + 0.005f; }
-            // Die Wasserfläche ist quadratisch (±seeR): Schilf am Ufer entlang, Seerosen innen
-            for (int i = 0; i < 18; i++)
+            // ---------------------------------------------------------------- See: Schilf am Ufer, Seerosen und Fische im Tiefen, Einbaum am Strand
+            var see = new Vector3(seeMitte.x, 0, seeMitte.y);
+            for (int i = 0, gesetzt = 0; i < 80 && gesetzt < 18; i++)
             {
-                float t = (Zufall() * 2f - 1f) * seeR, aussen = seeR * (1.0f + 0.08f * Zufall());
-                var ufer = (i % 4) switch { 0 => new Vector3(t, 0, aussen), 1 => new Vector3(t, 0, -aussen), 2 => new Vector3(aussen, 0, t), _ => new Vector3(-aussen, 0, t) };
-                Setze("Pflanzen", "Schilf", see + ufer, Zufall() * 360f, 0.9f + 0.3f * Zufall());
+                float a = Zufall() * 360f;
+                var u = Ufer(see, Kreis(Vector3.zero, 1f, a));
+                if (u != null && Setze("Pflanzen", "Schilf", u.Value, Zufall() * 360f, 0.9f + 0.3f * Zufall(), true) != null) gesetzt++;
             }
-            for (int i = 0; i < 3; i++) Setze("Pflanzen", "Seerosen", see + new Vector3((Zufall() * 2f - 1f) * seeR * 0.6f, 0, (Zufall() * 2f - 1f) * seeR * 0.6f), Zufall() * 360f);
-            Setze("Lager", "Einbaum", see + new Vector3(seeR * 0.75f, 0, -seeR * 1.08f), 80f);
-            Setze("Wasser", "Fisch_01", see + new Vector3(0.8f, wasserHoehe - 0.03f, -0.6f), 70f);
-            Setze("Wasser", "Fisch_02", see + new Vector3(-1.2f, wasserHoehe - 0.03f, 1.0f), 200f);
+            for (int i = 0, gesetzt = 0; i < 40 && gesetzt < 3; i++)
+            {
+                var p = Kreis(see, 3.5f * Zufall(), Zufall() * 360f);
+                if (gel.Hoehe(p.x, p.z) > Wasser - 0.4f) continue;
+                var s = Setze("Pflanzen", "Seerosen", p, Zufall() * 360f, 1f, true, Wasser + 0.01f);
+                if (s != null) gesetzt++;
+            }
+            foreach (var (name, p, yaw) in new[] { ("Fisch_01", see + new Vector3(0.8f, 0, -0.6f), 70f), ("Fisch_02", see + new Vector3(-1.2f, 0, 1.0f), 200f) })
+                Setze("Wasser", name, p, yaw, 1f, false, Wasser - 0.03f);
+            {
+                var richtung = new Vector3(0.5f, 0, -0.85f);   // Strand auf der Lagerseite
+                var u = Ufer(see, richtung);
+                if (u != null) Setze("Lager", "Einbaum", u.Value + richtung * 0.2f, Mathf.Atan2(richtung.x, richtung.z) * Mathf.Rad2Deg + 90f);
+            }
 
-            // ---------------------------------------------------------------- Wald am Nord- und Ostrand, Mammutbäume in der Ecke
-            Setze("Baeume", "Mammutbaum", new Vector3(17f, 0, 17f), 0f, 1f, true);
-            Setze("Baeume", "Mammutbaum", new Vector3(19.5f, 0, 11.5f), 0f, 1f, true);
-            Streue("Baeume", "Nadelbaum", 40, new Rect(-22f, 13f, 44f, 9f), 0.36f);
-            Streue("Baeume", "Laubbaum", 26, new Rect(-22f, 13f, 44f, 9f), 0.36f);
-            Streue("Baeume", "Nadelbaum", 22, new Rect(13f, -22f, 9f, 35f), 0.36f);
-            Streue("Baeume", "Laubbaum", 16, new Rect(13f, -22f, 9f, 35f), 0.36f);
-            Streue("Baeume", "Laubbaum", 5, new Rect(-22f, -22f, 44f, 44f), 0.7f);   // einzelne Bäume in der Wiese
-            Streue("Baeume", "Nadelbaum", 3, new Rect(-22f, -22f, 44f, 44f), 0.7f);
-            Streue("Totholz", "Totbaum", 2, new Rect(-20f, 11f, 40f, 4f), 0.5f);
-            Streue("Totholz", "Totholz", 5, new Rect(-22f, 10f, 44f, 12f), 0.4f);
-            Streue("Totholz", "Baumstumpf", 6, new Rect(-22f, 10f, 44f, 12f), 0.45f);
-            Streue("Pflanzen", "Farn", 10, new Rect(-22f, 11f, 44f, 11f), 0.3f);
-            Streue("Pflanzen", "Pilze", 8, new Rect(-22f, 11f, 44f, 11f), 0.3f);
-            Streue("Totholz", "Baumstumpf", 2, new Rect(-22f, -22f, 44f, 44f), 0.45f);
+            // ---------------------------------------------------------------- Fluss: Schilf an beiden Ufern
+            for (int i = 0, gesetzt = 0; i < 80 && gesetzt < 16; i++)
+            {
+                FlussPunkt(0.08f + Zufall() * 0.84f, out var q, out var tangente);
+                var quer = new Vector3(-tangente.z, 0, tangente.x) * (Zufall() < 0.5f ? 1f : -1f);
+                var u = Ufer(q, quer, 6f);
+                if (u != null && Setze("Pflanzen", "Schilf", u.Value, Zufall() * 360f, 0.8f + 0.3f * Zufall(), true) != null) gesetzt++;
+            }
 
-            // ---------------------------------------------------------------- Beerenfelder (drei Flecken um das Lager)
-            var felder = new[] { new Vector3(7.5f, 0, -6f), new Vector3(-8f, 0, -4.5f), new Vector3(5f, 0, 7.5f) };
+            // ---------------------------------------------------------------- Wald am Nord- und Ostrand, Mammutbäume auf dem Nordosthügel
+            Setze("Baeume", "Mammutbaum", new Vector3(15f, 0, 15f), 0f, 1f, true);
+            Setze("Baeume", "Mammutbaum", new Vector3(18f, 0, 10f), 0f, 1f, true);
+            Streue("Baeume", "Nadelbaum", 40, new Rect(-24f, 13f, 48f, 12f), 0.36f);
+            Streue("Baeume", "Laubbaum", 26, new Rect(-24f, 13f, 48f, 12f), 0.36f);
+            Streue("Baeume", "Nadelbaum", 22, new Rect(13f, -24f, 12f, 37f), 0.36f);
+            Streue("Baeume", "Laubbaum", 16, new Rect(13f, -24f, 12f, 37f), 0.36f);
+            Streue("Baeume", "Laubbaum", 5, new Rect(-24f, -24f, 48f, 48f), 0.7f);   // einzelne Bäume in der Wiese
+            Streue("Baeume", "Nadelbaum", 3, new Rect(-24f, -24f, 48f, 48f), 0.7f);
+            Streue("Totholz", "Totbaum", 2, new Rect(-22f, 11f, 44f, 4f), 0.5f);
+            Streue("Totholz", "Totholz", 5, new Rect(-24f, 10f, 48f, 14f), 0.4f);
+            Streue("Totholz", "Baumstumpf", 6, new Rect(-24f, 10f, 48f, 14f), 0.45f);
+            Streue("Pflanzen", "Farn", 10, new Rect(-24f, 11f, 48f, 13f), 0.3f);
+            Streue("Pflanzen", "Pilze", 8, new Rect(-24f, 11f, 48f, 13f), 0.3f);
+            Streue("Totholz", "Baumstumpf", 2, new Rect(-24f, -24f, 48f, 48f), 0.45f);
+
+            // ---------------------------------------------------------------- Beerenfelder (drei Flecken um das Lager, alle diesseits des Flusses)
+            var felder = new[] { new Vector3(7.5f, 0, -6f), new Vector3(-8f, 0, -4.5f), new Vector3(4f, 0, 4.5f) };
             var straeucher = new List<Transform>[felder.Length];
             for (int f = 0; f < felder.Length; f++)
             {
@@ -126,50 +163,49 @@ namespace Landschaft.EditorTools
                 for (int i = 0; i < 2; i++) Setze("Pflanzen", "Pilze", Kreis(felder[f], 1f + 2f * Zufall(), Zufall() * 360f), Zufall() * 360f, 1f, true);
             }
 
-            // ---------------------------------------------------------------- Felsen im Südwesten, Steinkreis im Südosten
+            // ---------------------------------------------------------------- Felsen auf dem Südwesthügel, Steinkreis auf dem Südhügel
             Setze("Steine", "Felsplateau", new Vector3(-13f, 0, -12f), 25f, 1f, true);
             Setze("Steine", "Fels", new Vector3(-16f, 0, -8.5f), 80f, 1f, true);
-            Setze("Steine", "Fels", new Vector3(-10f, 0, -15.5f), 200f, 1f, true);
+            Setze("Steine", "Fels", new Vector3(-14f, 0, -17f), 200f, 1f, true);
             Setze("Steine", "Fels", new Vector3(16f, 0, -17f), 300f, 1f, true);
             Setze("Steine", "Feuerstein_01", new Vector3(-11.5f, 0, -13.8f), 0f, 1f, true);
-            Setze("Heilig", "Steinkreis", new Vector3(14f, 0, -10f), 0f, 1f, true);
-            Setze("Heilig", "Opferstein", new Vector3(11f, 0, -13f), 30f, 1f, true);
+            Setze("Heilig", "Steinkreis", new Vector3(6f, 0, -16f), 0f, 1f, true);
+            Setze("Heilig", "Opferstein", new Vector3(9.5f, 0, -13f), 30f, 1f, true);
             Setze("Heilig", "Monolith", new Vector3(-18f, 0, 3f), 0f, 1f, true);
-            Streue("Steine", "Stein", 12, new Rect(-22f, -22f, 44f, 44f), 0.4f);
-            Streue("Steine", "Kiesel", 16, new Rect(-22f, -22f, 44f, 44f), 0.3f);
+            Streue("Steine", "Stein", 12, new Rect(-24f, -24f, 48f, 48f), 0.4f);
+            Streue("Steine", "Kiesel", 16, new Rect(-24f, -24f, 48f, 48f), 0.3f);
 
             // ---------------------------------------------------------------- Gras und Kraut überall (zuletzt: füllt die Lücken)
-            Streue("Pflanzen", "Gras", 150, new Rect(-22f, -22f, 44f, 44f), 0.2f);
-            Streue("Pflanzen", "Trockengras", 30, new Rect(-22f, -22f, 44f, 44f), 0.2f);
-            Streue("Pflanzen", "Kraut", 12, new Rect(-22f, -22f, 44f, 44f), 0.3f);
+            Streue("Pflanzen", "Gras", 160, new Rect(-24f, -24f, 48f, 48f), 0.2f);
+            Streue("Pflanzen", "Trockengras", 30, new Rect(-24f, -24f, 48f, 48f), 0.2f);
+            Streue("Pflanzen", "Kraut", 12, new Rect(-24f, -24f, 48f, 48f), 0.3f);
 
             // ---------------------------------------------------------------- Tiere
-            Herde("Rentier", 5, new Vector3(-3f, 0, 9.5f), 3.5f, 0.6f, new[] { "Stehen", "Fressen", "Fressen" });
-            Herde("Wildpferd", 3, new Vector3(0f, 0, -14f), 4f, 0.8f, new[] { "Stehen", "Fressen", "Fressen" });
+            Herde("Rentier", 5, new Vector3(-4f, 0, -10f), 3.2f, 0.6f, new[] { "Stehen", "Fressen", "Fressen" });
+            Herde("Wildpferd", 3, new Vector3(-2f, 0, -19f), 3f, 0.8f, new[] { "Stehen", "Fressen", "Fressen" });
             Herde("Hirsch", 2, new Vector3(9.5f, 0, 12f), 2.5f, 0.6f, new[] { "Stehen", "Fressen" });
-            Herde("Wildschwein", 2, new Vector3(-8f, 0, 12.5f), 2.5f, 0.5f, new[] { "Stehen", "Fressen", "Fressen" });
-            Herde("Mammut", 1, new Vector3(10f, 0, -2f), 3f, 0.35f, new[] { "Stehen", "Fressen" });
-            Herde("Mammut_Kalb", 1, new Vector3(10f, 0, -2f), 3f, 0.4f, new[] { "Stehen", "Fressen" });
-            Herde("Wolf", 2, new Vector3(-17.5f, 0, -3f), 3f, 0.7f, new[] { "Stehen", "Liegen", "Stehen" });
+            Herde("Wildschwein", 2, new Vector3(-18f, 0, 7f), 2f, 0.5f, new[] { "Stehen", "Fressen", "Fressen" });
+            Herde("Mammut", 1, new Vector3(-9f, 0, -17f), 3f, 0.35f, new[] { "Stehen", "Fressen" });
+            Herde("Mammut_Kalb", 1, new Vector3(-9f, 0, -17f), 3f, 0.4f, new[] { "Stehen", "Fressen" });
+            Herde("Wolf", 2, new Vector3(-18f, 0, -6f), 2.5f, 0.7f, new[] { "Stehen", "Liegen", "Stehen" });
             Herde("Hase", 2, felder[0], 2.8f, 0.9f, new[] { "Stehen", "Fressen" }, 1f, 4f);
             Herde("Hase", 2, felder[1], 2.8f, 0.9f, new[] { "Stehen", "Fressen" }, 1f, 4f);
             Herde("Gans", 3, new Vector3(-8f, 0, 5.5f), 2f, 0.35f, new[] { "Stehen" });
             Herde("Hund", 1, new Vector3(1.5f, 0, -2.2f), 2.5f, 0.7f, new[] { "Stehen", "Liegen" });
             for (int i = 0; i < 2; i++)
             {
-                var ente = Figur("Tiere", "Ente", Kreis(see, 1.5f, i * 180f + 30f), Zufall() * 360f, tiere);
+                var ente = Figur("Tiere", "Ente", Kreis(see, 1.5f, i * 180f + 30f), Zufall() * 360f, tiere, Wasser);
                 if (ente == null) continue;
-                var p = ente.transform.position; p.y = wasserHoehe; ente.transform.position = p;
                 var s = ente.AddComponent<Streuner>();
-                s.Mitte = new Vector3(see.x, wasserHoehe, see.z); s.Radius = seeR * 0.6f; s.Tempo = 0.25f; s.Ruhe = new[] { "Stehen" }; s.Gehen = "Laufen";
-                s.RuheMin = 2f; s.RuheMax = 5f; s.Drehen = 90f; s.Seed = ++seedZaehler;
+                s.Mitte = new Vector3(see.x, Wasser, see.z); s.Radius = 3f; s.Tempo = 0.25f; s.Ruhe = new[] { "Stehen" }; s.Gehen = "Laufen";
+                s.RuheMin = 2f; s.RuheMax = 5f; s.Drehen = 90f; s.Seed = ++seedZaehler; s.AmBoden = false;
             }
             {
-                var adler = Figur("Tiere", "Steinadler", new Vector3(6f, 7f, -4f), 0f, tiere);
+                var adler = Figur("Tiere", "Steinadler", new Vector3(6f, 0, -4f), 0f, tiere, 8f);
                 if (adler != null)
                 {
                     var s = adler.AddComponent<Streuner>();
-                    s.Mitte = new Vector3(0, 0, 0); s.Radius = 15f; s.Hoehe = 7f; s.Tempo = 2.4f; s.Ruhe = new[] { "Fliegen" }; s.Gehen = "Fliegen";
+                    s.Mitte = new Vector3(0, 0, 0); s.Radius = 15f; s.Hoehe = 8f; s.Tempo = 2.4f; s.Ruhe = new[] { "Fliegen" }; s.Gehen = "Fliegen";
                     s.Drehen = 45f; s.Seed = ++seedZaehler;
                 }
             }
@@ -197,23 +233,13 @@ namespace Landschaft.EditorTools
             Streift("Kind_W", new Vector3(-2.6f, 0, -1.6f), 2.2f, 0.45f, new[] { "Stehen", "Springen" }, 1f, 3f);
             Streift("Mann_02", new Vector3(3.2f, 0, -1.0f), 1.8f, 0.45f, new[] { "Stehen", "Tragen" }, 2f, 5f);
 
-            // ---------------------------------------------------------------- Licht und Kamera
-            var sun = new GameObject("Sonne").AddComponent<Light>();
-            sun.transform.SetParent(root.transform);
-            sun.type = LightType.Directional; sun.intensity = 1.4f; sun.color = new Color(1f, 0.96f, 0.88f);
-            sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(48f, 35f, 0f);
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.55f, 0.70f, 0.90f);
-            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.58f, 0.50f);
-            RenderSettings.ambientGroundColor = new Color(0.30f, 0.35f, 0.22f);
-
+            // ---------------------------------------------------------------- Kamera
             var cam = new GameObject("Kamera").AddComponent<Camera>();
             cam.tag = "MainCamera";
-            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.55f, 0.70f, 0.90f);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = HimmelHorizont;
             cam.transform.position = new Vector3(-9f, 7.5f, -12f);
             cam.transform.LookAt(new Vector3(0.5f, 0.3f, 1.5f));
-            cam.fieldOfView = 42f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 300f;
+            cam.fieldOfView = 42f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 500f;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -221,7 +247,357 @@ namespace Landschaft.EditorTools
             Selection.activeGameObject = root;
         }
 
-        // ------------------------------------------------------------------ Helfer
+        // ================================================================== Geländeform
+        static float Glatt(float a, float b, float x) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((x - a) / (b - a)));
+
+        /// <summary>Inselradius je Richtung (organischer Rand, 23–27).</summary>
+        static float Rand(float winkel) => 23f + 4f * Mathf.PerlinNoise(5.5f + Mathf.Cos(winkel) * 1.3f, 9.5f + Mathf.Sin(winkel) * 1.3f);
+
+        static bool Innen(float x, float z, float abstand = 1f) => Mathf.Sqrt(x * x + z * z) < Rand(Mathf.Atan2(z, x)) - abstand;
+
+        static float Huegel(float x, float z, float cx, float cz, float r, float h)
+        {
+            float d = Vector2.Distance(new Vector2(x, z), new Vector2(cx, cz)) / r;
+            if (d >= 1f) return 0f;
+            float q = 1f - d * d;
+            return h * q * q;
+        }
+
+        static float FlussAbstand(float x, float z)
+        {
+            var p = new Vector2(x, z); float best = float.MaxValue;
+            for (int i = 0; i + 1 < fluss.Length; i++)
+            {
+                Vector2 a = fluss[i], b = fluss[i + 1], ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+                best = Mathf.Min(best, Vector2.Distance(p, a + ab * t));
+            }
+            return best;
+        }
+
+        /// <summary>Punkt und Tangente auf dem Flusslauf bei Anteil t (0 = Quelle am See, 1 = Inselrand).</summary>
+        static void FlussPunkt(float t, out Vector3 punkt, out Vector3 tangente)
+        {
+            float gesamt = 0f; for (int i = 0; i + 1 < fluss.Length; i++) gesamt += Vector2.Distance(fluss[i], fluss[i + 1]);
+            float ziel = t * gesamt, lauf = 0f;
+            for (int i = 0; i + 1 < fluss.Length; i++)
+            {
+                float l = Vector2.Distance(fluss[i], fluss[i + 1]);
+                if (lauf + l >= ziel || i + 2 == fluss.Length)
+                {
+                    float s = Mathf.Clamp01((ziel - lauf) / l);
+                    var q = Vector2.Lerp(fluss[i], fluss[i + 1], s); var d = (fluss[i + 1] - fluss[i]).normalized;
+                    punkt = new Vector3(q.x, 0, q.y); tangente = new Vector3(d.x, 0, d.y);
+                    return;
+                }
+                lauf += l;
+            }
+            punkt = Vector3.zero; tangente = Vector3.forward;
+        }
+
+        /// <summary>Höhe der Insel: Rauschen + Hügel, Seesenke mit welligem Rand, ebenes Lager, Flussrinne.</summary>
+        static float Form(float x, float z)
+        {
+            float n = 0f, amp = 1f, f = 1f / 14f;
+            for (int o = 0; o < 3; o++) { n += (Mathf.PerlinNoise(100f + x * f + o * 0.37f, 100f + z * f + o * 0.71f) - 0.5f) * amp; amp *= 0.5f; f *= 2.1f; }
+            float h = n * 3.0f + 0.25f;
+            h = Mathf.Log(1f + Mathf.Exp(3f * h)) / 3f;   // weicher Boden bei 0: Senken nur dort, wo See und Fluss sind
+            h += Huegel(x, z, -13f, -12f, 7f, 2.4f) + Huegel(x, z, 16f, 14f, 10f, 2.8f) + Huegel(x, z, 6f, -16f, 7f, 1.3f) + Huegel(x, z, -20f, 2f, 6f, 1.0f);
+            // See: Senke, Rauschen am Ufer gedämpft
+            float a = Mathf.Atan2(z - seeMitte.y, x - seeMitte.x);
+            float seeR = 5.2f + 1.6f * (Mathf.PerlinNoise(7.7f + Mathf.Cos(a) * 1.1f, 3.3f + Mathf.Sin(a) * 1.1f) - 0.5f) * 2f;
+            float d = Vector2.Distance(new Vector2(x, z), seeMitte) / seeR;
+            h = h * Glatt(0.6f, 1.4f, d) - 1.6f * (1f - Glatt(0.55f, 1.3f, d));
+            // Lager eben auf Höhe 0
+            h *= Glatt(3f, 9f, Mathf.Sqrt(x * x + z * z));
+            // Fluss: Rinne unter den Wasserspiegel
+            h = Mathf.Lerp(Wasser - 0.6f, h, Glatt(0.9f, 2.8f, FlussAbstand(x, z)));
+            return h;
+        }
+
+        /// <summary>Gefälle (Betrag des Gradienten) an einer Stelle.</summary>
+        static float Steil(float x, float z)
+        {
+            float dx = gel.Hoehe(x + 0.4f, z) - gel.Hoehe(x - 0.4f, z), dz = gel.Hoehe(x, z + 0.4f) - gel.Hoehe(x, z - 0.4f);
+            return Mathf.Sqrt(dx * dx + dz * dz) / 0.8f;
+        }
+
+        /// <summary>Von <paramref name="von"/> in <paramref name="richtung"/> bis ans Ufer: der erste Punkt knapp über dem Wasser; null, wenn keins.</summary>
+        static Vector3? Ufer(Vector3 von, Vector3 richtung, float bis = 12f)
+        {
+            richtung.y = 0; richtung.Normalize();
+            for (float t = 0f; t < bis; t += 0.2f)
+            {
+                var p = von + richtung * t; float h = gel.Hoehe(p.x, p.z);
+                if (h > Wasser + 0.03f) { if (h < Wasser + 0.35f && Innen(p.x, p.z)) { p.y = h; return p; } return null; }
+            }
+            return null;
+        }
+
+        // ================================================================== Meshes
+        static void BaueGelaende()
+        {
+            var go = new GameObject("Gelaende"); go.transform.SetParent(welt); go.isStatic = true;
+            gel = go.AddComponent<Gelaende>();
+            gel.N = N; gel.Zelle = Zelle; gel.Ursprung = Ursprung; gel.Wasser = Wasser; gel.Hoehen = new float[N * N];
+            for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) gel.Hoehen[j * N + i] = Form(Ursprung + i * Zelle, Ursprung + j * Zelle);
+
+            var verts = new List<Vector3>(); var sub = new List<int>[5]; for (int k = 0; k < 5; k++) sub[k] = new List<int>();
+            var kanten = new Dictionary<long, int>();
+            Func<int, int, Vector3> P = (i, j) => new Vector3(Ursprung + i * Zelle, gel.Hoehen[j * N + i], Ursprung + j * Zelle);
+            Func<int, int, bool> In = (i, j) => Innen(Ursprung + i * Zelle, Ursprung + j * Zelle, 0f);
+            Action<int, int> Kante = (a, b) => { long k = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a; kanten[k] = kanten.TryGetValue(k, out var c) ? c + 1 : 1; };
+            Func<Vector3, Vector3, Vector3, int> Stoff = (p0, p1, p2) =>
+            {
+                if (Mathf.Min(p0.y, Mathf.Min(p1.y, p2.y)) < Wasser + 0.12f) return 2;                 // Sand: nur direkt am Ufer
+                if (Mathf.Abs(Vector3.Cross(p1 - p0, p2 - p0).normalized.y) < 0.78f) return 3;         // Fels an Steilhängen
+                var c = (p0 + p1 + p2) / 3f;
+                return Mathf.PerlinNoise(50f + c.x * 0.33f, 50f + c.z * 0.33f) > 0.56f ? 1 : 0;           // zwei Grasfarben
+            };
+            Action<Vector3, Vector3, Vector3, int, int, int, int> Dreieck = (p0, p1, p2, m, a, b, c) =>
+            {
+                if (Vector3.Cross(p1 - p0, p2 - p0).y < 0f) { var t = p1; p1 = p2; p2 = t; }
+                int k = verts.Count; verts.Add(p0); verts.Add(p1); verts.Add(p2);
+                sub[m].Add(k); sub[m].Add(k + 1); sub[m].Add(k + 2);
+                Kante(a, b); Kante(b, c); Kante(a, c);
+            };
+            for (int j = 0; j < N - 1; j++)
+                for (int i = 0; i < N - 1; i++)
+                {
+                    int a = j * N + i, b = a + 1, c = a + N, d = c + 1;
+                    bool ia = In(i, j), ib = In(i + 1, j), ic = In(i, j + 1), id = In(i + 1, j + 1);
+                    Vector3 pa = P(i, j), pb = P(i + 1, j), pc = P(i, j + 1), pd = P(i + 1, j + 1);
+                    if (Gelaende.Diagonale(i, j))
+                    {
+                        if (ia && ib && id) Dreieck(pa, pb, pd, Stoff(pa, pb, pd), a, b, d);
+                        if (ia && id && ic) Dreieck(pa, pd, pc, Stoff(pa, pd, pc), a, d, c);
+                    }
+                    else
+                    {
+                        if (ia && ib && ic) Dreieck(pa, pb, pc, Stoff(pa, pb, pc), a, b, c);
+                        if (ib && id && ic) Dreieck(pb, pd, pc, Stoff(pb, pd, pc), b, d, c);
+                    }
+                }
+            // Sockel: Randkanten als Erdwand nach unten ziehen (Diorama-Scheibe)
+            foreach (var kv in kanten)
+            {
+                if (kv.Value != 1) continue;
+                int a = (int)(kv.Key >> 32), b = (int)(kv.Key & 0xffffffff);
+                Vector3 pa = P(a % N, a / N), pb = P(b % N, b / N);
+                Vector3 ua = new Vector3(pa.x, -4f, pa.z), ub = new Vector3(pb.x, -4f, pb.z);
+                var aussen = (pa + pb) * 0.5f; aussen.y = 0f;
+                bool drehen = Vector3.Dot(Vector3.Cross(pb - pa, ub - pa), aussen) < 0f;
+                int k = verts.Count;
+                if (drehen) { verts.Add(pa); verts.Add(ub); verts.Add(pb); verts.Add(pa); verts.Add(ua); verts.Add(ub); }
+                else { verts.Add(pa); verts.Add(pb); verts.Add(ub); verts.Add(pa); verts.Add(ub); verts.Add(ua); }
+                for (int q = 0; q < 6; q++) sub[4].Add(k + q);
+            }
+            var mesh = new Mesh { name = "Sammeltest_Gelaende", indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(verts); mesh.subMeshCount = 5;
+            for (int k = 0; k < 5; k++) mesh.SetTriangles(sub[k], k);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Gelaende");
+            go.AddComponent<MeshRenderer>().sharedMaterials = new[]
+            {
+                LandschaftSzene.Mat("Gelaende_Gras", new Color(0.47f, 0.60f, 0.30f)),
+                LandschaftSzene.Mat("Gelaende_Gras_Dunkel", new Color(0.40f, 0.54f, 0.27f)),
+                LandschaftSzene.Mat("Gelaende_Sand", new Color(0.78f, 0.72f, 0.52f)),
+                LandschaftSzene.Mat("Gelaende_Fels", new Color(0.55f, 0.53f, 0.49f)),
+                LandschaftSzene.Mat("Gelaende_Erde", new Color(0.42f, 0.31f, 0.21f)),
+            };
+        }
+
+        /// <summary>Wasserfläche: alle Zellen (halbe Rasterweite), die unter den Wasserspiegel reichen (See und Fluss), leicht gewellt.</summary>
+        static void BaueWasser()
+        {
+            const float wz = 0.5f; int M = Mathf.RoundToInt((N - 1) * Zelle / wz) + 1;
+            var verts = new List<Vector3>(); var tris = new List<int>();
+            Func<int, int, float> H = (i, j) => gel.Hoehe(Ursprung + i * wz, Ursprung + j * wz);
+            Func<int, int, bool> In = (i, j) => Innen(Ursprung + i * wz, Ursprung + j * wz, 0f);
+            Func<int, int, Vector3> W = (i, j) =>
+            {
+                float x = Ursprung + i * wz, z = Ursprung + j * wz;
+                return new Vector3(x, Wasser + (Mathf.PerlinNoise(300f + x * 1.7f, 300f + z * 1.7f) - 0.5f) * 0.08f, z);
+            };
+            Action<Vector3, Vector3, Vector3> Dreieck = (p0, p1, p2) =>
+            {
+                if (Vector3.Cross(p1 - p0, p2 - p0).y < 0f) { var t = p1; p1 = p2; p2 = t; }
+                int k = verts.Count; verts.Add(p0); verts.Add(p1); verts.Add(p2); tris.Add(k); tris.Add(k + 1); tris.Add(k + 2);
+            };
+            for (int j = 0; j < M - 1; j++)
+                for (int i = 0; i < M - 1; i++)
+                {
+                    if (!(In(i, j) && In(i + 1, j) && In(i, j + 1) && In(i + 1, j + 1))) continue;
+                    float ha = H(i, j), hb = H(i + 1, j), hc = H(i, j + 1), hd = H(i + 1, j + 1);
+                    Vector3 pa = W(i, j), pb = W(i + 1, j), pc = W(i, j + 1), pd = W(i + 1, j + 1);
+                    if (((i + j) & 1) == 0)
+                    {
+                        if (Mathf.Min(ha, Mathf.Min(hb, hd)) < Wasser) Dreieck(pa, pb, pd);
+                        if (Mathf.Min(ha, Mathf.Min(hd, hc)) < Wasser) Dreieck(pa, pd, pc);
+                    }
+                    else
+                    {
+                        if (Mathf.Min(ha, Mathf.Min(hb, hc)) < Wasser) Dreieck(pa, pb, pc);
+                        if (Mathf.Min(hb, Mathf.Min(hd, hc)) < Wasser) Dreieck(pb, pd, pc);
+                    }
+                }
+            var mesh = new Mesh { name = "Sammeltest_Wasser", indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("Wasser"); go.transform.SetParent(welt); go.isStatic = true;
+            go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Wasser");
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = LandschaftSzene.Mat("Gelaende_Wasser", new Color(0.36f, 0.64f, 0.86f));
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        static readonly Color HimmelZenit = new Color(0.30f, 0.52f, 0.88f), HimmelHorizont = new Color(0.80f, 0.87f, 0.95f);
+
+        /// <summary>Low-Poly-Himmelskuppel: facettierte Kugel von innen, Farbverlauf in Bändern, dazu eine Sonnenscheibe.</summary>
+        static void BaueHimmel(Transform parent, Vector3 sonnenRichtung)
+        {
+            const float R = 220f; const int ringe = 9, segmente = 28; const float unten = -12f;
+            var verts = new List<Vector3>(); var subs = new List<List<int>>(); var mats = new List<Material>();
+            Func<int, int, int> Stoff = (band, schatt) =>
+            {
+                int idx = band * 2 + schatt;
+                while (subs.Count <= idx)
+                {
+                    int b = subs.Count / 2, s = subs.Count % 2;
+                    float t = Mathf.Pow(b / (float)(ringe - 1), 0.8f);
+                    var c = Color.Lerp(HimmelHorizont, HimmelZenit, t) * (s == 0 ? 1f : 0.96f); c.a = 1f;
+                    mats.Add(MatUnlit($"Himmel_{b}_{s}", c)); subs.Add(new List<int>());
+                }
+                return idx;
+            };
+            Action<Vector3, Vector3, Vector3, int> Dreieck = (p0, p1, p2, m) =>
+            {
+                // Innenseite: Normale zur Mitte
+                if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), p0 + p1 + p2) > 0f) { var t = p1; p1 = p2; p2 = t; }
+                int k = verts.Count; verts.Add(p0); verts.Add(p1); verts.Add(p2); subs[m].Add(k); subs[m].Add(k + 1); subs[m].Add(k + 2);
+            };
+            Func<int, int, Vector3> Pkt = (ring, seg) =>
+            {
+                float el = Mathf.Lerp(unten, 90f, ring / (float)(ringe - 1)) * Mathf.Deg2Rad, az = seg * 2f * Mathf.PI / segmente;
+                return new Vector3(Mathf.Cos(el) * Mathf.Cos(az), Mathf.Sin(el), Mathf.Cos(el) * Mathf.Sin(az)) * R;
+            };
+            for (int r = 0; r < ringe - 1; r++)
+                for (int s = 0; s < segmente; s++)
+                {
+                    Vector3 a = Pkt(r, s), b = Pkt(r, s + 1), c = Pkt(r + 1, s), d = Pkt(r + 1, s + 1);
+                    if (r == ringe - 2) { Dreieck(a, b, c, Stoff(r, rng.Next(2))); continue; }   // Kappe: c == d == Zenit
+                    Dreieck(a, b, d, Stoff(r, rng.Next(2))); Dreieck(a, d, c, Stoff(r, rng.Next(2)));
+                }
+            // Sonnenscheibe
+            {
+                var dir = sonnenRichtung.normalized; var mitte = dir * (R - 15f);
+                var u = Vector3.Cross(dir, Vector3.up).normalized; if (u.sqrMagnitude < 0.5f) u = Vector3.right; var v = Vector3.Cross(dir, u);
+                int m = subs.Count; mats.Add(MatUnlit("Himmel_Sonne", new Color(1f, 0.96f, 0.78f))); subs.Add(new List<int>());
+                for (int s = 0; s < 12; s++)
+                {
+                    float a0 = s * Mathf.PI * 2f / 12f, a1 = (s + 1) * Mathf.PI * 2f / 12f;
+                    Dreieck(mitte, mitte + (u * Mathf.Cos(a0) + v * Mathf.Sin(a0)) * 9f, mitte + (u * Mathf.Cos(a1) + v * Mathf.Sin(a1)) * 9f, m);
+                }
+            }
+            var mesh = new Mesh { name = "Sammeltest_Himmel", indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(verts); mesh.subMeshCount = subs.Count;
+            for (int k = 0; k < subs.Count; k++) mesh.SetTriangles(subs[k], k);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("Himmel"); go.transform.SetParent(parent);
+            go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Himmel");
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterials = mats.ToArray();
+            mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+        }
+
+        /// <summary>Wolken aus abgeflachten Icosphere-Klumpen mit flacher Unterseite, treiben langsam über die Insel.</summary>
+        static void BaueWolken(Transform parent)
+        {
+            var halter = new GameObject("Wolken").transform; halter.SetParent(parent);
+            var mat = LandschaftSzene.Mat("Wolke", new Color(0.97f, 0.97f, 0.99f));
+            var formen = new Mesh[3];
+            for (int f = 0; f < formen.Length; f++)
+            {
+                var verts = new List<Vector3>(); var tris = new List<int>();
+                var iv = new List<Vector3>(); var it = new List<int>(); Icosphere(iv, it);
+                int klumpen = 4 + rng.Next(4);
+                for (int k = 0; k < klumpen; k++)
+                {
+                    float r = 0.8f + 0.8f * Zufall();
+                    var c = new Vector3((Zufall() - 0.5f) * 4.5f, r * 0.25f, (Zufall() - 0.5f) * 1.8f);
+                    var s = new Vector3(r, r * 0.55f, r * 0.9f);
+                    for (int t = 0; t < it.Count; t += 3)
+                    {
+                        Vector3 p0 = c + Vector3.Scale(iv[it[t]], s), p1 = c + Vector3.Scale(iv[it[t + 1]], s), p2 = c + Vector3.Scale(iv[it[t + 2]], s);
+                        p0.y = Mathf.Max(p0.y, 0f); p1.y = Mathf.Max(p1.y, 0f); p2.y = Mathf.Max(p2.y, 0f);
+                        if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), (p0 + p1 + p2) / 3f - c) < 0f) { var q = p1; p1 = p2; p2 = q; }
+                        int n = verts.Count; verts.Add(p0); verts.Add(p1); verts.Add(p2); tris.Add(n); tris.Add(n + 1); tris.Add(n + 2);
+                    }
+                }
+                var mesh = new Mesh { name = "Sammeltest_Wolke_" + f, indexFormat = IndexFormat.UInt32 };
+                mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                formen[f] = Speichere(mesh, "Sammeltest_Wolke_" + f);
+            }
+            const float feld = 48f;
+            for (int i = 0; i < 12; i++)
+            {
+                var go = new GameObject("Wolke_" + i); go.transform.SetParent(halter);
+                go.AddComponent<MeshFilter>().sharedMesh = formen[i % formen.Length];
+                var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off;
+                float r = feld * Mathf.Sqrt(Zufall()), a = Zufall() * 360f;
+                go.transform.position = Kreis(Vector3.zero, r, a) + Vector3.up * (19f + 8f * Zufall());
+                go.transform.rotation = Quaternion.Euler(0, Zufall() * 360f, 0);
+                go.transform.localScale = Vector3.one * (1.1f + 1.0f * Zufall());
+                var w = go.AddComponent<Wolke>();
+                w.Richtung = new Vector3(1f, 0f, 0.25f); w.Tempo = 0.3f + 0.3f * Zufall(); w.Mitte = Vector3.zero; w.Radius = feld;
+            }
+        }
+
+        /// <summary>Icosphere mit einer Unterteilung (80 Dreiecke), Radius 1.</summary>
+        static void Icosphere(List<Vector3> v, List<int> t)
+        {
+            float ph = (1f + Mathf.Sqrt(5f)) / 2f;
+            foreach (var p in new[]
+            {
+                new Vector3(-1, ph, 0), new Vector3(1, ph, 0), new Vector3(-1, -ph, 0), new Vector3(1, -ph, 0),
+                new Vector3(0, -1, ph), new Vector3(0, 1, ph), new Vector3(0, -1, -ph), new Vector3(0, 1, -ph),
+                new Vector3(ph, 0, -1), new Vector3(ph, 0, 1), new Vector3(-ph, 0, -1), new Vector3(-ph, 0, 1),
+            }) v.Add(p.normalized);
+            int[] f = { 0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1 };
+            var mitte = new Dictionary<long, int>();
+            Func<int, int, int> M = (a, b) =>
+            {
+                long k = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+                if (mitte.TryGetValue(k, out var idx)) return idx;
+                v.Add(((v[a] + v[b]) * 0.5f).normalized); mitte[k] = v.Count - 1; return v.Count - 1;
+            };
+            for (int i = 0; i < f.Length; i += 3)
+            {
+                int a = f[i], b = f[i + 1], c = f[i + 2], ab = M(a, b), bc = M(b, c), ca = M(c, a);
+                t.AddRange(new[] { a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca });
+            }
+        }
+
+        static Mesh Speichere(Mesh m, string name)
+        {
+            string path = SceneDir + "/" + name + ".asset";
+            var alt = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (alt != null) { alt.Clear(); EditorUtility.CopySerialized(m, alt); EditorUtility.SetDirty(alt); return alt; }
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        static Material MatUnlit(string name, Color c)
+        {
+            var path = MatDir + "/" + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+            m = new Material(sh) { name = name, color = c };
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        // ================================================================== Helfer zum Setzen
         static float Zufall() => (float)rng.NextDouble();
 
         static Vector3 Kreis(Vector3 mitte, float r, float grad)
@@ -249,13 +625,16 @@ namespace Landschaft.EditorTools
             return inst;
         }
 
-        /// <summary>Ein Weltobjekt an fester Stelle (Sommer-Variante). Mit pruefen: nur, wenn der Platz frei ist.</summary>
-        static GameObject Setze(string group, string prefix, Vector3 pos, float yaw, float scale = 1f, bool pruefen = false)
+        /// <summary>Ein Weltobjekt (Sommer-Variante) auf Geländehöhe (oder fester Höhe y). Mit pruefen: nur, wenn der Platz frei, an Land und auf der Insel ist.</summary>
+        static GameObject Setze(string group, string prefix, Vector3 pos, float yaw, float scale = 1f, bool pruefen = false, float? y = null)
         {
             var m = Modell(group, prefix);
             if (m == null) { Debug.LogWarning($"[Landschaft] Sammeltest: kein Modell {group}/{prefix}*"); return null; }
             float r = Mathf.Max(0.15f, m.Width * 0.45f * scale);
+            float h = gel.Hoehe(pos.x, pos.z);
+            if (pruefen && (!Innen(pos.x, pos.z) || (y == null && h < Wasser + 0.25f))) return null;
             if (pruefen && (belegt.Any(q => Vector3.Distance(q.p, pos) < q.r + r) || sperre.Any(q => Vector3.Distance(q.p, pos) < q.r))) return null;
+            pos.y = y ?? h;
             var inst = Instanz(m, welt, pos, yaw, scale);
             if (inst == null) return null;
             inst.isStatic = true;
@@ -263,14 +642,17 @@ namespace Landschaft.EditorTools
             return inst;
         }
 
-        /// <summary>Zufällig in einem Rechteck verteilen, ohne Überlappung und nicht in den Sperrkreisen (Lager, See).</summary>
-        static void Streue(string group, string prefix, int count, Rect area, float rf)
+        /// <summary>Zufällig in einem Rechteck verteilen: auf der Insel, an Land, nicht zu steil, ohne Überlappung, nicht im Lager.</summary>
+        static void Streue(string group, string prefix, int count, Rect area, float rf, float maxSteil = 0.9f)
         {
             int done = 0, tries = 0;
             while (done < count && tries++ < count * 60)
             {
                 var m = Modell(group, prefix); if (m == null) return;
                 var p = new Vector3(area.xMin + Zufall() * area.width, 0, area.yMin + Zufall() * area.height);
+                if (!Innen(p.x, p.z, 1.2f)) continue;
+                p.y = gel.Hoehe(p.x, p.z);
+                if (p.y < Wasser + 0.25f || Steil(p.x, p.z) > maxSteil) continue;
                 float scale = 0.9f + 0.2f * Zufall();
                 float r = Mathf.Max(0.12f, m.Width * rf * scale);
                 if (belegt.Any(q => Vector3.Distance(q.p, p) < q.r + r)) continue;
@@ -283,12 +665,13 @@ namespace Landschaft.EditorTools
             }
         }
 
-        /// <summary>Animierte Figur: Prefab-Instanz mit Animator und ClipSpieler (Clips aus der FBX).</summary>
-        static GameObject Figur(string group, string name, Vector3 pos, float yaw, Transform parent)
+        /// <summary>Animierte Figur auf Geländehöhe (oder fester Höhe y): Prefab-Instanz mit Animator und ClipSpieler (Clips aus der FBX).</summary>
+        static GameObject Figur(string group, string name, Vector3 pos, float yaw, Transform parent, float? y = null)
         {
             var m = models.FirstOrDefault(x => x.Group == group && x.Name == name);
             if (m == null) { Debug.LogWarning($"[Landschaft] Sammeltest: Figur {group}/{name} fehlt"); return null; }
             var src = m.Single ?? m.Variants[1];
+            pos.y = y ?? gel.Hoehe(pos.x, pos.z);
             var inst = Instanz(m, parent, pos, yaw, 1f);
             if (inst == null) return null;
             inst.isStatic = false;

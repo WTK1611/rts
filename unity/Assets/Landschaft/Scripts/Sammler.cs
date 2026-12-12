@@ -30,6 +30,7 @@ namespace Landschaft
         {
             clips = GetComponent<ClipSpieler>();
             rng = new System.Random(Seed * 7919 + Mathf.Abs(name.GetHashCode()) % 100000);
+            transform.position = Gelaende.AufBoden(transform.position);
             Los();
         }
 
@@ -92,7 +93,7 @@ namespace Landschaft
             if (d.magnitude < 0.05f) return true;
             var soll = Quaternion.LookRotation(d.normalized, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, soll, Drehen * Time.deltaTime);
-            if (Quaternion.Angle(transform.rotation, soll) < 50f) transform.position = Vector3.MoveTowards(p, z, Tempo * Time.deltaTime);
+            if (Quaternion.Angle(transform.rotation, soll) < 50f) transform.position = Gelaende.AufBoden(Vector3.MoveTowards(p, z, Tempo * Time.deltaTime));
             return false;
         }
 

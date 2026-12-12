@@ -17,6 +17,7 @@ namespace Landschaft
         public string Gehen = "Laufen";
         public float RuheMin = 2f, RuheMax = 6f;
         [Tooltip("Flughöhe; 0 = am Boden")] public float Hoehe = 0f;
+        [Tooltip("Folgt dem Gelände (aus für Tiere auf dem Wasser)")] public bool AmBoden = true;
         [Tooltip("Drehgeschwindigkeit in Grad je Sekunde")] public float Drehen = 240f;
         public int Seed;
 
@@ -32,6 +33,7 @@ namespace Landschaft
             rng = new System.Random(Seed * 7919 + Mathf.Abs(name.GetHashCode()) % 100000);
             if (Mitte == Vector3.zero) Mitte = transform.position;
             if (Hoehe > 0f) { RuheMin = RuheMax = 0f; if (Gehen == "Laufen" && clips != null && clips.Hat("Fliegen")) Gehen = "Fliegen"; }
+            if (Hoehe <= 0f && AmBoden) transform.position = Gelaende.AufBoden(transform.position);
             Ruhen();
         }
 
@@ -44,10 +46,15 @@ namespace Landschaft
 
         void NeuesZiel()
         {
-            double a = rng.NextDouble() * Math.PI * 2.0;
-            float r = Radius * (float)Math.Sqrt(rng.NextDouble());
-            if (Hoehe > 0f) r = Radius * (0.6f + 0.4f * (float)rng.NextDouble());   // Vögel kreisen weit außen
-            ziel = Mitte + new Vector3((float)Math.Cos(a) * r, Hoehe, (float)Math.Sin(a) * r);
+            for (int k = 0; k < 10; k++)
+            {
+                double a = rng.NextDouble() * Math.PI * 2.0;
+                float r = Radius * (float)Math.Sqrt(rng.NextDouble());
+                if (Hoehe > 0f) r = Radius * (0.6f + 0.4f * (float)rng.NextDouble());   // Vögel kreisen weit außen
+                ziel = Mitte + new Vector3((float)Math.Cos(a) * r, Hoehe, (float)Math.Sin(a) * r);
+                // Landtiere laufen nicht ins Wasser (See, Fluss)
+                if (Hoehe > 0f || !AmBoden || Gelaende.Aktiv == null || Gelaende.HoeheBei(ziel) > Gelaende.Aktiv.Wasser + 0.1f) break;
+            }
             unterwegs = true;
             clips?.Spiele(Gehen);
         }
@@ -67,7 +74,12 @@ namespace Landschaft
             transform.rotation = Quaternion.RotateTowards(transform.rotation, soll, Drehen * Time.deltaTime);
             // Erst drehen, dann losgehen (Tiere schwenken nicht seitwärts)
             float winkel = Quaternion.Angle(transform.rotation, soll);
-            if (winkel < 40f) transform.position = Vector3.MoveTowards(p, ziel, Tempo * Time.deltaTime);
+            if (winkel < 40f)
+            {
+                var n = Vector3.MoveTowards(p, ziel, Tempo * Time.deltaTime);
+                if (Hoehe <= 0f && AmBoden) n.y = Gelaende.HoeheBei(n);
+                transform.position = n;
+            }
         }
     }
 }
