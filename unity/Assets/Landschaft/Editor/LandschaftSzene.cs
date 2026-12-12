@@ -183,15 +183,25 @@ namespace Landschaft.EditorTools
             return string.Join("\n", names);
         }
 
+        /// <summary>Ausdehnung des Prefabs im Raum des Wurzelobjekts, über alle Meshes, auch die
+        /// geskinnten (Tiere, Menschen) – sonst zählten die als 0 m breit und ihre Felder wurden zu schmal.</summary>
         static Bounds Bounds(GameObject go)
         {
+            var toRoot = go.transform.worldToLocalMatrix;
             var b = new Bounds(Vector3.zero, Vector3.zero); bool first = true;
-            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+            void Add(Mesh mesh, Transform t)
             {
-                if (mf.sharedMesh == null) continue;
-                var mb = mf.sharedMesh.bounds;
-                if (first) { b = mb; first = false; } else b.Encapsulate(mb);
+                if (mesh == null) return;
+                var mb = mesh.bounds; var m = toRoot * t.localToWorldMatrix;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = new Vector3((i & 1) == 0 ? mb.min.x : mb.max.x, (i & 2) == 0 ? mb.min.y : mb.max.y, (i & 4) == 0 ? mb.min.z : mb.max.z);
+                    var p = m.MultiplyPoint3x4(c);
+                    if (first) { b = new Bounds(p, Vector3.zero); first = false; } else b.Encapsulate(p);
+                }
             }
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>()) Add(mf.sharedMesh, mf.transform);
+            foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>()) Add(smr.sharedMesh, smr.transform);
             return b;
         }
 
