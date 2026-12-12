@@ -10,7 +10,7 @@ python3 scripts/wiki-bauen.py >/dev/null
 [ -f public/wiki/index.html ] || { echo "public/wiki/index.html fehlt"; exit 1; }
 echo "[wiki] 2/3 nach ${HOST}:/opt/rts-wiki"
 # Frischer Ordner, dann tauschen (gelöschte Seiten bleiben so nicht liegen); voriger Stand als /opt/rts-wiki.prev
-tar -c -s ',^wiki,site,' -C deploy/wiki Dockerfile Caddyfile docker-compose.yml -C ../../public wiki \
+COPYFILE_DISABLE=1 tar -c --no-xattrs -s ',^wiki,site,' -C deploy/wiki Dockerfile Caddyfile docker-compose.yml -C ../../public wiki \
   | ssh "$HOST" 'set -e; N=/opt/rts-wiki.new; rm -rf "$N"; mkdir -p "$N"; tar -x -C "$N"
     rm -rf /opt/rts-wiki.prev; if [ -d /opt/rts-wiki ]; then mv /opt/rts-wiki /opt/rts-wiki.prev; fi; mv "$N" /opt/rts-wiki
     cd /opt/rts-wiki && docker compose up -d --build && docker image prune -f >/dev/null'
