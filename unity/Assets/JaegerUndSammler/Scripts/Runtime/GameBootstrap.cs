@@ -109,7 +109,7 @@ namespace JaegerUndSammler
 
         [Tooltip("Nebel des Krieges auf Chunk-Ebene: Unerkundetes bleibt unsichtbar, Erkundetes ohne Sicht wird abgedunkelt.")]
         public bool nebelDesKrieges = true;
-        public Landschaft.NebelDesKrieges Nebel { get; private set; }
+        public NebelDesKrieges Nebel { get; private set; }
 
         IEnumerable<Vector3> Sichtquellen()
         {
@@ -148,9 +148,10 @@ namespace JaegerUndSammler
             CampPosition = camp;
             CampfireView.Create(worldRoot.transform, World, camp, playerColor, Clock);
             if (Clock != null) World.SetSeason(Clock.Season);
-            Landschaft.WetterEffekte.Create(worldRoot.transform, Clock, Rig);   // Schnee, Laub, Blüten
+            Landschaft.WetterEffekte.Create(worldRoot.transform,
+                () => Clock != null ? (int)Clock.Season : 1, () => Rig != null ? Rig.Focus : Vector3.zero);   // Schnee, Laub, Blüten
             if (nebelDesKrieges)
-                Nebel = Landschaft.NebelDesKrieges.Create(worldRoot.transform, World, Sichtquellen);
+                Nebel = NebelDesKrieges.Create(worldRoot.transform, World, Sichtquellen);
 
             for (int i = 0; i < tribeSize; i++)
             {

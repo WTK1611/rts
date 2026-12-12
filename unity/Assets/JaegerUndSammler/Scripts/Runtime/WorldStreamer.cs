@@ -73,7 +73,7 @@ namespace JaegerUndSammler
 
         /// <summary>FBX-Prefab für eine Prop-Art, null wenn Voxel bleiben sollen.</summary>
         public GameObject FbxFuer(PropKind kind, int variant, Season season)
-            => fbxModelle && Katalog != null ? Katalog.Get(kind, variant, season) : null;
+            => fbxModelle ? LandschaftZuordnung.Get(Katalog, kind, variant, season) : null;
 
         /// <summary>Jahreszeit wechseln: alle FBX-Props werden gegen die Jahreszeiten-Variante getauscht.</summary>
         public void SetSeason(Season s)

@@ -456,10 +456,14 @@ Mac-Pfad. Vorher `git lfs pull`, damit die FBX keine LFS-Zeiger sind.
 `Assets/Landschaft/Scripts/LandschaftModelle.cs` ist der Modellkatalog: ein ScriptableObject unter
 `Assets/Landschaft/Resources/LandschaftModelle.asset`, das der Editor aus allen FBX unter `Assets/Landschaft`
 erzeugt (Menü **Landschaft → Modellkatalog für das Spiel erzeugen**; läuft auch mit der Schauszene mit).
-Je Modellname hält er die vier Jahreszeiten-Prefabs oder das Einzelmodell. Die Tabelle `Zuordnung` sagt,
-welche FBX-Modelle eine Prop-Art des Spiels vertreten (`TreeConifer` → Nadelbaum_01–03, `Bush` →
-Beerenstrauch_01/02 und Busch_01, `Stone` → Stein_01–03 und Fels_01, `Campfire` → Lagerfeuer_01 usw.);
-die Prop-Variante wählt daraus.
+Je Modellname hält er die vier Jahreszeiten-Prefabs (0 Frühling … 3 Winter) oder das Einzelmodell.
+
+Der Ordner `Assets/Landschaft` ist **eigenständig**: seine Skripte (Katalog, Schauszene, Wetterpartikel)
+brauchen keine Spielskripte und kompilieren auch in einem leeren Unity-Projekt, in das nur dieser Ordner
+kopiert wurde. Alles, was die Prop-Arten des Spiels kennt, liegt im Spiel: `JaegerUndSammler/Scripts/Runtime/
+LandschaftZuordnung.cs` sagt, welche FBX-Modelle eine Prop-Art vertreten (`TreeConifer` → Nadelbaum_01–03,
+`Bush` → Beerenstrauch_01/02 und Busch_01, `Stone` → Stein_01–03 und Fels_01, `Campfire` → Lagerfeuer_01 usw.);
+die Prop-Variante wählt daraus. Der Nebel des Krieges liegt ebenfalls im Spielordner.
 
 - `WorldStreamer.fbxModelle` (Standard an) lädt den Katalog per `Resources.Load`. Jede `ChunkView` setzt
   für Props mit Modell das Prefab unter einem Knoten „Modelle“ und lässt sie aus dem Voxel-Mesh
@@ -471,8 +475,9 @@ die Prop-Variante wählt daraus.
   sie hat, und zieht die Jahreszeit nach (Zelt mit Schnee). FBX-Flammen flackern über Skalierung und
   Drehung statt Mesh-Tausch. Dazu kommt eine Rauchsäule (`Landschaft.Partikel.Rauch`).
 - `Assets/Landschaft/Scripts/WetterEffekte.cs` hängt in `GameBootstrap.StartWorld` an der Welt: Partikel
-  um den Kamerafokus, Herbst Laub, Frühling Blüten, Winter Schnee, Sommer nichts.
-- `Assets/Landschaft/Scripts/NebelDesKrieges.cs`: Nebel des Krieges auf Chunk-Ebene. Chunks, die kein
+  um den Kamerafokus, Herbst Laub, Frühling Blüten, Winter Schnee, Sommer nichts. Jahreszeit und Fokus
+  kommen als zwei Funktionen herein, damit das Skript ohne Spielcode auskommt.
+- `JaegerUndSammler/Scripts/Runtime/NebelDesKrieges.cs`: Nebel des Krieges auf Chunk-Ebene. Chunks, die kein
   Stammesmitglied je gesehen hat, bleiben unsichtbar; erkundete ohne Sicht werden abgedunkelt und entsättigt
   (MaterialPropertyBlock `_BaseColor`, kein eigener Shader); Chunks in Sichtweite (9 Kacheln um Stamm und Lager)
   sind normal. Schalter `GameBootstrap.nebelDesKrieges`.

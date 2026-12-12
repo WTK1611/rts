@@ -1,5 +1,4 @@
-using JaegerUndSammler;
-using JaegerUndSammler.Core;
+using System;
 using UnityEngine;
 
 namespace Landschaft
@@ -7,24 +6,25 @@ namespace Landschaft
     /// <summary>
     /// Jahreszeiten-Partikel um den Kamerafokus (Plan Abschnitt 11): Blütenblätter im Frühling,
     /// fallendes Laub im Herbst, Schneeflocken im Winter. Keine Modelle, nur ein Partikelsystem
-    /// mit kleinen Würfeln, das der Kamera folgt.
+    /// mit kleinen Würfeln, das der Kamera folgt. Eigenständig: Jahreszeit (0 Frühling, 1 Sommer,
+    /// 2 Herbst, 3 Winter) und Kamerafokus kommen über zwei Funktionen herein.
     /// </summary>
     public sealed class WetterEffekte : MonoBehaviour
     {
-        public DayNightCycle Clock;
-        public IsoCameraRig Rig;
+        public Func<int> Jahreszeit;
+        public Func<Vector3> Fokus;
         public float radius = 22f;
 
         ParticleSystem ps;
         ParticleSystemRenderer psr;
-        Season? aktiv;
+        int aktiv = -1;
 
-        public static WetterEffekte Create(Transform parent, DayNightCycle clock, IsoCameraRig rig)
+        public static WetterEffekte Create(Transform parent, Func<int> jahreszeit, Func<Vector3> fokus)
         {
             var go = new GameObject("Wetter");
             go.transform.SetParent(parent, false);
             var w = go.AddComponent<WetterEffekte>();
-            w.Clock = clock; w.Rig = rig;
+            w.Jahreszeit = jahreszeit; w.Fokus = fokus;
             return w;
         }
 
@@ -58,26 +58,26 @@ namespace Landschaft
 
         void Update()
         {
-            if (Clock == null) return;
-            if (Rig != null) transform.position = Rig.Focus + Vector3.up * 14f;
-            var s = Clock.Season;
+            if (Jahreszeit == null) return;
+            if (Fokus != null) transform.position = Fokus() + Vector3.up * 14f;
+            int s = Jahreszeit();
             if (aktiv == s) return;
             aktiv = s;
             var em = ps.emission; var main = ps.main; var vel = ps.velocityOverLifetime;
             vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
             switch (s)
             {
-                case Season.Winter:   // Schnee: langsam, dicht
+                case 3:   // Schnee: langsam, dicht
                     em.rateOverTime = 260f; main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.06f);
                     main.startColor = new Color(0.96f, 0.98f, 1f);
                     vel.x = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f); vel.y = new ParticleSystem.MinMaxCurve(-1.6f, -1.0f); vel.z = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
                     ps.Play(); break;
-                case Season.Autumn:   // Laub: rot-gold, taumelnd
+                case 2:   // Laub: rot-gold, taumelnd
                     em.rateOverTime = 40f; main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.14f);
                     main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.95f, 0.55f, 0.15f), new Color(0.80f, 0.22f, 0.12f));
                     vel.x = new ParticleSystem.MinMaxCurve(-1.2f, 1.2f); vel.y = new ParticleSystem.MinMaxCurve(-1.4f, -0.8f); vel.z = new ParticleSystem.MinMaxCurve(-1.2f, 1.2f);
                     ps.Play(); break;
-                case Season.Spring:   // Blütenblätter: rosa-weiß, wenige
+                case 0:   // Blütenblätter: rosa-weiß, wenige
                     em.rateOverTime = 18f; main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.07f);
                     main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.80f, 0.88f), new Color(1f, 0.95f, 0.97f));
                     vel.x = new ParticleSystem.MinMaxCurve(-0.8f, 0.8f); vel.y = new ParticleSystem.MinMaxCurve(-0.9f, -0.5f); vel.z = new ParticleSystem.MinMaxCurve(-0.8f, 0.8f);
@@ -119,7 +119,7 @@ namespace Landschaft
             var ps = go.AddComponent<ParticleSystem>();
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.renderMode = ParticleSystemRenderMode.Mesh;
-            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube); r.mesh = cube.GetComponent<MeshFilter>().sharedMesh; Object.Destroy(cube);
+            var cube = GameObject.CreatePrimitive(PrimitiveType.Cube); r.mesh = cube.GetComponent<MeshFilter>().sharedMesh; UnityEngine.Object.Destroy(cube);
             r.material = Material(new Color(0.55f, 0.55f, 0.58f));
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             var main = ps.main;

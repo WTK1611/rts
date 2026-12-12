@@ -148,7 +148,7 @@ Kleine Modelle für Figuren-Hände, Lagerplätze und Ressourcen-Symbole.
 | Biom-Übergänge, Schnee-Decke | ✅ Vertex-Farben im Boden-Mesh, Jahreszeiten-Blend in `DayNightCycle` |
 | Rauch, Funken | ✅ Rauchsäule als Partikelsystem am Lagerfeuer (`Landschaft.Partikel.Rauch`), Funken wie bisher in `CampfireView` |
 | Blätter, Blüten, Schneeflocken | ✅ `Landschaft/Scripts/WetterEffekte.cs`: Partikel um den Kamerafokus, Herbst Laub, Frühling Blüten, Winter Schnee |
-| Nebel des Krieges | ✅ einfache Fassung je Chunk in `Landschaft/Scripts/NebelDesKrieges.cs` (Unerkundetes unsichtbar, Erkundetes abgedunkelt per MaterialPropertyBlock, kein eigener Shader); feinere Fassung je Kachel als Shader später mit der Server-Anbindung |
+| Nebel des Krieges | ✅ einfache Fassung je Chunk in `JaegerUndSammler/Scripts/Runtime/NebelDesKrieges.cs` (Unerkundetes unsichtbar, Erkundetes abgedunkelt per MaterialPropertyBlock, kein eigener Shader); feinere Fassung je Kachel als Shader später mit der Server-Anbindung |
 
 ## Reihenfolge
 1. ✅ Bäume → ✅ Sträucher → ✅ Pilze/Gras/Kraut → ✅ Totholz
@@ -160,6 +160,6 @@ Kleine Modelle für Figuren-Hände, Lagerplätze und Ressourcen-Symbole.
 7. ✅ Wasser/Wasserfall/Fische/Geysir → ✅ Gegenstände → ✅ heilige Orte
 8. ✅ Umschalter in `WorldStreamer`/`PropPlacer`/`CampfireView`: FBX-Prefabs statt Voxel je `PropKind`
    über den Katalog `Assets/Landschaft/Resources/LandschaftModelle.asset` (Menü **Landschaft → Modellkatalog
-   für das Spiel erzeugen**, wird mit der Schauszene mitgebaut); Zuordnung in `Landschaft/Scripts/LandschaftModelle.cs`,
+   für das Spiel erzeugen**, wird mit der Schauszene mitgebaut); Zuordnung in `JaegerUndSammler/Scripts/Runtime/LandschaftZuordnung.cs`,
    Schalter `WorldStreamer.fbxModelle`, Jahreszeiten-Tausch über `WorldStreamer.SetSeason`
 9. ✅ Animationen für Menschen, Tiere und Fische (Rig in Blender per Skript, Export mit Clips in der FBX)

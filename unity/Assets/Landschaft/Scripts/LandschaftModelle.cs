@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using JaegerUndSammler.Core;
 using UnityEngine;
 
 namespace Landschaft
@@ -9,8 +8,9 @@ namespace Landschaft
     /// Katalog der Low-Poly-FBX-Modelle (Assets/Landschaft) für das Spiel: je Modellname die vier
     /// Jahreszeiten-Prefabs oder ein einzelnes Prefab. Wird vom Editor-Skript (Menü "Landschaft")
     /// unter Assets/Landschaft/Resources/LandschaftModelle.asset erzeugt und zur Laufzeit per
-    /// Resources.Load geladen. <see cref="Get(PropKind,int,Season)"/> liefert das Prefab für
-    /// eine Prop-Art des Spiels (Umschalter Voxel → FBX, Plan Schritt 8).
+    /// Resources.Load geladen. Eigenständig, ohne Spielcode: das Spiel ordnet seine Prop-Arten in
+    /// JaegerUndSammler/Scripts/Runtime/LandschaftZuordnung.cs den Modellnamen zu (Umschalter, Plan Schritt 8).
+    /// Jahreszeit: 0 Frühling, 1 Sommer, 2 Herbst, 3 Winter.
     /// </summary>
     public sealed class LandschaftModelle : ScriptableObject
     {
@@ -25,43 +25,14 @@ namespace Landschaft
             public GameObject Einzeln;     // Modell ohne Jahreszeiten
             public float Hoehe;
 
-            public GameObject Fuer(Season s)
+            public GameObject Fuer(int jahreszeit)
             {
-                var g = Jahreszeiten != null && Jahreszeiten.Length == 4 ? Jahreszeiten[(int)s] : null;
+                var g = Jahreszeiten != null && Jahreszeiten.Length == 4 ? Jahreszeiten[Mathf.Clamp(jahreszeit, 0, 3)] : null;
                 return g != null ? g : Einzeln;
             }
         }
 
         public List<Eintrag> Eintraege = new List<Eintrag>();
-
-        /// <summary>Welche FBX-Modelle eine Prop-Art des Spiels vertreten; die Variante wählt daraus.</summary>
-        public static readonly Dictionary<PropKind, string[]> Zuordnung = new Dictionary<PropKind, string[]>
-        {
-            { PropKind.TreeDeciduous, new[] { "Laubbaum_01", "Laubbaum_02", "Laubbaum_03" } },
-            { PropKind.TreeConifer,   new[] { "Nadelbaum_01", "Nadelbaum_02", "Nadelbaum_03" } },
-            { PropKind.Sequoia,       new[] { "Mammutbaum_01" } },
-            { PropKind.Bush,          new[] { "Beerenstrauch_01", "Beerenstrauch_02", "Busch_01" } },
-            { PropKind.Stone,         new[] { "Stein_01", "Stein_02", "Stein_03", "Fels_01" } },
-            { PropKind.Mushroom,      new[] { "Pilze_01", "Pilze_02", "Pilze_03" } },
-            { PropKind.Herb,          new[] { "Kraut_01" } },
-            { PropKind.Cactus,        new[] { "Kaktus_01", "Kaktus_02" } },
-            { PropKind.GrassTuft,     new[] { "Gras_01" } },
-            { PropKind.Flowers,       new[] { "Gras_02" } },
-            { PropKind.DryGrass,      new[] { "Trockengras_01" } },
-            { PropKind.Reeds,         new[] { "Schilf_01" } },
-            { PropKind.Pebbles,       new[] { "Kiesel_01" } },
-            { PropKind.Volcano,       new[] { "Vulkan_01" } },
-            { PropKind.Stonehenge,    new[] { "Stonehenge_01" } },
-            { PropKind.Steinkreis,    new[] { "Steinkreis_01" } },
-            { PropKind.Monolith,      new[] { "Monolith_01" } },
-            { PropKind.Campfire,      new[] { "Lagerfeuer_01" } },
-            { PropKind.Totem,         new[] { "Totem_02" } },
-            { PropKind.Tent,          new[] { "Zelt_01" } },
-            { PropKind.LogPile,       new[] { "Holzstapel_01" } },
-            { PropKind.FlameSmall,    new[] { "Flamme_Klein" } },
-            { PropKind.FlameMid,      new[] { "Flamme_Mittel" } },
-            { PropKind.FlameBig,      new[] { "Flamme_Gross" } },
-        };
 
         Dictionary<string, Eintrag> byName;
         static LandschaftModelle geladen; static bool gesucht;
@@ -83,20 +54,19 @@ namespace Landschaft
             return byName.TryGetValue(name, out var r) ? r : null;
         }
 
-        /// <summary>Prefab für eine Prop-Art, Variante und Jahreszeit; null, wenn kein Modell dafür da ist.</summary>
-        public GameObject Get(PropKind kind, int variant, Season season)
+        /// <summary>Prefab eines Modells in der Jahreszeit (0–3); null, wenn es das Modell nicht gibt.</summary>
+        public GameObject Get(string name, int jahreszeit = 1) => Finde(name)?.Fuer(jahreszeit);
+
+        /// <summary>Erstes vorhandene Modell aus einer Namensliste, ab Index <paramref name="start"/> (Variante).</summary>
+        public GameObject Get(string[] namen, int start, int jahreszeit)
         {
-            if (!Zuordnung.TryGetValue(kind, out var names) || names.Length == 0) return null;
-            // Zuerst die gewünschte Variante, dann die anderen, damit fehlende Dateien nicht ins Leere laufen
-            for (int k = 0; k < names.Length; k++)
+            if (namen == null || namen.Length == 0) return null;
+            for (int k = 0; k < namen.Length; k++)
             {
-                var e = Finde(names[(Math.Abs(variant) + k) % names.Length]);
-                var go = e?.Fuer(season);
+                var go = Get(namen[(Math.Abs(start) + k) % namen.Length], jahreszeit);
                 if (go != null) return go;
             }
             return null;
         }
-
-        public bool Hat(PropKind kind) => Get(kind, 0, Season.Summer) != null;
     }
 }

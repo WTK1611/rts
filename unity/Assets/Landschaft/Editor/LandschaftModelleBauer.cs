@@ -47,8 +47,7 @@ namespace Landschaft.EditorTools
             asset.Eintraege = byKey.Values.OrderBy(e => e.Gruppe).ThenBy(e => e.Name).ToList();
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
-            int fehlend = LandschaftModelle.Zuordnung.Count(kv => !kv.Value.Any(n => byKey.ContainsKey(n)));
-            if (fehlend > 0) Debug.LogWarning($"[Landschaft] Modellkatalog: {fehlend} Prop-Arten ohne FBX-Modell (bleiben Voxel).");
+            Debug.Log($"[Landschaft] Modellkatalog: {asset.Eintraege.Count} Modelle.");
             return asset;
         }
     }

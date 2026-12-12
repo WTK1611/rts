@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
-using JaegerUndSammler;
 using JaegerUndSammler.Core;
 using UnityEngine;
 
-namespace Landschaft
+namespace JaegerUndSammler
 {
     /// <summary>
     /// Nebel des Krieges, einfache Fassung ohne eigenen Shader (Plan Abschnitt 11): Chunks, die noch kein
