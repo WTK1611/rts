@@ -254,7 +254,7 @@ namespace Landschaft.EditorTools
                             float x = (s - 1.5f) * gw;
                             Place(chunk[s], rowGo.transform, new Vector3(x, 0, z));
                             Tile(rowGo.transform, new Vector3(x, 0, z), gw, depth, Ground[1], chunk[s].Name);
-                            Label(rowGo.transform, chunk[s].Name, new Vector3(x, 0.02f, z - depth * 0.42f), 0.3f, Color.black, TextAnchor.MiddleCenter);
+                            Label(rowGo.transform, chunk[s].Name, new Vector3(x, 0.02f, z - depth * 0.42f), 0.3f, Color.black, TextAnchor.MiddleCenter, gw * 0.92f);
                         }
                         z += depth; totalDepth += depth;
                     }
@@ -466,7 +466,9 @@ namespace Landschaft.EditorTools
             UnityEngine.Object.DestroyImmediate(t.GetComponent<Collider>());
         }
 
-        static void Label(Transform parent, string text, Vector3 pos, float size, Color c, TextAnchor anchor)
+        /// <summary>Bodenbeschriftung. Mit maxWidth wird der Text auf die Feldbreite eingepasst:
+        /// erst Umbruch an einem Unterstrich (bei sehr langen Namen), dann verkleinern.</summary>
+        static void Label(Transform parent, string text, Vector3 pos, float size, Color c, TextAnchor anchor, float maxWidth = 0f)
         {
             var go = new GameObject("Text_" + text); go.transform.SetParent(parent);
             go.transform.position = pos;
@@ -475,6 +477,19 @@ namespace Landschaft.EditorTools
             tm.text = text; tm.characterSize = 0.1f; tm.fontSize = Mathf.RoundToInt(size * 100f);
             tm.anchor = anchor; tm.alignment = anchor == TextAnchor.MiddleRight ? TextAlignment.Right : TextAlignment.Center;
             tm.color = c;
+            if (maxWidth <= 0f) return;
+            var mr = go.GetComponent<MeshRenderer>();
+            float w = mr.bounds.size.x;
+            if (w <= maxWidth) return;
+            if (w > maxWidth * 1.6f)
+            {
+                // Zu lang zum bloßen Verkleinern: am mittleren Unterstrich umbrechen (Feuerstein_Knolle_01 → zwei Zeilen)
+                int best = -1; float bestDist = float.MaxValue;
+                for (int i = 1; i < text.Length - 1; i++)
+                    if (text[i] == '_' && Mathf.Abs(i - text.Length * 0.5f) < bestDist) { best = i; bestDist = Mathf.Abs(i - text.Length * 0.5f); }
+                if (best > 0) { tm.text = text.Substring(0, best) + "\n" + text.Substring(best + 1); w = mr.bounds.size.x; }
+            }
+            if (w > maxWidth) go.transform.localScale = Vector3.one * (maxWidth / w);
         }
 
         static Material Mat(string name, Color c)
