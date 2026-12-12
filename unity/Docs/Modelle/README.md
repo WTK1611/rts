@@ -484,6 +484,15 @@ nicht gelaufen. Die FBX-Prefabs haben keine Collider, Auswahl und Ressourcen lau
 
 ### Schauszene „Landschaft“
 
+Vorschau ohne Unity: `unity/Tools/Blender/szene_vorschau.py` importiert alle FBX aus `Assets/Landschaft`
+und stellt sie wie das Editor-Skript auf (je Gruppe ein Block, je Modell eine Reihe mit vier
+Jahreszeiten-Spalten, Einzelmodelle als Raster). Ergebnis: `Szene_Landschaft.png` (alle Gruppen) und
+`Szene_Landschaft_<Gruppe>.png` je Gruppe in diesem Ordner. So sieht man, was Unity nach dem Import zeigt,
+ohne das Projekt zu öffnen.
+
+![Szene gesamt](Szene_Landschaft.png)
+
+
 `Assets/Landschaft/Editor/LandschaftSzene.cs` baut die Szene `Assets/Landschaft/Szenen/Landschaft.unity`
 aus **allen** FBX unter `Assets/Landschaft`. Das passiert beim ersten Öffnen des Projekts von selbst
 (und immer, wenn sich die Modellliste seit dem letzten Bau geändert hat), außerdem nach jedem Import
