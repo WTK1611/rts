@@ -71,16 +71,44 @@ Ein Skript pro Tier, Posen als getrennte Meshes (stehend, laufend) oder später 
 | Steinadler, Gänse, Enten | neu | 0,3 |
 
 ## 7. Menschen (`Assets/Landschaft/Menschen`) ⬜
-Grundfigur 0,68 hoch, Fellkleidung, Gürtel in Spielerfarbe (eigenes Material `Spielerfarbe`).
-| Figur | Hinweis |
+Eine **Grundfigur** als Baukasten (Kopf, Rumpf, Arme, Beine, Haar, Bart, Fellkleidung, Gürtel in
+Spielerfarbe mit eigenem Material `Spielerfarbe`), aus der per Skript **Mann und Frau in sieben
+Altersklassen** entstehen. Die Proportionen ändern sich mit dem Alter (Kinder haben große Köpfe und
+kurze Beine, Alte sind gebeugt), nicht nur die Größe. Erwachsener 0,68 hoch (Maßstab des Spiels).
+
+Das Spiel kennt bisher nur Kind / Erwachsen / Alt (`growth.childAgeSec` 240 s, `oldThresholdSec`
+1440 s, `maxAgeSec` 1920 s) und `gender` m/f. Die feineren Stufen leiten sich aus `ageSec` ab;
+die Spanne je Stufe steht unten als Vorschlag (Anteil am Lebensalter, Sekunden bei Standardwerten).
+
+| Altersklasse | Spielalter (Vorschlag) | Höhe | Proportionen / Merkmale | Mann | Frau |
+|---|---|---|---|---|---|
+| Baby | 0–3 % (0–60 s) | 0,22 | wird getragen (Tragetuch am Rücken / auf dem Arm der Mutter), großer Kopf, Fellbündel | `Baby_01` | `Baby_01` (gleiche Figur, ohne Geschlecht) |
+| Kleinkind | 3–7 % (60–130 s) | 0,32 | breiter Stand, Kopf ⅓ der Höhe, kurze Arme, Fellhemdchen | `Kleinkind_M` | `Kleinkind_W` |
+| Kind | 7–12,5 % (130–240 s) | 0,45 | schlank, Kopf ¼ der Höhe, kurzes Haar / Zöpfe, Spielzeug (Stock, kleiner Korb) | `Kind_M` | `Kind_W` |
+| Teen | 12,5–20 % (240–385 s) | 0,60 | lang und schmal, erste Werkzeuge (Speer kürzer, Korb), kein Bart | `Teen_M` | `Teen_W` |
+| Erwachsen | 20–50 % (385–960 s) | 0,68 | Grundfigur, kräftig, volle Fellkleidung, Werkzeuge der Rolle | `Mann_01` | `Frau_01` |
+| Mittleres Alter | 50–75 % (960–1440 s) | 0,67 | etwas breiter, Bart länger / Haar hochgesteckt, erste graue Strähnen (eigenes Material `Haar_Grau`) | `Mann_02` | `Frau_02` |
+| Alt | 75–100 % (1440–1920 s) | 0,62 | gebeugt, Stock, graues / weißes Haar, langer Bart, Umhang aus Fell | `Alt_M` | `Alt_W` |
+
+Mann und Frau unterscheiden sich in Schulter- und Hüftbreite, Haartracht (Zöpfe, langes Haar,
+Haarband) und Kleidung (Frau: längeres Fellkleid mit Gürtel, Mann: Fellhemd und Beinkleid),
+dazu Bart nur beim Mann ab Erwachsen. Hautton (4 Stufen) und Haarfarbe (schwarz, braun, rot,
+blond, grau) kommen wie bisher aus `HumanLook` und sind reine Farbwechsel.
+
+**Rollen als Steckteile** (an jede erwachsene Figur, teils an Teen): Korb (Sammeln), Speer, Bogen,
+Speerschleuder (Jagd), Harpune (Fischen), Federband (Häuptling), Maske und Stab (Schamane), Stock
+(Alt), Tragetuch mit Baby (Mutter). Die Steckteile sind eigene FBX mit gemeinsamem Ankerpunkt.
+
+| Figur / Teil | Hinweis |
 |---|---|
-| Sammlerin / Sammler mit Korb | `Human`, Rolle Sammeln |
-| Jäger mit Speer, mit Bogen, mit Speerschleuder | Waffen als Steckteile |
-| Fischer mit Harpune | |
-| Häuptling mit Federband | |
-| Kind | 0,45 |
-| Schamane mit Maske | neu |
-| Posen: stehen, gehen, tragen, werfen, sitzen am Feuer | erst Meshes, später Animationen |
+| Grundfigur Mann / Frau, je 7 Altersklassen | 14 Figuren aus einem Skript `menschen.py`, Parameter je Alter |
+| Steckteile: Korb, Speer, Bogen, Speerschleuder, Harpune, Keule, Federband, Maske, Stab, Stock, Fackel, Tragetuch | `ToolKind` erweitern |
+| Posen: stehen, gehen, tragen, werfen, sitzen am Feuer, (Baby: liegend, getragen) | erst Meshes, später Animationen |
+| Jahreszeiten | nur Kleidung: Sommer leichtes Fell, Winter Kapuze und Umhang (Farbwechsel plus Steckteil Umhang) |
+
+Reihenfolge innerhalb des Abschnitts: 1. Grundfigur Mann/Frau erwachsen → 2. die sechs weiteren
+Altersklassen → 3. Steckteile → 4. Posen. Die Schauszene zeigt die 14 Figuren als Reihe nach Alter,
+Mann und Frau nebeneinander, der Mensch-Platzhalter entfällt dann.
 
 ## 8. Lager und Bauten (`Assets/Landschaft/Lager`) ⬜
 | Modell | Spiel |
@@ -124,7 +152,7 @@ Kleine Modelle für Figuren-Hände, Lagerplätze und Ressourcen-Symbole.
 2. ✅ Steine, Felsen, Vulkan
 3. ⬜ restliche Pflanzen (nächster Schritt) (Trockengras, Schilf, Kakteen, Farn)
 4. ⬜ Lager: Lagerfeuer, Totem, Zelt, Holzstapel (die Props, die das Spiel schon hat)
-5. ⬜ Menschen (Grundfigur, dann Rollen)
+5. ⬜ Menschen (Grundfigur Mann/Frau, dann Baby bis Alt, dann Rollen als Steckteile)
 6. ⬜ Tiere (erst die, die das Spiel hat: Mammut, Wisent, Rentier, Hirsch, Riesenhirsch, Hase, Höhlenlöwe, Bär, Wolf, Fisch)
 7. ⬜ Gegenstände, heilige Orte, Wasser/Wasserfall
 8. ⬜ Umschalter in `WorldStreamer`/`PropPlacer`: FBX-Prefabs statt Voxel je `PropKind`
