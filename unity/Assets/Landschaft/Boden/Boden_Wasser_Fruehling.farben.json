@@ -1,0 +1,26 @@
+{
+  "Boden_Wasser_Dunkel": {
+    "srgb": [
+      0.22,
+      0.46,
+      0.66
+    ],
+    "hex": "#3875A8"
+  },
+  "Boden_Wasser_Mittel": {
+    "srgb": [
+      0.3,
+      0.56,
+      0.76
+    ],
+    "hex": "#4C8FC2"
+  },
+  "Boden_Wasser_Hell": {
+    "srgb": [
+      0.42,
+      0.66,
+      0.84
+    ],
+    "hex": "#6BA8D6"
+  }
+}

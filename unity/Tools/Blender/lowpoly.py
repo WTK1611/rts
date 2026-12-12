@@ -175,7 +175,7 @@ def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, sam
         col = i % n
         x = (col - (n - 1) / 2) * gap
         y = ob.location.y
-        ob.location = (x, y, 0)
+        ob.location = (x, y, ob.location.z)   # z bleibt (Bodenplatten liegen leicht über dem Streifen)
         bpy.ops.mesh.primitive_plane_add(size=1, location=(x, y, -0.002))
         pl = bpy.context.object; pl.scale = (gap, depth, 1)
         pl.data.materials.append(make_material("Boden_%d" % col, ground_colors[i]))

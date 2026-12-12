@@ -1,0 +1,42 @@
+{
+  "Boden_Moos_Dunkel": {
+    "srgb": [
+      0.78,
+      0.82,
+      0.84
+    ],
+    "hex": "#C7D1D6"
+  },
+  "Boden_Moos_Mittel": {
+    "srgb": [
+      0.88,
+      0.91,
+      0.94
+    ],
+    "hex": "#E0E8F0"
+  },
+  "Boden_Moos_Hell": {
+    "srgb": [
+      0.95,
+      0.97,
+      0.99
+    ],
+    "hex": "#F2F7FC"
+  },
+  "Boden_Moos_Pilzhut": {
+    "srgb": [
+      0.5,
+      0.32,
+      0.18
+    ],
+    "hex": "#80522E"
+  },
+  "Boden_Moos_Pilzstiel": {
+    "srgb": [
+      0.8,
+      0.78,
+      0.7
+    ],
+    "hex": "#CCC7B2"
+  }
+}

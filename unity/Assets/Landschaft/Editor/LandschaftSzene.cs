@@ -60,6 +60,7 @@ namespace Landschaft.EditorTools
                 case "Menschen": return 7;
                 case "Gegenstaende": return 8;
                 case "Heilig": return 9;
+                case "Boden": return 10;
                 default: return 50;
             }
         }
@@ -78,6 +79,7 @@ namespace Landschaft.EditorTools
                 case "Menschen": return "Menschen (nach Alter, Mann und Frau nebeneinander) und Steckteile";
                 case "Gegenstaende": return "Gegenstände: Werkzeuge, Waffen, Rohstoffe";
                 case "Heilig": return "Heilige Orte";
+                case "Boden": return "Bodenplatten (1 × 1 Kachel, nahtlos)";
                 default: return group;
             }
         }

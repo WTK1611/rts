@@ -463,6 +463,26 @@ Erdhügel des Hünengrabs wird im Winter weiß.
 | Huenengrab_01 | 4,1 × 2,6, 1,16 hoch | spätere Epoche; acht Tragsteine, zwei Decksteine, Erdhügel, Umfassung |
 | Menhirreihe_01 | 3,5 lang, 1,17 hoch | spätere Epoche; fünf Menhire aufsteigend |
 
+## Bodenplatten: Gras, Erde, Sand, Stein, Kies, Wasser, Moos (vier Jahreszeiten)
+
+![Bodenplatten in vier Jahreszeiten](Boden_Jahreszeiten.png)
+
+`unity/Tools/Blender/bodenplatten.py` erzeugt je Bodenart eine Kachel von 1 × 1 Einheit, 12 × 12 Felder
+(288 Dreiecke Grundfläche, mit Aufbauten 290–810), damit der Boden nicht wie eine glatte Scheibe wirkt:
+
+- **Relief** aus überlagerten Sinuswellen, je Art unterschiedlich stark (Sand 2 cm, Stein 7 cm mit
+  scharfen Bruchgraten, Wasser flache Wellen). Die Ränder liegen genau auf 0, die Höhe blendet zum Rand
+  hin aus: die Platten passen nahtlos aneinander. Die Diagonalen der Felder kippen zufällig.
+- **Drei Farbtöne** je Platte (dunkel, mittel, hell) in Flecken nach Rauschen plus Körnung, flach schattiert.
+- **Aufbauten:** Gras hat Büschel aus beidseitigen Halmen und zwei Blüten, Erde Klumpen und Steinchen,
+  Stein lose Brocken und Flechten, Kies 26 Kiesel in zwei Tönen, Moos Kissen und zwei Pilze.
+  Sand und Wasser leben vom Relief allein.
+- **Jahreszeiten** ändern nur die Farben, die Form bleibt (gleicher Seed je Art): Frühling frisch, Sommer
+  satt, Herbst stumpf, Winter Schnee auf allem, Wasser wird zu Eis (blasse Fläche, Wellen auf ein Viertel).
+
+Dateien in `Assets/Landschaft/Boden/`: `Boden_<Art>_<Jahreszeit>.fbx` mit `.farben.json`, in Unity als
+Gruppe „Boden“ mit vier Varianten (`LandschaftSzene.FindModels()`), eigene Reihe am Ende der Schauszene.
+
 ## In Unity verwenden
 
 **Ohne manuelles Kopieren:** `unity/` im Repo ist selbst ein vollständiges Unity-Projekt
@@ -595,15 +615,40 @@ Sammeln und Animation.
   und Osten, drei Beerenfelder diesseits des Flusses, Felsen, Steinkreis mit Opferstein, Monolith, Gras,
   Kräuter und Pilze. Alles wird auf Geländehöhe gesetzt, nur an Land, nicht zu steil, mit Mindestabstand.
 
-Im Play-Modus laufen die Figuren über drei Laufzeitskripte in `Assets/Landschaft/Scripts`:
+Zur Insel gehören außerdem Meer und Strand (das Gitter reicht bis 40 m, der Meeresboden fällt flach ab,
+die Meerfläche ist eine Scheibe mit `Wellen.cs`), Flussmündung, Fackeln an den Zelten und eine Himmelskuppel
+mit Sonne, Mond und Sternen. Alles Gesetzte meldet sich bei `Hindernisse` an (Kreise mit Rasterhash), und
+`Setze()` rückt Neues so lange vom Nachbarn weg, bis der Platz frei ist (Zelt und Totem standen ineinander).
+
+Im Play-Modus arbeiten die Laufzeitskripte in `Assets/Landschaft/Scripts` zusammen:
 
 - **ClipSpieler** spielt die FBX-Clips (`<Figur>_Rig|<Clip>`) über die Playables-API mit Überblenden
   und eigener Schleife ab, weil die Clips aus Blender nicht als „loop“ markiert sind.
-- **Streuner** lässt Tiere und Müßiggänger in einem Kreis um einen Mittelpunkt umherziehen: ruhen mit
-  zufälligem Ruheclip (Stehen, Fressen, Liegen …), drehen, laufen. Landtiere folgen dem Gelände und
-  verwerfen Ziele im Wasser; Enten (`AmBoden = false`) schwimmen auf dem See; Vögel mit Flughöhe fliegen dauernd.
-- **Sammler** geht mit „Laufen“ zu einem Beerenstrauch, sammelt („Sammeln“), trägt den Korb zurück
-  zum Lager („Tragen“), lädt ab und beginnt von vorn, immer auf Geländehöhe. Der Korb hängt am Handknochen.
+- **Hindernisse** hält alle Kreise (Bäume als Stammradius, Felsen, Zelte, Lager); `Lenke()` steuert
+  tangential um das nächste Hindernis herum und merkt sich die Seite, `Schiebe()` drückt aus Kreisen heraus.
+  Für Landtiere zählt Wasser als Hindernis.
+- **Streuner** lässt Tiere umherziehen: ruhen mit zufälligem Ruheclip, drehen, laufen, um Hindernisse herum.
+  `Lebensraum` Land/Wasser/Beides: Enten und Fische bleiben im Wasser (Fische getaucht), Biber und Otter
+  dürfen beides, Landtiere bleiben vor dem Ufer stehen; Vögel mit Flughöhe fliegen dauernd.
+- **Sammler** geht zu einem Beerenstrauch, sammelt, trägt den Korb zum Lager, lädt ab (`Stamm.Fuege("Beeren", 3)`)
+  und beginnt von vorn; der Ablageplatz liegt nie im Feuer oder Zelt.
+- **Tagesverlauf** dreht Sonne und Mond auf einer geneigten Bahn (`TagDauer` 480 s), färbt Himmelskuppel,
+  Licht und Nebel, blendet Sterne ein; Mondphasen über eine Schattenscheibe (`Mondmonat` 29,5 Tage).
+- **Jahresverlauf** schaltet alle Vierer-Sätze (`Satz`) auf die Jahreszeit um (`JahreszeitDauer` 240 s) und
+  färbt Gelände und Wasser; im Winter friert der See zu, Fluss und Meer bleiben offen.
+- **Wetter** würfelt nach Jahreszeit Klar, Wolkig, Regen, Wind oder Sturm mit weichen Übergängen: Trübung
+  des Himmels, Regen (weiche Streifen) oder Schnee, Wind in Bäumen und Gras, Wolkentempo, Blitze im Sturm.
+- **Feuer** macht aus Lagerfeuer und Fackeln Flammenzungen (Textur mit Verlauf Weißgelb → Orange → Rot),
+  glühende Funken mit Schwärmen, Glut am Boden, weichen Rauch im Wind und ein flackerndes Punktlicht,
+  das nachts heller wirkt.
+- **Flugkamera**: WASD/Pfeile, Q/E oder Strg/Leertaste hoch und runter, Umschalt schneller, Mausrad Tempo,
+  rechte Maustaste zum Umsehen (neues Input System). **Schaerfe** stellt die Tiefenschärfe des URP-Volumes
+  (Bokeh, Bloom, Vignette, ACES) auf das Gelände unter der Bildmitte scharf.
+- **Stamm** und **Spielstatus**: Zähler je Schlüssel (Männer, Frauen, Kinder aus den Figurennamen; Fleisch,
+  Beeren, Pilze, Fisch, Nüsse, Honig, Wasser; Holz, Feuerstein, Fell, Knochen, Ocker; Klingen, Speere,
+  Faustkeile, Körbe, Zelte) und das uGUI-Feld oben links, das sie anzeigt. Die Symbole rendert der Editor
+  (`SymbolBilder.cs`) beim Szenenbau aus den Modellen: zweimal vor Schwarz und Weiß aufgenommen und daraus
+  freigestellt, Figuren in Ruhepose, nach `Assets/Landschaft/UI/Icons/`. Tropfen und Knochen sind Drehkörper.
 
 Herden: Rentiere, Wildpferde, Hirsche, Wildschweine, Mammut mit Kalb, Wölfe, Hasen, Gänse, Enten,
 ein Hund und ein kreisender Steinadler. Fünf Sammler (Frauen, Mann, Mädchen, Junge), eine kniende
