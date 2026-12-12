@@ -1,0 +1,170 @@
+{
+  "Wasser_Herbst": {
+    "srgb": [
+      0.26,
+      0.56,
+      0.64
+    ],
+    "hex": "#428FA3"
+  },
+  "Wasser_Hell_Herbst": {
+    "srgb": [
+      0.4,
+      0.68,
+      0.72
+    ],
+    "hex": "#66ADB8"
+  },
+  "Wasser_Tief_Herbst": {
+    "srgb": [
+      0.14,
+      0.38,
+      0.52
+    ],
+    "hex": "#246185"
+  },
+  "Gischt_Herbst": {
+    "srgb": [
+      0.92,
+      0.96,
+      0.97
+    ],
+    "hex": "#EBF5F7"
+  },
+  "Eis_Herbst": {
+    "srgb": [
+      0.78,
+      0.88,
+      0.94
+    ],
+    "hex": "#C7E0F0"
+  },
+  "Eis_Hell_Herbst": {
+    "srgb": [
+      0.9,
+      0.95,
+      0.98
+    ],
+    "hex": "#E6F2FA"
+  },
+  "Eis_Dunkel_Herbst": {
+    "srgb": [
+      0.62,
+      0.76,
+      0.86
+    ],
+    "hex": "#9EC2DB"
+  },
+  "Fels_Herbst": {
+    "srgb": [
+      0.5,
+      0.48,
+      0.44
+    ],
+    "hex": "#807A70"
+  },
+  "Fels_Hell_Herbst": {
+    "srgb": [
+      0.62,
+      0.6,
+      0.55
+    ],
+    "hex": "#9E998C"
+  },
+  "Fels_Dunkel_Herbst": {
+    "srgb": [
+      0.36,
+      0.34,
+      0.31
+    ],
+    "hex": "#5C574F"
+  },
+  "Sinter_Herbst": {
+    "srgb": [
+      0.9,
+      0.84,
+      0.7
+    ],
+    "hex": "#E6D6B2"
+  },
+  "Sinter_Hell_Herbst": {
+    "srgb": [
+      0.96,
+      0.92,
+      0.82
+    ],
+    "hex": "#F5EBD1"
+  },
+  "Sinter_Orange_Herbst": {
+    "srgb": [
+      0.86,
+      0.6,
+      0.3
+    ],
+    "hex": "#DB994C"
+  },
+  "Moos_Herbst": {
+    "srgb": [
+      0.52,
+      0.52,
+      0.26
+    ],
+    "hex": "#858542"
+  },
+  "Dampf_Herbst": {
+    "srgb": [
+      0.93,
+      0.93,
+      0.95
+    ],
+    "hex": "#EDEDF2"
+  },
+  "Fisch_Herbst": {
+    "srgb": [
+      0.48,
+      0.56,
+      0.44
+    ],
+    "hex": "#7A8F70"
+  },
+  "Fisch_Hell_Herbst": {
+    "srgb": [
+      0.86,
+      0.84,
+      0.7
+    ],
+    "hex": "#DBD6B2"
+  },
+  "Fisch_Rot_Herbst": {
+    "srgb": [
+      0.8,
+      0.36,
+      0.3
+    ],
+    "hex": "#CC5C4C"
+  },
+  "Fisch_Punkte_Herbst": {
+    "srgb": [
+      0.22,
+      0.2,
+      0.18
+    ],
+    "hex": "#38332E"
+  },
+  "Flosse_Herbst": {
+    "srgb": [
+      0.4,
+      0.44,
+      0.36
+    ],
+    "hex": "#66705C"
+  },
+  "Auge_Herbst": {
+    "srgb": [
+      0.1,
+      0.08,
+      0.06
+    ],
+    "hex": "#1A140F"
+  }
+}

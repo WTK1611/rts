@@ -45,17 +45,17 @@ Legende: ✅ fertig · 🔧 in Arbeit · ⬜ offen · Jz = vier Jahreszeiten
 | Feuerstein_01 (Rohstoff, Abbaustelle) ✅ | neu (Werkzeuge) |
 | Vulkan_01 ✅ | `Volcano` |
 
-## 5. Wasser und Ufer (`Assets/Landschaft/Wasser`) ⬜
+## 5. Wasser und Ufer (`Assets/Landschaft/Wasser`) ✅
 | Modell | Hinweis |
 |---|---|
-| Wasserfläche (Fluss, See) | eher Shader/Material mit Vertex-Farbe statt Modell; Wellen-Facetten per Script |
+| Wasserfläche_01 (1×1), Wasserfläche_04 (4×4) | Facetten-Netz je Jahreszeit, Winter = Eis |
 | Wasserfall_01 (Terrassenstufe) | neu, passt zum terrassierten Gelände |
-| Fisch_01–03 (Forelle, Lachs, Hecht) | `Fish` |
-| Eisfläche, Eiszapfen (Winter) | Farbwechsel der Wasserfläche |
+| Fisch_01–03 (Forelle, Lachs, Hecht) | `Fish`; Skelett Root/Body/Tail, Clips Schwimmen, Springen |
+| Eisfläche, Eiszapfen_01 (Winter) | Farbwechsel der Wasserfläche, Eiszapfen als Steckteil |
 | Geysir_01 (Sinterterrasse, Fontäne, Dampf als Partikel) | neu, Geländeobjekt; in allen Jahreszeiten gleich (ein Mesh, keine Jz-Varianten) |
 
-## 6. Tiere (`Assets/Landschaft/Tiere`) ⬜
-Ein Skript pro Tier, Posen als getrennte Meshes (stehend, laufend) oder später Rig.
+## 6. Tiere (`Assets/Landschaft/Tiere`) ✅
+Ein Skript `tiere.py` für alle Tiere: Skelett (Root, Hips, Spine, Neck, Head, Tail, 4 Beine à 3 Knochen; Mammut mit Rüsselknochen) und Clips Stehen, Laufen, Rennen, Fressen, Liegen, Angriff; Vögel mit Flügelknochen und Clips Stehen, Laufen, Fliegen. Winterfell als Farbwechsel (`Tiere_Jahreszeiten.farben.json`).
 | Tier | Spiel | Maß (Höhe) |
 |---|---|---|
 | Mammut (mit Kalb) | `Mammoth` | 1,45 |
@@ -71,7 +71,7 @@ Ein Skript pro Tier, Posen als getrennte Meshes (stehend, laufend) oder später 
 | Biber, Otter (ersetzen `Alligator` am Fluss) | neu | 0,2 |
 | Steinadler, Gänse, Enten | neu | 0,3 |
 
-## 7. Menschen (`Assets/Landschaft/Menschen`) ⬜
+## 7. Menschen (`Assets/Landschaft/Menschen`) ✅
 Eine **Grundfigur** als Baukasten (Kopf, Rumpf, Arme, Beine, Haar, Bart, Fellkleidung, Gürtel in
 Spielerfarbe mit eigenem Material `Spielerfarbe`), aus der per Skript **Mann und Frau in sieben
 Altersklassen** entstehen. Die Proportionen ändern sich mit dem Alter (Kinder haben große Köpfe und
@@ -104,11 +104,12 @@ Speerschleuder (Jagd), Harpune (Fischen), Federband (Häuptling), Maske und Stab
 |---|---|
 | Grundfigur Mann / Frau, je 7 Altersklassen | 14 Figuren aus einem Skript `menschen.py`, Parameter je Alter |
 | Steckteile: Korb, Speer, Bogen, Speerschleuder, Harpune, Keule, Federband, Maske, Stab, Stock, Fackel, Tragetuch | `ToolKind` erweitern |
-| Posen: stehen, gehen, tragen, werfen, sitzen am Feuer, (Baby: liegend, getragen) | erst Meshes, später Animationen |
+| Skelett | 20 Knochen (Root, Hips, Spine, Chest, Neck, Head, Schulter/Ober-/Unterarm/Hand, Ober-/Unterschenkel/Fuß je Seite), starre Zuordnung je Körperteil; Baby mit Root/Hips/Head |
+| Animationsclips (in jeder FBX) | Stehen, Laufen, Rennen, Knien, Liegen, Schlafen, Jagen, Springen, Tragen, Sammeln, Kämpfen; Baby: Stehen, Liegen, Schlafen |
 | Jahreszeiten | nur Kleidung: Sommer leichtes Fell, Winter Kapuze und Umhang (Farbwechsel plus Steckteil Umhang) |
 
-Reihenfolge innerhalb des Abschnitts: 1. Grundfigur Mann/Frau erwachsen → 2. die sechs weiteren
-Altersklassen → 3. Steckteile → 4. Posen. Die Schauszene zeigt die 14 Figuren als Reihe nach Alter,
+Umgesetzt: Grundfigur Mann/Frau, alle Altersklassen, Steckteile und die elf Clips kommen aus
+`menschen.py`; Unity liest die Clips als `<Figur>_Rig|<Clip>`. Die Schauszene zeigt die 14 Figuren als Reihe nach Alter,
 Mann und Frau nebeneinander, der Mensch-Platzhalter entfällt dann.
 
 ## 8. Lager und Bauten (`Assets/Landschaft/Lager`) ✅
@@ -123,7 +124,7 @@ Mann und Frau nebeneinander, der Mensch-Platzhalter entfällt dann.
 | Höhleneingang_01, Abri_01 (Felsüberhang) | neu, Geländeobjekt |
 | Einbaum_01 | neu |
 
-## 9. Werkzeuge, Waffen, Rohstoffe (`Assets/Landschaft/Gegenstaende`) ⬜
+## 9. Werkzeuge, Waffen, Rohstoffe (`Assets/Landschaft/Gegenstaende`) ✅
 Kleine Modelle für Figuren-Hände, Lagerplätze und Ressourcen-Symbole.
 | Modell |
 |---|
@@ -131,9 +132,9 @@ Kleine Modelle für Figuren-Hände, Lagerplätze und Ressourcen-Symbole.
 | Speer, Speerschleuder, Bogen mit Pfeil, Keule, Schleuder |
 | Harpune, Reuse, Angel |
 | Korb, Lederbeutel, Fellbündel, Fleischstück, Fisch, Beerenkorb, Nüsse, Honigwabe |
-| Fackel, Feuerbohrer, Zunder |
+| Fackel, Feuerbohrer, Zunder, Feuerstein-Knolle, Ocker |
 
-## 10. Heilige Orte (`Assets/Landschaft/Heilig`) ⬜
+## 10. Heilige Orte (`Assets/Landschaft/Heilig`) ✅
 | Modell | Spiel |
 |---|---|
 | Steinkreis_01, Monolith_01, Stonehenge_01 | `Steinkreis`, `Monolith`, `Stonehenge` (bestehende Props) |
@@ -153,8 +154,8 @@ Kleine Modelle für Figuren-Hände, Lagerplätze und Ressourcen-Symbole.
 2. ✅ Steine, Felsen, Vulkan
 3. ✅ restliche Pflanzen (Trockengras, Schilf, Kakteen, Farn, Seerosen)
 4. ✅ Lager und Bauten (Lagerfeuer, Totem, Zelt, Holzstapel, Gestelle, Gruben, Hütten, Höhle, Abri, Einbaum)
-5. ⬜ Menschen (nächster Schritt: Grundfigur mit Skelett, Baby bis Alt, Rollen als Steckteile, Animationsclips)
-6. ⬜ Tiere (erst die, die das Spiel hat: Mammut, Wisent, Rentier, Hirsch, Riesenhirsch, Hase, Höhlenlöwe, Bär, Wolf, Fisch)
-7. ⬜ Gegenstände, heilige Orte, Wasser/Wasserfall/Geysir
+5. ✅ Menschen (Grundfigur mit Skelett, Baby bis Alt, Rollen als Steckteile, elf Animationsclips)
+6. ✅ Tiere (alle 21 des Plans, mit Skelett und Clips)
+7. ✅ Wasser/Wasserfall/Fische/Geysir → ✅ Gegenstände → ✅ heilige Orte
 8. ⬜ Umschalter in `WorldStreamer`/`PropPlacer`: FBX-Prefabs statt Voxel je `PropKind`
-9. ⬜ Animationen für Menschen und Tiere (Rig in Blender per Skript, Export mit Clips)
+9. ✅ Animationen für Menschen, Tiere und Fische (Rig in Blender per Skript, Export mit Clips in der FBX)

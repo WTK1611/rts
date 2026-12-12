@@ -33,6 +33,14 @@ namespace Landschaft.EditorTools
             new Color(0.72f, 0.64f, 0.32f), new Color(0.93f, 0.95f, 0.97f),
         };
 
+        /// <summary>Menschen: je Altersklasse eine Reihe, Mann links, Frau rechts (Baby allein).</summary>
+        static readonly (string label, string m, string w)[] Ages =
+        {
+            ("Baby", "Baby_01", null), ("Kleinkind", "Kleinkind_M", "Kleinkind_W"), ("Kind", "Kind_M", "Kind_W"),
+            ("Teen", "Teen_M", "Teen_W"), ("Erwachsen", "Mann_01", "Frau_01"), ("Mittleres Alter", "Mann_02", "Frau_02"),
+            ("Alt", "Alt_M", "Alt_W"),
+        };
+
         const float ColumnGap = 1.0f;   // Abstand zwischen den Jahreszeiten (zusätzlich zur Modellbreite)
         const float RowGap = 1.5f;      // Abstand zwischen den Reihen
         const float GroupGap = 2.0f;    // Abstand zwischen den Gruppen (Platz für die Überschrift)
@@ -50,6 +58,8 @@ namespace Landschaft.EditorTools
                 case "Lager": return 5;
                 case "Tiere": return 6;
                 case "Menschen": return 7;
+                case "Gegenstaende": return 8;
+                case "Heilig": return 9;
                 default: return 50;
             }
         }
@@ -62,6 +72,12 @@ namespace Landschaft.EditorTools
                 case "Totholz": return "Totholz";
                 case "Pflanzen": return "Pflanzen";
                 case "Steine": return "Steine und Felsen";
+                case "Wasser": return "Wasser, Fische, Geysir";
+                case "Lager": return "Lager und Bauten";
+                case "Tiere": return "Tiere";
+                case "Menschen": return "Menschen (nach Alter, Mann und Frau nebeneinander) und Steckteile";
+                case "Gegenstaende": return "Gegenstände: Werkzeuge, Waffen, Rohstoffe";
+                case "Heilig": return "Heilige Orte";
                 default: return group;
             }
         }
@@ -206,7 +222,45 @@ namespace Landschaft.EditorTools
                 z += GroupGap * 0.5f; totalDepth += GroupGap * 0.5f;
                 Label(groupGo.transform, GroupTitle(g.Key), new Vector3(-gw * 2f, 0.02f, z), 0.7f, new Color(0.15f, 0.12f, 0.08f), TextAnchor.MiddleLeft);
                 z += GroupGap * 0.5f; totalDepth += GroupGap * 0.5f;
-                foreach (var m in g)
+                var rest = g.ToList();
+                if (g.Key == "Menschen")
+                {
+                    // Altersreihen: Mann in Spalte 2, Frau in Spalte 3; die Steckteile folgen als Raster
+                    foreach (var age in Ages)
+                    {
+                        var mm = rest.FirstOrDefault(m => m.Name == age.m); var mw = age.w == null ? null : rest.FirstOrDefault(m => m.Name == age.w);
+                        if (mm == null && mw == null) continue;
+                        float depth = 1.2f;
+                        var rowGo = new GameObject(age.label); rowGo.transform.SetParent(groupGo.transform);
+                        rowGo.transform.position = new Vector3(0, 0, z);
+                        Label(rowGo.transform, age.label, new Vector3(-gw * 2.1f, 0.02f, z), 0.45f, Color.black, TextAnchor.MiddleRight);
+                        if (mm != null) { Place(mm, rowGo.transform, new Vector3(-0.5f * gw, 0, z)); Tile(rowGo.transform, new Vector3(-0.5f * gw, 0, z), gw, depth, Ground[1], mm.Name); rest.Remove(mm); }
+                        if (mw != null) { Place(mw, rowGo.transform, new Vector3(0.5f * gw, 0, z)); Tile(rowGo.transform, new Vector3(0.5f * gw, 0, z), gw, depth, Ground[1], mw.Name); rest.Remove(mw); }
+                        z += depth; totalDepth += depth;
+                    }
+                }
+                bool singleOnly = rest.All(m => m.Single != null && m.Variants.All(v => v == null));
+                if (singleOnly && rest.Count > 0)
+                {
+                    // Modelle ohne Jahreszeiten (Tiere, Steckteile, Gegenstände): Raster, vier je Reihe, Name unter jedem
+                    for (int i = 0; i < rest.Count; i += 4)
+                    {
+                        var chunk = rest.Skip(i).Take(4).ToList();
+                        float depth = Mathf.Max(0.8f, chunk.Max(m => m.Width) + RowGap);
+                        var rowGo = new GameObject(chunk[0].Name + " ..."); rowGo.transform.SetParent(groupGo.transform);
+                        rowGo.transform.position = new Vector3(0, 0, z);
+                        for (int s = 0; s < chunk.Count; s++)
+                        {
+                            float x = (s - 1.5f) * gw;
+                            Place(chunk[s], rowGo.transform, new Vector3(x, 0, z));
+                            Tile(rowGo.transform, new Vector3(x, 0, z), gw, depth, Ground[1], chunk[s].Name);
+                            Label(rowGo.transform, chunk[s].Name, new Vector3(x, 0.02f, z - depth * 0.42f), 0.3f, Color.black, TextAnchor.MiddleCenter);
+                        }
+                        z += depth; totalDepth += depth;
+                    }
+                    continue;
+                }
+                foreach (var m in rest)
                 {
                     float depth = Mathf.Max(0.8f, m.Width + RowGap);
                     var rowGo = new GameObject(m.Name); rowGo.transform.SetParent(groupGo.transform);
@@ -241,7 +295,9 @@ namespace Landschaft.EditorTools
             ground.GetComponent<MeshRenderer>().sharedMaterial = Mat("Boden", new Color(0.45f, 0.58f, 0.30f));
             ground.isStatic = true;
 
-            // Mensch-Platzhalter: 0,68 Einheiten hoch (Maßstab)
+            // Mensch-Platzhalter: 0,68 Einheiten hoch (Maßstab); entfällt, sobald die Menschen-Modelle da sind
+            if (!models.Any(m => m.Group == "Menschen" && m.Name == "Mann_01"))
+            {
             var man = new GameObject("Mensch_0.68"); man.transform.SetParent(rootGo.transform);
             man.transform.position = new Vector3(colWidth * 2.2f, 0, 0);
             var body = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -253,6 +309,7 @@ namespace Landschaft.EditorTools
             var skin = Mat("Mensch", new Color(0.85f, 0.55f, 0.35f));
             body.GetComponent<MeshRenderer>().sharedMaterial = skin; head.GetComponent<MeshRenderer>().sharedMaterial = skin;
             Label(man.transform, "Mensch 0,68", new Vector3(0, 0.02f, -0.5f), 0.3f, Color.black, TextAnchor.MiddleCenter);
+            }
 
             // Probelandschaft: alle Elemente gemischt auf einer Fläche rechts der Reihen,
             // jeweils die Sommer-Variante. Große Dinge zuerst, Kleines füllt die Lücken.
@@ -281,6 +338,30 @@ namespace Landschaft.EditorTools
                     ("Steine",   "Feuerstein", 1, 0.45f),
                     ("Steine",   "Stein",     12, 0.40f),
                     ("Steine",   "Kiesel",    10, 0.30f),
+                    ("Wasser",   "Wasserflaeche_04", 1, 0.50f),
+                    ("Wasser",   "Geysir_01",  1, 0.50f),
+                    ("Wasser",   "Wasserfall", 1, 0.50f),
+                    ("Lager",    "Lagerfeuer", 1, 0.50f),
+                    ("Lager",    "Zelt",       3, 0.50f),
+                    ("Lager",    "Totem_02",   1, 0.50f),
+                    ("Lager",    "Holzstapel", 1, 0.50f),
+                    ("Lager",    "Trockengestell", 1, 0.50f),
+                    ("Heilig",   "Steinkreis", 1, 0.50f),
+                    ("Heilig",   "Monolith",   1, 0.50f),
+                    ("Tiere",    "Mammut",     2, 0.50f),
+                    ("Tiere",    "Rentier",    4, 0.50f),
+                    ("Tiere",    "Hase",       3, 0.50f),
+                    ("Tiere",    "Wolf",       2, 0.50f),
+                    ("Tiere",    "Steinadler", 1, 0.50f),
+                    ("Menschen", "Mann_01",    2, 0.50f),
+                    ("Menschen", "Frau_01",    2, 0.50f),
+                    ("Menschen", "Kind_",      2, 0.50f),
+                    ("Menschen", "Alt_",       1, 0.50f),
+                    ("Gegenstaende", "Beerenkorb", 1, 0.50f),
+                    ("Gegenstaende", "Fellbuendel", 1, 0.50f),
+                    ("Pflanzen", "Trockengras", 10, 0.25f),
+                    ("Pflanzen", "Schilf",     6, 0.30f),
+                    ("Pflanzen", "Farn",       6, 0.30f),
                 };
                 foreach (var w in wants)
                 {
@@ -305,8 +386,8 @@ namespace Landschaft.EditorTools
                         done++;
                     }
                 }
-                // Für Gruppen, die oben nicht genannt sind (neue Ordner): je zwei Stück verteilen
-                foreach (var m in models.Where(m => !wants.Any(w => w.group == m.Group && m.Name.StartsWith(w.prefix))))
+                // Für Gruppen, die oben gar nicht genannt sind (neue Ordner): je zwei Stück verteilen
+                foreach (var m in models.Where(m => !wants.Any(w => w.group == m.Group)))
                 {
                     var src = m.Variants[1] ?? m.Single; if (src == null) continue;
                     for (int k = 0, tries = 0; k < 2 && tries < 200; tries++)
@@ -359,6 +440,19 @@ namespace Landschaft.EditorTools
         }
 
         // ------------------------------------------------------------------ Helfer
+        /// <summary>Sommer-Variante (sonst das einzige Mesh) als Prefab-Instanz an pos setzen.</summary>
+        static GameObject Place(Model m, Transform parent, Vector3 pos)
+        {
+            var src = m.Variants[1] ?? m.Single ?? m.Variants.FirstOrDefault(v => v != null);
+            if (src == null) return null;
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            inst.name = src.name;
+            inst.transform.SetParent(parent);
+            inst.transform.position = pos;
+            inst.isStatic = inst.GetComponentInChildren<SkinnedMeshRenderer>() == null;   // animierte Figuren nicht statisch
+            return inst;
+        }
+
         static void Tile(Transform parent, Vector3 pos, float w, float d, Color c, string name)
         {
             var t = GameObject.CreatePrimitive(PrimitiveType.Quad);

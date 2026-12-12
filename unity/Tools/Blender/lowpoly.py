@@ -109,10 +109,12 @@ def export(ob, out, name, colors, save_blend=True, rig=None):
                 axis_forward="-Z", axis_up="Y", bake_space_transform=True,
                 object_types={"MESH"}, mesh_smooth_type="FACE", use_mesh_modifiers=True,
                 add_leaf_bones=False, path_mode="STRIP", colors_type="SRGB")
+        if rig is not None: rig.data.pose_position = "REST"
         bpy.ops.wm.obj_export(
             filepath=os.path.join(out, name + ".obj"), export_selected_objects=True,
             forward_axis="NEGATIVE_Z", up_axis="Y", export_materials=True,
             export_colors=True, export_triangulated_mesh=False, path_mode="STRIP")
+        if rig is not None: rig.data.pose_position = "POSE"
         used = [m.name for m in ob.data.materials]
         json.dump({m: {"srgb": [round(v, 3) for v in colors[m]],
                        "hex": "#%02X%02X%02X" % tuple(int(round(v * 255)) for v in colors[m])} for m in used},
@@ -148,7 +150,7 @@ def render(ob, out, name, height, samples=48):
     bpy.context.object.data.materials.append(bpy.data.materials["Mensch"])
     dist = 1.0 + height * 2.2
     bpy.ops.object.camera_add(location=(dist * 0.72, -dist * 0.66, height * 1.25))
-    cam = bpy.context.object; cam.data.lens = 50; sc.camera = cam
+    cam = bpy.context.object; cam.data.lens = lens; sc.camera = cam
     target = bpy.data.objects.new("Ziel", None); sc.collection.objects.link(target); target.location = (0, 0, height * 0.5)
     c = cam.constraints.new("TRACK_TO"); c.target = target; c.track_axis = "TRACK_NEGATIVE_Z"; c.up_axis = "UP_Y"
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(40), math.radians(15), math.radians(30)))
@@ -162,12 +164,12 @@ def render(ob, out, name, height, samples=48):
     sc.render.filepath = os.path.join(out, name + "_vorschau.png")
     bpy.ops.render.render(write_still=True)
 
-def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, samples=48, dist_scale=1.0, rows=1, row_gap=1.1, elev=0.0, xoff=0.4, depth=None):
+def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, samples=48, dist_scale=1.0, rows=1, row_gap=1.1, elev=0.0, xoff=0.4, depth=None, placeholder=True, lens=50):
     """Mehrere Varianten nebeneinander (z. B. Jahreszeiten), je Variante ein Bodenstreifen.
     rows>1: die Objekte stehen in mehreren Reihen hintereinander (y bereits versetzt, Reihe 1 = vorn)."""
     sc = bpy.context.scene
     row2 = rows > 1
-    n = len(objs) // rows
+    n = -(-len(objs) // rows)   # Objekte je Reihe, aufgerundet
     depth = depth or (row_gap if row2 else 3.0)
     for i, ob in enumerate(objs):
         col = i % n
@@ -182,15 +184,16 @@ def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, sam
         gr.data.materials.append(make_material("Kachel", (0.45, 0.52, 0.28)))
         bpy.ops.object.modifier_add(type="WIREFRAME"); gr.modifiers[-1].thickness = 0.012
     mx = (n - 1) / 2 * gap + 1.0
-    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.09, depth=0.68, location=(mx - 0.5, -0.4 if row2 else -0.6, 0.34))
-    man = bpy.context.object; man.data.materials.append(make_material("Mensch", (0.85, 0.55, 0.35)))
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.09, location=(mx - 0.5, -0.4 if row2 else -0.6, 0.74))
-    bpy.context.object.data.materials.append(bpy.data.materials["Mensch"])
+    if placeholder: bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.09, depth=0.68, location=(mx - 0.5, -0.4 if row2 else -0.6, 0.34))
+    if placeholder:
+        man = bpy.context.object; man.data.materials.append(make_material("Mensch", (0.85, 0.55, 0.35)))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.09, location=(mx - 0.5, -0.4 if row2 else -0.6, 0.74))
+        bpy.context.object.data.materials.append(bpy.data.materials["Mensch"])
     width = n * gap + 2
     dist = width * 1.15 * dist_scale
     cy = (rows - 1) * row_gap / 2 if row2 else 0.0
     bpy.ops.object.camera_add(location=(xoff * dist, cy - dist, height * 1.1 + 0.6 + elev + (dist * 0.28 if row2 else 0)))
-    cam = bpy.context.object; cam.data.lens = 50; sc.camera = cam
+    cam = bpy.context.object; cam.data.lens = lens; sc.camera = cam
     target = bpy.data.objects.new("Ziel", None); sc.collection.objects.link(target); target.location = (0, cy, height * 0.5)
     c = cam.constraints.new("TRACK_TO"); c.target = target; c.track_axis = "TRACK_NEGATIVE_Z"; c.up_axis = "UP_Y"
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(40), math.radians(15), math.radians(30)))

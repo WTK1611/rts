@@ -284,6 +284,158 @@ Flechtwänden und Schilfdach, Höhleneingang und Abri als Geländeobjekte) sind 
 Jahreszeiten nur über Farben: Rasen- und Mooskappen wechseln, im Winter liegen Schneehauben auf
 Dächern, Stangen und Totems.
 
+## Menschen: Mann und Frau in sieben Altersklassen, mit Skelett und elf Animationsclips
+
+![Altersklassen](Menschen_Alter.png)
+![Posen](Menschen_Posen.png)
+![Steckteile](Menschen_Steckteile.png)
+
+Skript: `unity/Tools/Blender/menschen.py` → `Assets/Landschaft/Menschen/`
+
+**Figuren** (je `.fbx` mit Skelett und Clips, `.obj` in Ruhepose, `.blend`, `farben.json`):
+
+| Datei | Altersklasse | Höhe | Besonderheit |
+|---|---|---|---|
+| `Baby_01` | Baby | 0,22 | wird getragen; eigenes kleines Skelett (Root, Hips, Head), Clips Stehen, Liegen, Schlafen |
+| `Kleinkind_M` / `_W` | Kleinkind | 0,33 | Kopf ⅓ der Höhe, breiter Stand |
+| `Kind_M` / `_W` | Kind | 0,46 | schlank, Zöpfe bei W |
+| `Teen_M` / `_W` | Teen | 0,61 | lang und schmal, kein Bart |
+| `Mann_01` / `Frau_01` | Erwachsen | 0,69 | Grundfigur im Spielmaßstab |
+| `Mann_02` / `Frau_02` | Mittleres Alter | 0,68 | breiter, Bauch, graue Strähnen (`Haar_Grau`) |
+| `Alt_M` / `_W` | Alt | 0,67 (gebeugt 22°) | weißes Haar, langer Bart, Fellumhang |
+
+Jede Figur hat 116–152 Flächen. Nur Materialfarben: Haut, Haut_Dunkel, Haar, Haar_Grau, Auge,
+Fell, Fell_Hell, Fell_Dunkel, Leder, Spielerfarbe (Gürtel), dazu Holz, Stein, Knochen, Feder,
+Flamme, Schnur, Korb für die Steckteile. Hautton und Haarfarbe sind reine Farbwechsel.
+
+**Skelett** (20 Knochen, starre Zuordnung je Körperteil, keine Gewichtsmischung): Root, Hips,
+Spine, Chest, Neck, Head, L/RShoulder, L/RUpperArm, L/RLowerArm, L/RHand, L/RUpperLeg,
+L/RLowerLeg, L/RFoot. Die Figur schaut in Blender nach −Y, in Unity nach +Z.
+
+**Clips** (in der FBX als `<Figur>_Rig|<Clip>`, 24 fps, alle außer Stehen als Schleife):
+
+| Clip | Frames | Inhalt |
+|---|---|---|
+| Stehen | 48 | leichtes Atmen |
+| Laufen | 24 | Gehschritt, Arme gegenläufig |
+| Rennen | 16 | weiter Schritt, Oberkörper vor, Flugphase |
+| Knien | 48 | Kniestand, Hände am Boden (Feuer machen, Werkzeug schlagen) |
+| Liegen | 48 | Rückenlage, Root am Boden |
+| Schlafen | 72 | Seitenlage, angezogene Beine, Atmen |
+| Jagen | 36 | geduckte Pirsch mit Speerarm hinten, am Ende Wurf |
+| Springen | 30 | Absprung, Flug mit angezogenen Beinen, Landung |
+| Tragen | 30 | Gehschritt mit beiden Händen vorn (Korb, Holz, Baby) |
+| Sammeln | 48 | Bücken, greifen, aufrichten, in Korb legen |
+| Kaempfen | 28 | Ausfallschritt, Keulenschlag von oben |
+
+**Steckteile** (ohne Skelett, Griff am Ursprung, Länge entlang +Z; in Unity als Kind von
+`RHand`/`LHand` bzw. `Head`/`Chest` setzen): Korb, Speer, Bogen, Speerschleuder, Harpune, Keule,
+Federband (Häuptling), Maske und Stab (Schamane), Stock (Alt), Fackel, Tragetuch (mit Baby),
+Umhang (Winter).
+
+**Jahreszeiten**: nur Kleidung. `Menschen_Jahreszeiten.farben.json` enthält die Fellfarben je
+Jahreszeit (Winter heller, dichter), im Winter kommt das Steckteil Umhang dazu.
+
+## Tiere: 18 Vierbeiner und 3 Vögel mit Skelett und Clips
+
+![Übersicht](Tiere_Uebersicht.png)
+![Posen Rentier](Tiere_Posen_Rentier.png)
+![Posen Mammut](Tiere_Posen_Mammut.png)
+![Posen Wolf](Tiere_Posen_Wolf.png)
+![Posen Vögel](Tiere_Posen_Voegel.png)
+
+Skript: `unity/Tools/Blender/tiere.py` → `Assets/Landschaft/Tiere/`
+
+| Modell | Spiel | Schulterhöhe | Besonderheit |
+|---|---|---|---|
+| Mammut, Mammut_Kalb | `Mammoth` | 1,45 / 0,8 | Buckel, Rüssel mit drei Knochen, gebogene Stoßzähne |
+| Wollnashorn | neu | 1,1 | zwei Hörner, Buckel |
+| Wisent, Auerochse | `Bison` | 1,0 / 1,0 | Buckel und Bart bzw. lange Hörner |
+| Rentier, Hirsch, Riesenhirsch | `Reindeer`, `Deer`, `Megaloceros` | 0,8 / 0,8 / 1,2 | Geweihe als Facetten |
+| Wildpferd | neu | 0,9 | Stehmähne, Aalstrich |
+| Wildschwein | neu | 0,5 | Hauer, Borstenkamm |
+| Hase | `Hare` | 0,2 | sitzend, lange Ohren |
+| Hoehlenloewe, Saebelzahnkatze | `CaveLion` | 0,7 / 0,7 | Pranken, Säbelzähne |
+| Hoehlenbaer | `Bear` | 0,9 | Pranken, Buckel |
+| Wolf, Hund | `Wolf` | 0,5 / 0,45 | Pranken, Rute |
+| Biber, Otter | neu | 0,2 | flacher Schwanz bzw. lang |
+| Steinadler, Gans, Ente | neu | 0,3 / 0,35 / 0,2 | Vogelskelett |
+
+Materialien tragen das Tier als Suffix (`Fell_Rentier`), damit Unity sie getrennt anlegt.
+`Tiere_Jahreszeiten.farben.json` enthält das Winterfell für Hase (weiß), Rentier, Wolf,
+Wildpferd, Hirsch, Mammut und Höhlenbär; alle anderen bleiben gleich.
+
+**Skelett Vierbeiner**: Root, Hips, Spine, Neck, Head, (Trunk1–3 beim Mammut), Tail, je Bein
+UpperLeg, LowerLeg, Foot (Left/RightFront, Left/RightBack). **Clips**: Stehen, Laufen (Diagonalgang),
+Rennen (Galopp), Fressen, Liegen, Angriff (Pflanzenfresser: Kopf-runter-Sturm, Raubtiere: Sprung).
+**Vögel**: Root, Body, Head, Tail, L/RWing, L/RLeg; Clips Stehen, Laufen, Fliegen.
+
+## Wasser: Flächen, Wasserfall, Fische, Eis, Geysir
+
+![Jahreszeiten](Wasser_Jahreszeiten.png)
+![Fische](Wasser_Fische.png)
+![Geysir](Wasser_Geysir.png)
+
+Skript: `unity/Tools/Blender/wasser.py` → `Assets/Landschaft/Wasser/`
+
+| Modell | Maß | Hinweis |
+|---|---|---|
+| `Wasserflaeche_01_<Jz>` | 1 × 1 | eine Kachel als Facetten-Netz in drei Blautönen |
+| `Wasserflaeche_04_<Jz>` | 4 × 4 | Seefläche, Ränder bündig zur Kachel |
+| `Wasserfall_01_<Jz>` | 1,6 breit, 1 hoch | Terrassenstufe mit Felswangen, Gischt unten; Winter: Eisvorhang und Zapfen |
+| `Fisch_01/02/03` | 0,22 / 0,32 / 0,40 lang | Forelle, Lachs, Hecht; Skelett Root/Body/Tail, Clips Schwimmen, Springen |
+| `Eiszapfen_01` | 0,4 | für Felskanten im Winter |
+| `Geysir_01` | Ø 2,2, 0,45 hoch | Sinterterrasse mit Becken, in allen Jahreszeiten gleich |
+| `Geysir_Fontaene_01` | 1,6 hoch | Fontäne zum Ein- und Ausblenden, Dampf als Partikel in Unity |
+
+Winter ist Eis: Wasserfarben werden zu Eisblau, der Wasserfall friert ein. Der Geysir bleibt in
+allen Jahreszeiten gleich (ein Mesh, keine Varianten), weil er warm ist.
+
+## Gegenstände: Werkzeuge, Waffen, Rohstoffe
+
+![Gegenstände](Gegenstaende.png)
+
+Skript: `unity/Tools/Blender/gegenstaende.py` → `Assets/Landschaft/Gegenstaende/`. Keine Jahreszeiten,
+ein Mesh je Gegenstand. Werkzeuge haben den Griff am Ursprung und liegen entlang +Z (wie die
+Steckteile der Menschen), Rohstoffe stehen mit dem Ursprung am Boden.
+
+| Modell | Maß | Hinweis |
+|---|---|---|
+| Faustkeil_01, Klinge_01, Schaber_01 | 0,16 / 0,21 / 0,08 | Feuerstein, zwei Grautöne nach Seite |
+| Steinbeil_01 | 0,36 | geschliffenes Beil, Schaft mit Schnur (Jungsteinzeit) |
+| Knochennadel_01 | 0,09 | mit Öhr und Faden |
+| Pfeil_01 | 0,50 | Schaft, Steinspitze, drei Federn; Nocke am Ursprung |
+| Schleuder_01 | 0,31 | Ledertasche mit Stein |
+| Reuse_01, Angel_01 | 0,52 / 0,75 | Fischfang |
+| Lederbeutel_01, Fellbuendel_01 | 0,17 / 0,24 | Vorräte, Felle (Rohstoff `Felle`) |
+| Fleischstueck_01, Fisch_Beute_01 | 0,18 / 0,40 | Nahrung |
+| Beerenkorb_01, Nuesse_01, Honigwabe_01 | 0,26 / 0,03 / 0,03 | Sammelgut |
+| Feuerbohrer_01, Zunder_01 | 0,33 / 0,08 | Feuer machen |
+| Feuerstein_Knolle_01, Ocker_01 | 0,12 / 0,05 | Rohstoffe Feuerstein und Farbe |
+
+Speer, Keule, Harpune, Speerschleuder, Bogen, Korb und Fackel gibt es schon als Steckteile unter
+`Assets/Landschaft/Menschen/`.
+
+## Heilige Orte (vier Jahreszeiten)
+
+![Übersicht](Heilig_Uebersicht.png)
+![Jahreszeiten](Heilig_Jahreszeiten.png)
+
+Skript: `unity/Tools/Blender/heilig.py` → `Assets/Landschaft/Heilig/`. Jahreszeiten nur über
+Farben: Moos auf den Steinen (Frühling frisch, Sommer grün, Herbst olive), im Winter Schnee; der
+Erdhügel des Hünengrabs wird im Winter weiß.
+
+| Modell | Maß | Spiel |
+|---|---|---|
+| Steinkreis_01 | Ø 3,65, 1,05 hoch | `Steinkreis`; zehn Menhire, Feuerstelle in der Mitte |
+| Monolith_01 | 1,2 breit, 2,6 hoch | `Monolith`; Ritzzeichen in Ocker |
+| Stonehenge_01 | Ø 3,6, 1,33 hoch | `Stonehenge`; sechs Trilithen, innerer Hufeisenring, Altarstein |
+| Opferstein_01 | 2,1 × 0,8, 0,9 hoch | neu; Altarstein mit Beil, Beeren, Bernstein, Schädel, zwei Pfahlfiguren |
+| Heiliges_Feuer_01 | Ø 2,8, 1,46 hoch | neu; großes Feuer, vier Ahnenpfähle mit Schädel und Federn, Sitzsteine |
+| Hoehlenmalerei_01 | 1,6 × 0,5, 1,2 hoch | neu; Felswand mit Wisent, Jäger, Hirsch, Handabdrücken, Feuerstelle |
+| Huenengrab_01 | 4,1 × 2,6, 1,16 hoch | spätere Epoche; acht Tragsteine, zwei Decksteine, Erdhügel, Umfassung |
+| Menhirreihe_01 | 3,5 lang, 1,17 hoch | spätere Epoche; fünf Menhire aufsteigend |
+
 ## In Unity verwenden
 
 Liegt das Unity-Projekt woanders (z. B. `/Volumes/Dock/unity/staemme3d/My project (1)/Assets`
@@ -303,12 +455,20 @@ neuer FBX (z. B. nach `sync-landschaft.sh`) über einen `AssetPostprocessor`; vo
   in der Jahreszeitenfarbe, Beschriftung je Reihe und Spalte. Die Reihen sind nach Gruppen
   (Unterordnern) geordnet: Bäume, Totholz, Pflanzen, Steine, … mit Überschrift je Gruppe; die
   Spaltenbreite richtet sich nach der breitesten Reihe der Gruppe, sodass Pilze und Gras nicht so
-  weit auseinanderstehen wie Mammutbäume. Modelle ohne Jahreszeiten (Pilze) stehen in allen vier Spalten.
-- **Maßstab:** ein Mensch-Platzhalter mit 0,68 Höhe neben der ersten Reihe.
+  weit auseinanderstehen wie Mammutbäume. Einzelne Modelle ohne Jahreszeiten (Pilze, Fische)
+  stehen in allen vier Spalten.
+- **Menschen:** je Altersklasse eine Reihe (Baby bis Alt), Mann in der zweiten, Frau in der dritten
+  Spalte; danach die Steckteile als Raster.
+- **Raster:** Gruppen ganz ohne Jahreszeiten (Tiere, Steckteile, Gegenstände) stehen als Raster mit
+  vier Modellen je Reihe, Name unter jedem Modell. Animierte Figuren (SkinnedMeshRenderer) sind nicht
+  statisch, damit die Clips abspielbar bleiben; in der Szene stehen sie in Ruhepose.
+- **Maßstab:** ein Mensch-Platzhalter mit 0,68 Höhe neben der ersten Reihe, solange die Menschen-Modelle fehlen.
 - **Probelandschaft:** rechts der Reihen eine Fläche von 16 × 16 Einheiten mit allen Elementen
   gemischt, jeweils die Sommer-Variante: ein Vulkan, Mammutbäume selten, Nadel- und Laubbäume, tote Bäume,
   liegende Stämme, Stümpfe, Beerensträucher, Büsche, Kräuter, Pilze, viel Gras, Felsplateaus, Felsen,
-  Steine, Kiesel und eine Feuerstein-Abbaustelle. Große Dinge werden zuerst gesetzt, Kleines füllt die Lücken (Mindestabstand nach Breite).
+  Steine, Kiesel und eine Feuerstein-Abbaustelle, dazu See, Wasserfall, Geysir, ein Lager (Feuer,
+  Zelte, Totem, Holzstapel, Trockengestell), Steinkreis und Monolith, Mammuts, Rentiere, Hasen, Wölfe,
+  ein Adler und ein paar Menschen. Große Dinge werden zuerst gesetzt, Kleines füllt die Lücken (Mindestabstand nach Breite).
   Modelle aus Ordnern, die das Skript noch nicht kennt, werden je zweimal verteilt.
 - **Licht und Kamera:** Sonne mit weichen Schatten, Umgebungslicht, Kamera schräg von vorn auf alles.
 
