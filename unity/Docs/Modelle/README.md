@@ -294,11 +294,21 @@ Dächern, Stangen und Totems.
 
 ## Menschen: Mann und Frau in sieben Altersklassen, mit Skelett und elf Animationsclips
 
+![Mann von vier Seiten](Mann_01_vier_seiten.png)
 ![Altersklassen](Menschen_Alter.png)
 ![Posen](Menschen_Posen.png)
 ![Steckteile](Menschen_Steckteile.png)
 
 Skript: `unity/Tools/Blender/menschen.py` → `Assets/Landschaft/Menschen/`
+
+**Zweite Fassung nach dem Modellblatt** `Docs/Elemente/06-menschen/09-mann-von-allen-seiten.png`: Gliedmaßen,
+Rumpf und Kopf sind achteckige Ringstapel (`stack`) mit Knie, Wade, Bizeps, Taille, Kinn und Wangen statt
+Kästen; Mann_01 hat rund 840 Vertices und 500 Flächen (vorher etwa 150). Der Mann trägt Fellrock mit Zackensaum
+(`strip` mit `jag`), Gürtel in Spielerfarbe mit Zahn- und Muschelanhängern, Felltunika mit hellem Fellkragen über
+der linken Schulter, Halskette mit Zähnen, Armband links, Handgelenkwickel, Sandalen mit Sohle und Knöchelriemen;
+nackte Arme und Beine. Kopf: Vollbart und Schnurrbart als Strip vorn, schulterlanges Haar hinten und seitlich mit
+Zackenkante, Brauen, Stirnband in Spielerfarbe. Frauen und Kinder nutzen dieselben Ringstapel mit ihrer bisherigen
+Kleidung (Kleid bis zum Knie, Zöpfe, Knoten). Skelett und Clips sind unverändert.
 
 **Figuren** (je `.fbx` mit Skelett und Clips, `.obj` in Ruhepose, `.blend`, `farben.json`):
 

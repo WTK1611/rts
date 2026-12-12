@@ -33,8 +33,8 @@ FPS = 24
 
 # ----------------------------------------------------------------- Farben (sRGB)
 COLORS = {
-    "Haut":          (0.91, 0.71, 0.54),   # Hautton 0 (Unity: 4 Stufen aus HumanLook)
-    "Haut_Dunkel":   (0.79, 0.55, 0.38),
+    "Haut":          (0.88, 0.65, 0.47),   # Hautton 0 (Unity: 4 Stufen aus HumanLook)
+    "Haut_Dunkel":   (0.76, 0.52, 0.36),
     "Haar":          (0.35, 0.23, 0.13),   # Haarfarbe aus HumanLook (schwarz, braun, rot, blond)
     "Haar_Grau":     (0.72, 0.70, 0.67),
     "Auge":          (0.14, 0.11, 0.09),
@@ -98,6 +98,12 @@ class RigBuilder(Builder):
         if self.cur: self.groups[self.cur].append(vert)
         return vert
 
+    def face(self, verts, mat, two_sided=False):
+        f = self.bm.faces.new(verts); self.faces.append((f, self.mats.index(mat)))
+        if two_sided:   # Rückseite mit eigenen Vertices, die zum selben Knochen gehören
+            back = [self.v(*v.co) for v in reversed(verts)]
+            g = self.bm.faces.new(back); self.faces.append((g, self.mats.index(mat)))
+
 
 def box(b, cx, cy, z0, z1, w0, d0, w1=None, d1=None, mat="Haut", rot=0.0, yoff1=0.0):
     """Kasten / Pyramidenstumpf: unten w0 × d0, oben w1 × d1 (Breite x, Tiefe y). yoff1 verschiebt die Oberseite."""
@@ -116,6 +122,66 @@ def box(b, cx, cy, z0, z1, w0, d0, w1=None, d1=None, mat="Haut", rot=0.0, yoff1=
 
 def quad(b, p0, p1, p2, p3, mat):
     b.face((b.v(*p0), b.v(*p1), b.v(*p2), b.v(*p3)), mat)
+
+
+def oct_ring(b, cx, cy, z, w, d, n=8, yoff=0.0, jag=0.0, i0=0):
+    """Elliptischer Ring mit n Ecken (Flächen vorn/hinten/seitlich flach). jag: jede zweite Ecke tiefer."""
+    pts = []
+    for i in range(n):
+        a = 2 * math.pi * (i + 0.5) / n
+        zz = z - (jag if (i + i0) % 2 else 0.0)
+        pts.append(b.v(cx + w / 2 * math.cos(a), cy + yoff + d / 2 * math.sin(a), zz))
+    return pts
+
+
+def stack(b, cx, cy, profiles, mat, n=8, cap_bottom=True, cap_top=True, mat_fn=None, jag=0.0):
+    """Gliedmaße/Rumpf aus übereinanderliegenden Ringen. profiles: [(z, w, d[, yoff]), ...] von unten nach oben.
+    mat: Material oder Liste je Segment. mat_fn(seg, i, x, y) kann je Fläche ein Material wählen."""
+    rings = []
+    for k, p in enumerate(profiles):
+        z, w, d = p[0], p[1], p[2]; yo = p[3] if len(p) > 3 else 0.0
+        rings.append(oct_ring(b, cx, cy, z, w, d, n, yo, jag if k == 0 else 0.0))
+    for k in range(len(rings) - 1):
+        a, t = rings[k], rings[k + 1]
+        m = mat[k] if isinstance(mat, list) else mat
+        for i in range(n):
+            mm = m
+            if mat_fn:
+                ang = 2 * math.pi * (i + 1.0) / n
+                mm = mat_fn(k, i, math.cos(ang), math.sin(ang)) or m
+            b.face((a[i], a[(i + 1) % n], t[(i + 1) % n], t[i]), mm)
+    m0 = mat[0] if isinstance(mat, list) else mat; m1 = mat[-1] if isinstance(mat, list) else mat
+    if cap_bottom: b.face(tuple(reversed(rings[0])), m0)
+    if cap_top: b.face(tuple(rings[-1]), m1)
+    return rings
+
+
+def strip(b, cx, cy, profiles, mat, n=8, a0=0.0, a1=math.pi, jag=0.0, two_sided=True):
+    """Offener Ringausschnitt (Haar hinten, Bart vorn, Tunika schräg): Winkel a0..a1, -Y ist vorn (Winkel 1.5π)."""
+    rings = []
+    k_n = max(2, int(round(n * (a1 - a0) / (2 * math.pi))) + 1)
+    for k, p in enumerate(profiles):
+        z, w, d = p[0], p[1], p[2]; yo = p[3] if len(p) > 3 else 0.0
+        pts = []
+        for i in range(k_n):
+            a = a0 + (a1 - a0) * i / (k_n - 1)
+            zz = z - (jag if (k == 0 and i % 2) else 0.0)
+            pts.append(b.v(cx + w / 2 * math.cos(a), cy + yo + d / 2 * math.sin(a), zz))
+        rings.append(pts)
+    for k in range(len(rings) - 1):
+        a, t = rings[k], rings[k + 1]
+        for i in range(k_n - 1):
+            b.face((a[i], a[i + 1], t[i + 1], t[i]), mat, two_sided=two_sided)
+    return rings
+
+
+def pendant(b, cx, cy, z, size, mat):
+    """Kleiner hängender Zahn / Muschel: Pyramide mit Spitze nach unten."""
+    top = [b.v(cx - size / 2, cy - size * 0.2, z), b.v(cx + size / 2, cy - size * 0.2, z),
+           b.v(cx + size / 2, cy + size * 0.2, z), b.v(cx - size / 2, cy + size * 0.2, z)]
+    tip = b.v(cx, cy, z - size * 1.6)
+    b.face(tuple(top), mat)
+    for i in range(4): b.face((top[(i + 1) % 4], top[i], tip), mat)
 
 
 # ----------------------------------------------------------------- Figur bauen
@@ -142,91 +208,155 @@ def build_figure(name, age, sex, x=0.0):
     hair_mat = "Haar_Grau" if old else "Haar"
     b = RigBuilder(MATS)
 
-    # --- Beine
+    # --- Beine (achteckig, mit Knie und Wade); Männer barfuß-beinig mit Sandalen, Frauen Kleid, Kinder Fellhose
     up_len = leg * 0.50; lo_len = leg * 0.42; foot_h = leg * 0.08
     leg_w = H * 0.07 * (1.15 if age == "Kleinkind" else 1.0)
     hip_z = leg
+    man = sex == "m" and (adult or teen)
+    d["man"] = man
     for side, sx in (("Left", 1), ("Right", -1)):
         lx = sx * hip * 0.28
+        kz = hip_z - up_len; fz = kz - lo_len
         b.part(side + "UpperLeg")
         if sex == "w" and not child:
-            # Rock/Kleid: der Oberschenkel ist breiter und fellfarben (Kleid bis zum Knie)
-            box(b, lx, 0, hip_z - up_len, hip_z, leg_w * 1.5, leg_w * 1.4, leg_w * 1.25, leg_w * 1.25, "Fell")
+            leg_mat = "Haut"
+            stack(b, lx, 0, [(kz, leg_w * 0.9, leg_w * 0.9), (kz + up_len * 0.45, leg_w * 1.05, leg_w * 1.05),
+                             (hip_z, leg_w * 1.15, leg_w * 1.1)], "Haut")
         else:
-            box(b, lx, 0, hip_z - up_len, hip_z, leg_w * 0.95, leg_w * 0.95, leg_w * 1.2, leg_w * 1.15, "Leder" if adult or teen else "Fell_Hell")
+            leg_mat = "Haut" if man else "Fell_Hell"
+            stack(b, lx, 0, [(kz, leg_w * 0.85, leg_w * 0.9), (kz + up_len * 0.5, leg_w * 1.1, leg_w * 1.15),
+                             (hip_z, leg_w * 1.25, leg_w * 1.2)], leg_mat)
         b.part(side + "LowerLeg")
-        kz = hip_z - up_len
-        box(b, lx, 0, kz - lo_len, kz, leg_w * 0.8, leg_w * 0.85, leg_w * 0.9, leg_w * 0.9, "Fell_Hell" if adult or teen else "Haut")
+        lo_mat = "Haut" if (man or (sex == "w" and not child)) else ("Fell_Hell" if not child else "Haut")
+        stack(b, lx, 0, [(fz, leg_w * 0.6, leg_w * 0.65), (fz + lo_len * 0.3, leg_w * 0.8, leg_w * 0.9),
+                         (fz + lo_len * 0.62, leg_w * 0.92, leg_w * 1.0), (kz, leg_w * 0.8, leg_w * 0.85)], lo_mat)
+        if man:   # Sandalenriemen um den Knöchel
+            stack(b, lx, 0, [(fz + lo_len * 0.05, leg_w * 0.72, leg_w * 0.78), (fz + lo_len * 0.16, leg_w * 0.74, leg_w * 0.8)],
+                  "Leder", cap_bottom=False, cap_top=False)
         b.part(side + "Foot")
-        fz = kz - lo_len
-        box(b, lx, -leg_w * 0.25, 0.0, foot_h, leg_w * 0.9, leg_w * 1.7, leg_w * 0.85, leg_w * 1.5, "Leder" if not child else "Haut")
+        if man:
+            box(b, lx, -leg_w * 0.25, 0.0, foot_h * 0.45, leg_w * 0.95, leg_w * 1.75, leg_w * 0.95, leg_w * 1.75, "Leder")   # Sohle
+            box(b, lx, -leg_w * 0.2, foot_h * 0.45, foot_h, leg_w * 0.85, leg_w * 1.55, leg_w * 0.7, leg_w * 1.2, "Haut")   # Fuß
+            box(b, lx, -leg_w * 0.35, foot_h * 0.55, foot_h * 1.05, leg_w * 0.9, leg_w * 0.25, leg_w * 0.9, leg_w * 0.25, "Leder")  # Riemen
+        else:
+            box(b, lx, -leg_w * 0.25, 0.0, foot_h, leg_w * 0.9, leg_w * 1.7, leg_w * 0.85, leg_w * 1.5, "Leder" if not child else "Haut")
 
-    # --- Rumpf: Hüfte (Hips) und Brust (Chest) als zwei Stümpfe
+    # --- Rumpf: Hüfte und Brust achteckig, Taille dazwischen
     hips_h = torso * 0.42; chest_h = torso * 0.58
     belly = d["belly"]
-    b.part("Hips")
-    box(b, 0, 0, hip_z, hip_z + hips_h, hip * 0.95, hip * 0.62 * belly, hip * 1.0, hip * 0.66 * belly, "Fell")
-    if adult or teen:   # Gürtel in Spielerfarbe
-        box(b, 0, 0, hip_z + hips_h * 0.55, hip_z + hips_h * 0.75, hip * 1.04, hip * 0.70 * belly, hip * 1.04, hip * 0.70 * belly, "Spielerfarbe")
-    b.part("Chest")
     cz = hip_z + hips_h
-    box(b, 0, 0, cz, cz + chest_h, hip * 1.0, hip * 0.66 * belly, sh, hip * 0.62, "Fell" if sex == "m" or child else "Fell_Dunkel")
-    if sex == "m" and adult:   # Fellhemd mit hellem Kragen
-        box(b, 0, 0, cz + chest_h * 0.78, cz + chest_h * 1.0, sh * 0.92, hip * 0.64, sh * 1.02, hip * 0.66, "Fell_Hell")
-    if sex == "w" and not child:  # Halsband / Besatz
-        box(b, 0, 0, cz + chest_h * 0.85, cz + chest_h * 1.0, sh * 0.85, hip * 0.60, sh * 0.95, hip * 0.62, "Fell_Hell")
+    b.part("Hips")
+    if man:
+        # Lendenschurz / Fellrock mit Zackensaum, über dem Hüftring
+        stack(b, 0, 0, [(hip_z + hips_h * 0.1, hip * 0.98, hip * 0.66 * belly), (cz, hip * 1.0, hip * 0.66 * belly)], "Fell")
+        strip(b, 0, 0, [(hip_z - up_len * 0.55, hip * 1.25, hip * 0.95 * belly), (hip_z + hips_h * 0.55, hip * 1.06, hip * 0.72 * belly)],
+              "Fell", n=12, a0=0.0, a1=2 * math.pi, jag=up_len * 0.18)
+        # Gürtel in Spielerfarbe mit Anhängern
+        stack(b, 0, 0, [(hip_z + hips_h * 0.55, hip * 1.1, hip * 0.76 * belly), (hip_z + hips_h * 0.78, hip * 1.1, hip * 0.76 * belly)],
+              "Spielerfarbe", cap_bottom=False, cap_top=False)
+        pendant(b, -hip * 0.22, -hip * 0.40 * belly, hip_z + hips_h * 0.52, H * 0.018, "Knochen")
+        pendant(b, hip * 0.30, -hip * 0.36 * belly, hip_z + hips_h * 0.52, H * 0.022, "Knochen")
+    else:
+        stack(b, 0, 0, [(hip_z, hip * 0.95, hip * 0.62 * belly), (cz, hip * 1.0, hip * 0.66 * belly)], "Fell")
+        if sex == "w" and not child:   # Kleid bis zum Knie
+            strip(b, 0, 0, [(hip_z - up_len * 0.95, hip * 1.3, hip * 1.0 * belly), (hip_z + hips_h * 0.5, hip * 1.04, hip * 0.7 * belly)],
+                  "Fell", n=12, a0=0.0, a1=2 * math.pi, jag=up_len * 0.1)
+        if adult or teen:   # Gürtel in Spielerfarbe
+            stack(b, 0, 0, [(hip_z + hips_h * 0.55, hip * 1.06, hip * 0.72 * belly), (hip_z + hips_h * 0.75, hip * 1.06, hip * 0.72 * belly)],
+                  "Spielerfarbe", cap_bottom=False, cap_top=False)
+    b.part("Chest")
+    if man:
+        # Oberkörper: Haut, darüber einschultrige Tunika (linke Schulter bedeckt, rechte frei)
+        def tunic(seg, i, cx_, cy_):
+            if seg == 0: return "Fell"                                  # unterer Brustring: Tunika rundum
+            return "Fell" if (cx_ > -0.15 or cy_ > 0.6) else "Haut"      # oben: rechte Seite/Vorderseite frei
+        stack(b, 0, 0, [(cz, hip * 0.98, hip * 0.66 * belly), (cz + chest_h * 0.45, hip * 1.04, hip * 0.66 * belly),
+                        (cz + chest_h * 0.8, sh * 1.1, hip * 0.70), (cz + chest_h, sh * 1.12, hip * 0.62)], "Haut", mat_fn=tunic)
+        # Tunikaträger über die linke Schulter (schräg, mit Fellkragen)
+        strip(b, 0, 0, [(cz + chest_h * 0.45, sh * 1.0, hip * 0.70), (cz + chest_h * 1.02, sh * 1.08, hip * 0.72)],
+              "Fell_Hell", n=12, a0=math.pi * 0.5 - 0.3, a1=math.pi * 1.1, jag=chest_h * 0.08)
+        strip(b, 0, 0, [(cz + chest_h * 0.45, sh * 1.0, hip * 0.70), (cz + chest_h * 1.02, sh * 1.08, hip * 0.72)],
+              "Fell_Hell", n=12, a0=math.pi * 1.35, a1=math.pi * 1.55 + 0.25, jag=chest_h * 0.08)
+        # Halskette mit Zähnen
+        stack(b, 0, 0, [(cz + chest_h * 0.86, sh * 0.62, hip * 0.58), (cz + chest_h * 0.9, sh * 0.62, hip * 0.58)],
+              "Schnur", cap_bottom=False, cap_top=False)
+        for k, px in enumerate((-0.14, 0.0, 0.14)):
+            pendant(b, sh * px, -hip * 0.30, cz + chest_h * (0.84 if k == 1 else 0.86), H * (0.02 if k == 1 else 0.015), "Knochen")
+    else:
+        stack(b, 0, 0, [(cz, hip * 1.0, hip * 0.66 * belly), (cz + chest_h * 0.5, hip * 1.02, hip * 0.64 * belly),
+                        (cz + chest_h, sh, hip * 0.62)], "Fell" if child else "Fell_Dunkel")
+        if sex == "w" and not child:  # Halsband / Besatz
+            stack(b, 0, 0, [(cz + chest_h * 0.85, sh * 0.85, hip * 0.60), (cz + chest_h * 1.0, sh * 0.95, hip * 0.62)], "Fell_Hell",
+                  cap_bottom=False, cap_top=False)
 
-    # --- Hals, Kopf
+    # --- Hals, Kopf (achteckig, Kinn schmaler, Wangen breit)
     b.part("Neck")
     nz = cz + chest_h
-    box(b, 0, 0, nz - 0.004, nz + neck_h, head_h * 0.34, head_h * 0.34, head_h * 0.34, head_h * 0.34, "Haut")
+    stack(b, 0, 0, [(nz - 0.004, head_h * 0.36, head_h * 0.36), (nz + neck_h, head_h * 0.34, head_h * 0.34)], "Haut", cap_bottom=False)
     b.part("Head")
     hz = nz + neck_h
     hw = head_h * (0.86 if child else 0.80); hd = head_h * 0.84
-    box(b, 0, 0, hz, hz + head_h, hw * 0.92, hd * 0.92, hw, hd * 0.96, "Haut")
-    # Nase, Augen
-    ny = -hd * 0.46
-    box(b, 0, ny - head_h * 0.03, hz + head_h * 0.40, hz + head_h * 0.52, head_h * 0.14, head_h * 0.08, head_h * 0.10, head_h * 0.06, "Haut_Dunkel")
+    stack(b, 0, 0, [(hz, hw * 0.68, hd * 0.72, hd * 0.02), (hz + head_h * 0.22, hw * 0.92, hd * 0.9),
+                    (hz + head_h * 0.55, hw * 1.0, hd * 1.0), (hz + head_h * 0.82, hw * 0.98, hd * 0.98),
+                    (hz + head_h, hw * 0.8, hd * 0.82, hd * 0.03)], "Haut")
+    # Nase, Augen, Brauen
+    ny = -hd * 0.462
+    box(b, 0, ny - head_h * 0.03, hz + head_h * 0.40, hz + head_h * 0.54, head_h * 0.13, head_h * 0.08, head_h * 0.09, head_h * 0.06, "Haut_Dunkel")
     for sx in (-1, 1):
         ex = sx * hw * 0.22
         quad(b, (ex - head_h * 0.06, ny - 0.002, hz + head_h * 0.56), (ex + head_h * 0.06, ny - 0.002, hz + head_h * 0.56),
              (ex + head_h * 0.06, ny - 0.002, hz + head_h * 0.64), (ex - head_h * 0.06, ny - 0.002, hz + head_h * 0.64), "Auge")
-    # Haar: Kappe oben und hinten
+        if adult:
+            quad(b, (ex - head_h * 0.08, ny - 0.003, hz + head_h * 0.66), (ex + head_h * 0.08, ny - 0.003, hz + head_h * 0.66),
+                 (ex + head_h * 0.08, ny - 0.003, hz + head_h * 0.69), (ex - head_h * 0.08, ny - 0.003, hz + head_h * 0.69), hair_mat)
+    # Haar: Kappe oben, Strähnen hinten und seitlich bis zu den Schultern (Männer schulterlang wie im Modellblatt)
     cap0 = hz + head_h * 0.72
-    box(b, 0, hd * 0.02, cap0, hz + head_h * 1.06, hw * 1.08, hd * 1.08, hw * 0.9, hd * 0.9, hair_mat)
-    if sex == "w" or (child and sex == "w"):
-        # langes Haar hinten bis zu den Schultern, bei Kindern zwei Zöpfe
-        box(b, 0, hd * 0.40, hz - head_h * 0.35 if not child else hz + head_h * 0.1, cap0 + 0.004, hw * 0.9, hd * 0.34, hw * 1.0, hd * 0.34, hair_mat)
-        if child or teen:
+    stack(b, 0, hd * 0.02, [(cap0, hw * 1.08, hd * 1.08), (hz + head_h * 0.95, hw * 1.06, hd * 1.06), (hz + head_h * 1.08, hw * 0.75, hd * 0.8)],
+          hair_mat, cap_bottom=False)
+    if sex == "w" or man:
+        low = hz - head_h * (0.35 if sex == "w" else 0.22)
+        if child: low = hz + head_h * 0.1
+        strip(b, 0, hd * 0.02, [(low, hw * 1.0, hd * 1.0), (hz + head_h * 0.3, hw * 1.12, hd * 1.12), (cap0 + 0.004, hw * 1.1, hd * 1.1)],
+              hair_mat, n=12, a0=0.05, a1=math.pi - 0.05, jag=head_h * 0.08)
+        if (child or teen) and sex == "w":
             for sx in (-1, 1):
                 box(b, sx * hw * 0.52, hd * 0.05, hz - head_h * 0.25, hz + head_h * 0.75, head_h * 0.14, head_h * 0.16, head_h * 0.12, head_h * 0.14, hair_mat)
-        if age in ("Mittel", "Alt"):  # hochgesteckt: Knoten
+        if sex == "w" and age in ("Mittel", "Alt"):  # hochgesteckt: Knoten
             box(b, 0, hd * 0.35, cap0 + head_h * 0.2, cap0 + head_h * 0.45, hw * 0.4, hd * 0.4, hw * 0.3, hd * 0.3, hair_mat)
-        if adult or teen:  # Haarband in Spielerfarbe
-            box(b, 0, 0, cap0 - head_h * 0.02, cap0 + head_h * 0.08, hw * 1.1, hd * 1.1, hw * 1.1, hd * 1.1, "Spielerfarbe")
+        if adult or teen:  # Stirnband in Spielerfarbe
+            stack(b, 0, 0, [(cap0 - head_h * 0.04, hw * 1.14, hd * 1.14), (cap0 + head_h * 0.06, hw * 1.14, hd * 1.14)],
+                  "Spielerfarbe", cap_bottom=False, cap_top=False)
     else:
-        box(b, 0, hd * 0.42, hz + head_h * 0.35, cap0 + 0.004, hw * 0.95, hd * 0.26, hw * 1.02, hd * 0.26, hair_mat)
+        strip(b, 0, hd * 0.02, [(hz + head_h * 0.35, hw * 1.0, hd * 1.0), (cap0 + 0.004, hw * 1.1, hd * 1.1)], hair_mat, n=12, a0=0.1, a1=math.pi - 0.1)
     if age == "Mittel":  # graue Strähnen an den Schläfen
         for sx in (-1, 1):
-            box(b, sx * hw * 0.5, 0, hz + head_h * 0.55, cap0 + 0.002, head_h * 0.10, hd * 0.5, head_h * 0.08, hd * 0.5, "Haar_Grau")
-    if sex == "m" and adult:  # Bart
-        bl = {"Erwachsen": 0.28, "Mittel": 0.40, "Alt": 0.62}[age]
-        box(b, 0, ny + head_h * 0.08, hz - head_h * bl, hz + head_h * 0.36, hw * 0.75, head_h * 0.22, hw * 0.9, head_h * 0.30, hair_mat)
+            box(b, sx * hw * 0.52, 0, hz + head_h * 0.55, cap0 + 0.002, head_h * 0.10, hd * 0.5, head_h * 0.08, hd * 0.5, "Haar_Grau")
+    if sex == "m" and adult:  # Vollbart: vorn um Kinn und Wangen, unten spitz zulaufend
+        bl = {"Erwachsen": 0.30, "Mittel": 0.42, "Alt": 0.64}[age]
+        strip(b, 0, 0, [(hz - head_h * bl, hw * 0.45, hd * 0.55, -hd * 0.05), (hz + head_h * 0.02, hw * 0.95, hd * 1.02, -hd * 0.02),
+                        (hz + head_h * 0.36, hw * 1.06, hd * 1.06)], hair_mat, n=12, a0=math.pi + 0.15, a1=2 * math.pi - 0.15, jag=head_h * 0.06)
+        # Schnurrbart
+        box(b, 0, ny - head_h * 0.01, hz + head_h * 0.33, hz + head_h * 0.40, hw * 0.5, head_h * 0.06, hw * 0.42, head_h * 0.05, hair_mat)
 
-    # --- Arme
+    # --- Arme (achteckig; bei Männern nackt mit Armband und Handgelenkwickel)
     arm_len = torso * 1.25 + neck_h
     ua = arm_len * 0.48; la = arm_len * 0.40; hand = arm_len * 0.12
-    aw = H * 0.055
+    aw = H * (0.062 if man else 0.055)
     sz = nz - chest_h * 0.08   # Schulterhöhe
     for side, sx in (("Left", 1), ("Right", -1)):
-        ax = sx * (sh / 2 + aw * 0.6)
+        ax = sx * (sh * (0.56 if man else 0.5) + aw * 0.6)
+        ez = sz - ua; wz = ez - la
         b.part(side + "UpperArm")
-        box(b, ax, 0, sz - ua, sz, aw * 0.9, aw * 0.9, aw * 1.15, aw * 1.1, "Fell" if sex == "m" or child else "Fell_Dunkel")
+        ua_mat = "Haut" if man else ("Fell" if sex == "m" or child else "Fell_Dunkel")
+        stack(b, ax, 0, [(ez, aw * 0.85, aw * 0.85), (ez + ua * 0.45, aw * 1.1, aw * 1.05), (ez + ua * 0.8, aw * 1.25, aw * 1.2),
+                         (sz + aw * 0.15, aw * 1.3, aw * 1.25)], ua_mat)
+        if man and side == "Left":   # Armband
+            stack(b, ax, 0, [(ez + ua * 0.62, aw * 1.12, aw * 1.08), (ez + ua * 0.76, aw * 1.12, aw * 1.08)], "Leder", cap_bottom=False, cap_top=False)
         b.part(side + "LowerArm")
-        ez = sz - ua
-        box(b, ax, 0, ez - la, ez, aw * 0.75, aw * 0.75, aw * 0.85, aw * 0.85, "Haut")
+        stack(b, ax, 0, [(wz, aw * 0.62, aw * 0.62), (wz + la * 0.45, aw * 0.9, aw * 0.9), (ez, aw * 0.8, aw * 0.8)], "Haut")
+        if man:   # Handgelenkwickel
+            stack(b, ax, 0, [(wz + la * 0.04, aw * 0.72, aw * 0.72), (wz + la * 0.22, aw * 0.76, aw * 0.76)], "Leder", cap_bottom=False, cap_top=False)
         b.part(side + "Hand")
-        wz = ez - la
         box(b, ax, 0, wz - hand, wz, aw * 0.8, aw * 0.5, aw * 0.75, aw * 0.5, "Haut")
 
     # --- Stock des Alten gehört zur Hand (Steckteil, hier nicht gebaut) – Umhang ist Steckteil.
@@ -270,7 +400,7 @@ def build_armature(name, d, sz, ua, la, hand, up_len, lo_len, foot_h, hip, sh, a
     bone("Neck", (0, 0, nz), (0, 0, hz), "Chest", True)
     bone("Head", (0, 0, hz), (0, 0, hz + head_h), "Neck", True)
     for side, sx in (("Left", 1), ("Right", -1)):
-        ax = sx * (sh / 2 + aw * 0.6)
+        ax = sx * (sh * (0.56 if d.get("man") else 0.5) + aw * 0.6)
         bone(side + "Shoulder", (sx * sh * 0.15, 0, sz), (ax, 0, sz), "Chest")
         bone(side + "UpperArm", (ax, 0, sz), (ax, 0, sz - ua), side + "Shoulder")
         bone(side + "LowerArm", (ax, 0, sz - ua), (ax, 0, sz - ua - la), side + "UpperArm", True)
