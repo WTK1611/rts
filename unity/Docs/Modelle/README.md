@@ -184,7 +184,7 @@ Herbst trocken-gelb mit braunen Samenständen, Winter fahles Beige mit Schnee-we
 | Dateien | `Assets/Landschaft/Totholz/{Baumstumpf_01,Baumstumpf_02,Totholz_01,Totholz_02,Totbaum_01}_{Fruehling,Sommer,Herbst,Winter}.*` je `.fbx`, `.obj`/`.mtl`, `.farben.json`; `*_Winter.blend` |
 | Skript | `Tools/Blender/totholz.py` (`python3 totholz.py --render`) |
 | Maße | Stumpf klein 0,30 hoch, Ø 0,8 mit Wurzeln (Stamm Ø 0,3); Stumpf groß 0,54 hoch, Ø 1,35 (Stamm Ø 0,5); Totholz_01 2,0 lang, Ø 0,3; Totholz_02 1,4 lang, Ø 0,24; Totbaum 2,35 hoch |
-| Geometrie | 68 / 84 / 147 / 128 / 104 Flächen; in allen Jahreszeiten identisch |
+| Geometrie | 68 / 84 / 147 / 128 / 104 Flächen (Frühling–Herbst identisch); Winter ein zweites Mesh mit Schnee: 82 / 98 / 271 / 252 / 188 Flächen |
 | Materialien | je Jahreszeit mit Suffix: `Rinde`, `Rinde_Dunkel`, `Rinde_Alt`, `Rinde_Alt_Dunkel`, `Schnitt`, `Schnitt_Kern`, `Holz_Alt`, `Moos` |
 | Entspricht | neu (kein Voxel-Vorbild); passt als Deko in Wald-Biome und als Holzquelle |
 
@@ -193,8 +193,11 @@ dunklem Kern, Mooskissen. Liegende Stämme entlang +X mit Verjüngung, Bruchende
 Schnittende mit Kern, Wurzelteller als Keilstern, Aststummel mit heller Bruchfläche, Moos oben.
 Totbaum: 7-seitig, abgebrochene Spitze, 5 kahle Äste mit Seitenzweig, Wurzelkeile.
 
-**Jahreszeiten nur über Farben:** Moos im Frühling frisch, im Herbst olive, im Winter Schnee;
-Schnittflächen und Bruchholz tragen im Winter eine Schneeschicht, die Rinde wird kühler.
+**Jahreszeiten:** Frühling bis Herbst nur über Farben (Moos frisch, grün, olive; Rinde im Herbst stumpfer).
+Der **Winter** ist wie beim Laubbaum ein zweites Mesh: dieselbe Geometrie plus Material `Schnee`
+als Schneehaube auf jeder Schnittfläche, eine durchgehende Schneedecke auf der Oberseite der
+liegenden Stämme, Schneehauben auf den Ästen und der Bruchspitze des Totbaums und Schneewehen
+am Boden rund um Stümpfe und Stämme. Moos und Bruchholz sind im Winter weiß, die Rinde kühler.
 
 Gemeinsamer Code für alle Modelle liegt in `Tools/Blender/lowpoly.py` (Materialien, Export mit
 sRGB-Farben, Vertex-Farben, Vorschau-Render mit Cycles).
@@ -209,34 +212,25 @@ Mac-Pfad. Vorher `git lfs pull`, damit die FBX keine LFS-Zeiger sind.
 ### Schauszene „Landschaft“
 
 `Assets/Landschaft/Editor/LandschaftSzene.cs` baut die Szene `Assets/Landschaft/Szenen/Landschaft.unity`
-mit allen Modellen: beim ersten Öffnen des Projekts von selbst (sobald FBX unter `Assets/Landschaft`
-liegen), später über das Menü **Landschaft → Schauszene erzeugen (neu)** bzw. **Schauszene öffnen**.
+aus **allen** FBX unter `Assets/Landschaft`. Das passiert beim ersten Öffnen des Projekts von selbst
+(und immer, wenn sich die Modellliste seit dem letzten Bau geändert hat), außerdem nach jedem Import
+neuer FBX (z. B. nach `sync-landschaft.sh`) über einen `AssetPostprocessor`; von Hand über das Menü
+**Landschaft → Schauszene erzeugen (neu)** bzw. **Schauszene öffnen**.
 
-- **Reihen:** je Modell eine Reihe (nach Ordner, dann Höhe sortiert), vier Spalten für
-  Frühling, Sommer, Herbst, Winter, jede auf einem Bodenfeld in der Jahreszeitenfarbe, mit
-  Beschriftung. Modelle ohne Jahreszeiten-Suffix stehen in allen vier Spalten.
-- **Maßstab:** ein Mensch-Platzhalter (Zylinder + Kugel, 0,68 hoch) neben der ersten Reihe.
-- **Probewald:** rechts der Reihen 60 zufällig gestreute Sommer-Bäume (Mammutbäume selten,
-  Drehung und Größe 0,9–1,1 variiert), damit man die Bäume als Wald sieht.
-- **Licht und Kamera:** Sonne mit weichen Schatten, Dreifarb-Umgebungslicht, Kamera schräg
-  von vorn auf alle Reihen. Hilfsmaterialien (Boden, Felder, Mensch) entstehen unter
-  `Assets/Landschaft/Materialien/` mit dem Standard-Shader der aktiven Pipeline.
+- **Reihen:** je Modell eine Reihe, vier Spalten Frühling / Sommer / Herbst / Winter auf Bodenfeldern
+  in der Jahreszeitenfarbe, Beschriftung je Reihe und Spalte. Die Reihen sind nach Gruppen
+  (Unterordnern) geordnet: Bäume, Totholz, Pflanzen, Steine, … mit Überschrift je Gruppe; die
+  Spaltenbreite richtet sich nach der breitesten Reihe der Gruppe, sodass Pilze und Gras nicht so
+  weit auseinanderstehen wie Mammutbäume. Modelle ohne Jahreszeiten (Pilze) stehen in allen vier Spalten.
+- **Maßstab:** ein Mensch-Platzhalter mit 0,68 Höhe neben der ersten Reihe.
+- **Probelandschaft:** rechts der Reihen eine Fläche von 14 × 14 Einheiten mit allen Elementen
+  gemischt, jeweils die Sommer-Variante: Mammutbäume selten, Nadel- und Laubbäume, tote Bäume,
+  liegende Stämme, Stümpfe, Beerensträucher, Büsche, Kräuter, Pilze, viel Gras, später Steine und
+  Felsen. Große Dinge werden zuerst gesetzt, Kleines füllt die Lücken (Mindestabstand nach Breite).
+  Modelle aus Ordnern, die das Skript noch nicht kennt, werden je zweimal verteilt.
+- **Licht und Kamera:** Sonne mit weichen Schatten, Umgebungslicht, Kamera schräg von vorn auf alles.
 
-Das Skript findet jedes `.fbx` unter `Assets/Landschaft/**` (`Baeume`, `Pflanzen`, …). Werden dort neue
-FBX importiert (z. B. nach `sync-landschaft.sh`), baut ein `AssetPostprocessor` die Schauszene von selbst neu;
-sonst „Schauszene erzeugen (neu)“. Neue Modelle (Steine, Tiere …) erscheinen so als weitere Reihen.
-Geprüft ist es gegen die Unity-2021-Referenzbibliotheken (kompiliert fehlerfrei); in Unity 6
-selbst ist es noch nicht gelaufen.
-
-### Modelle einzeln
-
-1. Unity importiert die FBX aus `Assets/Landschaft/Baeume/` selbst; die
-   Materialien entstehen beim Import (unter URP mit `Universal Render Pipeline/Lit`).
-2. Das Modell als Prefab in die Szene ziehen, Skalierung 1 lassen.
-3. Jahreszeiten: Die vier FBX eines Baums haben dieselbe Geometrie (Ausnahme: Laubbaum im
-   Winter, zweites Mesh); zum Wechsel genügt es, die Materialien des Renderers gegen den Satz
-   der nächsten Jahreszeit zu tauschen.
-
-Noch offen: Die Welt-Streaming-Pipeline (`WorldStreamer`, `PropPlacer`) setzt bisher nur
-Voxel-Modelle. Ein Umschalter, der je `PropKind` ein FBX-Prefab statt des Voxel-Modells
-instanziiert, ist der nächste Schritt, sobald mehr Modelle vorliegen.
+In der Konsole steht nach dem Bau, wie viele Modelle je Gruppe gefunden wurden
+(`[Landschaft] Schauszene erzeugt: … (33 Modelle: Baeume 3, Totholz 5, Pflanzen 9 …)`).
+Fehlt eine Gruppe, sind ihre FBX nicht im Projekt: `git pull && git lfs pull` und `sync-landschaft.sh`
+erneut laufen lassen.

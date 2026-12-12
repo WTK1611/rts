@@ -13,7 +13,7 @@ namespace Landschaft.EditorTools
     /// <summary>
     /// Baut die Schauszene "Landschaft": alle Low-Poly-Modelle aus Assets/Landschaft,
     /// je Modell eine Reihe, je Jahreszeit eine Spalte, dazu Boden, Sonne, Kamera,
-    /// ein Mensch-Platzhalter (0,68) für den Maßstab und ein kleiner Probewald.
+    /// ein Mensch-Platzhalter (0,68) für den Maßstab und eine gemischte Probelandschaft.
     /// Läuft beim ersten Öffnen des Projekts von selbst, danach über das Menü "Landschaft".
     /// </summary>
     [InitializeOnLoad]
@@ -35,6 +35,36 @@ namespace Landschaft.EditorTools
 
         const float ColumnGap = 1.0f;   // Abstand zwischen den Jahreszeiten (zusätzlich zur Modellbreite)
         const float RowGap = 1.5f;      // Abstand zwischen den Reihen
+        const float GroupGap = 2.0f;    // Abstand zwischen den Gruppen (Platz für die Überschrift)
+
+        /// <summary>Reihenfolge der Gruppen in der Szene; unbekannte Ordner kommen ans Ende.</summary>
+        static int GroupOrder(string group)
+        {
+            switch (group)
+            {
+                case "Baeume": return 0;
+                case "Totholz": return 1;
+                case "Pflanzen": return 2;
+                case "Steine": return 3;
+                case "Wasser": return 4;
+                case "Lager": return 5;
+                case "Tiere": return 6;
+                case "Menschen": return 7;
+                default: return 50;
+            }
+        }
+
+        static string GroupTitle(string group)
+        {
+            switch (group)
+            {
+                case "Baeume": return "Bäume";
+                case "Totholz": return "Totholz";
+                case "Pflanzen": return "Pflanzen";
+                case "Steine": return "Steine und Felsen";
+                default: return group;
+            }
+        }
 
         static LandschaftSzene()
         {
@@ -163,22 +193,28 @@ namespace Landschaft.EditorTools
             var rootGo = new GameObject("Landschaft");
 
             // Reihen: je Modell eine Reihe (nach Gruppe, dann Höhe), vier Spalten für die Jahreszeiten.
-            float colWidth = models.Max(m => m.Width) + ColumnGap;
+            // Die Spaltenbreite richtet sich nach der breitesten Reihe der jeweiligen Gruppe,
+            // damit Pilze und Gras nicht so weit auseinanderstehen wie Mammutbäume.
+            float colWidth = models.Max(m => m.Width) + ColumnGap;        // breiteste Spalte (Boden, Kamera)
             float z = 0f; float totalDepth = 0f;
-            var groups = models.GroupBy(m => m.Group);
+            var groups = models.GroupBy(m => m.Group).OrderBy(g => GroupOrder(g.Key)).ThenBy(g => g.Key);
             var rowsGo = new GameObject("Reihen"); rowsGo.transform.SetParent(rootGo.transform);
             foreach (var g in groups)
             {
+                float gw = Mathf.Max(1.2f, g.Max(m => m.Width) + ColumnGap);
                 var groupGo = new GameObject(g.Key); groupGo.transform.SetParent(rowsGo.transform);
+                z += GroupGap * 0.5f; totalDepth += GroupGap * 0.5f;
+                Label(groupGo.transform, GroupTitle(g.Key), new Vector3(-gw * 2f, 0.02f, z), 0.7f, new Color(0.15f, 0.12f, 0.08f), TextAnchor.MiddleLeft);
+                z += GroupGap * 0.5f; totalDepth += GroupGap * 0.5f;
                 foreach (var m in g)
                 {
-                    float depth = m.Width + RowGap;
+                    float depth = Mathf.Max(0.8f, m.Width + RowGap);
                     var rowGo = new GameObject(m.Name); rowGo.transform.SetParent(groupGo.transform);
                     rowGo.transform.position = new Vector3(0, 0, z);
-                    Label(rowGo.transform, m.Name, new Vector3(-colWidth * 2.1f, 0.02f, z), 0.45f, Color.black, TextAnchor.MiddleRight);
+                    Label(rowGo.transform, m.Name, new Vector3(-gw * 2.1f, 0.02f, z), 0.45f, Color.black, TextAnchor.MiddleRight);
                     for (int s = 0; s < 4; s++)
                     {
-                        float x = (s - 1.5f) * colWidth;
+                        float x = (s - 1.5f) * gw;
                         var src = m.Variants[s] ?? m.Single;
                         if (src == null) continue;
                         var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
@@ -186,7 +222,7 @@ namespace Landschaft.EditorTools
                         inst.transform.SetParent(rowGo.transform);
                         inst.transform.position = new Vector3(x, 0, z);
                         inst.isStatic = true;
-                        Tile(rowGo.transform, new Vector3(x, 0, z), colWidth, depth, Ground[s], m.Name + "_" + Seasons[s]);
+                        Tile(rowGo.transform, new Vector3(x, 0, z), gw, depth, Ground[s], m.Name + "_" + Seasons[s]);
                     }
                     z += depth; totalDepth += depth;
                 }
@@ -199,8 +235,8 @@ namespace Landschaft.EditorTools
             // Boden unter allem
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Boden"; ground.transform.SetParent(rootGo.transform);
-            float groundW = colWidth * 6f + 8f, groundD = totalDepth + 16f;
-            ground.transform.position = new Vector3(0, -0.01f, totalDepth * 0.5f);
+            float groundW = colWidth * 2.6f + 14f + colWidth * 4f + 8f, groundD = Mathf.Max(14f, totalDepth) + 16f;
+            ground.transform.position = new Vector3((colWidth * 2.6f + 14f - colWidth * 3f) * 0.5f, -0.01f, groundD * 0.5f - 8f);
             ground.transform.localScale = new Vector3(groundW / 10f, 1, groundD / 10f);
             ground.GetComponent<MeshRenderer>().sharedMaterial = Mat("Boden", new Color(0.45f, 0.58f, 0.30f));
             ground.isStatic = true;
@@ -218,33 +254,74 @@ namespace Landschaft.EditorTools
             body.GetComponent<MeshRenderer>().sharedMaterial = skin; head.GetComponent<MeshRenderer>().sharedMaterial = skin;
             Label(man.transform, "Mensch 0,68", new Vector3(0, 0.02f, -0.5f), 0.3f, Color.black, TextAnchor.MiddleCenter);
 
-            // Probewald: Sommer-Varianten der Bäume zufällig auf einer Fläche rechts der Reihen
-            var trees = models.Where(m => m.Group == "Baeume").ToList();
-            if (trees.Count > 0)
+            // Probelandschaft: alle Elemente gemischt auf einer Fläche rechts der Reihen,
+            // jeweils die Sommer-Variante. Große Dinge zuerst, Kleines füllt die Lücken.
             {
-                var forest = new GameObject("Probewald"); forest.transform.SetParent(rootGo.transform);
-                float fx = colWidth * 3.5f, fz = 0f, fw = 10f, fd = Mathf.Max(10f, totalDepth);
-                forest.transform.position = new Vector3(fx, 0, fz);
+                var land = new GameObject("Probelandschaft"); land.transform.SetParent(rootGo.transform);
+                float fx = colWidth * 2.6f, fz = 0f, fw = 14f, fd = Mathf.Max(14f, totalDepth);
                 var rng = new System.Random(1);
                 var placed = new List<(Vector3 p, float r)>();
-                int tries = 0;
-                while (placed.Count < 60 && tries++ < 2000)
+                // (Gruppe, Namensanfang, Anzahl, Radiusfaktor für den Mindestabstand)
+                var wants = new (string group, string prefix, int count, float rf)[]
                 {
-                    var m = trees[rng.Next(trees.Count)];
-                    if (m.Name.StartsWith("Mammutbaum") && rng.NextDouble() > 0.15) continue;   // Mammutbäume selten
-                    var src = m.Variants[1] ?? m.Single; if (src == null) continue;
-                    var p = new Vector3(fx + (float)rng.NextDouble() * fw, 0, fz + (float)rng.NextDouble() * fd);
-                    float r = m.Width * 0.45f;
-                    if (placed.Any(q => Vector3.Distance(q.p, p) < q.r + r)) continue;
-                    placed.Add((p, r));
-                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
-                    inst.transform.SetParent(forest.transform);
-                    inst.transform.position = p;
-                    inst.transform.rotation = Quaternion.Euler(0, (float)rng.NextDouble() * 360f, 0);
-                    inst.transform.localScale = Vector3.one * (0.9f + (float)rng.NextDouble() * 0.2f);
-                    inst.isStatic = true;
+                    ("Baeume",  "Mammutbaum", 3,  0.45f),
+                    ("Baeume",  "Nadelbaum", 22, 0.45f),
+                    ("Baeume",  "Laubbaum",  18, 0.45f),
+                    ("Totholz", "Totbaum",    3, 0.40f),
+                    ("Totholz", "Totholz",    6, 0.35f),
+                    ("Totholz", "Baumstumpf", 8, 0.45f),
+                    ("Pflanzen", "Beerenstrauch", 10, 0.45f),
+                    ("Pflanzen", "Busch",      8, 0.45f),
+                    ("Pflanzen", "Kraut",     14, 0.35f),
+                    ("Pflanzen", "Pilze",     12, 0.30f),
+                    ("Pflanzen", "Gras",      70, 0.25f),
+                    ("Steine",   "Fels",       4, 0.45f),
+                    ("Steine",   "Stein",     12, 0.40f),
+                    ("Steine",   "Kiesel",    10, 0.30f),
+                };
+                foreach (var w in wants)
+                {
+                    var pool = models.Where(m => m.Group == w.group && m.Name.StartsWith(w.prefix)).ToList();
+                    if (pool.Count == 0) continue;
+                    int done = 0, tries = 0;
+                    while (done < w.count && tries++ < 400)
+                    {
+                        var m = pool[rng.Next(pool.Count)];
+                        var src = m.Variants[1] ?? m.Single; if (src == null) continue;
+                        var p = new Vector3(fx + (float)rng.NextDouble() * fw, 0, fz + (float)rng.NextDouble() * fd);
+                        float r = Mathf.Max(0.12f, m.Width * w.rf);
+                        if (placed.Any(q => Vector3.Distance(q.p, p) < q.r + r)) continue;
+                        placed.Add((p, r));
+                        var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+                        inst.name = src.name;
+                        inst.transform.SetParent(land.transform);
+                        inst.transform.position = p;
+                        inst.transform.rotation = Quaternion.Euler(0, (float)rng.NextDouble() * 360f, 0);
+                        inst.transform.localScale = Vector3.one * (0.9f + (float)rng.NextDouble() * 0.2f);
+                        inst.isStatic = true;
+                        done++;
+                    }
                 }
-                Label(forest.transform, "Probewald", new Vector3(fx + fw * 0.5f, 0.02f, fz - RowGap * 0.9f), 0.55f, new Color(0.15f, 0.12f, 0.08f), TextAnchor.MiddleCenter);
+                // Für Gruppen, die oben nicht genannt sind (neue Ordner): je zwei Stück verteilen
+                foreach (var m in models.Where(m => !wants.Any(w => w.group == m.Group && m.Name.StartsWith(w.prefix))))
+                {
+                    var src = m.Variants[1] ?? m.Single; if (src == null) continue;
+                    for (int k = 0, tries = 0; k < 2 && tries < 200; tries++)
+                    {
+                        var p = new Vector3(fx + (float)rng.NextDouble() * fw, 0, fz + (float)rng.NextDouble() * fd);
+                        float r = Mathf.Max(0.12f, m.Width * 0.45f);
+                        if (placed.Any(q => Vector3.Distance(q.p, p) < q.r + r)) continue;
+                        placed.Add((p, r));
+                        var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+                        inst.name = src.name;
+                        inst.transform.SetParent(land.transform);
+                        inst.transform.position = p;
+                        inst.transform.rotation = Quaternion.Euler(0, (float)rng.NextDouble() * 360f, 0);
+                        inst.isStatic = true;
+                        k++;
+                    }
+                }
+                Label(land.transform, "Probelandschaft", new Vector3(fx + fw * 0.5f, 0.02f, fz - RowGap * 0.9f), 0.55f, new Color(0.15f, 0.12f, 0.08f), TextAnchor.MiddleCenter);
             }
 
             // Sonne
@@ -263,8 +340,8 @@ namespace Landschaft.EditorTools
             cam.tag = "MainCamera";
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.55f, 0.70f, 0.90f);
             float maxH = models.Max(m => m.Height);
-            var center = new Vector3(0, maxH * 0.35f, totalDepth * 0.45f);
-            float dist = Mathf.Max(colWidth * 4f, totalDepth) * 0.9f + maxH;
+            var center = new Vector3(colWidth * 0.8f, maxH * 0.35f, totalDepth * 0.45f);
+            float dist = Mathf.Max(colWidth * 6f, totalDepth) * 0.9f + maxH;
             cam.transform.position = center + new Vector3(-0.55f, 0.6f, -0.75f).normalized * dist;
             cam.transform.LookAt(center);
             cam.fieldOfView = 45f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 500f;
@@ -273,7 +350,8 @@ namespace Landschaft.EditorTools
             File.WriteAllText(ListPath, ModelList(models));
             AssetDatabase.ImportAsset(ListPath);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[Landschaft] Schauszene erzeugt: {ScenePath} ({models.Count} Modelle, {models.Sum(m => m.Variants.Count(v => v != null) + (m.Single ? 1 : 0))} Varianten)");
+            var perGroup = string.Join(", ", models.GroupBy(m => m.Group).OrderBy(g => GroupOrder(g.Key)).Select(g => g.Key + " " + g.Count()));
+            Debug.Log($"[Landschaft] Schauszene erzeugt: {ScenePath} ({models.Count} Modelle: {perGroup}; {models.Sum(m => m.Variants.Count(v => v != null) + (m.Single ? 1 : 0))} Varianten)");
             if (openScene) Selection.activeGameObject = rootGo;
         }
 

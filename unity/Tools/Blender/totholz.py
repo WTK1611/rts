@@ -28,25 +28,25 @@ SEASONS = {
         "Rinde": (0.47, 0.34, 0.22), "Rinde_Dunkel": (0.35, 0.25, 0.16),
         "Rinde_Alt": (0.56, 0.51, 0.43), "Rinde_Alt_Dunkel": (0.43, 0.39, 0.32),
         "Schnitt": (0.86, 0.74, 0.52), "Schnitt_Kern": (0.62, 0.46, 0.28),
-        "Holz_Alt": (0.70, 0.64, 0.52), "Moos": (0.50, 0.74, 0.26),
+        "Holz_Alt": (0.70, 0.64, 0.52), "Moos": (0.50, 0.74, 0.26), "Schnee": (0.93, 0.96, 0.98),
     },
     "Sommer": {
         "Rinde": (0.46, 0.33, 0.22), "Rinde_Dunkel": (0.34, 0.24, 0.16),
         "Rinde_Alt": (0.55, 0.50, 0.42), "Rinde_Alt_Dunkel": (0.42, 0.38, 0.31),
         "Schnitt": (0.86, 0.74, 0.52), "Schnitt_Kern": (0.62, 0.46, 0.28),
-        "Holz_Alt": (0.70, 0.64, 0.52), "Moos": (0.42, 0.62, 0.24),
+        "Holz_Alt": (0.70, 0.64, 0.52), "Moos": (0.42, 0.62, 0.24), "Schnee": (0.93, 0.96, 0.98),
     },
     "Herbst": {
         "Rinde": (0.44, 0.31, 0.20), "Rinde_Dunkel": (0.32, 0.22, 0.14),
         "Rinde_Alt": (0.54, 0.48, 0.39), "Rinde_Alt_Dunkel": (0.41, 0.36, 0.29),
         "Schnitt": (0.82, 0.70, 0.48), "Schnitt_Kern": (0.58, 0.42, 0.25),
-        "Holz_Alt": (0.68, 0.61, 0.48), "Moos": (0.56, 0.54, 0.22),
+        "Holz_Alt": (0.68, 0.61, 0.48), "Moos": (0.56, 0.54, 0.22), "Schnee": (0.93, 0.96, 0.98),
     },
     "Winter": {
         "Rinde": (0.38, 0.29, 0.22), "Rinde_Dunkel": (0.27, 0.20, 0.15),
         "Rinde_Alt": (0.50, 0.48, 0.44), "Rinde_Alt_Dunkel": (0.38, 0.36, 0.32),
         "Schnitt": (0.90, 0.93, 0.96), "Schnitt_Kern": (0.84, 0.88, 0.92),
-        "Holz_Alt": (0.90, 0.93, 0.96), "Moos": (0.93, 0.96, 0.98),
+        "Holz_Alt": (0.90, 0.93, 0.96), "Moos": (0.93, 0.96, 0.98), "Schnee": (0.93, 0.96, 0.98),
     },
 }
 COLORS = SEASONS["Sommer"]
@@ -92,6 +92,8 @@ def stump(b, rng, cx, cy, r, h, roots, tilt=0.0, moss=3):
         b.face((v0, v3, v2), "Rinde" if k % 2 else "Rinde_Dunkel")
         b.face((v3, v1, v2), "Rinde_Dunkel" if k % 2 else "Rinde")
     moss_caps(b, rng, cx, cy, r, h, moss)
+    b.snow.append((cx, cy, zc + 0.012, r * 1.08, 0.5))          # Schneehaube auf der Schnittfläche
+    b.snow.append((cx, cy, 0.0, r * 1.9, 0.08))                 # Schneewehe am Fuß
 
 
 def moss_caps(b, rng, cx, cy, r, h, count):
@@ -170,6 +172,31 @@ def log(b, rng, length, r, axis_z, broken_start, broken_end, roots, stubs, sag=0
         tip2 = base + d * (L * 0.85)
         ring2 = [b.v(*(base + side * (rs * 0.6 * math.cos(i * 2 * math.pi / 5)) + up * (rs * 0.6 * math.sin(i * 2 * math.pi / 5)) + d * (L * 0.85))) for i in range(5)]
         b.fan(ring2, b.v(*(tip2 + d * 0.02)), "Holz_Alt")
+    # Schnee: eine durchgehende Schneedecke auf der Oberseite (Streifen aus Quads,
+    # an den Enden auf die Rinde auslaufend), dazu Wehen am Boden entlang des Stamms
+    if b.winter:
+        angles = (0.30, 0.75, 1.20, 1.60, 2.00, 2.45, 2.90)      # von der +Y-Seite über den Scheitel zur -Y-Seite
+        strip = []
+        m = 9
+        for k in range(m + 1):
+            t = 0.04 + 0.92 * k / m; x = -length / 2 + length * t
+            rr = r * (1.0 - 0.18 * t); zc = axis_z - sag * math.sin(t * math.pi) * r
+            thick = (0.04 + 0.10 * rr) * math.sin((k / m) * math.pi) ** 0.35      # läuft an den Enden aus
+            row = []
+            for j, a0 in enumerate(angles):
+                a = a0 + rng.uniform(-0.12, 0.12) * (1 if j in (0, len(angles) - 1) else 0.4)
+                edge = j in (0, len(angles) - 1)
+                rad = rr * 0.99 if edge else rr + thick * (0.6 + 0.4 * math.sin(a))
+                row.append(b.v(x, rad * math.cos(a), zc + rad * math.sin(a)))
+            strip.append(row)
+        for ra, rb in zip(strip, strip[1:]):
+            for j in range(len(angles) - 1):
+                b.face((ra[j], rb[j], rb[j + 1], ra[j + 1]), "Schnee")
+    for k in range(5):
+        t = 0.1 + 0.8 * k / 4; x = -length / 2 + length * t
+        rr = r * (1.0 - 0.18 * t)
+        b.snow.append((x, -rr * 1.1, 0.0, rr * 1.2, 0.14))
+        b.snow.append((x + length * 0.08, rr * 1.1, 0.0, rr * 1.0, 0.12))
     # Moos oben auf dem Stamm (folgt Verjüngung und Durchhang)
     for k in range(4):
         t = rng.uniform(0.15, 0.85); x = -length / 2 + length * t
@@ -199,6 +226,7 @@ def dead_tree(b, rng, h, r0):
             b.face((a[i], a[(i + 1) % n], c[(i + 1) % n], c[i]), "Rinde_Alt" if i % 2 == 0 else "Rinde_Alt_Dunkel")
     top = rings[-1]
     b.fan(top, b.v(rng.uniform(-0.02, 0.02), rng.uniform(-0.02, 0.02), h + 0.03), "Holz_Alt")   # Bruchspitze
+    b.snow.append((0, 0, h + 0.02, r0 * 0.55, 0.9)); b.snow.append((0, 0, 0.0, r0 * 2.4, 0.08))
     # Wurzelkeile
     for k in range(5):
         a = rot + k * 2 * math.pi / 5 + rng.uniform(-0.25, 0.25)
@@ -222,6 +250,8 @@ def dead_tree(b, rng, h, r0):
         ring = [b.v(*(base + side * (rs * math.cos(i * 2 * math.pi / 5)) + up * (rs * math.sin(i * 2 * math.pi / 5)))) for i in range(5)]
         tip = base + d * L
         b.fan(ring, b.v(*tip), "Rinde_Alt_Dunkel")
+        for t in (0.25, 0.6):                                 # Schnee auf dem Ast
+            p = base + d * (L * t); b.snow.append((p.x, p.y, p.z + rs * 0.7, rs * 1.6, 0.5))
         # Seitenzweig
         a2 = a + rng.uniform(-1.3, 1.3)
         d2 = Vector((math.cos(a2) * 0.6, math.sin(a2) * 0.6, 0.7)).normalized()
@@ -234,6 +264,8 @@ def dead_tree(b, rng, h, r0):
 def build(name, seed, season):
     rng = random.Random(seed * 11 + hash(name) % 97)
     b = Builder(SEASONS[season], "_" + season)
+    b.snow = []        # (x, y, z, Radius, Höhe/Radius) – nur im Winter gebaut
+    b.winter = season == "Winter"
     if name == "Baumstumpf_01":
         stump(b, rng, 0, 0, 0.15, 0.28, roots=4, tilt=0.03, moss=2)
     elif name == "Baumstumpf_02":
@@ -244,6 +276,10 @@ def build(name, seed, season):
         log(b, rng, 1.4, 0.12, 0.12, broken_start=True, broken_end=True, roots=0, stubs=4, sag=0.15)
     elif name == "Totbaum_01":
         dead_tree(b, rng, 2.3, 0.13)
+    if season == "Winter":   # Winter ist ein zweites Mesh: dieselbe Geometrie plus Schneehauben
+        for (x, y, z, r, hr) in b.snow:
+            ring = b.ring(7, r, z, x, y, rng.uniform(0, 1), wave=0.85)
+            b.fan(ring, b.v(x, y, z + r * hr), "Schnee")
     return b.finish("%s_%s" % (name, season), SEASONS[season])
 
 
