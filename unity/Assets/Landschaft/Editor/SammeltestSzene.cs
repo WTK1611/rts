@@ -1,0 +1,1041 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+
+namespace Landschaft.EditorTools
+{
+    /// <summary>
+    /// Baut die Sammel-Testszene: eine organisch geformte Insel mit Hügeln, einem See in einer Senke, einem
+    /// Fluss, der aus dem See nach Osten abfließt, Wald, Beerenfeldern, Felsen, Steinkreis, Lager in der
+    /// Mitte, Wolken und einer Low-Poly-Himmelskuppel; dazu animierte Menschen, die Beeren sammeln, und
+    /// Tiere, die umherstreifen. Menü "Landschaft → Sammel-Testszene". Play drücken: die Figuren laufen los.
+    /// </summary>
+    public static class SammeltestSzene
+    {
+        const string Root = "Assets/Landschaft";
+        const string SceneDir = Root + "/Szenen";
+        const string MatDir = Root + "/Materialien";
+        public const string ScenePath = SceneDir + "/Sammeltest.unity";
+
+        // Gelände: Raster ±28 mit 1er-Zellen, Insel-Rand bei 23–27, Wasserspiegel −0,45
+        const int N = 161;                                 // 80 m × 80 m in 0,5-m-Zellen: Insel plus Meeresboden
+        const float Zelle = 0.5f, Ursprung = -40f, Wasser = -0.45f;
+        const float Meer = -1.0f;                         // Meeresspiegel; der Strand liegt zwischen Meer und Wasser + 0,12
+        static readonly Vector2 seeMitte = new Vector2(-13f, 10f);
+        static readonly Vector2[] fluss =
+        {
+            new Vector2(-9.5f, 10.5f), new Vector2(-4f, 11.5f), new Vector2(2f, 10.5f), new Vector2(7f, 7f),
+            new Vector2(10.5f, 2f), new Vector2(13f, -4f), new Vector2(16f, -10f), new Vector2(20f, -16f), new Vector2(27f, -23f),
+        };
+
+        static List<LandschaftSzene.Model> models;
+        static System.Random rng;
+        static Transform welt, tiere, menschen;
+        static Gelaende gel;
+        static Jahresverlauf jahr;
+        static Hindernisse hind;
+        static List<Transform> baeumeListe, pflanzenListe;
+        static MeshRenderer gelRenderer, wasserRenderer, meerRenderer;
+        static readonly List<(Vector3 p, float r)> belegt = new List<(Vector3, float)>();
+        static readonly List<(Vector3 p, float r)> sperre = new List<(Vector3, float)>();   // Lager: hier wächst nichts
+        static int seedZaehler;
+
+        [MenuItem("Landschaft/Sammel-Testszene erzeugen (neu)", priority = 3)]
+        public static void BuildMenu() => Build();
+
+        [MenuItem("Landschaft/Sammel-Testszene öffnen", priority = 4)]
+        public static void Open()
+        {
+            if (!File.Exists(ScenePath)) { Build(); return; }
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(ScenePath);
+        }
+
+        public static void Build()
+        {
+            models = LandschaftSzene.FindModels();
+            if (models.Count == 0) { Debug.LogWarning("[Landschaft] Keine FBX-Modelle unter " + Root + " gefunden."); return; }
+            if (!AssetDatabase.IsValidFolder(SceneDir)) AssetDatabase.CreateFolder(Root, "Szenen");
+            if (!AssetDatabase.IsValidFolder(MatDir)) AssetDatabase.CreateFolder(Root, "Materialien");
+            var active = SceneManager.GetActiveScene();
+            if (active.path != ScenePath && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            rng = new System.Random(7); belegt.Clear(); sperre.Clear(); seedZaehler = 0;
+            var root = new GameObject("Sammeltest");
+            welt = new GameObject("Welt").transform; welt.SetParent(root.transform);
+            tiere = new GameObject("Tiere").transform; tiere.SetParent(root.transform);
+            menschen = new GameObject("Menschen").transform; menschen.SetParent(root.transform);
+
+            // ---------------------------------------------------------------- Licht (vor dem Himmel: die Sonne steht am Himmel)
+            var sun = new GameObject("Sonne").AddComponent<Light>();
+            sun.transform.SetParent(root.transform);
+            sun.type = LightType.Directional; sun.intensity = 1.4f; sun.color = new Color(1f, 0.96f, 0.88f);
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(48f, 35f, 0f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.55f, 0.70f, 0.90f);
+            RenderSettings.ambientEquatorColor = new Color(0.55f, 0.58f, 0.50f);
+            RenderSettings.ambientGroundColor = new Color(0.30f, 0.35f, 0.22f);
+
+            // ---------------------------------------------------------------- Gelände, Wasser, Himmel, Wolken
+            hind = root.AddComponent<Hindernisse>();
+            baeumeListe = new List<Transform>(); pflanzenListe = new List<Transform>();
+            jahr = root.AddComponent<Jahresverlauf>(); jahr.Jahreszeit = 1; jahr.Laufen = true; jahr.JahreszeitDauer = 240f;
+            BaueGelaende();
+            BaueWasser();
+            jahr.Gelaende = gelRenderer; jahr.Wasser = wasserRenderer; jahr.Meer = meerRenderer;
+            var himmel = BaueHimmel(root.transform);
+            BaueGestirne(himmel.transform, out var sonneScheibe, out var mondScheibe, out var mondSchatten, out var sterne);
+            BaueWolken(root.transform);
+
+            // ---------------------------------------------------------------- Lager in der Mitte (dort ist das Gelände eben)
+            var feuer = Vector3.zero;
+            sperre.Add((feuer, 4.8f));
+            Setze("Lager", "Lagerfeuer", feuer, 0f);
+            var flamme = Setze("Lager", "Flamme_Mittel", feuer, 0f, 1f, false, null, false);   // sitzt auf dem Feuer
+            {
+                var fgo = new GameObject("Feuer"); fgo.transform.SetParent(welt); fgo.transform.position = new Vector3(feuer.x, gel.Hoehe(feuer.x, feuer.z), feuer.z);
+                var f = fgo.AddComponent<Feuer>(); f.Staerke = 1f; f.Flammenmesh = flamme != null ? flamme.transform : null;
+                if (flamme != null) foreach (var t in flamme.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+            }
+            foreach (var a in new[] { 150f, 205f, 255f })
+            {
+                Setze("Lager", "Zelt_01", Kreis(feuer, 3.3f, a), a + 180f);   // Eingang zum Feuer
+                // Fackel neben jedem Zelteingang: Leuchte für die Nacht
+                var fackel = Setze("Menschen", "Fackel", Kreis(feuer, 2.05f, a + 14f), a, 1f, false, null, false);
+                if (fackel != null)
+                {
+                    foreach (var t in fackel.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+                    // Flamme an die Spitze des Modells (aus den Renderer-Grenzen), klein und schwach
+                    var rs = fackel.GetComponentsInChildren<Renderer>(); float spitze = rs.Length > 0 ? rs.Max(r => r.bounds.max.y) - fackel.transform.position.y - 0.03f : 0.4f;
+                    var fg = new GameObject("Fackelfeuer"); fg.transform.SetParent(fackel.transform, false); fg.transform.localPosition = Vector3.up * spitze;
+                    var ff = fg.AddComponent<Feuer>(); ff.Staerke = 0.1f; ff.Reichweite = 3f; ff.Helligkeit = 1.4f;
+                }
+            }
+            Setze("Lager", "Holzstapel", new Vector3(2.7f, 0, -1.9f), 20f);
+            Setze("Lager", "Trockengestell", new Vector3(-3.1f, 0, 2.3f), -30f);
+            Setze("Lager", "Vorratsgrube", new Vector3(3.1f, 0, 1.6f), 0f);
+            Setze("Lager", "Totem_02", new Vector3(-4.7f, 0, -3.6f), 160f);   // frei zwischen den Zelten, nicht davor
+            Setze("Gegenstaende", "Beerenkorb", new Vector3(1.0f, 0, 1.1f), 40f);
+            Setze("Gegenstaende", "Fellbuendel", new Vector3(-2.2f, 0, 0.2f), 0f);
+
+            // ---------------------------------------------------------------- See: Schilf am Ufer, Seerosen und Fische im Tiefen, Einbaum am Strand
+            var see = new Vector3(seeMitte.x, 0, seeMitte.y);
+            for (int i = 0, gesetzt = 0; i < 80 && gesetzt < 18; i++)
+            {
+                float a = Zufall() * 360f;
+                var u = Ufer(see, Kreis(Vector3.zero, 1f, a));
+                if (u != null && Setze("Pflanzen", "Schilf", u.Value, Zufall() * 360f, 0.9f + 0.3f * Zufall(), true) != null) gesetzt++;
+            }
+            for (int i = 0, gesetzt = 0; i < 40 && gesetzt < 3; i++)
+            {
+                var p = Kreis(see, 3.5f * Zufall(), Zufall() * 360f);
+                if (gel.Hoehe(p.x, p.z) > Wasser - 0.4f) continue;
+                var s = Setze("Pflanzen", "Seerosen", p, Zufall() * 360f, 1f, true, Wasser + 0.01f);
+                if (s != null) foreach (var mr in s.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var mats = mr.sharedMaterials; bool ge = false;
+                    for (int q = 0; q < mats.Length; q++) if (mats[q] != null && mats[q].name.StartsWith("Wasser")) { mats[q] = Unsichtbar(); ge = true; }
+                    if (ge) mr.sharedMaterials = mats;
+                }
+                if (s != null) gesetzt++;
+            }
+            foreach (var (name, p, yaw) in new[] { ("Fisch_01", see + new Vector3(0.8f, 0, -0.6f), 70f), ("Fisch_02", see + new Vector3(-1.2f, 0, 1.0f), 200f) })
+                Setze("Wasser", name, p, yaw, 1f, false, Wasser - 0.03f);
+            {
+                var richtung = new Vector3(0.5f, 0, -0.85f);   // Strand auf der Lagerseite
+                var u = Ufer(see, richtung);
+                if (u != null) Setze("Lager", "Einbaum", u.Value + richtung * 0.2f, Mathf.Atan2(richtung.x, richtung.z) * Mathf.Rad2Deg + 90f);
+            }
+
+            // ---------------------------------------------------------------- Fluss: Schilf an beiden Ufern
+            for (int i = 0, gesetzt = 0; i < 80 && gesetzt < 16; i++)
+            {
+                FlussPunkt(0.08f + Zufall() * 0.84f, out var q, out var tangente);
+                var quer = new Vector3(-tangente.z, 0, tangente.x) * (Zufall() < 0.5f ? 1f : -1f);
+                var u = Ufer(q, quer, 6f);
+                if (u != null && Setze("Pflanzen", "Schilf", u.Value, Zufall() * 360f, 0.8f + 0.3f * Zufall(), true) != null) gesetzt++;
+            }
+
+            // ---------------------------------------------------------------- Wald am Nord- und Ostrand, Mammutbäume auf dem Nordosthügel
+            Setze("Baeume", "Mammutbaum", new Vector3(15f, 0, 15f), Zufall() * 360f, 1f, true);
+            Setze("Baeume", "Mammutbaum", new Vector3(18f, 0, 10f), Zufall() * 360f, 1f, true);
+            Streue("Baeume", "Nadelbaum", 40, new Rect(-24f, 13f, 48f, 12f), 0.36f);
+            Streue("Baeume", "Laubbaum", 26, new Rect(-24f, 13f, 48f, 12f), 0.36f);
+            Streue("Baeume", "Nadelbaum", 22, new Rect(13f, -24f, 12f, 37f), 0.36f);
+            Streue("Baeume", "Laubbaum", 16, new Rect(13f, -24f, 12f, 37f), 0.36f);
+            Streue("Baeume", "Laubbaum", 5, new Rect(-24f, -24f, 48f, 48f), 0.7f);   // einzelne Bäume in der Wiese
+            Streue("Baeume", "Nadelbaum", 3, new Rect(-24f, -24f, 48f, 48f), 0.7f);
+            Streue("Totholz", "Totbaum", 2, new Rect(-22f, 11f, 44f, 4f), 0.5f);
+            Streue("Totholz", "Totholz", 5, new Rect(-24f, 10f, 48f, 14f), 0.4f);
+            Streue("Totholz", "Baumstumpf", 6, new Rect(-24f, 10f, 48f, 14f), 0.45f);
+            Streue("Pflanzen", "Farn", 10, new Rect(-24f, 11f, 48f, 13f), 0.3f);
+            Streue("Pflanzen", "Pilze", 8, new Rect(-24f, 11f, 48f, 13f), 0.3f);
+            Streue("Totholz", "Baumstumpf", 2, new Rect(-24f, -24f, 48f, 48f), 0.45f);
+
+            // ---------------------------------------------------------------- Beerenfelder (drei Flecken um das Lager, alle diesseits des Flusses)
+            var felder = new[] { new Vector3(7.5f, 0, -6f), new Vector3(-8f, 0, -4.5f), new Vector3(4f, 0, 4.5f) };
+            var straeucher = new List<Transform>[felder.Length];
+            for (int f = 0; f < felder.Length; f++)
+            {
+                straeucher[f] = new List<Transform>();
+                int gesetzt = 0, tries = 0;
+                while (gesetzt < 5 && tries++ < 200)
+                {
+                    var s = Setze("Pflanzen", "Beerenstrauch", Kreis(felder[f], 2.2f * Mathf.Sqrt(Zufall()), Zufall() * 360f), Zufall() * 360f, 0.9f + 0.25f * Zufall(), true);
+                    if (s != null) { straeucher[f].Add(s.transform); gesetzt++; }
+                }
+                for (int i = 0; i < 2; i++) Setze("Pflanzen", "Busch", Kreis(felder[f], 2.4f + 0.8f * Zufall(), Zufall() * 360f), Zufall() * 360f, 1f, true);
+                for (int i = 0; i < 3; i++) Setze("Pflanzen", "Kraut", Kreis(felder[f], 1.5f + 1.5f * Zufall(), Zufall() * 360f), Zufall() * 360f, 1f, true);
+                for (int i = 0; i < 2; i++) Setze("Pflanzen", "Pilze", Kreis(felder[f], 1f + 2f * Zufall(), Zufall() * 360f), Zufall() * 360f, 1f, true);
+            }
+
+            // ---------------------------------------------------------------- Felsen auf dem Südwesthügel, Steinkreis auf dem Südhügel
+            Setze("Steine", "Felsplateau", new Vector3(-13f, 0, -12f), 25f, 1f, true);
+            Setze("Steine", "Fels", new Vector3(-16f, 0, -8.5f), 80f, 1f, true);
+            Setze("Steine", "Fels", new Vector3(-14f, 0, -17f), 200f, 1f, true);
+            Setze("Steine", "Fels", new Vector3(14f, 0, -14.5f), 300f, 1f, true);
+            Setze("Steine", "Feuerstein_01", new Vector3(-11.5f, 0, -13.8f), 0f, 1f, true);
+            Setze("Heilig", "Steinkreis", new Vector3(6f, 0, -16f), 0f, 1f, true);
+            Setze("Heilig", "Opferstein", new Vector3(9.5f, 0, -13f), 30f, 1f, true);
+            Setze("Heilig", "Monolith", new Vector3(-18f, 0, 3f), 0f, 1f, true);
+            Streue("Steine", "Stein", 12, new Rect(-24f, -24f, 48f, 48f), 0.4f);
+            Streue("Steine", "Kiesel", 16, new Rect(-24f, -24f, 48f, 48f), 0.3f);
+
+            // ---------------------------------------------------------------- Gras und Kraut überall (zuletzt: füllt die Lücken)
+            Streue("Pflanzen", "Gras", 480, new Rect(-24f, -24f, 48f, 48f), 0.16f);
+            Streue("Pflanzen", "Trockengras", 70, new Rect(-24f, -24f, 48f, 48f), 0.16f);
+            Streue("Pflanzen", "Kraut", 30, new Rect(-24f, -24f, 48f, 48f), 0.3f);
+
+            // ---------------------------------------------------------------- Strand: Treibholz, Kiesel, Steine
+            {
+                int holz = 0, steine = 0;
+                for (int k = 0; k < 600 && (holz < 9 || steine < 16); k++)
+                {
+                    float a = Zufall() * Mathf.PI * 2f, r = 17f + 11f * Zufall();
+                    var p = new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
+                    float h = gel.Hoehe(p.x, p.z);
+                    if (h < Meer + 0.12f || h > Meer + 0.55f || !Innen(p.x, p.z, 0.8f)) continue;
+                    if (FlussAbstand(p.x, p.z) < 2.5f) continue;
+                    if (holz < 9 && Zufall() < 0.4f) { Setze("Totholz", Zufall() < 0.5f ? "Totholz_01" : "Totholz_02", p, Zufall() * 360f, 0.8f + 0.3f * Zufall()); holz++; }
+                    else if (steine < 16) { Setze("Steine", Zufall() < 0.6f ? "Kiesel" : "Stein", p, Zufall() * 360f, 0.7f + 0.5f * Zufall()); steine++; }
+                }
+            }
+
+            // ---------------------------------------------------------------- Tiere
+            Herde("Rentier", 5, new Vector3(-4f, 0, -10f), 3.2f, 0.6f, new[] { "Stehen", "Fressen", "Fressen" });
+            Herde("Wildpferd", 3, new Vector3(-2f, 0, -19f), 3f, 0.8f, new[] { "Stehen", "Fressen", "Fressen" });
+            Herde("Hirsch", 2, new Vector3(9.5f, 0, 12f), 2.5f, 0.6f, new[] { "Stehen", "Fressen" });
+            Herde("Wildschwein", 2, new Vector3(-18f, 0, 7f), 2f, 0.5f, new[] { "Stehen", "Fressen", "Fressen" });
+            Herde("Mammut", 1, new Vector3(-9f, 0, -17f), 3f, 0.35f, new[] { "Stehen", "Fressen" });
+            Herde("Mammut_Kalb", 1, new Vector3(-9f, 0, -17f), 3f, 0.4f, new[] { "Stehen", "Fressen" });
+            Herde("Wolf", 2, new Vector3(-18f, 0, -6f), 2.5f, 0.7f, new[] { "Stehen", "Liegen", "Stehen" });
+            Herde("Hase", 2, felder[0], 2.8f, 0.9f, new[] { "Stehen", "Fressen" }, 1f, 4f);
+            Herde("Hase", 2, felder[1], 2.8f, 0.9f, new[] { "Stehen", "Fressen" }, 1f, 4f);
+            Herde("Gans", 3, new Vector3(-8f, 0, 5.5f), 2f, 0.35f, new[] { "Stehen" });
+            Herde("Hund", 1, new Vector3(1.5f, 0, -2.2f), 2.5f, 0.7f, new[] { "Stehen", "Liegen" });
+            // ---------------------------------------------------------------- Wassertiere: Enten, Fische, Biber, Otter
+            for (int i = 0; i < 5; i++)
+            {
+                var ente = Figur("Tiere", "Ente", Kreis(see, 1.2f + Zufall(), i * 72f + 30f), Zufall() * 360f, tiere, Wasser);
+                if (ente == null) continue;
+                var s = ente.AddComponent<Streuner>();
+                s.Mitte = new Vector3(see.x, Wasser, see.z); s.Radius = 3.5f; s.Tempo = 0.25f; s.Ruhe = new[] { "Stehen" }; s.Gehen = "Laufen";
+                s.RuheMin = 2f; s.RuheMax = 5f; s.Drehen = 90f; s.Seed = ++seedZaehler; s.Lebensraum = Streuner.Raum.Wasser; s.Tiefe = 0.12f; s.Koerper = 0.15f;
+            }
+            {
+                FlussPunkt(0.55f, out var fp, out _);
+                for (int i = 0; i < 2; i++)
+                {
+                    var ente = Figur("Tiere", "Ente", fp + new Vector3(i * 0.8f - 0.4f, 0, 0), Zufall() * 360f, tiere, Wasser);
+                    if (ente == null) continue;
+                    var s = ente.AddComponent<Streuner>();
+                    s.Mitte = new Vector3(fp.x, Wasser, fp.z); s.Radius = 2.2f; s.Tempo = 0.25f; s.Ruhe = new[] { "Stehen" }; s.Gehen = "Laufen";
+                    s.RuheMin = 2f; s.RuheMax = 5f; s.Drehen = 90f; s.Seed = ++seedZaehler; s.Lebensraum = Streuner.Raum.Wasser; s.Tiefe = 0.12f; s.Koerper = 0.15f;
+                }
+            }
+            // Fische: Schwärme im See und im Fluss, knapp unter der Oberfläche (Wasser ist halbdurchsichtig)
+            Action<Vector3, float, int> Fische = (mitte, radius, anzahl) =>
+            {
+                for (int i = 0; i < anzahl; i++)
+                {
+                    var fisch = Figur("Wasser", "Fisch_0" + (1 + i % 3), Kreis(mitte, radius * 0.5f * Zufall(), Zufall() * 360f), Zufall() * 360f, tiere, Wasser - 0.12f);
+                    if (fisch == null) return;
+                    var s = fisch.AddComponent<Streuner>();
+                    s.Mitte = new Vector3(mitte.x, Wasser, mitte.z); s.Radius = radius; s.Tempo = 0.35f + 0.3f * Zufall(); s.Ruhe = new string[0]; s.Gehen = "Schwimmen";
+                    s.RuheMin = 0.2f; s.RuheMax = 1.2f; s.Drehen = 160f; s.Seed = ++seedZaehler;
+                    s.Lebensraum = Streuner.Raum.Wasser; s.Tauchen = -0.12f; s.Tiefe = 0.3f; s.Koerper = 0.08f;
+                }
+            };
+            Fische(see, 3.8f, 7);
+            { FlussPunkt(0.3f, out var fp, out _); Fische(fp, 2.5f, 3); }
+            { FlussPunkt(0.75f, out var fp, out _); Fische(fp, 2.5f, 3); }
+            // Biber am Seeufer, Otter an der Flussmündung: an Land und im Wasser
+            Action<string, Vector3, float, float> Amphib = (name, mitte, radius, tempo) =>
+            {
+                var fig = Figur("Tiere", name, mitte, Zufall() * 360f, tiere);
+                if (fig == null) return;
+                var s = fig.AddComponent<Streuner>();
+                s.Mitte = mitte; s.Radius = radius; s.Tempo = tempo; s.Ruhe = new[] { "Stehen", "Fressen" }; s.Gehen = "Laufen";
+                s.RuheMin = 1.5f; s.RuheMax = 4f; s.Seed = ++seedZaehler; s.Lebensraum = Streuner.Raum.Beides; s.Koerper = 0.2f;
+            };
+            Amphib("Biber", Ufer(see, new Vector3(0.3f, 0, -1f)) ?? see + new Vector3(1.5f, 0, -5.5f), 3f, 0.4f);
+            Amphib("Biber", Ufer(see, new Vector3(-1f, 0, 0.4f)) ?? see + new Vector3(-5.5f, 0, 2f), 3f, 0.4f);
+            { FlussPunkt(0.08f, out var fp, out _); Amphib("Otter", fp + new Vector3(0, 0, 1.2f), 3f, 0.55f); Amphib("Otter", fp + new Vector3(0.8f, 0, -1.3f), 3f, 0.55f); }
+            {
+                var adler = Figur("Tiere", "Steinadler", new Vector3(6f, 0, -4f), 0f, tiere, 8f);
+                if (adler != null)
+                {
+                    var s = adler.AddComponent<Streuner>();
+                    s.Mitte = new Vector3(0, 0, 0); s.Radius = 15f; s.Hoehe = 8f; s.Tempo = 2.4f; s.Ruhe = new[] { "Fliegen" }; s.Gehen = "Fliegen";
+                    s.Drehen = 45f; s.Seed = ++seedZaehler;
+                }
+            }
+
+            // ---------------------------------------------------------------- Menschen: Sammler und Lagerleben
+            var ablage = new Vector3(1.3f, 0, 1.0f);
+            var sammler = new (string name, int feld, float tempo)[]
+            {
+                ("Frau_01", 0, 0.5f), ("Frau_01", 1, 0.5f), ("Mann_01", 2, 0.52f), ("Teen_W", 1, 0.48f), ("Kind_M", 0, 0.42f),
+            };
+            for (int i = 0; i < sammler.Length; i++)
+            {
+                var start = Kreis(feuer, 1.8f, 20f + i * 60f);
+                var fig = Figur("Menschen", sammler[i].name, start, 20f + i * 60f, menschen);
+                if (fig == null) continue;
+                var s = fig.AddComponent<Sammler>();
+                s.Straeucher = straeucher[sammler[i].feld].ToArray();
+                s.Lager = ablage; s.Tempo = sammler[i].tempo; s.SammelDauer = 3.5f + 1.5f * Zufall(); s.Pause = 1f + Zufall();
+                s.Seed = ++seedZaehler;
+                s.Korb = Korb(fig);
+            }
+            // Statusanzeige oben links: Stamm, Lebensmittel, Rohstoffe, Hergestelltes
+            SpielstatusBauer.Baue(root.transform, models, menschen, zelte: 3, koerbe: sammler.Length);
+            Steht("Alt_M", new Vector3(-1.3f, 0, 0.9f), feuer, "Stehen");
+            Steht("Frau_02", new Vector3(0.95f, 0, -1.15f), feuer, "Knien");
+            Steht("Kleinkind_W", new Vector3(1.5f, 0, -0.7f), feuer, "Stehen");
+            Streift("Kind_W", new Vector3(-2.6f, 0, -1.6f), 2.2f, 0.45f, new[] { "Stehen", "Springen" }, 1f, 3f);
+            Streift("Mann_02", new Vector3(3.2f, 0, -1.0f), 1.8f, 0.45f, new[] { "Stehen", "Tragen" }, 2f, 5f);
+
+            // ---------------------------------------------------------------- Kamera
+            var cam = new GameObject("Kamera").AddComponent<Camera>();
+            cam.tag = "MainCamera";
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = HimmelHorizont;
+            cam.transform.position = new Vector3(-9f, 7.5f, -12f);
+            cam.transform.LookAt(new Vector3(0.5f, 0.3f, 1.5f));
+            cam.fieldOfView = 42f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 500f;
+
+            // ---------------------------------------------------------------- Tag und Jahr
+            var tag = root.AddComponent<Tagesverlauf>();
+            tag.Licht = sun; tag.SonneScheibe = sonneScheibe; tag.MondScheibe = mondScheibe; tag.Himmel = himmel; tag.Sterne = sterne; tag.Kamera = cam;
+            tag.Baender = HimmelRinge; tag.Zenit = HimmelZenit; tag.Horizont = HimmelHorizont; tag.Zeit = 0.4f; tag.TagDauer = 480f;
+            tag.MondSchatten = mondSchatten; tag.MondSchattenRenderer = mondSchatten.GetComponent<MeshRenderer>(); tag.MondRadius = 7f; tag.Mondphase = 0.3f;
+            tag.Anwenden();
+            jahr.Setze(1);
+            var wetter = root.AddComponent<Wetter>();
+            wetter.Tag = tag; wetter.Jahr = jahr; wetter.Kamera = cam.transform; wetter.Baeume = baeumeListe; wetter.Pflanzen = pflanzenListe; wetter.Seed = 3;
+            var flug = cam.gameObject.AddComponent<Flugkamera>(); flug.Tempo = 6f;
+            // Nachbearbeitung: Tiefenschärfe mit Autofokus, Bloom, Vignette, ACES
+            var volume = root.AddComponent<Volume>(); volume.isGlobal = true; volume.profile = Volumenprofil();
+            var urp = cam.gameObject.GetComponent<UniversalAdditionalCameraData>() ?? cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            urp.renderPostProcessing = true; urp.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            cam.gameObject.AddComponent<Schaerfe>().Volume = volume;
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Landschaft] Sammel-Testszene erzeugt: {ScenePath} ({welt.childCount} Weltobjekte, {tiere.childCount} Tiere, {menschen.childCount} Menschen). Play drücken.");
+            Selection.activeGameObject = root;
+        }
+
+        // ================================================================== Geländeform
+        static float Glatt(float a, float b, float x) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((x - a) / (b - a)));
+
+        /// <summary>Inselradius je Richtung (organischer Rand, 23–27).</summary>
+        static float Rand(float winkel) => 23f + 4f * Mathf.PerlinNoise(5.5f + Mathf.Cos(winkel) * 1.3f, 9.5f + Mathf.Sin(winkel) * 1.3f);
+
+        static bool Innen(float x, float z, float abstand = 1f) => Mathf.Sqrt(x * x + z * z) < Rand(Mathf.Atan2(z, x)) - abstand;
+        /// <summary>Abstand nach innen vom Inselrand (0 am Rand, negativ draußen).</summary>
+        static float RandAbstand(float x, float z) => Rand(Mathf.Atan2(z, x)) - Mathf.Sqrt(x * x + z * z);
+        /// <summary>Wasserspiegel von See und Fluss: zum Meer hin senkt sich der Fluss auf Meereshöhe.</summary>
+        static float Wasserspiegel(float x, float z) => Mathf.Lerp(Meer + 0.02f, Wasser, Glatt(3f, 12f, RandAbstand(x, z)));
+
+        static float Huegel(float x, float z, float cx, float cz, float r, float h)
+        {
+            float d = Vector2.Distance(new Vector2(x, z), new Vector2(cx, cz)) / r;
+            if (d >= 1f) return 0f;
+            float q = 1f - d * d;
+            return h * q * q;
+        }
+
+        static float FlussAbstand(float x, float z)
+        {
+            var p = new Vector2(x, z); float best = float.MaxValue;
+            for (int i = 0; i + 1 < fluss.Length; i++)
+            {
+                Vector2 a = fluss[i], b = fluss[i + 1], ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+                best = Mathf.Min(best, Vector2.Distance(p, a + ab * t));
+            }
+            return best;
+        }
+
+        /// <summary>Punkt und Tangente auf dem Flusslauf bei Anteil t (0 = Quelle am See, 1 = Inselrand).</summary>
+        static void FlussPunkt(float t, out Vector3 punkt, out Vector3 tangente)
+        {
+            float gesamt = 0f; for (int i = 0; i + 1 < fluss.Length; i++) gesamt += Vector2.Distance(fluss[i], fluss[i + 1]);
+            float ziel = t * gesamt, lauf = 0f;
+            for (int i = 0; i + 1 < fluss.Length; i++)
+            {
+                float l = Vector2.Distance(fluss[i], fluss[i + 1]);
+                if (lauf + l >= ziel || i + 2 == fluss.Length)
+                {
+                    float s = Mathf.Clamp01((ziel - lauf) / l);
+                    var q = Vector2.Lerp(fluss[i], fluss[i + 1], s); var d = (fluss[i + 1] - fluss[i]).normalized;
+                    punkt = new Vector3(q.x, 0, q.y); tangente = new Vector3(d.x, 0, d.y);
+                    return;
+                }
+                lauf += l;
+            }
+            punkt = Vector3.zero; tangente = Vector3.forward;
+        }
+
+        /// <summary>Höhe der Insel: Rauschen + Hügel, Seesenke mit welligem Rand, ebenes Lager, Flussrinne.</summary>
+        static float Form(float x, float z)
+        {
+            float n = 0f, amp = 1f, f = 1f / 14f;
+            for (int o = 0; o < 3; o++) { n += (Mathf.PerlinNoise(100f + x * f + o * 0.37f, 100f + z * f + o * 0.71f) - 0.5f) * amp; amp *= 0.5f; f *= 2.1f; }
+            float h = n * 3.0f + 0.25f;
+            h = Mathf.Log(1f + Mathf.Exp(3f * h)) / 3f;   // weicher Boden bei 0: Senken nur dort, wo See und Fluss sind
+            h += Huegel(x, z, -13f, -12f, 7f, 2.4f) + Huegel(x, z, 16f, 14f, 10f, 2.8f) + Huegel(x, z, 6f, -16f, 7f, 1.3f) + Huegel(x, z, -20f, 2f, 6f, 1.0f);
+            // Feinrelief: Buckel und Mulden, damit der Boden nicht wie eine Platte wirkt
+            h += (Mathf.PerlinNoise(200f + x * 0.9f, 200f + z * 0.9f) - 0.5f) * 0.18f + (Mathf.PerlinNoise(400f + x * 2.6f, 400f + z * 2.6f) - 0.5f) * 0.06f;
+            // See: Senke, Rauschen am Ufer gedämpft
+            float a = Mathf.Atan2(z - seeMitte.y, x - seeMitte.x);
+            float seeR = 5.2f + 1.6f * (Mathf.PerlinNoise(7.7f + Mathf.Cos(a) * 1.1f, 3.3f + Mathf.Sin(a) * 1.1f) - 0.5f) * 2f;
+            float d = Vector2.Distance(new Vector2(x, z), seeMitte) / seeR;
+            h = h * Glatt(0.6f, 1.4f, d) - 1.6f * (1f - Glatt(0.55f, 1.3f, d));
+            // Lager eben auf Höhe 0
+            h *= Glatt(3f, 9f, Mathf.Sqrt(x * x + z * z));
+            // Fluss: Rinne unter den Wasserspiegel
+            h = Mathf.Lerp(Wasser - 0.6f, h, Glatt(0.9f, 2.8f, FlussAbstand(x, z)));
+            // Inselrand: sanfter Sandstrand, der unter den Meeresspiegel abfällt
+            float dr = RandAbstand(x, z);
+            h = Mathf.Lerp(Meer - 0.7f, h, Glatt(0f, 9f, dr));
+            if (dr < 0f) h += dr * 0.1f;                       // Meeresboden fällt nach außen weiter ab
+            return h;
+        }
+
+        /// <summary>Gefälle (Betrag des Gradienten) an einer Stelle.</summary>
+        static float Steil(float x, float z)
+        {
+            float dx = gel.Hoehe(x + 0.4f, z) - gel.Hoehe(x - 0.4f, z), dz = gel.Hoehe(x, z + 0.4f) - gel.Hoehe(x, z - 0.4f);
+            return Mathf.Sqrt(dx * dx + dz * dz) / 0.8f;
+        }
+
+        /// <summary>Von <paramref name="von"/> in <paramref name="richtung"/> bis ans Ufer: der erste Punkt knapp über dem Wasser; null, wenn keins.</summary>
+        static Vector3? Ufer(Vector3 von, Vector3 richtung, float bis = 12f)
+        {
+            richtung.y = 0; richtung.Normalize();
+            for (float t = 0f; t < bis; t += 0.2f)
+            {
+                var p = von + richtung * t; float h = gel.Hoehe(p.x, p.z);
+                if (h > Wasser + 0.03f) { if (h < Wasser + 0.35f && Innen(p.x, p.z)) { p.y = h; return p; } return null; }
+            }
+            return null;
+        }
+
+        // ================================================================== Meshes
+        static void BaueGelaende()
+        {
+            var go = new GameObject("Gelaende"); go.transform.SetParent(welt); go.isStatic = true;
+            gel = go.AddComponent<Gelaende>();
+            gel.N = N; gel.Zelle = Zelle; gel.Ursprung = Ursprung; gel.Wasser = Wasser; gel.Hoehen = new float[N * N];
+            for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) gel.Hoehen[j * N + i] = Form(Ursprung + i * Zelle, Ursprung + j * Zelle);
+
+            var verts = new List<Vector3>(); var sub = new List<int>[6]; for (int k = 0; k < 6; k++) sub[k] = new List<int>();
+            var kanten = new Dictionary<long, int>();
+            Func<int, int, Vector3> P = (i, j) => new Vector3(Ursprung + i * Zelle, gel.Hoehen[j * N + i], Ursprung + j * Zelle);
+            Func<int, int, bool> In = (i, j) => true;                                      // ganzes Gitter, der Meeresboden gehört dazu
+            Action<int, int> Kante = (a, b) => { long k = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a; kanten[k] = kanten.TryGetValue(k, out var c) ? c + 1 : 1; };
+            Func<Vector3, Vector3, Vector3, int> Stoff = (p0, p1, p2) =>
+            {
+                if (Mathf.Min(p0.y, Mathf.Min(p1.y, p2.y)) < Wasser + 0.12f) return 2;                 // Sand: nur direkt am Ufer
+                if (Mathf.Abs(Vector3.Cross(p1 - p0, p2 - p0).normalized.y) < 0.72f) return 3;         // Fels an Steilhängen
+                var c = (p0 + p1 + p2) / 3f;
+                float g = Mathf.PerlinNoise(50f + c.x * 0.33f, 50f + c.z * 0.33f) + (Mathf.PerlinNoise(80f + c.x * 1.7f, 80f + c.z * 1.7f) - 0.5f) * 0.25f;
+                return g > 0.60f ? 5 : g < 0.44f ? 1 : 0;                                                  // drei Grasfarben
+            };
+            Action<Vector3, Vector3, Vector3, int, int, int, int> Dreieck = (p0, p1, p2, m, a, b, c) =>
+            {
+                if (Vector3.Cross(p1 - p0, p2 - p0).y < 0f) { var t = p1; p1 = p2; p2 = t; }
+                int k = verts.Count; verts.Add(p0); verts.Add(p1); verts.Add(p2);
+                sub[m].Add(k); sub[m].Add(k + 1); sub[m].Add(k + 2);
+                Kante(a, b); Kante(b, c); Kante(a, c);
+            };
+            for (int j = 0; j < N - 1; j++)
+                for (int i = 0; i < N - 1; i++)
+                {
+                    int a = j * N + i, b = a + 1, c = a + N, d = c + 1;
+                    bool ia = In(i, j), ib = In(i + 1, j), ic = In(i, j + 1), id = In(i + 1, j + 1);
+                    Vector3 pa = P(i, j), pb = P(i + 1, j), pc = P(i, j + 1), pd = P(i + 1, j + 1);
+                    if (Gelaende.Diagonale(i, j))
+                    {
+                        if (ia && ib && id) Dreieck(pa, pb, pd, Stoff(pa, pb, pd), a, b, d);
+                        if (ia && id && ic) Dreieck(pa, pd, pc, Stoff(pa, pd, pc), a, d, c);
+                    }
+                    else
+                    {
+                        if (ia && ib && ic) Dreieck(pa, pb, pc, Stoff(pa, pb, pc), a, b, c);
+                        if (ib && id && ic) Dreieck(pb, pd, pc, Stoff(pb, pd, pc), b, d, c);
+                    }
+                }
+            // Sockel: Randkanten als Erdwand nach unten ziehen (Diorama-Scheibe)
+            foreach (var kv in kanten)
+            {
+                if (kv.Value != 1) continue;
+                int a = (int)(kv.Key >> 32), b = (int)(kv.Key & 0xffffffff);
+                Vector3 pa = P(a % N, a / N), pb = P(b % N, b / N);
+                Vector3 ua = new Vector3(pa.x, Meer - 6f, pa.z), ub = new Vector3(pb.x, Meer - 6f, pb.z);
+                var aussen = (pa + pb) * 0.5f; aussen.y = 0f;
+                bool drehen = Vector3.Dot(Vector3.Cross(pb - pa, ub - pa), aussen) < 0f;
+                int k = verts.Count;
+                if (drehen) { verts.Add(pa); verts.Add(ub); verts.Add(pb); verts.Add(pa); verts.Add(ua); verts.Add(ub); }
+                else { verts.Add(pa); verts.Add(pb); verts.Add(ub); verts.Add(pa); verts.Add(ub); verts.Add(ua); }
+                for (int q = 0; q < 6; q++) sub[4].Add(k + q);
+            }
+            var mesh = new Mesh { name = "Sammeltest_Gelaende", indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(verts); mesh.subMeshCount = 6;
+            for (int k = 0; k < 6; k++) mesh.SetTriangles(sub[k], k);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Gelaende");
+            gelRenderer = go.AddComponent<MeshRenderer>();
+            gelRenderer.sharedMaterials = new[]
+            {
+                LandschaftSzene.Mat("Gelaende_Gras", new Color(0.47f, 0.60f, 0.30f)),
+                LandschaftSzene.Mat("Gelaende_Gras_Dunkel", new Color(0.40f, 0.54f, 0.27f)),
+                LandschaftSzene.Mat("Gelaende_Sand", new Color(0.78f, 0.72f, 0.52f)),
+                LandschaftSzene.Mat("Gelaende_Fels", new Color(0.55f, 0.53f, 0.49f)),
+                LandschaftSzene.Mat("Gelaende_Erde", new Color(0.42f, 0.31f, 0.21f)),
+                LandschaftSzene.Mat("Gelaende_Gras_Hell", new Color(0.54f, 0.66f, 0.33f)),
+            };
+        }
+
+        /// <summary>Wasserfläche: alle Zellen (halbe Rasterweite), die unter den Wasserspiegel reichen (See und Fluss), leicht gewellt.</summary>
+        static void BaueWasser()
+        {
+            const float wz = 0.5f; int M = Mathf.RoundToInt((N - 1) * Zelle / wz) + 1;
+            var verts = new List<Vector3>(); var see = new List<int>(); var fluss = new List<int>();
+            Func<int, int, float> H = (i, j) => gel.Hoehe(Ursprung + i * wz, Ursprung + j * wz);
+            Func<int, int, float> S = (i, j) => Wasserspiegel(Ursprung + i * wz, Ursprung + j * wz);
+            Func<int, int, bool> In = (i, j) => RandAbstand(Ursprung + i * wz, Ursprung + j * wz) > 2.5f;   // am Rand übernimmt das Meer
+            Func<int, int, Vector3> W = (i, j) =>
+            {
+                float x = Ursprung + i * wz, z = Ursprung + j * wz;
+                return new Vector3(x, S(i, j) + (Mathf.PerlinNoise(300f + x * 1.7f, 300f + z * 1.7f) - 0.5f) * 0.08f, z);
+            };
+            // See (friert im Winter zu) oder Fluss (bleibt offen)?
+            Func<Vector3, bool> IstSee = c => Vector2.Distance(new Vector2(c.x, c.z), seeMitte) < 9.5f && !(FlussAbstand(c.x, c.z) < 1.6f && c.x > -8.2f);
+            Action<Vector3, Vector3, Vector3> Dreieck = (p0, p1, p2) =>
+            {
+                if (Vector3.Cross(p1 - p0, p2 - p0).y < 0f) { var t = p1; p1 = p2; p2 = t; }
+                var liste = IstSee((p0 + p1 + p2) / 3f) ? see : fluss;
+                int k = verts.Count; verts.Add(p0); verts.Add(p1); verts.Add(p2); liste.Add(k); liste.Add(k + 1); liste.Add(k + 2);
+            };
+            for (int j = 0; j < M - 1; j++)
+                for (int i = 0; i < M - 1; i++)
+                {
+                    if (!(In(i, j) && In(i + 1, j) && In(i, j + 1) && In(i + 1, j + 1))) continue;
+                    float ha = H(i, j) - S(i, j), hb = H(i + 1, j) - S(i + 1, j), hc = H(i, j + 1) - S(i, j + 1), hd = H(i + 1, j + 1) - S(i + 1, j + 1);
+                    Vector3 pa = W(i, j), pb = W(i + 1, j), pc = W(i, j + 1), pd = W(i + 1, j + 1);
+                    if (((i + j) & 1) == 0)
+                    {
+                        if (Mathf.Min(ha, Mathf.Min(hb, hd)) < 0f) Dreieck(pa, pb, pd);
+                        if (Mathf.Min(ha, Mathf.Min(hd, hc)) < 0f) Dreieck(pa, pd, pc);
+                    }
+                    else
+                    {
+                        if (Mathf.Min(ha, Mathf.Min(hb, hc)) < 0f) Dreieck(pa, pb, pc);
+                        if (Mathf.Min(hb, Mathf.Min(hd, hc)) < 0f) Dreieck(pb, pd, pc);
+                    }
+                }
+            var mesh = new Mesh { name = "Sammeltest_Wasser", indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(verts); mesh.subMeshCount = 2; mesh.SetTriangles(see, 0); mesh.SetTriangles(fluss, 1); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("Wasser"); go.transform.SetParent(welt); go.isStatic = true;
+            go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Wasser");
+            var mr = go.AddComponent<MeshRenderer>(); wasserRenderer = mr;
+            mr.sharedMaterials = new[]
+            {
+                Durchsichtig(LandschaftSzene.Mat("Gelaende_Wasser", new Color(0.36f, 0.64f, 0.86f)), 0.72f),
+                Durchsichtig(LandschaftSzene.Mat("Gelaende_Fluss", new Color(0.36f, 0.62f, 0.84f)), 0.72f),
+            };
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            BaueMeer();
+        }
+
+        /// <summary>Meer rund um die Insel: große facettierte Scheibe auf Meereshöhe, innen ausgespart (sonst schiene sie im See durch).</summary>
+        static void BaueMeer()
+        {
+            const float R = 235f, zelle = 3f; int M = Mathf.CeilToInt(R / zelle);
+            var verts = new List<Vector3>(); var tris = new List<int>();
+            Func<int, int, Vector3> P = (i, j) =>
+            {
+                float x = i * zelle, z = j * zelle;
+                float jitter = (Mathf.PerlinNoise(500f + x * 0.4f, 500f + z * 0.4f) - 0.5f) * 0.12f;
+                return new Vector3(x, Meer + jitter, z);
+            };
+            Action<Vector3, Vector3, Vector3> Dreieck = (p0, p1, p2) =>
+            {
+                if (Vector3.Cross(p1 - p0, p2 - p0).y < 0f) { var t = p1; p1 = p2; p2 = t; }
+                int k = verts.Count; verts.Add(p0); verts.Add(p1); verts.Add(p2); tris.Add(k); tris.Add(k + 1); tris.Add(k + 2);
+            };
+            for (int j = -M; j < M; j++)
+                for (int i = -M; i < M; i++)
+                {
+                    float cx = (i + 0.5f) * zelle, cz = (j + 0.5f) * zelle;
+                    if (cx * cx + cz * cz > R * R) continue;
+                    if (RandAbstand(cx, cz) > 4f) continue;                   // Inselinneres aussparen
+                    Vector3 pa = P(i, j), pb = P(i + 1, j), pc = P(i, j + 1), pd = P(i + 1, j + 1);
+                    if (((i + j) & 1) == 0) { Dreieck(pa, pb, pd); Dreieck(pa, pd, pc); } else { Dreieck(pa, pb, pc); Dreieck(pb, pd, pc); }
+                }
+            var mesh = new Mesh { name = "Sammeltest_Meer", indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("Meer"); go.transform.SetParent(welt);
+            go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Meer");
+            var mr = go.AddComponent<MeshRenderer>(); meerRenderer = mr;
+            mr.sharedMaterial = Durchsichtig(LandschaftSzene.Mat("Gelaende_Meer", new Color(0.24f, 0.48f, 0.74f)), 0.92f);
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            go.AddComponent<Wellen>();
+        }
+
+        static readonly Color HimmelZenit = new Color(0.30f, 0.52f, 0.88f), HimmelHorizont = new Color(0.80f, 0.87f, 0.95f);
+
+        const int HimmelRinge = 9;
+
+        static Material Unsichtbar() => Durchsichtig(LandschaftSzene.Mat("Unsichtbar", new Color(0f, 0f, 0f, 0f)), 0f);
+
+        /// <summary>Stellt ein URP-Lit-Material auf halbdurchsichtig (Wasser: Fische und Grund bleiben sichtbar).</summary>
+        static Material Durchsichtig(Material m, float alpha)
+        {
+            if (!m.HasProperty("_Surface")) return m;
+            m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetInt("_ZWrite", 0); m.SetShaderPassEnabled("DepthOnly", false); m.SetShaderPassEnabled("SHADOWCASTER", false);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.DisableKeyword("_ALPHATEST_ON");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            var c = m.GetColor("_BaseColor"); c.a = alpha; m.SetColor("_BaseColor", c); m.color = c;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>Low-Poly-Himmelskuppel: facettierte Kugel von innen, Farbverlauf in Bändern (Tagesfarben; der Tagesverlauf färbt sie um).</summary>
+        static MeshRenderer BaueHimmel(Transform parent)
+        {
+            const float R = 220f; const int ringe = HimmelRinge, segmente = 28; const float unten = -12f;
+            var verts = new List<Vector3>(); var subs = new List<List<int>>(); var mats = new List<Material>();
+            Func<int, int, int> Stoff = (band, schatt) =>
+            {
+                int idx = band * 2 + schatt;
+                while (subs.Count <= idx)
+                {
+                    int b = subs.Count / 2, s = subs.Count % 2;
+                    float t = Mathf.Pow(b / (float)(ringe - 1), 0.8f);
+                    var c = Color.Lerp(HimmelHorizont, HimmelZenit, t) * (s == 0 ? 1f : 0.96f); c.a = 1f;
+                    mats.Add(MatHimmel($"Himmel_{b}_{s}", c)); subs.Add(new List<int>());
+                }
+                return idx;
+            };
+            Action<Vector3, Vector3, Vector3, int> Dreieck = (p0, p1, p2, m) =>
+            {
+                // Innenseite: Normale zur Mitte
+                if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), p0 + p1 + p2) > 0f) { var t = p1; p1 = p2; p2 = t; }
+                int k = verts.Count; verts.Add(p0); verts.Add(p1); verts.Add(p2); subs[m].Add(k); subs[m].Add(k + 1); subs[m].Add(k + 2);
+            };
+            Func<int, int, Vector3> Pkt = (ring, seg) =>
+            {
+                float el = Mathf.Lerp(unten, 90f, ring / (float)(ringe - 1)) * Mathf.Deg2Rad, az = seg * 2f * Mathf.PI / segmente;
+                return new Vector3(Mathf.Cos(el) * Mathf.Cos(az), Mathf.Sin(el), Mathf.Cos(el) * Mathf.Sin(az)) * R;
+            };
+            for (int r = 0; r < ringe - 1; r++)
+                for (int s = 0; s < segmente; s++)
+                {
+                    Vector3 a = Pkt(r, s), b = Pkt(r, s + 1), c = Pkt(r + 1, s), d = Pkt(r + 1, s + 1);
+                    if (r == ringe - 2) { Dreieck(a, b, c, Stoff(r, rng.Next(2))); continue; }   // Kappe: c == d == Zenit
+                    Dreieck(a, b, d, Stoff(r, rng.Next(2))); Dreieck(a, d, c, Stoff(r, rng.Next(2)));
+                }
+            var mesh = new Mesh { name = "Sammeltest_Himmel", indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(verts); mesh.subMeshCount = subs.Count;
+            for (int k = 0; k < subs.Count; k++) mesh.SetTriangles(subs[k], k);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            var go = new GameObject("Himmel"); go.transform.SetParent(parent);
+            go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Himmel");
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterials = mats.ToArray();
+            mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
+            return mr;
+        }
+
+        /// <summary>Sonnen- und Mondscheibe (der Tagesverlauf setzt sie an die Kuppel) und Sterne.</summary>
+        static void BaueGestirne(Transform himmel, out Transform sonne, out Transform mond, out Transform mondSchatten, out MeshRenderer sterne)
+        {
+            Func<Transform, string, float, int, Material, GameObject> Scheibe = (eltern, name, radius, ecken, mat) =>
+            {
+                var verts = new List<Vector3>(); var tris = new List<int>();
+                for (int s = 0; s < ecken; s++)
+                {
+                    float a0 = s * Mathf.PI * 2f / ecken, a1 = (s + 1) * Mathf.PI * 2f / ecken;
+                    int k = verts.Count; verts.Add(Vector3.zero);
+                    verts.Add(new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), 0) * radius); verts.Add(new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), 0) * radius);
+                    tris.Add(k); tris.Add(k + 2); tris.Add(k + 1);   // Vorderseite nach −z: zur Mitte, wenn das Objekt nach außen blickt
+                }
+                var mesh = new Mesh { name = "Sammeltest_" + name }; mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                var go = new GameObject(name); go.transform.SetParent(eltern, false);
+                go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_" + name);
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+                return go;
+            };
+            sonne = Scheibe(himmel, "Sonne_Scheibe", 10f, 12, MatHimmel("Himmel_Sonne", new Color(1f, 0.96f, 0.78f))).transform;
+            mond = Scheibe(himmel, "Mond_Scheibe", 7f, 10, MatHimmel("Himmel_Mond", new Color(0.86f, 0.89f, 0.96f))).transform;
+            // Mondphase: zweite Scheibe in Himmelsfarbe, etwas größer und näher, die der Tagesverlauf seitlich verschiebt
+            mondSchatten = Scheibe(mond, "Mond_Schatten", 7.3f, 10, MatHimmel("Himmel_Mondschatten", new Color(0.03f, 0.04f, 0.10f))).transform;
+            mondSchatten.localPosition = new Vector3(0f, 0f, -0.6f);
+            // Sterne: kleine Dreiecke an der Kuppel, nur nachts sichtbar
+            {
+                var verts = new List<Vector3>(); var tris = new List<int>();
+                for (int i = 0; i < 180; i++)
+                {
+                    float el = Mathf.Lerp(8f, 88f, Mathf.Sqrt(Zufall())) * Mathf.Deg2Rad, az = Zufall() * Mathf.PI * 2f;
+                    var d = new Vector3(Mathf.Cos(el) * Mathf.Cos(az), Mathf.Sin(el), Mathf.Cos(el) * Mathf.Sin(az));
+                    var u = Vector3.Cross(d, Vector3.up).normalized; var v = Vector3.Cross(d, u); float g = 0.5f + 0.7f * Zufall();
+                    Vector3 c = d * 214f, p0 = c + u * g, p1 = c + (u * -0.5f + v * 0.87f) * g, p2 = c + (u * -0.5f - v * 0.87f) * g;
+                    if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), c) > 0f) { var t = p1; p1 = p2; p2 = t; }
+                    int k = verts.Count; verts.Add(p0); verts.Add(p1); verts.Add(p2); tris.Add(k); tris.Add(k + 1); tris.Add(k + 2);
+                }
+                var mesh = new Mesh { name = "Sammeltest_Sterne" }; mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                var go = new GameObject("Sterne"); go.transform.SetParent(himmel, false);
+                go.AddComponent<MeshFilter>().sharedMesh = Speichere(mesh, "Sammeltest_Sterne");
+                sterne = go.AddComponent<MeshRenderer>(); sterne.sharedMaterial = MatHimmel("Himmel_Stern", new Color(0.95f, 0.95f, 1f));
+                sterne.shadowCastingMode = ShadowCastingMode.Off; sterne.receiveShadows = false;
+            }
+        }
+
+        /// <summary>Wolken aus abgeflachten Icosphere-Klumpen mit flacher Unterseite, treiben langsam über die Insel.</summary>
+        static void BaueWolken(Transform parent)
+        {
+            var halter = new GameObject("Wolken").transform; halter.SetParent(parent);
+            var mat = LandschaftSzene.Mat("Wolke", new Color(0.97f, 0.97f, 0.99f));
+            var formen = new Mesh[3];
+            for (int f = 0; f < formen.Length; f++)
+            {
+                var verts = new List<Vector3>(); var tris = new List<int>();
+                var iv = new List<Vector3>(); var it = new List<int>(); Icosphere(iv, it);
+                int klumpen = 4 + rng.Next(4);
+                for (int k = 0; k < klumpen; k++)
+                {
+                    float r = 0.8f + 0.8f * Zufall();
+                    var c = new Vector3((Zufall() - 0.5f) * 4.5f, r * 0.25f, (Zufall() - 0.5f) * 1.8f);
+                    var s = new Vector3(r, r * 0.55f, r * 0.9f);
+                    for (int t = 0; t < it.Count; t += 3)
+                    {
+                        Vector3 p0 = c + Vector3.Scale(iv[it[t]], s), p1 = c + Vector3.Scale(iv[it[t + 1]], s), p2 = c + Vector3.Scale(iv[it[t + 2]], s);
+                        p0.y = Mathf.Max(p0.y, 0f); p1.y = Mathf.Max(p1.y, 0f); p2.y = Mathf.Max(p2.y, 0f);
+                        if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), (p0 + p1 + p2) / 3f - c) < 0f) { var q = p1; p1 = p2; p2 = q; }
+                        int n = verts.Count; verts.Add(p0); verts.Add(p1); verts.Add(p2); tris.Add(n); tris.Add(n + 1); tris.Add(n + 2);
+                    }
+                }
+                var mesh = new Mesh { name = "Sammeltest_Wolke_" + f, indexFormat = IndexFormat.UInt32 };
+                mesh.SetVertices(verts); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+                formen[f] = Speichere(mesh, "Sammeltest_Wolke_" + f);
+            }
+            const float feld = 48f;
+            for (int i = 0; i < 12; i++)
+            {
+                var go = new GameObject("Wolke_" + i); go.transform.SetParent(halter);
+                go.AddComponent<MeshFilter>().sharedMesh = formen[i % formen.Length];
+                var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat; mr.shadowCastingMode = ShadowCastingMode.Off;
+                float r = feld * Mathf.Sqrt(Zufall()), a = Zufall() * 360f;
+                go.transform.position = Kreis(Vector3.zero, r, a) + Vector3.up * (19f + 8f * Zufall());
+                go.transform.rotation = Quaternion.Euler(0, Zufall() * 360f, 0);
+                go.transform.localScale = Vector3.one * (1.1f + 1.0f * Zufall());
+                var w = go.AddComponent<Wolke>();
+                w.Richtung = new Vector3(1f, 0f, 0.25f); w.Tempo = 0.15f + 0.15f * Zufall(); w.Mitte = Vector3.zero; w.Radius = feld;
+            }
+        }
+
+        /// <summary>Icosphere mit einer Unterteilung (80 Dreiecke), Radius 1.</summary>
+        static void Icosphere(List<Vector3> v, List<int> t)
+        {
+            float ph = (1f + Mathf.Sqrt(5f)) / 2f;
+            foreach (var p in new[]
+            {
+                new Vector3(-1, ph, 0), new Vector3(1, ph, 0), new Vector3(-1, -ph, 0), new Vector3(1, -ph, 0),
+                new Vector3(0, -1, ph), new Vector3(0, 1, ph), new Vector3(0, -1, -ph), new Vector3(0, 1, -ph),
+                new Vector3(ph, 0, -1), new Vector3(ph, 0, 1), new Vector3(-ph, 0, -1), new Vector3(-ph, 0, 1),
+            }) v.Add(p.normalized);
+            int[] f = { 0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8, 3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1 };
+            var mitte = new Dictionary<long, int>();
+            Func<int, int, int> M = (a, b) =>
+            {
+                long k = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+                if (mitte.TryGetValue(k, out var idx)) return idx;
+                v.Add(((v[a] + v[b]) * 0.5f).normalized); mitte[k] = v.Count - 1; return v.Count - 1;
+            };
+            for (int i = 0; i < f.Length; i += 3)
+            {
+                int a = f[i], b = f[i + 1], c = f[i + 2], ab = M(a, b), bc = M(b, c), ca = M(c, a);
+                t.AddRange(new[] { a, ab, ca, b, bc, ab, c, ca, bc, ab, bc, ca });
+            }
+        }
+
+        static Mesh Speichere(Mesh m, string name)
+        {
+            string path = SceneDir + "/" + name + ".asset";
+            var alt = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (alt != null) { alt.Clear(); EditorUtility.CopySerialized(m, alt); EditorUtility.SetDirty(alt); return alt; }
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        /// <summary>Unbeleuchtet und nebelfrei (Shader Landschaft/Himmel): Kuppel, Sonne, Mond, Sterne.</summary>
+        static Material MatHimmel(string name, Color c)
+        {
+            var m = MatUnlit(name, c);
+            var sh = Shader.Find("Landschaft/Himmel");
+            if (sh != null && m.shader != sh) { m.shader = sh; m.SetColor("_BaseColor", c); EditorUtility.SetDirty(m); }
+            return m;
+        }
+
+        static VolumeProfile Volumenprofil()
+        {
+            const string path = "Assets/Landschaft/Szenen/Sammeltest_Volume.asset";
+            var alt = AssetDatabase.LoadAssetAtPath<VolumeProfile>(path);
+            if (alt != null) AssetDatabase.DeleteAsset(path);
+            var profil = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profil, path);
+            T Add<T>() where T : VolumeComponent { var c = profil.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, profil); return c; }
+            var dof = Add<DepthOfField>(); dof.mode.Override(DepthOfFieldMode.Bokeh); dof.focusDistance.Override(12f); dof.focalLength.Override(55f); dof.aperture.Override(4.5f); dof.bladeCount.Override(6);
+            var bloom = Add<Bloom>(); bloom.intensity.Override(0.35f); bloom.threshold.Override(1.05f); bloom.scatter.Override(0.6f);
+            var vig = Add<Vignette>(); vig.intensity.Override(0.28f); vig.smoothness.Override(0.45f);
+            var farbe = Add<ColorAdjustments>(); farbe.contrast.Override(8f); farbe.saturation.Override(6f); farbe.postExposure.Override(0.1f);
+            var ton = Add<Tonemapping>(); ton.mode.Override(TonemappingMode.ACES);
+            AssetDatabase.SaveAssets();
+            return profil;
+        }
+
+        static Material MatUnlit(string name, Color c)
+        {
+            var path = MatDir + "/" + name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+            m = new Material(sh) { name = name, color = c };
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        // ================================================================== Helfer zum Setzen
+        static float Zufall() => (float)rng.NextDouble();
+
+        static Vector3 Kreis(Vector3 mitte, float r, float grad)
+        {
+            float a = grad * Mathf.Deg2Rad;
+            return mitte + new Vector3(Mathf.Sin(a) * r, 0, Mathf.Cos(a) * r);
+        }
+
+        static LandschaftSzene.Model Modell(string group, string prefix)
+        {
+            var pool = models.Where(m => m.Group == group && m.Name.StartsWith(prefix)).ToList();
+            return pool.Count == 0 ? null : pool[rng.Next(pool.Count)];
+        }
+
+        /// <summary>
+        /// Prefab-Instanz. Modelle mit Jahreszeiten bekommen einen Halter mit vier Kindern (eins je Jahreszeit,
+        /// nur die aktuelle aktiv), die der Jahresverlauf umschaltet. Spiegeln und Neigung für Baumvariation.
+        /// </summary>
+        /// <summary>Hindernisradius eines Weltobjekts: Bäume nur der Stamm, Gras und Kleinzeug gar nicht.</summary>
+        static float HindernisRadius(LandschaftSzene.Model m, float scale)
+        {
+            float w = m.Width * scale;
+            switch (m.Group)
+            {
+                case "Baeume": return Mathf.Clamp(w * 0.11f, 0.18f, 1.1f);
+                case "Pflanzen":
+                    if (m.Name.StartsWith("Beerenstrauch") || m.Name.StartsWith("Busch")) return w * 0.42f;
+                    if (m.Name.StartsWith("Schilf") || m.Name.StartsWith("Kaktus")) return w * 0.3f;
+                    return 0f;
+                case "Wasser": return m.Name.StartsWith("Einbaum") ? w * 0.4f : 0f;
+                case "Gegenstaende": return w * 0.35f;
+                case "Tiere": case "Menschen": return 0f;
+                default: return Mathf.Max(0.15f, w * 0.45f);   // Steine, Totholz, Lager, Heilig
+            }
+        }
+
+        static GameObject Instanz(LandschaftSzene.Model m, Transform parent, Vector3 pos, float yaw, float scale, bool spiegeln = false, float neigung = 0f)
+        {
+            float hr = HindernisRadius(m, scale);
+            if (hr > 0f && hind != null) hind.Fuege(pos, hr);
+            var rot = Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(neigung, 0, 0);
+            var ls = new Vector3(spiegeln ? -scale : scale, scale, scale);
+            if (m.Variants.Count(v => v != null) < 2)
+            {
+                var src = m.Single ?? m.Variants.FirstOrDefault(v => v != null);
+                if (src == null) return null;
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+                inst.name = m.Name; inst.transform.SetParent(parent);
+                inst.transform.position = pos; inst.transform.rotation = rot; inst.transform.localScale = ls;
+                return inst;
+            }
+            var halter = new GameObject(m.Name); halter.transform.SetParent(parent);
+            halter.transform.position = pos; halter.transform.rotation = rot; halter.transform.localScale = ls;
+            var satz = new Jahresverlauf.Satz();
+            for (int s = 0; s < 4; s++)
+            {
+                var src = m.Variants[s] ?? m.Variants[1] ?? m.Variants.First(v => v != null);
+                var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+                inst.name = Jahresverlauf.Namen[s]; inst.transform.SetParent(halter.transform, false);
+                inst.transform.localPosition = Vector3.zero; inst.transform.localRotation = Quaternion.identity; inst.transform.localScale = Vector3.one;
+                inst.SetActive(s == jahr.Jahreszeit); satz.Varianten[s] = inst;
+            }
+            jahr.Objekte.Add(satz);
+            return halter;
+        }
+
+        /// <summary>Bäume und Gräser wiegen sich im Wind: nicht statisch, beim Wetter angemeldet.</summary>
+        static bool Beweglich(LandschaftSzene.Model m, GameObject inst)
+        {
+            if (m.Group == "Baeume") { baeumeListe.Add(inst.transform); return true; }
+            if (m.Group == "Pflanzen" && (m.Name.StartsWith("Gras") || m.Name.StartsWith("Trockengras") || m.Name.StartsWith("Kraut") || m.Name.StartsWith("Schilf") || m.Name.StartsWith("Farn")))
+            { pflanzenListe.Add(inst.transform); return true; }
+            return false;
+        }
+
+        static void Statisch(GameObject go) { foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = true; }
+
+        /// <summary>Ein Weltobjekt (Sommer-Variante) auf Geländehöhe (oder fester Höhe y). Mit pruefen: nur, wenn der Platz frei, an Land und auf der Insel ist.</summary>
+        static GameObject Setze(string group, string prefix, Vector3 pos, float yaw, float scale = 1f, bool pruefen = false, float? y = null, bool ruecken = true)
+        {
+            var m = Modell(group, prefix);
+            if (m == null) { Debug.LogWarning($"[Landschaft] Sammeltest: kein Modell {group}/{prefix}*"); return null; }
+            float r = Mathf.Max(0.15f, m.Width * 0.5f * scale);
+            // Überlappung mit schon Gesetztem: vom Nachbarn wegrücken, bis der Platz frei ist (Zelt und Totem standen ineinander)
+            for (int k = 0; k < 12 && ruecken; k++)
+            {
+                var pk = pos; var kon = belegt.FirstOrDefault(q => Vector3.Distance(new Vector3(q.p.x, 0, q.p.z), new Vector3(pk.x, 0, pk.z)) < q.r + r);
+                if (kon.r <= 0f) break;
+                var weg = new Vector3(pos.x - kon.p.x, 0, pos.z - kon.p.z);
+                if (weg.sqrMagnitude < 1e-4f) weg = new Vector3(Mathf.Cos(k * 0.9f), 0, Mathf.Sin(k * 0.9f));
+                pos += weg.normalized * (kon.r + r - weg.magnitude + 0.25f);
+                if (k == 11) { if (pruefen) return null; Debug.LogWarning($"[Landschaft] Sammeltest: {prefix} überlappt trotz Verschieben"); }
+            }
+            float h = gel.Hoehe(pos.x, pos.z);
+            if (pruefen && (!Innen(pos.x, pos.z) || (y == null && h < Wasser + 0.25f))) return null;
+            if (pruefen && sperre.Any(q => Vector3.Distance(q.p, pos) < q.r)) return null;
+            pos.y = y ?? h;
+            var inst = Instanz(m, welt, pos, yaw, scale);
+            if (inst == null) return null;
+            if (!Beweglich(m, inst)) Statisch(inst);
+            belegt.Add((pos, r));
+            return inst;
+        }
+
+        /// <summary>Zufällig in einem Rechteck verteilen: auf der Insel, an Land, nicht zu steil, ohne Überlappung, nicht im Lager.</summary>
+        static void Streue(string group, string prefix, int count, Rect area, float rf, float maxSteil = 0.9f)
+        {
+            int done = 0, tries = 0;
+            while (done < count && tries++ < count * 60)
+            {
+                var m = Modell(group, prefix); if (m == null) return;
+                var p = new Vector3(area.xMin + Zufall() * area.width, 0, area.yMin + Zufall() * area.height);
+                if (!Innen(p.x, p.z, 1.2f)) continue;
+                p.y = gel.Hoehe(p.x, p.z);
+                if (p.y < Wasser + 0.25f || Steil(p.x, p.z) > maxSteil) continue;
+                // Bäume: breitere Größenstreuung, zufällig gespiegelt und leicht geneigt, damit sich kein Baum gleicht
+                bool baum = group == "Baeume";
+                float scale = baum ? 0.8f + 0.45f * Zufall() : 0.9f + 0.2f * Zufall();
+                float r = Mathf.Max(0.12f, m.Width * rf * scale);
+                if (belegt.Any(q => Vector3.Distance(q.p, p) < q.r + r)) continue;
+                if (sperre.Any(q => Vector3.Distance(q.p, p) < q.r)) continue;
+                var inst = Instanz(m, welt, p, Zufall() * 360f, scale, baum && Zufall() < 0.5f, baum ? (Zufall() - 0.5f) * 7f : 0f);
+                if (inst == null) return;
+                if (!Beweglich(m, inst)) Statisch(inst);
+                belegt.Add((p, r));
+                done++;
+            }
+        }
+
+        /// <summary>Animierte Figur auf Geländehöhe (oder fester Höhe y): Prefab-Instanz mit Animator und ClipSpieler (Clips aus der FBX).</summary>
+        static GameObject Figur(string group, string name, Vector3 pos, float yaw, Transform parent, float? y = null)
+        {
+            var m = models.FirstOrDefault(x => x.Group == group && x.Name == name);
+            if (m == null) { Debug.LogWarning($"[Landschaft] Sammeltest: Figur {group}/{name} fehlt"); return null; }
+            var src = m.Single ?? m.Variants[1];
+            pos.y = y ?? gel.Hoehe(pos.x, pos.z);
+            var inst = Instanz(m, parent, pos, yaw, 1f);
+            if (inst == null) return null;
+            inst.isStatic = false;
+            var path = AssetDatabase.GetAssetPath(src);
+            var clips = AssetDatabase.LoadAllAssetRepresentationsAtPath(path).OfType<AnimationClip>().ToArray();
+            if (inst.GetComponent<Animator>() == null) inst.AddComponent<Animator>();
+            var cs = inst.AddComponent<ClipSpieler>();
+            cs.Clips = clips; cs.Start = "Stehen";
+            return inst;
+        }
+
+        static void Herde(string name, int count, Vector3 mitte, float radius, float tempo, string[] ruhe, float ruheMin = 2f, float ruheMax = 6f)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var p = Kreis(mitte, radius * 0.7f * Mathf.Sqrt(Zufall()), Zufall() * 360f);
+                for (int k = 0; k < 20 && gel.Hoehe(p.x, p.z) < Wasser + 0.2f; k++) p = Kreis(mitte, radius * 0.7f * Mathf.Sqrt(Zufall()), Zufall() * 360f);   // nicht im Wasser starten
+                var fig = Figur("Tiere", name, p, Zufall() * 360f, tiere);
+                if (fig == null) return;
+                var s = fig.AddComponent<Streuner>();
+                s.Mitte = mitte; s.Radius = radius; s.Tempo = tempo; s.Ruhe = ruhe; s.Gehen = "Laufen";
+                s.RuheMin = ruheMin; s.RuheMax = ruheMax; s.Seed = ++seedZaehler;
+                var m = models.FirstOrDefault(x => x.Group == "Tiere" && x.Name == name);
+                if (m != null) s.Koerper = Mathf.Clamp(m.Width * 0.3f, 0.15f, 0.8f);
+            }
+        }
+
+        static void Streift(string name, Vector3 mitte, float radius, float tempo, string[] ruhe, float ruheMin, float ruheMax)
+        {
+            var fig = Figur("Menschen", name, mitte, Zufall() * 360f, menschen);
+            if (fig == null) return;
+            var s = fig.AddComponent<Streuner>();
+            s.Mitte = mitte; s.Radius = radius; s.Tempo = tempo; s.Ruhe = ruhe; s.Gehen = "Laufen";
+            s.RuheMin = ruheMin; s.RuheMax = ruheMax; s.Seed = ++seedZaehler;
+        }
+
+        /// <summary>Mensch, der an Ort und Stelle bleibt und zu <paramref name="blick"/> schaut.</summary>
+        static void Steht(string name, Vector3 pos, Vector3 blick, string clip)
+        {
+            var d = blick - pos; d.y = 0;
+            var fig = Figur("Menschen", name, pos, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, menschen);
+            if (fig == null) return;
+            fig.GetComponent<ClipSpieler>().Start = clip;
+        }
+
+        /// <summary>Korb-Steckteil in die linke Hand hängen.</summary>
+        static Transform Korb(GameObject fig)
+        {
+            var m = models.FirstOrDefault(x => x.Group == "Menschen" && x.Name == "Korb");
+            if (m == null) return null;
+            Transform hand = null;
+            foreach (var t in fig.GetComponentsInChildren<Transform>()) if (t.name == "LeftHand") { hand = t; break; }
+            if (hand == null) return null;
+            var korb = Instanz(m, hand, hand.position, 0f, 1f);
+            if (korb == null) return null;
+            korb.name = "Korb";
+            korb.transform.localPosition = Vector3.zero;
+            return korb.transform;
+        }
+    }
+}

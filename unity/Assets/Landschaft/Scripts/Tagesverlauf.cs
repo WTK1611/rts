@@ -1,0 +1,140 @@
+using UnityEngine;
+
+namespace Landschaft
+{
+    /// <summary>
+    /// Tag und Nacht: die Sonne wandert in einem geneigten Bogen über den Himmel, nachts übernimmt der Mond
+    /// gegenüber. Das Richtungslicht folgt dem Gestirn über dem Horizont; Sonnen- und Mondscheibe sitzen an
+    /// der Himmelskuppel; die Kuppelbänder, das Umgebungslicht und die Hintergrundfarbe wechseln mit der
+    /// Tageszeit (Morgen- und Abendrot am Horizont, nachts dunkelblau mit Sternen).
+    /// </summary>
+    [ExecuteAlways]
+    public sealed class Tagesverlauf : MonoBehaviour
+    {
+        [Tooltip("Dauer eines Tages in Sekunden")] public float TagDauer = 480f;
+        [Range(0f, 1f), Tooltip("0 = Mitternacht, 0,25 = Sonnenaufgang, 0,5 = Mittag, 0,75 = Sonnenuntergang")] public float Zeit = 0.4f;
+        public bool Laufen = true;
+        [Tooltip("Neigung der Sonnenbahn gegen die Senkrechte in Grad")] public float Bahnneigung = 25f;
+
+        public Light Licht;
+        public Transform SonneScheibe, MondScheibe;
+        [Tooltip("Dunkle Scheibe vor dem Mond, seitlich versetzt: ergibt Sichel und Dreiviertelmond")] public Transform MondSchatten;
+        public MeshRenderer MondSchattenRenderer;
+        public float MondRadius = 7f;
+        [Range(0f, 1f), Tooltip("0 Neumond, 0,25 zunehmender Halbmond, 0,5 Vollmond, 0,75 abnehmend")] public float Mondphase = 0.3f;
+        [Tooltip("Tage je Mondumlauf")] public float Mondmonat = 29.5f;
+        public MeshRenderer Himmel, Sterne;
+        public Camera Kamera;
+        public int Baender = 9;
+        public Color Zenit = new Color(0.30f, 0.52f, 0.88f), Horizont = new Color(0.80f, 0.87f, 0.95f);
+        public Color NachtZenit = new Color(0.03f, 0.04f, 0.10f), NachtHorizont = new Color(0.10f, 0.13f, 0.24f);
+        public Color SonneHoch = new Color(1f, 0.96f, 0.88f), SonneTief = new Color(1f, 0.62f, 0.35f), Mondlicht = new Color(0.55f, 0.65f, 0.90f);
+        [Header("Vom Wetter gesetzt")]
+        [Range(0f, 1f), Tooltip("Bewölkung: Himmel grau, Licht gedämpft, Nebel")] public float Truebung = 0f;
+        [Range(0f, 1f), Tooltip("Blitz: kurzes Aufhellen")] public float Blitz = 0f;
+
+        public static Tagesverlauf Aktiv;
+        /// <summary>0 Nacht … 1 Tag (für Feuer, Leuchten).</summary>
+        public float Tageslicht { get; private set; } = 1f;
+        MaterialPropertyBlock block;
+        void OnEnable() { Aktiv = this; }
+        void OnDisable() { if (Aktiv == this) Aktiv = null; }
+        static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), ColorId = Shader.PropertyToID("_Color");
+
+        /// <summary>Richtung zur Sonne (Einheitsvektor) bei Tageszeit t.</summary>
+        public Vector3 Sonnenrichtung(float t)
+        {
+            float th = (t - 0.25f) * Mathf.PI * 2f, n = Bahnneigung * Mathf.Deg2Rad;
+            return new Vector3(Mathf.Cos(th), Mathf.Sin(th) * Mathf.Cos(n), -Mathf.Sin(th) * Mathf.Sin(n)).normalized;
+        }
+
+        void Update()
+        {
+            if (Application.isPlaying && Laufen && TagDauer > 0f)
+            {
+                float neu = Zeit + Time.deltaTime / TagDauer;
+                if (neu >= 1f) { neu -= 1f; Mondphase = Mathf.Repeat(Mondphase + 1f / Mathf.Max(1f, Mondmonat), 1f); }   // Mondphase rückt je Tag weiter
+                Zeit = neu;
+            }
+            Anwenden();
+        }
+
+        public void Anwenden()
+        {
+            var sonne = Sonnenrichtung(Zeit); var mond = -sonne;
+            float tag = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.12f, 0.25f, sonne.y));            // 0 Nacht … 1 Tag
+            Tageslicht = tag;
+            float rot = Mathf.Exp(-Mathf.Abs(sonne.y) / 0.14f) * (1f - 0.8f * Truebung);                 // Dämmerungsglut (bei Wolken kaum)
+            var glut = new Color(0.55f, 0.22f, 0.02f) * rot;
+            float daempf = 1f - 0.65f * Truebung;
+
+            if (Licht != null)
+            {
+                bool sonneOben = sonne.y > -0.04f;
+                var richtung = sonneOben ? sonne : mond;
+                Licht.transform.rotation = Quaternion.LookRotation(-richtung, Vector3.up);
+                if (sonneOben)
+                {
+                    float hoch = Mathf.Clamp01(sonne.y / 0.5f);
+                    Licht.color = Color.Lerp(SonneTief, SonneHoch, hoch);
+                    Licht.intensity = Mathf.Lerp(0.15f, 1.4f, Mathf.Clamp01(Mathf.InverseLerp(-0.04f, 0.3f, sonne.y))) * daempf;
+                }
+                else { Licht.color = Mondlicht; Licht.intensity = 0.22f * Mathf.Clamp01(mond.y / 0.3f + 0.2f) * daempf; }
+                if (Blitz > 0f) { Licht.intensity += 3f * Blitz; Licht.color = Color.Lerp(Licht.color, new Color(0.85f, 0.9f, 1f), Blitz); }
+            }
+            if (SonneScheibe != null) { SonneScheibe.localPosition = sonne * 205f; SonneScheibe.rotation = Quaternion.LookRotation(sonne); SonneScheibe.gameObject.SetActive(sonne.y > -0.1f); }
+            if (MondScheibe != null) { MondScheibe.localPosition = mond * 205f; MondScheibe.rotation = Quaternion.LookRotation(mond); MondScheibe.gameObject.SetActive(mond.y > -0.1f); }
+            if (Sterne != null) Sterne.enabled = tag < 0.35f && Truebung < 0.5f;
+            if (SonneScheibe != null && SonneScheibe.gameObject.activeSelf) SonneScheibe.gameObject.SetActive(Truebung < 0.7f);
+            if (MondScheibe != null && MondScheibe.gameObject.activeSelf) MondScheibe.gameObject.SetActive(Truebung < 0.7f);
+
+            Color[] bandFarben = null;
+            var zenit = Color.Lerp(NachtZenit, Zenit, tag); var horizont = Color.Lerp(NachtHorizont, Horizont, tag) + glut * 0.8f;
+            // Bewölkung: Himmel ins Graue, nachts ins Schwarzgraue
+            var grauZ = Color.Lerp(new Color(0.07f, 0.08f, 0.10f), new Color(0.42f, 0.45f, 0.50f), tag);
+            var grauH = Color.Lerp(new Color(0.12f, 0.13f, 0.15f), new Color(0.62f, 0.64f, 0.68f), tag);
+            zenit = Color.Lerp(zenit, grauZ, Truebung); horizont = Color.Lerp(horizont, grauH, Truebung);
+            if (Blitz > 0f) { zenit = Color.Lerp(zenit, Color.white, Blitz * 0.7f); horizont = Color.Lerp(horizont, Color.white, Blitz * 0.7f); }
+            if (Himmel != null)
+            {
+                if (block == null) block = new MaterialPropertyBlock();
+                int n = Mathf.Min(Himmel.sharedMaterials.Length, Baender * 2);
+                bandFarben = new Color[Baender];
+                for (int i = 0; i < n; i++)
+                {
+                    int b = i / 2, s = i % 2;
+                    float t = Mathf.Pow(b / (float)Mathf.Max(1, Baender - 1), 0.8f);
+                    var c = Color.Lerp(horizont, zenit, t) + glut * (1f - t) * 0.6f;
+                    c *= s == 0 ? 1f : 0.96f; c.a = 1f;
+                    if (s == 0) bandFarben[b] = c;
+                    block.Clear(); block.SetColor(BaseColor, c); block.SetColor(ColorId, c);
+                    Himmel.SetPropertyBlock(block, i);
+                }
+            }
+            // Mondphase: dunkle Scheibe in Himmelsfarbe seitlich vor dem Mond; sichtbar bleibt eine Sichel oder ein Dreiviertelmond
+            if (MondSchatten != null)
+            {
+                float f = (1f - Mathf.Cos(Mondphase * Mathf.PI * 2f)) * 0.5f;             // beleuchteter Anteil 0 … 1
+                float seiteM = Mondphase < 0.5f ? -1f : 1f;                                   // zunehmend: rechts hell
+                MondSchatten.localPosition = new Vector3(seiteM * 2f * MondRadius * f, 0f, -0.6f);
+                MondSchatten.gameObject.SetActive(f < 0.985f);
+                if (MondSchattenRenderer != null)
+                {
+                    Color c;
+                    if (bandFarben != null) { float el = Mathf.Asin(Mathf.Clamp(mond.y, -1f, 1f)) * Mathf.Rad2Deg; int b = Mathf.Clamp(Mathf.FloorToInt((el + 12f) / (102f / Baender)), 0, Baender - 1); c = bandFarben[b]; }
+                    else c = horizont;
+                    if (block == null) block = new MaterialPropertyBlock();
+                    block.Clear(); block.SetColor(BaseColor, c); block.SetColor(ColorId, c); MondSchattenRenderer.SetPropertyBlock(block);
+                }
+            }
+            RenderSettings.ambientSkyColor = Color.Lerp(Color.Lerp(new Color(0.08f, 0.10f, 0.18f), new Color(0.55f, 0.70f, 0.90f), tag), grauZ * 1.2f, Truebung) + Color.white * Blitz * 0.5f;
+            RenderSettings.ambientEquatorColor = Color.Lerp(Color.Lerp(new Color(0.10f, 0.11f, 0.15f), new Color(0.55f, 0.58f, 0.50f), tag) + glut * 0.3f, grauH * 0.9f, Truebung);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.05f, 0.06f, 0.07f), new Color(0.30f, 0.35f, 0.22f), tag) * (1f - 0.4f * Truebung);
+            // Nebel bei Bewölkung und Regen: Ferne verschwimmt in der Horizontfarbe
+            // immer ein leichter Dunst (Luftperspektive), bei Wolken und Regen dichter; die Kuppel bleibt dank eigenem Shader nebelfrei
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = horizont;
+            RenderSettings.fogStartDistance = Mathf.Lerp(35f, 8f, Truebung); RenderSettings.fogEndDistance = Mathf.Lerp(240f, 60f, Truebung);
+            if (Kamera != null) Kamera.backgroundColor = horizont;
+        }
+    }
+}

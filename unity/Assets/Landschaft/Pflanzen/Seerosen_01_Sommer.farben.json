@@ -1,0 +1,42 @@
+{
+  "Blatt_Sommer": {
+    "srgb": [
+      0.26,
+      0.52,
+      0.24
+    ],
+    "hex": "#42853D"
+  },
+  "Blatt_Hell_Sommer": {
+    "srgb": [
+      0.38,
+      0.66,
+      0.3
+    ],
+    "hex": "#61A84C"
+  },
+  "Bluete_Sommer": {
+    "srgb": [
+      0.98,
+      0.95,
+      0.96
+    ],
+    "hex": "#FAF2F5"
+  },
+  "Bluete_Mitte_Sommer": {
+    "srgb": [
+      0.98,
+      0.82,
+      0.26
+    ],
+    "hex": "#FAD142"
+  },
+  "Wasser_Sommer": {
+    "srgb": [
+      0.3,
+      0.58,
+      0.76
+    ],
+    "hex": "#4C94C2"
+  }
+}

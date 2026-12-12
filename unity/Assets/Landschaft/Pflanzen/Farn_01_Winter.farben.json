@@ -1,0 +1,26 @@
+{
+  "Wedel_Winter": {
+    "srgb": [
+      0.56,
+      0.5,
+      0.36
+    ],
+    "hex": "#8F805C"
+  },
+  "Wedel_Hell_Winter": {
+    "srgb": [
+      0.72,
+      0.68,
+      0.56
+    ],
+    "hex": "#B8AD8F"
+  },
+  "Stiel_Winter": {
+    "srgb": [
+      0.32,
+      0.24,
+      0.14
+    ],
+    "hex": "#523D24"
+  }
+}

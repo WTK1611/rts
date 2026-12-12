@@ -1,0 +1,42 @@
+{
+  "Boden_Stein_Dunkel": {
+    "srgb": [
+      0.62,
+      0.64,
+      0.68
+    ],
+    "hex": "#9EA3AD"
+  },
+  "Boden_Stein_Mittel": {
+    "srgb": [
+      0.84,
+      0.86,
+      0.9
+    ],
+    "hex": "#D6DBE6"
+  },
+  "Boden_Stein_Hell": {
+    "srgb": [
+      0.96,
+      0.97,
+      0.99
+    ],
+    "hex": "#F5F7FC"
+  },
+  "Boden_Stein_Brocken": {
+    "srgb": [
+      0.58,
+      0.58,
+      0.6
+    ],
+    "hex": "#949499"
+  },
+  "Boden_Stein_Flechte": {
+    "srgb": [
+      0.9,
+      0.92,
+      0.95
+    ],
+    "hex": "#E6EBF2"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "Stengel_Herbst": {
+    "srgb": [
+      0.56,
+      0.48,
+      0.24
+    ],
+    "hex": "#8F7A3D"
+  },
+  "Blatt_Dunkel_Herbst": {
+    "srgb": [
+      0.52,
+      0.52,
+      0.22
+    ],
+    "hex": "#858538"
+  },
+  "Blatt_Hell_Herbst": {
+    "srgb": [
+      0.68,
+      0.64,
+      0.28
+    ],
+    "hex": "#ADA347"
+  },
+  "Dolde_Herbst": {
+    "srgb": [
+      0.55,
+      0.4,
+      0.2
+    ],
+    "hex": "#8C6633"
+  },
+  "Dolde_Mitte_Herbst": {
+    "srgb": [
+      0.44,
+      0.32,
+      0.16
+    ],
+    "hex": "#705229"
+  }
+}
