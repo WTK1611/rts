@@ -1,0 +1,42 @@
+{
+  "Zweig_Sommer": {
+    "srgb": [
+      0.4,
+      0.28,
+      0.16
+    ],
+    "hex": "#664729"
+  },
+  "Laub_Dunkel_Sommer": {
+    "srgb": [
+      0.24,
+      0.49,
+      0.21
+    ],
+    "hex": "#3D7D36"
+  },
+  "Laub_Hell_Sommer": {
+    "srgb": [
+      0.4,
+      0.66,
+      0.25
+    ],
+    "hex": "#66A840"
+  },
+  "Laub_Unterseite_Sommer": {
+    "srgb": [
+      0.17,
+      0.36,
+      0.15
+    ],
+    "hex": "#2B5C26"
+  },
+  "Laub_Akzent_Sommer": {
+    "srgb": [
+      0.47,
+      0.72,
+      0.26
+    ],
+    "hex": "#78B842"
+  }
+}

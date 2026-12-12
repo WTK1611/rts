@@ -1,0 +1,42 @@
+{
+  "Zweig_Fruehling": {
+    "srgb": [
+      0.4,
+      0.28,
+      0.16
+    ],
+    "hex": "#664729"
+  },
+  "Laub_Dunkel_Fruehling": {
+    "srgb": [
+      0.36,
+      0.62,
+      0.24
+    ],
+    "hex": "#5C9E3D"
+  },
+  "Laub_Hell_Fruehling": {
+    "srgb": [
+      0.52,
+      0.78,
+      0.3
+    ],
+    "hex": "#85C74C"
+  },
+  "Laub_Unterseite_Fruehling": {
+    "srgb": [
+      0.26,
+      0.48,
+      0.19
+    ],
+    "hex": "#427A30"
+  },
+  "Laub_Akzent_Fruehling": {
+    "srgb": [
+      0.95,
+      0.76,
+      0.84
+    ],
+    "hex": "#F2C2D6"
+  }
+}

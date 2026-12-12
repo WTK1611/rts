@@ -78,6 +78,8 @@ def export(ob, out, name, colors, save_blend=True):
     os.makedirs(out, exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    # Ursprung des Objekts auf den Welt-Nullpunkt (Stammfuß) legen, auch nach join()
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     saved = {}
     for m in ob.data.materials:
         bsdf = m.node_tree.nodes.get("Principled BSDF")
@@ -144,29 +146,35 @@ def render(ob, out, name, height, samples=48):
     sc.render.filepath = os.path.join(out, name + "_vorschau.png")
     bpy.ops.render.render(write_still=True)
 
-def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, samples=48, dist_scale=1.0):
-    """Mehrere Varianten nebeneinander (z. B. Jahreszeiten), je Variante ein Bodenstreifen."""
+def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, samples=48, dist_scale=1.0, row2=False):
+    """Mehrere Varianten nebeneinander (z. B. Jahreszeiten), je Variante ein Bodenstreifen.
+    row2=True: die erste Hälfte der Objekte steht in einer zweiten Reihe dahinter (y bereits versetzt)."""
     sc = bpy.context.scene
-    n = len(objs)
+    n = len(objs) // 2 if row2 else len(objs)
+    depth = 1.1 if row2 else 3.0
     for i, ob in enumerate(objs):
-        x = (i - (n - 1) / 2) * gap
-        ob.location = (x, 0, 0)
-        bpy.ops.mesh.primitive_plane_add(size=1, location=(x, 0, -0.002))
-        pl = bpy.context.object; pl.scale = (gap, 3.0, 1)
-        pl.data.materials.append(make_material("Boden_%d" % i, ground_colors[i]))
-        bpy.ops.mesh.primitive_grid_add(x_subdivisions=1, y_subdivisions=3, size=1, location=(x, 0, 0))
-        gr = bpy.context.object; gr.scale = (gap, 3.0, 1)
+        col = i % n
+        x = (col - (n - 1) / 2) * gap
+        y = ob.location.y
+        ob.location = (x, y, 0)
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(x, y, -0.002))
+        pl = bpy.context.object; pl.scale = (gap, depth, 1)
+        pl.data.materials.append(make_material("Boden_%d" % col, ground_colors[i]))
+        bpy.ops.mesh.primitive_grid_add(x_subdivisions=1, y_subdivisions=1 if row2 else 3, size=1, location=(x, y, 0))
+        gr = bpy.context.object; gr.scale = (gap, depth, 1)
         gr.data.materials.append(make_material("Kachel", (0.45, 0.52, 0.28)))
         bpy.ops.object.modifier_add(type="WIREFRAME"); gr.modifiers[-1].thickness = 0.012
-    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.09, depth=0.68, location=((n - 1) / 2 * gap + 1.0, -0.6, 0.34))
+    mx = (n - 1) / 2 * gap + 1.0
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8, radius=0.09, depth=0.68, location=(mx - 0.5, -0.4 if row2 else -0.6, 0.34))
     man = bpy.context.object; man.data.materials.append(make_material("Mensch", (0.85, 0.55, 0.35)))
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.09, location=((n - 1) / 2 * gap + 1.0, -0.6, 0.74))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.09, location=(mx - 0.5, -0.4 if row2 else -0.6, 0.74))
     bpy.context.object.data.materials.append(bpy.data.materials["Mensch"])
     width = n * gap + 2
     dist = width * 1.15 * dist_scale
-    bpy.ops.object.camera_add(location=(0.4 * dist, -dist, height * 1.1 + 0.6))
+    cy = 0.55 if row2 else 0.0
+    bpy.ops.object.camera_add(location=(0.4 * dist, cy - dist, height * 1.1 + 0.6 + (dist * 0.25 if row2 else 0)))
     cam = bpy.context.object; cam.data.lens = 50; sc.camera = cam
-    target = bpy.data.objects.new("Ziel", None); sc.collection.objects.link(target); target.location = (0, 0, height * 0.5)
+    target = bpy.data.objects.new("Ziel", None); sc.collection.objects.link(target); target.location = (0, cy, height * 0.5)
     c = cam.constraints.new("TRACK_TO"); c.target = target; c.track_axis = "TRACK_NEGATIVE_Z"; c.up_axis = "UP_Y"
     bpy.ops.object.light_add(type="SUN", rotation=(math.radians(40), math.radians(15), math.radians(30)))
     sun = bpy.context.object; sun.data.energy = 4; sun.data.angle = math.radians(5)

@@ -26,6 +26,7 @@ damit Form, Farben und Maße nachvollziehbar und wiederholbar sind.
 | Nadelbaum (prozedural, Voxel) | 2,25–2,75 hoch, Ø bis 1,33 | `VoxelModels.Conifer` |
 | Laubbaum (prozedural, Voxel) | bis 2,67 hoch, Ø etwa 1,5 | `VoxelModels.Deciduous` |
 | Mammutbaum (prozedural, Voxel) | etwa 5,5 hoch, Ø bis 2,67, Stamm Ø 0,83 | `VoxelModels.Sequoia` (Raster 32×66×32 bei 1/12) |
+| Busch (prozedural, Voxel) | bis 1,0 breit, 0,75 hoch, mit Beeren | `VoxelModels.Bush` (Raster 16×12×16 bei 1/16) |
 | Mammut | 1,45 hoch, 1,30 lang | `VoxelCreatures` |
 
 Wer in Metern denkt: Ein Mensch im Spiel ist 0,68 Einheiten, also entspricht **1 Einheit etwa
@@ -112,6 +113,32 @@ Aststummel und überlappt den Stamm. Ein Polster ist ein 7-zackiger Rand, ein Ba
 `Nadeln_Spitze`: Frühling hellgrüne Maitriebe, Sommer Kranzfarbe, Herbst olive, Winter Schnee.
 Rinde und Nadeln wechseln dazu leicht (Herbst stumpfer, Winter dunkel-blaugrün und kühlere Rinde).
 
+## Busch_01 und Beerenstrauch_01 (vier Jahreszeiten)
+
+![Busch und Beerenstrauch Jahreszeiten](Busch_01_Jahreszeiten.png)
+
+*Hinten der einfache Busch, vorn der Beerenstrauch: Frühling mit Blüten, Sommer mit roten und blauen Beeren, Herbst mit Hagebutten, Winter kahl mit Schnee (am Beerenstrauch bleiben ein paar Hagebutten hängen).*
+
+| | |
+|---|---|
+| Dateien | `Assets/Landschaft/Pflanzen/Busch_01_{Fruehling,Sommer,Herbst,Winter}.*` und `Beerenstrauch_01_…` je als `.fbx`, `.obj`/`.mtl`, `.farben.json`; `*_Winter.blend` enthält alle vier |
+| Skript | `Tools/Blender/busch.py` (`python3 busch.py --render`, erzeugt beide Modelle) |
+| Maße | Busch Höhe 0,63, Ø 0,93; Beerenstrauch Höhe 0,66, Ø 0,85 (hüfthoch am Menschen); Winter 0,49 bzw. 0,41 hoch |
+| Geometrie | Busch 271 Vertices, 210 Flächen; Beerenstrauch 442 Vertices, 511 Flächen (16 Beeren als Ikosaeder zu je 20 Flächen); Winter: Zweige, Schneehauben, Schneehaufen am Fuß, am Beerenstrauch 5 Hagebutten |
+| Materialien | je Jahreszeit mit Suffix: `Zweig`, `Laub_Dunkel`, `Laub_Hell`, `Laub_Unterseite`, `Laub_Akzent`, `Beere`, `Beere_Dunkel`, `Schnee` (nur die im Mesh verwendeten) |
+| Entspricht | `PropKind.Bush`, Palette `BushLeaf`, `BushLeaf2`, `Berry`, `BerryDark` |
+
+Aufbau: 7 Zweige mit je einem Seitenzweig vom Boden schräg nach außen; darauf das Laub aus
+einer Hauptkugel und fünf Seitenkugeln (Ikosaeder, eine Unterteilung), per Boolean vereinigt und
+nach Flächenneigung gefärbt wie beim Laubbaum. Beeren sitzen auf zufälligen, nach oben
+zeigenden Laubflächen. Gleicher Seed = gleiche Zweige für Busch und Beerenstrauch (nicht
+dieselben, die beiden Modelle haben eigene Zufallsreihen).
+
+**Jahreszeiten:** Frühling–Herbst gleiche Geometrie, nur Farben: hellgrün mit rosa
+Blüten-Facetten und weißen „Beeren“ (Blüten), Sommergrün mit roten Himbeeren und blauen
+Heidelbeeren, Herbst orange-braun mit dunkelroten Hagebutten. Winter ist ein zweites Mesh
+(Zweige und Schnee), wie beim Laubbaum.
+
 Gemeinsamer Code für alle Modelle liegt in `Tools/Blender/lowpoly.py` (Materialien, Export mit
 sRGB-Farben, Vertex-Farben, Vorschau-Render mit Cycles).
 
@@ -138,7 +165,7 @@ liegen), später über das Menü **Landschaft → Schauszene erzeugen (neu)** bz
   von vorn auf alle Reihen. Hilfsmaterialien (Boden, Felder, Mensch) entstehen unter
   `Assets/Landschaft/Materialien/` mit dem Standard-Shader der aktiven Pipeline.
 
-Das Skript findet jedes `.fbx` unter `Assets/Landschaft/**`; neue Modelle (Büsche, Steine,
+Das Skript findet jedes `.fbx` unter `Assets/Landschaft/**` (`Baeume`, `Pflanzen`, …); neue Modelle (Steine,
 Tiere …) erscheinen beim nächsten „Schauszene erzeugen (neu)“ automatisch als weitere Reihen.
 Geprüft ist es gegen die Unity-2021-Referenzbibliotheken (kompiliert fehlerfrei); in Unity 6
 selbst ist es noch nicht gelaufen.
