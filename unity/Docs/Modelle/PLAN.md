@@ -141,13 +141,14 @@ Kleine Modelle für Figuren-Hände, Lagerplätze und Ressourcen-Symbole.
 | Opferstein_01, Heiliges Feuer, Höhlenmalerei (Wandstück) | neu |
 | Hünengrab_01, Menhir-Reihe | spätere Epoche |
 
-## 11. Gelände und Effekte ⬜
-| Element | Hinweis |
+## 11. Gelände und Effekte 🔧 (Spielcode, keine Modelle)
+| Element | Stand |
 |---|---|
-| Kachel-Terrassen mit Erdkante | kommt aus `TerrainBuilder`, braucht nur Farbpalette |
-| Biom-Übergänge, Schnee-Decke | Vertex-Farben |
-| Rauch, Funken, Blätter, Schneeflocken | Partikel in Unity, keine Modelle |
-| Nebel des Krieges | Shader |
+| Kachel-Terrassen mit Erdkante | ✅ kommt aus `TerrainBuilder` (Voxel-Boden bleibt), Farbpalette je Jahreszeit über `VoxelMaterials.SetSeason` |
+| Biom-Übergänge, Schnee-Decke | ✅ Vertex-Farben im Boden-Mesh, Jahreszeiten-Blend in `DayNightCycle` |
+| Rauch, Funken | ✅ Rauchsäule als Partikelsystem am Lagerfeuer (`Landschaft.Partikel.Rauch`), Funken wie bisher in `CampfireView` |
+| Blätter, Blüten, Schneeflocken | ✅ `Landschaft/Scripts/WetterEffekte.cs`: Partikel um den Kamerafokus, Herbst Laub, Frühling Blüten, Winter Schnee |
+| Nebel des Krieges | ⬜ Shader, offen (Spiellogik, kommt mit der Server-Anbindung) |
 
 ## Reihenfolge
 1. ✅ Bäume → ✅ Sträucher → ✅ Pilze/Gras/Kraut → ✅ Totholz
@@ -157,5 +158,8 @@ Kleine Modelle für Figuren-Hände, Lagerplätze und Ressourcen-Symbole.
 5. ✅ Menschen (Grundfigur mit Skelett, Baby bis Alt, Rollen als Steckteile, elf Animationsclips)
 6. ✅ Tiere (alle 21 des Plans, mit Skelett und Clips)
 7. ✅ Wasser/Wasserfall/Fische/Geysir → ✅ Gegenstände → ✅ heilige Orte
-8. ⬜ Umschalter in `WorldStreamer`/`PropPlacer`: FBX-Prefabs statt Voxel je `PropKind`
+8. ✅ Umschalter in `WorldStreamer`/`PropPlacer`/`CampfireView`: FBX-Prefabs statt Voxel je `PropKind`
+   über den Katalog `Assets/Landschaft/Resources/LandschaftModelle.asset` (Menü **Landschaft → Modellkatalog
+   für das Spiel erzeugen**, wird mit der Schauszene mitgebaut); Zuordnung in `Landschaft/Scripts/LandschaftModelle.cs`,
+   Schalter `WorldStreamer.fbxModelle`, Jahreszeiten-Tausch über `WorldStreamer.SetSeason`
 9. ✅ Animationen für Menschen, Tiere und Fische (Rig in Blender per Skript, Export mit Clips in der FBX)

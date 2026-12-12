@@ -451,6 +451,33 @@ auf dem Mac), kopiert `unity/Tools/sync-landschaft.sh [Ziel-Assets-Ordner]` die 
 Farblisten und das Editor-Skript nach `<Assets>/Landschaft/`; ohne Argument nimmt es diesen
 Mac-Pfad. Vorher `git lfs pull`, damit die FBX keine LFS-Zeiger sind.
 
+### Im Spiel: Umschalter Voxel → FBX
+
+`Assets/Landschaft/Scripts/LandschaftModelle.cs` ist der Modellkatalog: ein ScriptableObject unter
+`Assets/Landschaft/Resources/LandschaftModelle.asset`, das der Editor aus allen FBX unter `Assets/Landschaft`
+erzeugt (Menü **Landschaft → Modellkatalog für das Spiel erzeugen**; läuft auch mit der Schauszene mit).
+Je Modellname hält er die vier Jahreszeiten-Prefabs oder das Einzelmodell. Die Tabelle `Zuordnung` sagt,
+welche FBX-Modelle eine Prop-Art des Spiels vertreten (`TreeConifer` → Nadelbaum_01–03, `Bush` →
+Beerenstrauch_01/02 und Busch_01, `Stone` → Stein_01–03 und Fels_01, `Campfire` → Lagerfeuer_01 usw.);
+die Prop-Variante wählt daraus.
+
+- `WorldStreamer.fbxModelle` (Standard an) lädt den Katalog per `Resources.Load`. Jede `ChunkView` setzt
+  für Props mit Modell das Prefab unter einem Knoten „Modelle“ und lässt sie aus dem Voxel-Mesh
+  „Objekte“ weg (`PropPlacer.BuildMesh(..., skip)`). Prop-Arten ohne FBX bleiben Voxel, so lässt sich
+  Modell für Modell umschalten. Gefällte Bäume verschwinden über `RebuildProps` auch als FBX.
+- `WorldStreamer.SetSeason` (aus `GameBootstrap.Update` mit `Clock.Season`) tauscht alle FBX-Props gegen
+  die Jahreszeiten-Variante; Tasten 1–4 springen wie bisher zur Jahreszeit.
+- `CampfireView` nimmt Lagerfeuer, Totem, Zelt, Holzstapel und die drei Flammen als FBX, wenn der Katalog
+  sie hat, und zieht die Jahreszeit nach (Zelt mit Schnee). FBX-Flammen flackern über Skalierung und
+  Drehung statt Mesh-Tausch. Dazu kommt eine Rauchsäule (`Landschaft.Partikel.Rauch`).
+- `Assets/Landschaft/Scripts/WetterEffekte.cs` hängt in `GameBootstrap.StartWorld` an der Welt: Partikel
+  um den Kamerafokus, Herbst Laub, Frühling Blüten, Winter Schnee, Sommer nichts.
+- Fehlt der Katalog (z. B. Projekt ohne `Assets/Landschaft`), läuft alles wie vorher mit Voxeln.
+
+Geprüft ist das nur als Kompilat gegen die Unity-Referenzen; in Unity selbst ist der Umschalter noch
+nicht gelaufen. Die FBX-Prefabs haben keine Collider, Auswahl und Ressourcen laufen weiter über
+`WorldStreamer.FindResource` auf den Prop-Daten.
+
 ### Schauszene „Landschaft“
 
 `Assets/Landschaft/Editor/LandschaftSzene.cs` baut die Szene `Assets/Landschaft/Szenen/Landschaft.unity`

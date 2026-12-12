@@ -126,12 +126,13 @@ namespace JaegerUndSammler.Core
         }
 
         /// <summary>Merges all instances (except the excluded IDs, e.g. felled trees).</summary>
-        public static ChunkPropsMesh BuildMesh(List<PropInstance> props, ICollection<string> removedIds = null)
+        public static ChunkPropsMesh BuildMesh(List<PropInstance> props, ICollection<string> removedIds = null, Func<PropInstance, bool> skip = null)
         {
             var m = new ChunkPropsMesh();
             foreach (var p in props)
             {
                 if (removedIds != null && p.Id != null && removedIds.Contains(p.Id)) continue;
+                if (skip != null && skip(p)) continue;   // z. B. Props, die als FBX-Modell stehen
                 var model = VoxelModels.Get(p.Kind, p.Variant);
                 m.Solid.Append(model.Solid, p.Local, p.Rot);
                 m.Cutout.Append(model.Cutout, p.Local, p.Rot);

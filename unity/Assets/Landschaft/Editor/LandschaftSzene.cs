@@ -431,6 +431,7 @@ namespace Landschaft.EditorTools
             cam.fieldOfView = 45f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 500f;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+            LandschaftModelleBauer.Build();   // Katalog für den FBX-Umschalter im Spiel mitführen
             File.WriteAllText(ListPath, ModelList(models));
             AssetDatabase.ImportAsset(ListPath);
             AssetDatabase.SaveAssets();

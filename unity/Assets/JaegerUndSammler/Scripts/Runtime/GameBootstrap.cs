@@ -137,6 +137,8 @@ namespace JaegerUndSammler
             camp.y = World.Sampler.SurfaceY(camp.x, camp.z);
             CampPosition = camp;
             CampfireView.Create(worldRoot.transform, World, camp, playerColor, Clock);
+            if (Clock != null) World.SetSeason(Clock.Season);
+            Landschaft.WetterEffekte.Create(worldRoot.transform, Clock, Rig);   // Schnee, Laub, Blüten
 
             for (int i = 0; i < tribeSize; i++)
             {
@@ -221,6 +223,7 @@ namespace JaegerUndSammler
         void Update()
         {
             if (Clock != null) Clock.timeScale = timeScale;
+            if (Clock != null && World != null) World.SetSeason(Clock.Season);
             if (InputShim.KeyDown(KeyId.Digit1)) Clock.JumpToSeason(Season.Spring);
             if (InputShim.KeyDown(KeyId.Digit2)) Clock.JumpToSeason(Season.Summer);
             if (InputShim.KeyDown(KeyId.Digit3)) Clock.JumpToSeason(Season.Autumn);

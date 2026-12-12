@@ -33,21 +33,55 @@ namespace JaegerUndSammler
 
         GameObject Prop(PropKind kind, int variant, Vector3 local, float yaw, WorldStreamer world)
         {
-            var go = new GameObject(kind.ToString());
-            go.transform.SetParent(transform, false);
             var wp = transform.position + local;
             wp.y = world.Sampler.SurfaceY(wp.x, wp.z);
+            var season = Clock != null ? Clock.Season : Season.Summer;
+            var prefab = world.FbxFuer(kind, variant, season);
+            GameObject go;
+            if (prefab != null)
+            {
+                // Low-Poly-FBX aus Assets/Landschaft (Umschalter), Jahreszeiten-Variante
+                go = Instantiate(prefab, transform);
+                go.name = kind.ToString();
+                foreach (var r in go.GetComponentsInChildren<Renderer>())
+                    r.shadowCastingMode = kind == PropKind.Totem ? ShadowCastingMode.Off : ShadowCastingMode.On;
+                fbxProps.Add((go, kind, variant, local, yaw));
+            }
+            else
+            {
+                go = new GameObject(kind.ToString());
+                go.transform.SetParent(transform, false);
+                go.AddComponent<MeshFilter>().sharedMesh = VoxelMeshUtil.Shared(VoxelModels.Get(kind, variant), $"{kind}-{variant}");
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterials = new[] { VoxelMaterials.Opaque, VoxelMaterials.Cutout };
+                mr.shadowCastingMode = kind == PropKind.Totem ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            }
             go.transform.position = wp;
             go.transform.rotation = Quaternion.Euler(0, yaw, 0);
-            go.AddComponent<MeshFilter>().sharedMesh = VoxelMeshUtil.Shared(VoxelModels.Get(kind, variant), $"{kind}-{variant}");
-            var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterials = new[] { VoxelMaterials.Opaque, VoxelMaterials.Cutout };
-            mr.shadowCastingMode = kind == PropKind.Totem ? ShadowCastingMode.Off : ShadowCastingMode.On;
             return go;
+        }
+
+        readonly List<(GameObject go, PropKind kind, int variant, Vector3 local, float yaw)> fbxProps =
+            new List<(GameObject, PropKind, int, Vector3, float)>();
+        WorldStreamer worldRef;
+        Season? fbxSeason;
+
+        /// <summary>Jahreszeit der FBX-Lagerobjekte nachziehen (Zelt mit Schnee usw.).</summary>
+        void UpdateSeason()
+        {
+            if (worldRef == null || Clock == null || fbxProps.Count == 0) return;
+            var s = Clock.Season;
+            if (fbxSeason == s) return;
+            fbxSeason = s;
+            var alt = new List<(GameObject go, PropKind kind, int variant, Vector3 local, float yaw)>(fbxProps);
+            fbxProps.Clear();
+            foreach (var e in alt) { Destroy(e.go); Prop(e.kind, e.variant, e.local, e.yaw, worldRef); }
         }
 
         void Build(WorldStreamer world, int player)
         {
+            worldRef = world;
+            fbxSeason = Clock != null ? Clock.Season : Season.Summer;
             Prop(PropKind.Campfire, 0, Vector3.zero, 0, world);
             Prop(PropKind.Totem, player, new Vector3(2.1f, 0, 1.1f), 225f, world);
             Prop(PropKind.Tent, 0, new Vector3(-2.6f, 0, -1.6f), 30f, world);
@@ -66,6 +100,7 @@ namespace JaegerUndSammler
             AddFlame(PropKind.FlameMid, new Vector3(0.12f, 0.07f, 0.1f));
             AddFlame(PropKind.FlameSmall, new Vector3(-0.13f, 0.07f, -0.06f));
             AddFlame(PropKind.FlameSmall, new Vector3(0.05f, 0.07f, -0.15f));
+            Landschaft.Partikel.Rauch(transform, new Vector3(0, 0.35f, 0));   // Rauchsäule (Plan Abschnitt 11)
 
             var lgo = new GameObject("Feuerschein");
             lgo.transform.SetParent(transform, false);
@@ -94,22 +129,36 @@ namespace JaegerUndSammler
 
         void AddFlame(PropKind kind, Vector3 local)
         {
-            var go = new GameObject(kind.ToString());
-            go.transform.SetParent(transform, false);
+            var prefab = worldRef != null ? worldRef.FbxFuer(kind, 0, Season.Summer) : null;
+            GameObject go;
+            MeshFilter mf = null;
+            if (prefab != null)
+            {
+                // Low-Poly-Flamme aus Assets/Landschaft/Lager: kein Mesh-Tausch, nur Flackern über Skalierung/Drehung
+                go = Instantiate(prefab, transform);
+                go.name = kind.ToString();
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            else
+            {
+                go = new GameObject(kind.ToString());
+                go.transform.SetParent(transform, false);
+                mf = go.AddComponent<MeshFilter>();
+                mf.sharedMesh = flameMeshes[Size(kind), 0];
+                var mr = go.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = VoxelMaterials.Opaque;
+                mr.shadowCastingMode = ShadowCastingMode.Off;
+            }
             go.transform.localPosition = local;
-            var mf = go.AddComponent<MeshFilter>();
-            mf.sharedMesh = flameMeshes[Size(kind), 0];
-            var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterial = VoxelMaterials.Opaque;
-            mr.shadowCastingMode = ShadowCastingMode.Off;
             flames.Add((go.transform, kind, Random.value * 10f));
-            flameFilters.Add(mf);
+            flameFilters.Add(mf);   // null bei FBX-Flammen
         }
 
         static int Size(PropKind k) => k == PropKind.FlameSmall ? 0 : k == PropKind.FlameMid ? 1 : 2;
 
         void Update()
         {
+            UpdateSeason();
             float t = Time.time;
             float night = Clock != null ? 1f - Clock.Daylight : 0f;
 
@@ -122,7 +171,7 @@ namespace JaegerUndSammler
                 float f = Mathf.PerlinNoise(t * 3.1f, seed);
                 tr.localScale = new Vector3(0.85f + f * 0.3f, 0.75f + f * 0.55f, 0.85f + f * 0.3f);
                 tr.localRotation = Quaternion.Euler(0, t * 40f + seed * 30f, 0);
-                if (swap) flameFilters[i].sharedMesh = flameMeshes[Size(kind), Random.Range(0, 3)];
+                if (swap && flameFilters[i] != null) flameFilters[i].sharedMesh = flameMeshes[Size(kind), Random.Range(0, 3)];
             }
 
             float flicker = 0.82f + Mathf.PerlinNoise(t * 7f, 3.3f) * 0.36f;

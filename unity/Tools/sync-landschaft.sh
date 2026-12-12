@@ -29,5 +29,5 @@ for d in "$ZIEL"/Landschaft/*/; do
   n=$(find "$d" -maxdepth 1 -name '*.fbx' | wc -l | tr -d ' ')
   [ "$n" -gt 0 ] && echo "  $(basename "$d"): $n FBX"
 done
-echo "In Unity: ins Fenster wechseln, der Import baut die Schauszene von selbst neu."
+echo "In Unity: ins Fenster wechseln, der Import baut Schauszene und Modellkatalog (Resources/LandschaftModelle.asset) neu."
 echo "Sonst Menü Landschaft → Schauszene erzeugen (neu). Die Konsole zeigt die Modelle je Gruppe."

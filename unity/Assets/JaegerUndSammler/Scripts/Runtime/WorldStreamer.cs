@@ -50,17 +50,37 @@ namespace JaegerUndSammler
         public IReadOnlyDictionary<(int, int), ChunkView> Chunks => chunks;
         public int PendingCount => pending.Count;
 
+        /// <summary>Umschalter: Low-Poly-FBX-Modelle aus Assets/Landschaft statt der Voxel-Props, je Prop-Art,
+        /// sofern der Katalog (Resources/LandschaftModelle) ein Modell dafür hat. Fehlt eines, bleibt es Voxel.</summary>
+        public bool fbxModelle = true;
+        public Landschaft.LandschaftModelle Katalog { get; private set; }
+        public Season Season { get; private set; } = Season.Summer;
+
         public void Init(int worldSeed)
         {
             Clear();
             seed = worldSeed;
             Sampler = new TerrainSampler(seed);
+            if (fbxModelle && Katalog == null) Katalog = Landschaft.LandschaftModelle.Laden();
             generation++;
         }
 
         void Awake()
         {
             if (Sampler == null) Sampler = new TerrainSampler(seed);
+            if (fbxModelle && Katalog == null) Katalog = Landschaft.LandschaftModelle.Laden();
+        }
+
+        /// <summary>FBX-Prefab für eine Prop-Art, null wenn Voxel bleiben sollen.</summary>
+        public GameObject FbxFuer(PropKind kind, int variant, Season season)
+            => fbxModelle && Katalog != null ? Katalog.Get(kind, variant, season) : null;
+
+        /// <summary>Jahreszeit wechseln: alle FBX-Props werden gegen die Jahreszeiten-Variante getauscht.</summary>
+        public void SetSeason(Season s)
+        {
+            if (s == Season) return;
+            Season = s;
+            foreach (var c in chunks.Values) c.SetSeason(s);
         }
 
         public void Clear()
@@ -251,6 +271,9 @@ namespace JaegerUndSammler
         readonly MeshFilter propsFilter;
         Mesh groundMesh, waterMesh, propsMesh, propsLodMesh;
         readonly WorldStreamer owner;
+        Transform modelle;                 // Elternknoten der FBX-Props
+        GameObject[] fbx;                  // je Prop-Index das gesetzte FBX-Prefab (null = Voxel)
+        bool fbxAktiv;
 
         public ChunkView(WorldStreamer owner, int cx, int cz, TerrainChunkData t, List<PropInstance> props, ChunkPropsMesh pm, Transform parent)
         {
@@ -269,9 +292,53 @@ namespace JaegerUndSammler
                 waterMesh = VoxelMeshUtil.ToMesh(t.Water, $"Wasser {cx},{cz}");
                 Add("Wasser", waterMesh, new[] { VoxelMaterials.Water }, ShadowCastingMode.Off);
             }
+            // FBX-Umschalter: Props mit Low-Poly-Modell werden als Prefab gesetzt und aus dem Voxel-Mesh gelassen
+            fbxAktiv = owner.fbxModelle && owner.Katalog != null && props.Exists(HatFbx);
+            if (fbxAktiv) pm = PropPlacer.BuildMesh(props, null, HatFbx);
             propsMesh = VoxelMeshUtil.ToMesh(new[] { pm.Solid, pm.Cutout }, $"Objekte {cx},{cz}");
             propsLodMesh = VoxelMeshUtil.ToMesh(new[] { pm.SolidLod, pm.CutoutLod }, $"Objekte LOD {cx},{cz}");
             propsFilter = Add("Objekte", propsMesh, new[] { VoxelMaterials.Opaque, VoxelMaterials.Cutout }, ShadowCastingMode.On);
+            if (fbxAktiv) BuildFbx(null, owner.Season);
+        }
+
+        bool HatFbx(PropInstance p) => owner.FbxFuer(p.Kind, p.Variant, owner.Season) != null;
+
+        /// <summary>Setzt die FBX-Prefabs für alle Props mit Modell (außer entfernten) in der Jahreszeit.</summary>
+        void BuildFbx(ICollection<string> removedIds, Season season)
+        {
+            if (modelle != null) UnityEngine.Object.Destroy(modelle.gameObject);
+            var mgo = new GameObject("Modelle");
+            mgo.transform.SetParent(Root.transform, false);
+            modelle = mgo.transform;
+            fbx = new GameObject[Props.Count];
+            for (int i = 0; i < Props.Count; i++)
+            {
+                var p = Props[i];
+                if (removedIds != null && p.Id != null && removedIds.Contains(p.Id)) continue;
+                var prefab = owner.FbxFuer(p.Kind, p.Variant, season);
+                if (prefab == null) continue;
+                var go = UnityEngine.Object.Instantiate(prefab, modelle);
+                go.name = $"{p.Kind} {p.I},{p.J}";
+                go.transform.localPosition = new Vector3(p.Local.x, p.Local.y, p.Local.z);
+                // Voxel-Props drehen in 90°-Schritten; dazu eine kleine Zufallsdrehung je Kachel gegen Rasteroptik
+                float jitter = ((p.I * 7349 + p.J * 1931) & 31) * 1.2f - 18f;
+                go.transform.localRotation = Quaternion.Euler(0, p.Rot * 90f + jitter, 0);
+                foreach (var r in go.GetComponentsInChildren<Renderer>())
+                {
+                    r.shadowCastingMode = ShadowCastingMode.On;
+                    r.lightProbeUsage = LightProbeUsage.Off;
+                    r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                }
+                fbx[i] = go;
+            }
+        }
+
+        ICollection<string> letzteRemoved;
+
+        public void SetSeason(Season s)
+        {
+            if (!fbxAktiv) return;
+            BuildFbx(letzteRemoved, s);
         }
 
         MeshFilter Add(string name, Mesh mesh, Material[] mats, ShadowCastingMode shadows)
@@ -302,7 +369,12 @@ namespace JaegerUndSammler
 
         public void RebuildProps(ICollection<string> removedIds, bool lod)
         {
-            var pm = PropPlacer.BuildMesh(Props, removedIds);
+            letzteRemoved = removedIds;
+            if (fbxAktiv)
+                for (int i = 0; i < Props.Count; i++)
+                    if (fbx[i] != null && Props[i].Id != null && removedIds.Contains(Props[i].Id))
+                    { UnityEngine.Object.Destroy(fbx[i]); fbx[i] = null; }
+            var pm = PropPlacer.BuildMesh(Props, removedIds, fbxAktiv ? HatFbx : (Func<PropInstance, bool>)null);
             VoxelMeshUtil.ToMesh(new[] { pm.Solid, pm.Cutout }, propsMesh.name, propsMesh);
             VoxelMeshUtil.ToMesh(new[] { pm.SolidLod, pm.CutoutLod }, propsLodMesh.name, propsLodMesh);
             IsLod = !lod;
