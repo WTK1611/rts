@@ -17,6 +17,8 @@ damit Form, Farben und Maße nachvollziehbar und wiederholbar sind.
   OBJ die sRGB-Werte ein, damit Unity (das Materialfarben als sRGB liest) dieselben Farben zeigt.
   Die Werte stehen auch in `<Modell>.farben.json`.
 
+Der Plan für alle Modelle (fertig und offen) steht in [PLAN.md](PLAN.md).
+
 ## Maßstab
 
 | Größe | Wert | Herkunft |
@@ -170,6 +172,29 @@ Pfifferlinge: Stiel geht in einen welligen Trichter über, innen dunkler.
 **Gras und Kraut, Jahreszeiten nur über Farben** (gleiche Geometrie): Frühling frisches
 Hellgrün mit weißen Blüten, Sommer Grün mit roten (Gras_02) bzw. lila Blüten (Kraut),
 Herbst trocken-gelb mit braunen Samenständen, Winter fahles Beige mit Schnee-weißen Blüten.
+
+## Baumstumpf_01/02, Totholz_01/02, Totbaum_01 (vier Jahreszeiten)
+
+![Totholz Jahreszeiten](Totholz_Jahreszeiten.png)
+
+*Von vorn: kleiner Stumpf, großer Stumpf mit Wurzeln, umgefallener Stamm mit Wurzelteller, abgebrochener Stamm mit Aststummeln, stehender toter Baum; je Frühling, Sommer, Herbst, Winter.*
+
+| | |
+|---|---|
+| Dateien | `Assets/Landschaft/Totholz/{Baumstumpf_01,Baumstumpf_02,Totholz_01,Totholz_02,Totbaum_01}_{Fruehling,Sommer,Herbst,Winter}.*` je `.fbx`, `.obj`/`.mtl`, `.farben.json`; `*_Winter.blend` |
+| Skript | `Tools/Blender/totholz.py` (`python3 totholz.py --render`) |
+| Maße | Stumpf klein 0,30 hoch, Ø 0,8 mit Wurzeln (Stamm Ø 0,3); Stumpf groß 0,54 hoch, Ø 1,35 (Stamm Ø 0,5); Totholz_01 2,0 lang, Ø 0,3; Totholz_02 1,4 lang, Ø 0,24; Totbaum 2,35 hoch |
+| Geometrie | 68 / 84 / 147 / 128 / 104 Flächen; in allen Jahreszeiten identisch |
+| Materialien | je Jahreszeit mit Suffix: `Rinde`, `Rinde_Dunkel`, `Rinde_Alt`, `Rinde_Alt_Dunkel`, `Schnitt`, `Schnitt_Kern`, `Holz_Alt`, `Moos` |
+| Entspricht | neu (kein Voxel-Vorbild); passt als Deko in Wald-Biome und als Holzquelle |
+
+Stümpfe: 8-seitig mit Flare, Wurzelkeile, gezackter und geneigter Rand, Schnittfläche mit
+dunklem Kern, Mooskissen. Liegende Stämme entlang +X mit Verjüngung, Bruchende gezackt,
+Schnittende mit Kern, Wurzelteller als Keilstern, Aststummel mit heller Bruchfläche, Moos oben.
+Totbaum: 7-seitig, abgebrochene Spitze, 5 kahle Äste mit Seitenzweig, Wurzelkeile.
+
+**Jahreszeiten nur über Farben:** Moos im Frühling frisch, im Herbst olive, im Winter Schnee;
+Schnittflächen und Bruchholz tragen im Winter eine Schneeschicht, die Rinde wird kühler.
 
 Gemeinsamer Code für alle Modelle liegt in `Tools/Blender/lowpoly.py` (Materialien, Export mit
 sRGB-Farben, Vertex-Farben, Vorschau-Render mit Cycles).
