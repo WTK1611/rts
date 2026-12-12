@@ -113,8 +113,10 @@ namespace Landschaft.EditorTools
                 if (fackel != null)
                 {
                     foreach (var t in fackel.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
-                    var fg = new GameObject("Fackelfeuer"); fg.transform.SetParent(fackel.transform, false); fg.transform.localPosition = Vector3.up * 0.42f;
-                    var ff = fg.AddComponent<Feuer>(); ff.Staerke = 0.25f; ff.Reichweite = 3.5f; ff.Helligkeit = 1.6f;
+                    // Flamme an die Spitze des Modells (aus den Renderer-Grenzen), klein und schwach
+                    var rs = fackel.GetComponentsInChildren<Renderer>(); float spitze = rs.Length > 0 ? rs.Max(r => r.bounds.max.y) - fackel.transform.position.y - 0.03f : 0.4f;
+                    var fg = new GameObject("Fackelfeuer"); fg.transform.SetParent(fackel.transform, false); fg.transform.localPosition = Vector3.up * spitze;
+                    var ff = fg.AddComponent<Feuer>(); ff.Staerke = 0.1f; ff.Reichweite = 3f; ff.Helligkeit = 1.4f;
                 }
             }
             Setze("Lager", "Holzstapel", new Vector3(2.7f, 0, -1.9f), 20f);
@@ -314,6 +316,8 @@ namespace Landschaft.EditorTools
                 s.Seed = ++seedZaehler;
                 s.Korb = Korb(fig);
             }
+            // Statusanzeige oben links: Stamm, Lebensmittel, Rohstoffe, Hergestelltes
+            SpielstatusBauer.Baue(root.transform, models, menschen, zelte: 3, koerbe: sammler.Length);
             Steht("Alt_M", new Vector3(-1.3f, 0, 0.9f), feuer, "Stehen");
             Steht("Frau_02", new Vector3(0.95f, 0, -1.15f), feuer, "Knien");
             Steht("Kleinkind_W", new Vector3(1.5f, 0, -0.7f), feuer, "Stehen");

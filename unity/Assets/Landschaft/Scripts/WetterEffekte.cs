@@ -136,24 +136,49 @@ namespace Landschaft
         }
 
         /// <summary>Halbdurchsichtiges Partikelmaterial mit weicher Scheibe; lit = reagiert auf Tageslicht (Rauch nachts dunkel).</summary>
-        public static Material Weich(Color c, bool lit)
+        public static Material Weich(Color c, bool lit) => Durchsichtig(WeicheScheibe(), c, lit, false);
+
+        /// <summary>Durchsichtiges Partikelmaterial mit beliebiger Textur; additiv = leuchtet (Feuer, Funken).</summary>
+        public static Material Durchsichtig(Texture2D tex, Color c, bool lit, bool additiv)
         {
             var sh = (lit ? Shader.Find("Universal Render Pipeline/Particles/Lit") : Shader.Find("Universal Render Pipeline/Particles/Unlit"))
                      ?? (lit ? Shader.Find("Universal Render Pipeline/Lit") : Shader.Find("Universal Render Pipeline/Unlit")) ?? Shader.Find("Standard");
             var m = new Material(sh) { color = c };
-            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", WeicheScheibe());
-            if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", WeicheScheibe());
+            if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+            if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", tex);
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
             if (m.HasProperty("_Surface"))
             {
-                m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f);
+                m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", additiv ? 2f : 0f);
                 m.SetOverrideTag("RenderType", "Transparent");
-                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                m.SetInt("_DstBlend", (int)(additiv ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
                 m.SetInt("_ZWrite", 0); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+                m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + (additiv ? 1 : 0);
             }
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0f);
             return m;
+        }
+
+        static Texture2D flamme;
+        /// <summary>Flammenzunge: unten breit, oben spitz, weicher Rand; Farbe von Weißgelb im Kern zu Orange am Rand.</summary>
+        public static Texture2D Flammentextur()
+        {
+            if (flamme != null) return flamme;
+            const int w = 64, h = 96; flamme = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[w * h];
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+            {
+                float u = ((x + 0.5f) / w - 0.5f) * 2f, v = (y + 0.5f) / h;          // u -1..1, v 0 unten … 1 Spitze
+                float breite = Mathf.Sin(Mathf.Pow(Mathf.Clamp01(1f - v), 0.55f) * Mathf.PI * 0.5f) * (0.35f + 0.65f * Mathf.Sin(Mathf.Clamp01(v / 0.35f) * Mathf.PI * 0.5f));
+                float r = breite > 0.001f ? Mathf.Abs(u) / breite : 9f;
+                float a = Mathf.Clamp01(1f - r); a = a * a * (3f - 2f * a);
+                float kern = Mathf.Clamp01(1f - r * 1.3f) * (1f - v * 0.6f);
+                var c = Color.Lerp(new Color(1f, 0.45f, 0.08f), new Color(1f, 0.95f, 0.6f), kern);
+                px[y * w + x] = new Color(c.r, c.g, c.b, a);
+            }
+            flamme.SetPixels(px); flamme.Apply();
+            return flamme;
         }
 
         /// <summary>Rauchsäule über einem Feuer: weiche graue Schwaden, die aufsteigen, größer werden, verwehen und verblassen.</summary>

@@ -68,6 +68,7 @@ namespace Landschaft
                         zustand = Zustand.Zurueck;
                         double a = rng.NextDouble() * Mathf.PI * 2.0; float r = 0.6f + (float)rng.NextDouble() * 0.6f;
                         ziel = Lager + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r); ziel.y = transform.position.y;
+                        ziel = Hindernisse.Schiebe(ziel, Koerper + 0.2f);                 // Ablageplatz nie im Feuer oder Zelt
                         Neu(); clips?.Spiele("Tragen");
                     }
                     break;
@@ -75,6 +76,7 @@ namespace Landschaft
                     if (Geh(ziel))
                     {
                         zustand = Zustand.Abladen; rest = Pause;
+                        Stamm.Aktiv?.Fuege("Beeren", 3);                         // eine Korbladung Beeren für den Stamm
                         var d = Lager - transform.position; d.y = 0f;
                         if (d.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(d.normalized, Vector3.up);
                         clips?.Spiele("Stehen");
