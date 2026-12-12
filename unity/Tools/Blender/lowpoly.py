@@ -144,7 +144,7 @@ def render(ob, out, name, height, samples=48):
     sc.render.filepath = os.path.join(out, name + "_vorschau.png")
     bpy.ops.render.render(write_still=True)
 
-def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, samples=48):
+def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, samples=48, dist_scale=1.0):
     """Mehrere Varianten nebeneinander (z. B. Jahreszeiten), je Variante ein Bodenstreifen."""
     sc = bpy.context.scene
     n = len(objs)
@@ -163,7 +163,7 @@ def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, sam
     bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.09, location=((n - 1) / 2 * gap + 1.0, -0.6, 0.74))
     bpy.context.object.data.materials.append(bpy.data.materials["Mensch"])
     width = n * gap + 2
-    dist = width * 1.15
+    dist = width * 1.15 * dist_scale
     bpy.ops.object.camera_add(location=(0.4 * dist, -dist, height * 1.1 + 0.6))
     cam = bpy.context.object; cam.data.lens = 50; sc.camera = cam
     target = bpy.data.objects.new("Ziel", None); sc.collection.objects.link(target); target.location = (0, 0, height * 0.5)

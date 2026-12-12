@@ -25,6 +25,7 @@ damit Form, Farben und Maße nachvollziehbar und wiederholbar sind.
 | Mensch | 0,68 hoch (19 Voxel × 1/28) | `VoxelCreatures.Human` |
 | Nadelbaum (prozedural, Voxel) | 2,25–2,75 hoch, Ø bis 1,33 | `VoxelModels.Conifer` |
 | Laubbaum (prozedural, Voxel) | bis 2,67 hoch, Ø etwa 1,5 | `VoxelModels.Deciduous` |
+| Mammutbaum (prozedural, Voxel) | etwa 5,5 hoch, Ø bis 2,67, Stamm Ø 0,83 | `VoxelModels.Sequoia` (Raster 32×66×32 bei 1/12) |
 | Mammut | 1,45 hoch, 1,30 lang | `VoxelCreatures` |
 
 Wer in Metern denkt: Ein Mensch im Spiel ist 0,68 Einheiten, also entspricht **1 Einheit etwa
@@ -84,6 +85,32 @@ wechseln: im Frühling frisches Hellgrün mit rosa Blüten-Facetten, im Sommer G
 Orange und Gold mit roten Facetten. Der Winterbaum ist derselbe Stamm ohne Krone, mit flachen
 Schneehauben auf Astgabel, Astspitzen und Zweigen, das heißt ein zweites Mesh; in Unity blendet man zum Winter die Krone aus (eigenes Objekt oder zweites Mesh)
 statt Materialien zu tauschen. `--seed N` erzeugt Varianten.
+
+## Mammutbaum_01 (vier Jahreszeiten)
+
+![Mammutbaum_01 Jahreszeiten](Mammutbaum_01_Jahreszeiten.png)
+
+*Frühling mit hellen Maitrieben, Sommer, Herbst olive, Winter mit Schnee auf jedem Polster und der Spitze.*
+
+| | |
+|---|---|
+| Dateien | `Assets/Landschaft/Baeume/Mammutbaum_01_{Fruehling,Sommer,Herbst,Winter}.{fbx,obj,mtl,farben.json}`, `Mammutbaum_01_Winter.blend` (enthält alle vier) |
+| Skript | `Tools/Blender/mammutbaum.py` (`python3 mammutbaum.py --render`) |
+| Maße | Höhe 5,40 (≈ 8 Menschen, doppelt so hoch wie der Nadelbaum), Krone Ø 2,44, Stamm Ø 0,80 am Fuß mit Wurzelflare bis Ø 1,2 |
+| Geometrie | 604 Vertices, 622 Flächen (Stamm 8-seitig in 10 Ringen, 5 Wurzelkeile, 20 Nadelpolster an Aststummeln, Gipfelpolster, Spitze); in allen Jahreszeiten identisch |
+| Materialien | 6 je Jahreszeit mit Suffix, z. B. `Rinde_Dunkel_Sommer`: `Rinde`, `Rinde_Dunkel`, `Nadeln_Dunkel`, `Nadeln_Hell`, `Nadeln_Unterseite`, `Nadeln_Spitze` |
+| Entspricht | `PropKind.Sequoia`, Palette `SequoiaBark`, `SequoiaBark2`, `SequoiaNeedle`, `SequoiaNeedle2` |
+
+Aufbau: Der Stamm hat am Fuß einen Wurzelflare mit Rippen und verjüngt sich bis unter die
+Spitze. Jede zweite Seitenfläche trägt das dunklere Rindenmaterial, das ergibt die geriffelte
+Mammutbaum-Rinde ohne Textur. Die Nadelpolster liegen spiralig (goldener Winkel) um den Stamm,
+unten groß und weit außen, oben klein und eng; jedes hängt an einem kurzen 4-seitigen
+Aststummel und überlappt den Stamm. Ein Polster ist ein 7-zackiger Rand, ein Bauchring bei
+55 % der Höhe (rund statt kegelig), eine Kuppe und eine dunkle Unterseite.
+
+**Jahreszeiten nur über Farben:** Die Kuppe jedes Polsters und die Baumspitze sind
+`Nadeln_Spitze`: Frühling hellgrüne Maitriebe, Sommer Kranzfarbe, Herbst olive, Winter Schnee.
+Rinde und Nadeln wechseln dazu leicht (Herbst stumpfer, Winter dunkel-blaugrün und kühlere Rinde).
 
 Gemeinsamer Code für alle Modelle liegt in `Tools/Blender/lowpoly.py` (Materialien, Export mit
 sRGB-Farben, Vertex-Farben, Vorschau-Render mit Cycles).
