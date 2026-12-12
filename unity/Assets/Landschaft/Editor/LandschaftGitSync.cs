@@ -4,7 +4,7 @@
 // Zwei Fälle:
 //  1. Das Unity-Projekt liegt im Repo (z. B. ~/rts/unity geöffnet): nur "git pull" + "git lfs pull",
 //     Unity importiert die Änderungen danach selbst.
-//  2. Das Projekt liegt woanders (z. B. "My project (1)"): git pull im Repo (Standard ~/rts),
+//  2. Das Projekt liegt woanders (z. B. "My project (1)"): git pull im Repo (gesucht: ~/rts, /Volumes/dock/code/rts, ~/code/rts),
 //     danach wird Assets/Landschaft aus dem Repo hierher kopiert, veraltete Skripte entfernt.
 //
 // Menü Landschaft → "Git: jetzt holen" und "Git: automatisch beim Fokus" (Schalter).
@@ -101,12 +101,13 @@ namespace Landschaft
             }
             imRepo = false;
             var p = EditorPrefs.GetString(PrefRepo, "");
-            if (string.IsNullOrEmpty(p))
-            {
-                var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                p = Path.Combine(home, "rts");
-            }
-            return Directory.Exists(p) ? p : null;
+            if (!string.IsNullOrEmpty(p)) return Directory.Exists(p) ? p : null;
+            // Kein Pfad gesetzt: bekannte Standardorte durchprobieren
+            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            foreach (var kandidat in new[] { Path.Combine(home, "rts"), "/Volumes/dock/code/rts", Path.Combine(home, "code", "rts") })
+                if (Directory.Exists(Path.Combine(kandidat, ".git")) || File.Exists(Path.Combine(kandidat, ".git")))
+                    return kandidat;
+            return null;
         }
 
         public static void Holen(bool laut)
@@ -116,7 +117,7 @@ namespace Landschaft
             var repo = RepoPfad(out var imRepo);
             if (repo == null)
             {
-                Debug.LogWarning("Landschaft: Kein Repo gefunden. Menü Landschaft → Git: Repo-Pfad setzen… (Standard: ~/rts).");
+                Debug.LogWarning("Landschaft: Kein Repo gefunden. Menü Landschaft → Git: Repo-Pfad setzen… (gesucht: ~/rts, /Volumes/dock/code/rts, ~/code/rts).");
                 return;
             }
             _laeuft = true;
