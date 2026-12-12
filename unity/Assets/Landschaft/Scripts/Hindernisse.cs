@@ -17,15 +17,39 @@ namespace Landschaft
         [Serializable] public struct Kreis { public float x, z, r; }
 
         public static Hindernisse Aktiv;
+        /// <summary>Zählt bei jeder Änderung hoch; die Wegsuche verwirft dann ihre Raster.</summary>
+        public static int Version;
         public List<Kreis> Kreise = new List<Kreis>();
         const float Zelle = 2f;
         Dictionary<long, List<int>> raster;
         float maxR;
 
-        void OnEnable() { Aktiv = this; Baue(); }
+        void OnEnable() { Aktiv = this; Baue(); Version++; }
         void OnDisable() { if (Aktiv == this) Aktiv = null; }
 
-        public void Fuege(Vector3 p, float r) { Kreise.Add(new Kreis { x = p.x, z = p.z, r = r }); raster = null; }
+        public void Fuege(Vector3 p, float r) { Kreise.Add(new Kreis { x = p.x, z = p.z, r = r }); raster = null; Version++; }
+
+        /// <summary>Entfernt den Kreis, dessen Mitte p am nächsten liegt (innerhalb von weite); z. B. ein gefällter Baum.</summary>
+        public static void Entferne(Vector3 p, float weite)
+        {
+            var h = Aktiv; if (h == null) return;
+            int best = -1; float bestD = weite * weite;
+            for (int k = 0; k < h.Kreise.Count; k++) { var c = h.Kreise[k]; float dx = c.x - p.x, dz = c.z - p.z, q = dx * dx + dz * dz; if (q < bestD) { bestD = q; best = k; } }
+            if (best < 0) return;
+            h.Kreise.RemoveAt(best); h.raster = null; Version++;
+        }
+
+        /// <summary>Liegt p in einem Hindernis (um rand erweitert)?</summary>
+        public static bool Drin(Vector3 p, float rand)
+        {
+            var h = Aktiv; if (h == null) return false;
+            foreach (var k in h.Nahe(p, h.maxR + rand))
+            {
+                var c = h.Kreise[k]; float R = c.r + rand; float dx = p.x - c.x, dz = p.z - c.z;
+                if (dx * dx + dz * dz < R * R) return true;
+            }
+            return false;
+        }
 
         static long Schluessel(int i, int j) => ((long)i << 32) ^ (uint)j;
 

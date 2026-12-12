@@ -22,7 +22,11 @@ namespace Landschaft
         [Tooltip("Schlafplatz am Feuer, wenn kein Zelt zugeteilt ist")] public Vector3 Nachtplatz;
         [Tooltip("Zelt zum Schlafen: sicher vor Raubtieren, heilt wie am Feuer (bis 4 je Zelt)")] public Transform Zelt;
         Vector3 vorZelt;   // Platz vor dem Eingang, von dem aus ins Zelt gegangen wird
-        [Tooltip("Einheiten je Sekunde")] public float Tempo = 0.5f;
+        [Tooltip("Einheiten je Sekunde (Erwachsener); Alter skaliert über Person.Tempofaktor)")] public float Tempo = 0.5f;
+        /// <summary>Wirksames Gehtempo: Tempo × Tempofaktor des Alters.</summary>
+        public float TempoWirksam => Tempo * (person != null ? person.Tempofaktor : 1f);
+        /// <summary>Wirksame Arbeitsdauer: SammelDauer ÷ Kraftfaktor des Alters (Kinder und Alte brauchen länger).</summary>
+        public float DauerWirksam => SammelDauer / Mathf.Max(0.1f, person != null ? person.Kraftfaktor : 1f);
         public float SammelDauer = 4f;
         public float Pause = 1.5f;
         public float Drehen = 300f;
@@ -43,7 +47,7 @@ namespace Landschaft
         [Tooltip("Elternobjekt der Zielmarken (Wasserstelle, Fischplatz, Jagdplatz)")] public Transform Zielmarken;
         [Tooltip("Sekunden, die ein Befohlener nach dem Ankommen wartet, bevor er wieder selbstständig handelt")] public float Wartezeit = 15f;
 
-        enum Zustand { Hin, Arbeiten, Zurueck, Abladen, Warten, ZumSchlafplatz, Schlafen, Erholen, Gehen, Steht }
+        enum Zustand { Hin, Arbeiten, Zurueck, Abladen, Warten, ZumSchlafplatz, Schlafen, Erholen, Gehen, Steht, ZurWache, Wache }
         Zustand zustand;
         Vector3 ziel;
         Transform zielObjekt;
@@ -139,15 +143,25 @@ namespace Landschaft
         {
             if (Selbststaendig && !Befohlen) WaehleSelbst();
             if (Ziele == null || Ziele.Length == 0) { zustand = Zustand.Steht; rest = Wartezeit; clips?.Spiele("Stehen"); return; }
-            if (Wirtschaft.Nacht) { ZumSchlafplatz(); return; }
+            if (Wirtschaft.Nacht) { if (Waechter) ZurWache(); else ZumSchlafplatz(); return; }
+            if (Kind && Abend) { ZumSchlafplatz(); return; }                   // Kinder schon in der Abenddämmerung
+            if (Erwachsen && Abend && !Befohlen) { ZurWache(); return; }       // Erwachsene halten abends Wache am Lager
             if (person == null) person = GetComponent<Person>();
             if (person != null && person.Schwerverletzt) { Erholen(); return; }
             if (!string.IsNullOrEmpty(Braucht) && (Stamm.Aktiv == null || Stamm.Aktiv.Wert(Braucht) < 1))
             {   // kein Werkzeug: am Lager warten und es alle paar Sekunden wieder versuchen
                 zustand = Zustand.Warten; rest = 3f; clips?.Spiele("Stehen"); return;
             }
-            zielObjekt = Ziele[rng.Next(Ziele.Length)];
-            if (zielObjekt == null) { zustand = Zustand.Warten; rest = 3f; return; }
+            zielObjekt = null;
+            for (int versuch = 0; versuch < 3 && zielObjekt == null; versuch++)
+            {   // nur erreichbare Ziele (Wegsuche); nach drei Fehlschlägen warten
+                var kandidat = Ziele[rng.Next(Ziele.Length)];
+                if (kandidat == null) continue;
+                var v = kandidat.GetComponent<Vorkommen>(); if (v != null && v.Leer) continue;   // abgeerntet
+                if (kandidat.GetComponent<Faellung>() != null) continue;                           // fällt gerade
+                if (Wegsuche.Erreichbar(transform.position, kandidat.position, Koerper)) zielObjekt = kandidat;
+            }
+            if (zielObjekt == null) { zustand = Zustand.Warten; rest = 3f; clips?.Spiele("Stehen"); return; }
             var zumLager = Lager - zielObjekt.position; zumLager.y = 0f; zumLager.Normalize();
             var seit = Vector3.Cross(Vector3.up, zumLager);
             ziel = zielObjekt.position + zumLager * Abstand + seit * ((float)rng.NextDouble() - 0.5f) * 0.4f;
@@ -205,12 +219,24 @@ namespace Landschaft
         {
             if (person == null) person = GetComponent<Person>();
             if (person != null && person.Schwerverletzt && zustand != Zustand.Erholen && zustand != Zustand.Schlafen && zustand != Zustand.ZumSchlafplatz) Erholen();
+            if (Kind && Abend && zustand != Zustand.Schlafen && zustand != Zustand.ZumSchlafplatz && zustand != Zustand.Erholen && zustand != Zustand.Zurueck && zustand != Zustand.Abladen)
+            { Befohlen = false; ZumSchlafplatz(); return; }   // Regel: Kinder abends immer ins Lager, am besten ins Zelt
+            Wachen();
+            if (Erwachsen && Abend && !Befohlen && !Wirtschaft.Nacht && (zustand == Zustand.Warten || zustand == Zustand.Steht || zustand == Zustand.Gehen))
+            { ZurWache(); return; }   // Regel: Erwachsene halten abends Nachtwache am Lager, am Feuer
             switch (zustand)
             {
                 case Zustand.Hin:
                     if (Geh(ziel))
                     {
-                        zustand = Zustand.Arbeiten; rest = SammelDauer;
+                        zustand = Zustand.Arbeiten; rest = DauerWirksam;
+                        vorkommen = zielObjekt != null ? zielObjekt.GetComponent<Vorkommen>() : null; geerntet = -1;
+                        mitHund = Aufgabe == "Tiere jagen" && Hund.Nah(transform.position, 6f) != null;
+                        if (vorkommen != null)
+                        {   // vom Strauch nehmen: die Beeren verschwinden dort
+                            int will = 0; foreach (var e in Ertraege) if (e.Schluessel == vorkommen.Schluessel) will = Mathf.Max(will, e.Menge);
+                            geerntet = vorkommen.Nimm(will);
+                        }
                         Schau(zielObjekt != null ? zielObjekt.position : ziel);
                         clips?.Spiele(Arbeiten);
                     }
@@ -219,6 +245,7 @@ namespace Landschaft
                     rest -= Time.deltaTime;
                     if (rest <= 0f)
                     {
+                        if (Aufgabe == "Baum fällen" && zielObjekt != null && zielObjekt.GetComponent<Faellung>() == null) Befehle.Faelle(zielObjekt, transform.position);   // Baum verschwindet, Stumpf bleibt
                         zustand = Zustand.Zurueck;
                         double a = rng.NextDouble() * Mathf.PI * 2.0; float r = 0.6f + (float)rng.NextDouble() * 0.6f;
                         ziel = Lager + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r); ziel.y = transform.position.y;
@@ -243,6 +270,13 @@ namespace Landschaft
                 case Zustand.ZumSchlafplatz:
                     if (Geh(ziel)) { zustand = Zustand.Schlafen; if (Zelt != null) InsZelt(true); else Schau(Lager); clips?.Spiele("Schlafen"); }
                     break;
+                case Zustand.ZurWache:
+                    if (Geh(ziel)) { zustand = Zustand.Wache; Schau(transform.position + (transform.position - Lager)); ZeigeSteckteil("Speer"); clips?.Spiele("Stehen"); }
+                    break;
+                case Zustand.Wache:
+                    if (!Abend) { ZeigeSteckteil(null); zustand = Zustand.Warten; rest = 1f + 2f * (float)rng.NextDouble(); break; }   // Morgen: Arbeit
+                    if (Wirtschaft.Nacht && !Waechter) { ZeigeSteckteil(null); ZumSchlafplatz(); break; }                                // Nacht: nur Wächter bleiben
+                    break;
                 case Zustand.Erholen:
                     if (!erholtAngekommen)
                     {
@@ -253,7 +287,7 @@ namespace Landschaft
                     if (rest <= 0f) { rest = 2f; if (person == null || person.Verletzung < 0.2f || Wirtschaft.Nacht) Los(); }
                     break;
                 case Zustand.Schlafen:
-                    if (!Wirtschaft.Nacht) { if (Zelt != null) InsZelt(false); zustand = Zustand.Warten; rest = 1f + 2f * (float)rng.NextDouble(); clips?.Spiele("Stehen"); }
+                    if (!Wirtschaft.Nacht && !(Kind && Abend)) { if (Zelt != null) InsZelt(false); zustand = Zustand.Warten; rest = 1f + 2f * (float)rng.NextDouble(); clips?.Spiele("Stehen"); }
                     break;
                 case Zustand.Gehen:
                     if (Wirtschaft.Nacht) { ZumSchlafplatz(); break; }
@@ -267,11 +301,19 @@ namespace Landschaft
             }
         }
 
+        static bool Schwer(string schluessel) => schluessel == "Holz" || schluessel == "Fleisch" || schluessel == "Fell";
+        bool mitHund;   // ein Hund war bei der Jagd dabei: ein Fleisch mehr
+
         void Abliefern()
         {
             var s = Stamm.Aktiv; if (s == null) return;
             foreach (var e in Ertraege)
-                if (e.Menge > 0 && rng.NextDouble() < e.Chance) s.Fuege(e.Schluessel, e.Menge);
+            {
+                if (vorkommen != null && e.Schluessel == vorkommen.Schluessel) { if (geerntet > 0) s.Fuege(e.Schluessel, geerntet); continue; }   // nur, was der Strauch hergab
+                if (e.Menge > 0 && rng.NextDouble() < e.Chance) s.Fuege(e.Schluessel, Schwer(e.Schluessel) ? Mathf.Max(1, Mathf.RoundToInt(e.Menge * (person != null ? person.Kraftfaktor : 1f))) : e.Menge);   // schwere Lasten nach Kraft
+            }
+            if (mitHund) { s.Fuege("Fleisch", 1); mitHund = false; }   // der Hund hat die Beute gestellt
+            vorkommen = null; geerntet = -1;
             if (!string.IsNullOrEmpty(Braucht) && Verschleiss > 0f && rng.NextDouble() < Verschleiss) s.Nimm(Braucht, 1);   // Speer zerbrochen
         }
 
@@ -281,24 +323,78 @@ namespace Landschaft
             if (d.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(d.normalized, Vector3.up);
         }
 
-        void Neu() { seite = 0; bestAbstand = float.MaxValue; stockt = 0f; }
+        System.Collections.Generic.List<Vector3> weg; int wegIndex; Vector3 wegZiel; int neuversuche;
+        Vorkommen vorkommen; int geerntet = -1;   // Vorrat am Ziel und was dieser Gang davon genommen hat
+        /// <summary>Kinder (unter 12) gehen in der Abenddämmerung ins Lager bzw. Zelt und bleiben bis zum Morgen.</summary>
+        bool Kind => person != null && person.Alter < 12;
+        static bool Abend => Tagesverlauf.Aktiv != null && Tagesverlauf.Aktiv.Tageslicht < 0.5f;
+        bool Erwachsen => person != null && person.Alter >= 18;
+
+        /// <summary>Nachtwache: so viele Erwachsene (Männer zuerst, dann nach Namen) bleiben die ganze Nacht am Feuer.</summary>
+        public static int Nachtwachen = 2;
+        static readonly System.Collections.Generic.HashSet<Sammler> wachen = new System.Collections.Generic.HashSet<Sammler>();
+        static bool wachenGesetzt;
+        public bool Waechter => wachen.Contains(this);
+        static void Wachen()
+        {
+            if (!Abend) { wachenGesetzt = false; wachen.Clear(); return; }
+            if (wachenGesetzt) return;
+            wachenGesetzt = true; wachen.Clear();
+            var liste = new System.Collections.Generic.List<Sammler>();
+            foreach (var sm in FindObjectsByType<Sammler>(FindObjectsSortMode.None)) if (sm.Erwachsen) liste.Add(sm);
+            liste.Sort((a, b) => { int ma = a.person.Maennlich ? 0 : 1, mb = b.person.Maennlich ? 0 : 1; return ma != mb ? ma.CompareTo(mb) : string.CompareOrdinal(a.name, b.name); });
+            for (int i = 0; i < liste.Count && i < Nachtwachen; i++) wachen.Add(liste[i]);
+        }
+
+        /// <summary>Zum Wachplatz am Lager (Feuer) gehen: Erwachsene abends, die Wächter die ganze Nacht.</summary>
+        void ZurWache()
+        {
+            double a = rng.NextDouble() * Mathf.PI * 2.0; float r = 1.4f + (float)rng.NextDouble() * 0.6f;
+            ziel = Lager + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r); ziel.y = transform.position.y;
+            ziel = Hindernisse.Schiebe(ziel, Koerper + 0.2f);
+            zustand = Zustand.ZurWache; Neu(); clips?.Spiele("Laufen");
+        }
+        /// <summary>Zähler für Tests: angekommene Gänge und aufgegebene (kein Fortschritt).</summary>
+        public static int Angekommen, Aufgegeben;
+
+        void Neu() { seite = 0; bestAbstand = float.MaxValue; stockt = 0f; weg = null; neuversuche = 0; }
+
+        /// <summary>Weg zum Ziel suchen; ohne Weg wird direkt gelaufen (Lenke weicht lokal aus).</summary>
+        void SucheWeg(Vector3 z)
+        {
+            wegZiel = z; wegIndex = 0; bestAbstand = float.MaxValue; stockt = 0f;
+            weg = Wegsuche.Finde(transform.position, z, Koerper);
+            if (weg == null) { weg = new System.Collections.Generic.List<Vector3> { new Vector3(z.x, 0f, z.z) }; }
+        }
 
         /// <summary>Dreht sich zum Ziel und geht hin, um Hindernisse herum; true, sobald es erreicht ist
         /// (oder der Weg seit Sekunden nicht kürzer wird, damit niemand ewig vor einem Felsen tritt).</summary>
         bool Geh(Vector3 z)
         {
             var p = transform.position;
-            var d = z - p; d.y = 0f;
-            float abstand = d.magnitude;
-            if (abstand < 0.05f) return true;
+            var dz = z - p; dz.y = 0f;
+            if (dz.magnitude < 0.05f) { Angekommen++; return true; }
+            if (weg == null || (wegZiel - z).sqrMagnitude > 0.01f) SucheWeg(z);
+            // nächster Wegpunkt; erreicht, wenn näher als 0,3 m (letzter: 0,05 m)
+            var w = weg[wegIndex]; bool letzter = wegIndex == weg.Count - 1;
+            var d = w - p; d.y = 0f; float abstand = d.magnitude;
+            if (abstand < (letzter ? 0.05f : 0.3f))
+            {
+                if (letzter) { Angekommen++; return true; }
+                wegIndex++; bestAbstand = float.MaxValue; stockt = 0f; seite = 0; return false;
+            }
             if (abstand < bestAbstand - 0.02f) { bestAbstand = abstand; stockt = 0f; }
-            else if ((stockt += Time.deltaTime) > 5f) return true;
-            var richtung = Hindernisse.Lenke(p, z, Koerper, ref seite, true);
+            else if ((stockt += Time.deltaTime) > 2.5f)
+            {   // kein Fortschritt: Weg neu suchen, nach dem dritten Mal aufgeben
+                if (++neuversuche > 3) { Aufgegeben++; return true; }
+                SucheWeg(z); return false;
+            }
+            var richtung = Hindernisse.Lenke(p, w, Koerper, ref seite, true);
             if (richtung.sqrMagnitude < 1e-6f) richtung = d.normalized;
             var soll = Quaternion.LookRotation(richtung, Vector3.up);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, soll, Drehen * Time.deltaTime);
             if (Quaternion.Angle(transform.rotation, soll) < 50f)
-                transform.position = Gelaende.AufBoden(Hindernisse.Schiebe(p + richtung * Mathf.Min(Tempo * Time.deltaTime, abstand), Koerper));
+                transform.position = Gelaende.AufBoden(Hindernisse.Schiebe(p + richtung * Mathf.Min(TempoWirksam * Time.deltaTime, abstand), Koerper));
             return false;
         }
 

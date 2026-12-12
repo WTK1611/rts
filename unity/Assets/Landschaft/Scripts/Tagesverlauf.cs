@@ -110,7 +110,7 @@ namespace Landschaft
                 else
                 {   // Mondlicht: schwach, mit der Phase (Vollmond am hellsten, Neumond fast nichts); bei Bewölkung weiter gedämpft
                     float voll = (1f - Mathf.Cos(Mondphase * Mathf.PI * 2f)) * 0.5f;
-                    Licht.color = Mondlicht; Licht.intensity = Mathf.Lerp(0.01f, 0.09f, voll) * Mathf.Clamp01(mond.y / 0.3f + 0.2f) * daempf;
+                    Licht.color = Mondlicht; Licht.intensity = Mathf.Lerp(0.004f, 0.035f, voll) * Mathf.Clamp01(mond.y / 0.3f + 0.2f) * daempf;
                 }
                 if (Blitz > 0f) { Licht.intensity += 3f * Blitz; Licht.color = Color.Lerp(Licht.color, new Color(0.85f, 0.9f, 1f), Blitz); }
             }
@@ -161,7 +161,8 @@ namespace Landschaft
             }
             // Nachts ist es ohne eigenes Licht sehr dunkel: nur Mond und Sterne, bei Wolken noch weniger; das Lagerfeuer bleibt die einzige Lichtquelle
             float mondschein = (1f - Mathf.Cos(Mondphase * Mathf.PI * 2f)) * 0.5f * Mathf.Clamp01(mond.y / 0.3f + 0.2f);
-            Color nachtZ = new Color(0.012f, 0.016f, 0.034f) * (0.6f + 0.8f * mondschein), nachtH = new Color(0.014f, 0.016f, 0.026f) * (0.6f + 0.8f * mondschein), nachtB = new Color(0.006f, 0.007f, 0.009f);
+            // sehr dunkel: nur Schemen der Umgebung, Vollmond hebt es auf knapp das Doppelte
+            Color nachtZ = new Color(0.004f, 0.005f, 0.012f) * (0.5f + 0.9f * mondschein), nachtH = new Color(0.004f, 0.005f, 0.009f) * (0.5f + 0.9f * mondschein), nachtB = new Color(0.002f, 0.002f, 0.003f);
             float truebNacht = Truebung * Mathf.Lerp(0.3f, 1f, tag);                                   // Wolken hellen die Nacht nicht auf
             RenderSettings.ambientSkyColor = Color.Lerp(Color.Lerp(nachtZ, AmbientHimmel, tag), grauZ * 1.2f, truebNacht) * Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(tag + 1f - Truebung)) + Color.white * Blitz * 0.5f;
             RenderSettings.ambientEquatorColor = Color.Lerp(Color.Lerp(nachtH, AmbientAequator, tag) + glut * 0.3f, grauH * 0.9f, truebNacht) * Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(tag + 1f - Truebung));

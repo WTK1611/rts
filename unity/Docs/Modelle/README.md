@@ -594,7 +594,7 @@ erneut laufen lassen.
 ### Sammel-Testszene
 
 `Assets/Landschaft/Editor/SammeltestSzene.cs` baut über das Menü **Landschaft → Sammel-Testszene erzeugen (neu)**
-die Szene `Assets/Landschaft/Szenen/Sammeltest.unity`: eine organisch geformte Insel zum Ausprobieren von
+die Szene `Assets/Landschaft/Szenen/Sammeltest_Gross.unity` (160 m × 160 m; die kleine 80-m-Insel `Sammeltest.unity` ist seit dem 13.12.2026 stillgelegt): eine organisch geformte Insel zum Ausprobieren von
 Sammeln und Animation.
 
 - **Gelände:** ein Höhenfeld aus Perlin-Rauschen und vier Hügeln (Südwest mit Felsplateau, Nordost mit
@@ -702,9 +702,9 @@ Im Play-Modus arbeiten die Laufzeitskripte in `Assets/Landschaft/Scripts` zusamm
   `Stamm.Grenzen` (`Obergrenze()`): je Person wie im Webspiel (Holz 10, Wasser 4, Beeren 5, Pilze 4,
   Fleisch 8, Fisch 4, Nüsse 4, Honig 2, Feuerstein 5, Fell 3, Knochen 3, Ocker 2 × Stammesgröße) oder fest
   für Hergestelltes (Klingen 12, Speere 8, Faustkeile 6, Körbe 10, Zelte 6). `Fuege()` kappt an der Grenze,
-  Überschuss verfällt, der Hinweis sagt „Vorrat voll“. Für Holz, Wasser, Beeren, Pilze, Fleisch, Fisch,
-  Feuerstein und Fell werden die gemalten Symbole des Webspiels aus `public/image` verwendet
-  (`Assets/Landschaft/UI/Webicons`), der Rest wird weiter aus den Modellen gerendert. Die Leinwand passt
+  Überschuss verfällt, der Hinweis sagt „Vorrat voll“. Alle Symbole der Leiste sind Bilder der 3D-Modelle
+  (`SymbolBilder`, beim Szenenbau gerendert, wie beim Zelt); die gemalten Webspiel-Bilder in
+  `Assets/Landschaft/UI/Webicons` bleiben nur als Vorlage (`NutzeWebBilder = false`). Die Leinwand passt
   ihre Referenzbreite beim ersten Frame an den Platzbedarf an (`Spielstatus.Anpassen`), damit alle Gruppen in
   eine Zeile passen und kein Gruppentitel überdeckt wird.
 - **Stammesbanner** unten mittig (`SpielstatusBauer.Banner`): Punkt, „Stamm der Mammuts“ (Name aus den
@@ -744,6 +744,21 @@ Im Play-Modus arbeiten die Laufzeitskripte in `Assets/Landschaft/Scripts` zusamm
   Aufgabe ist sichtbar. Ein gelber Ring markiert den Zielpunkt. Neuer Posten „Kräuter“ (noch ohne Verwendung).
   Tasten 1–4 wählen Stamm, Männer, Frauen, Kinder. Klick ins Leere (Boden, Wasser, Gras, Kiesel …) schließt das
   Auswahlfenster; der Hinweistext darin ist weg.
+- **Hund** (`Hund.cs`): geht mit auf die Jagd (folgt dem Jäger, Beute flieht vor ihm, +1 Fleisch) und verteidigt
+  das Lager (stellt Raubtiere im Umkreis von 14 m, die dann abziehen; nur der Höhlenbär nicht). **Lager neu:** Feuer
+  in der Mitte, drei Zelte gleichmäßig darum, sechs Fackeln als äußerer Ring, der für Wildtiere die Grenze des
+  sicheren Lagers ist. **Minikarte** dreht sich mit der Kamera, Himmelsrichtungen wandern mit.
+- **Kinder nie allein** (`Begleiter.cs`): bis 7 Jahre tagsüber bei der Mutter, alle Kinder von Sonnenuntergang bis
+  Sonnenaufgang im Zelt. **Alter bestimmt Tempo und Kraft** (`Person.Tempofaktor/Kraftfaktor`): Gehtempo,
+  Arbeitsdauer und schwere Erträge. **Temperatur** im Banner mit Mouse-over für alle Chips.
+- **Wegsuche:** A* auf einem 0,5-m-Raster (Hindernisse, Wasser), geglättet zu Wegpunkten; Sammler wählen nur
+  erreichbare Ziele und suchen bei Stocken neu (`Wegsuche.cs`).
+- **Beeren verschwinden beim Pflücken** (`Vorkommen.cs`, 6–10 je Strauch, Nachwuchs im Sommer und Herbst); **Bäume
+  fallen beim Fällen** und hinterlassen einen Stumpf (`Faellung.cs`); der **Holzstapel wächst und schrumpft** mit dem
+  Holzvorrat (`Holzstapel`).
+- **Abend und Nacht:** Kinder gehen in der Abenddämmerung ins Zelt, Erwachsene halten Wache am Feuer, zwei bleiben
+  die ganze Nacht (`Nachtwachen`). Nacht nochmals dunkler (nur Schemen). Klick auf Männer/Frauen/Kinder in der
+  Leiste wählt die Gruppe; Klick auf ein Zelt zeigt seine Schläfer als Kacheln.
 - **Schlafen im Zelt:** Sammler bekommen reihum ein Zelt (bis 4 je Zelt) und schlafen nachts darin statt am
   Boden neben dem Feuer: Raubtiere übergehen sie dort, Verletzte heilen wie am Feuer. Morgens treten sie vor
   den Eingang. Ohne Zeltplatz bleibt der Nachtplatz am Feuer.

@@ -120,3 +120,8 @@ Kein Effekt im engeren Sinn, aber sichtbar: Menschen und Tiere spielen ihre FBX-
 
 - `Feuer.Reichweite` wird mit `√Stärke` skaliert, aber die Fackeln bekommen vom Szenenbauer ohnehin `Reichweite = 3`; wirksam sind dann `3 · √0,1 ≈ 0,95`.
 - Die Modelle-Doku beschreibt für den Geysir „Dampf als Partikel in Unity“; ein solches Partikelsystem gibt es in den Skripten nicht.
+
+
+## Rauch und die kleinen Kameras
+
+Rauch liegt auf der Ebene 29 (`Partikel.Effektebene`). Porträt-, Kachel- und Minikarten-Kamera lassen diese Ebene weg, weil der weiche Rauch dort als große Quadrate erschien; Flammen, Funken und Glut bleiben sichtbar. Partikel zählen auch nicht zum Umriss eines Objekts im Auswahlfenster (das Feuer ist 0,6 m hoch, nicht 5,6).

@@ -34,6 +34,23 @@ namespace Landschaft
         [Range(0f, 1f)] public float Truebung;
         [Range(0f, 1f)] public float Niederschlag;
         public bool Schnee;
+        [Tooltip("Lufttemperatur in °C: Jahreszeit, Tageszeit, Bewölkung, Niederschlag und Wind")] public float Temperatur = 12f;
+        public string Temperaturwort => Temperatur < -5f ? "eisig" : Temperatur < 3f ? "frostig" : Temperatur < 10f ? "kalt" : Temperatur < 17f ? "mild" : Temperatur < 25f ? "warm" : "heiß";
+
+        /// <summary>Temperatur berechnen: Jahresgang (Winter −6 … Sommer +21 °C, über die Jahreszeit interpoliert), Tagesgang ±4 °C
+        /// (kältester Punkt kurz vor Sonnenaufgang, wärmster am Nachmittag), Wolken −3, Niederschlag −2, Wind −4 (Windkühle).</summary>
+        void Temperaturen()
+        {
+            float[] mitte = { 7f, 21f, 9f, -6f };                                  // Frühling, Sommer, Herbst, Winter (Mitte der Jahreszeit)
+            float jahr = 0.5f, f = 0.5f; int j = 1;
+            if (Jahr != null) { j = Mathf.Clamp(Jahr.Jahreszeit, 0, 3); f = Jahr.Fortschritt; }
+            // zwischen der Mitte dieser und der nächsten/vorigen Jahreszeit interpolieren
+            float basis = f < 0.5f ? Mathf.Lerp(mitte[(j + 3) % 4], mitte[j], f + 0.5f) : Mathf.Lerp(mitte[j], mitte[(j + 1) % 4], f - 0.5f);
+            float tagesgang = Tag != null ? 4f * Mathf.Cos((Tag.Zeit - 0.62f) * Mathf.PI * 2f) : 0f;   // Maximum gegen 15 Uhr, Minimum gegen 3 Uhr
+            float sonne = Tag != null ? 2f * Tag.Tageslicht * (1f - Truebung) : 0f;
+            Temperatur = basis + tagesgang + sonne - 3f * Truebung - 2f * Niederschlag - 4f * Windstaerke;
+            jahr = basis;   // (nur zur Lesbarkeit)
+        }
 
         // Zielwerte je Zustand: Wind, Trübung, Niederschlag
         static readonly Dictionary<Art, Vector3> Ziel = new Dictionary<Art, Vector3>
@@ -109,6 +126,7 @@ namespace Landschaft
             Windstaerke = Mathf.Lerp(Windstaerke, z.x, k); Truebung = Mathf.Lerp(Truebung, z.y, k); Niederschlag = Mathf.Lerp(Niederschlag, z.z, k);
             Windrichtung = Vector3.Slerp(Windrichtung, windDrehung, k * 0.5f).normalized;
             Schnee = Jahr != null && Jahr.Jahreszeit == 3;
+            Temperaturen();
 
             // Böen: Windstärke schwankt, im Sturm stark
             float t = Time.time;

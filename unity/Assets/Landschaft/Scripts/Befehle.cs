@@ -20,6 +20,13 @@ namespace Landschaft
         [Tooltip("Elternobjekt für Zielmarken, die zur Laufzeit entstehen (Wasserstelle, Jagdplatz)")] public Transform Zielmarken;
         [Tooltip("Lagerfeuer")] public Vector3 Lager;
         [Tooltip("Höhe, unter der das Gelände Meer ist (sonst See oder Fluss)")] public float Meeresspiegel = -0.9f;
+        [Tooltip("Baumstumpf-Prefabs je Jahreszeit für gefällte Bäume")] public GameObject[] Stumpf = new GameObject[4];
+
+        /// <summary>Baum fällen: er kippt, verschwindet und hinterlässt einen Stumpf (siehe Faellung).</summary>
+        public static Befehle Aktiv;
+        void OnEnable() { Aktiv = this; }
+        void OnDisable() { if (Aktiv == this) Aktiv = null; }
+        public static void Faelle(Transform baum, Vector3 von) { Faellung.Faelle(baum, von, Aktiv != null ? Aktiv.Stumpf : null); }
         [Tooltip("Umkreis, in dem gleichartige Ziele mit aufgenommen werden (Sträucher, Bäume, Felsen)")] public float Umkreis = 10f;
         [Tooltip("Bewegung in Pixeln, ab der ein Rechtsklick als Kameraschwenk gilt")] public float Schwenkgrenze = 6f;
 
@@ -86,6 +93,29 @@ namespace Landschaft
 
         static readonly string[] LagerObjekte = { "Zelt", "Feuer", "Lagerfeuer", "Holzstapel", "Trockengestell", "Vorratsgrube", "Totem", "Fackel" };
 
+        /// <summary>Holzvorrat, Verbrauch und Reichweite für das Lagerfeuer.</summary>
+        static string Holzlage()
+        {
+            var st = Stamm.Aktiv; var w = Wirtschaft.Aktiv; if (st == null || w == null) return "\nVerbraucht: 8 Holz je Tag";
+            int holz = st.Wert("Holz"); float jeTag = w.HolzJeTag, bisMorgen = w.HolzBisMorgen();
+            float tage = jeTag > 0f ? holz / jeTag : 99f;
+            string reichweite = tage >= 2f ? Mathf.FloorToInt(tage) + " Tage" : tage >= 1f ? "gut 1 Tag" : Mathf.RoundToInt(tage * 24f) + " Stunden";
+            string nacht = holz >= bisMorgen ? "brennt bis Sonnenaufgang durch" : "erlischt vor Sonnenaufgang, es fehlen " + Mathf.CeilToInt(bisMorgen - holz) + " Holz";
+            return "\nHolz: " + holz + " im Lager (" + st.Obergrenze("Holz") + " passen), Verbrauch " + Mathf.RoundToInt(w.FeuerHolzJeTag) + " je Tag + " + w.Fackeln.Length + " Fackeln je 1 je Nacht = " + Mathf.RoundToInt(jeTag) + " je Tag, reicht " + reichweite + "\nNacht: " + nacht + " (" + Mathf.CeilToInt(bisMorgen) + " Holz nötig)";
+        }
+
+        /// <summary>Zeile "Schläft hier: …" für ein Zelt (nach Objektnamen; bei mehreren Zelten das nächste Gewählte).</summary>
+        static string Bewohner(string objektName)
+        {
+            var aw = Aktiv != null ? Aktiv.Auswahl : null; var ziel = aw != null && aw.Gewaehlt != null ? aw.Gewaehlt.T : null;
+            if (ziel == null || !ziel.name.StartsWith("Zelt")) return "";
+            var namen = new List<string>(); int drin = 0;
+            foreach (var sm in FindObjectsByType<Sammler>(FindObjectsSortMode.None))
+                if (sm.Zelt == ziel) { var p = sm.GetComponent<Person>(); if (p != null) { namen.Add(p.Name); if (p.ImZelt) drin++; } }
+            if (namen.Count == 0) return "\nSchläft hier: niemand zugeteilt";
+            return "\nSchläft hier: " + string.Join(", ", namen) + " (" + namen.Count + "/4" + (drin > 0 ? ", " + drin + " gerade drin" : "") + ")";
+        }
+
         /// <summary>Was ein Weltobjekt bietet, schützt oder speichert, für das Auswahlfenster.</summary>
         public static string Beschreibung(string objektName)
         {
@@ -98,9 +128,9 @@ namespace Landschaft
             if (Ist("Nadelbaum", "Mammutbaum", "Totbaum")) return "Bietet: Holz (3 je Gang, mit Faustkeil)";
             if (Ist("Totholz", "Baumstumpf")) return "Bietet: Holz (2 je Gang, ohne Werkzeug)";
             if (Ist("Fels", "Stein", "Feuerstein", "Kiesel")) return "Bietet: Feuerstein (1 je Gang, 70 %), Ocker (1 je Gang, 20 %)";
-            if (Ist("Lagerfeuer", "Feuer")) return "Schutz: hält Raubtiere im Umkreis von 4,5 m fern, solange es brennt\nHeilung: Verletzte erholen sich hier 5-mal schneller\nVerbraucht: 8 Holz je Tag";
+            if (Ist("Lagerfeuer", "Feuer")) return "Schutz: hält Raubtiere im Umkreis von 4,5 m fern, solange es brennt\nHeilung: Verletzte erholen sich hier 5-mal schneller" + Holzlage();
             if (Ist("Fackel")) return "Schutz: hält Raubtiere im Umkreis von 4,5 m fern, Licht am Abend\nVerbraucht: 1 Holz je Nacht";
-            if (Ist("Zelt")) return "Schutz: Schlafplatz für 4, nachts sicher vor Raubtieren\nErholung: Verletzte heilen im Schlaf wie am Feuer";
+            if (Ist("Zelt")) return "Schutz: Schlafplatz für 4, nachts sicher vor Raubtieren\nErholung: Verletzte heilen im Schlaf wie am Feuer" + Bewohner(objektName);
             if (Ist("Holzstapel")) return "Speichert: Holz (Ablage der Holzsammler)";
             if (Ist("Trockengestell")) return "Speichert: Fleisch, Fisch und Felle zum Trocknen";
             if (Ist("Vorratsgrube")) return "Speichert: Beeren, Pilze, Nüsse, Honig und Wasser";

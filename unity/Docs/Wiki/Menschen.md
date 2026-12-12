@@ -100,7 +100,7 @@ Zustandsfolge (`enum Zustand`): **Hin → Arbeiten → Zurueck → Abladen → (
 | Start | Figur wird auf Bodenhöhe gesetzt; ohne `Nachtplatz` gilt `Lager`; `Los()` | `Start()` | `Sammler.Start()` |
 | Los | Ist Nacht → `ZumSchlafplatz()`. Fehlt das Werkzeug (`Braucht` gesetzt und `Stamm.Wert(Braucht) < 1`) → Zustand **Warten** 3 s mit Clip Stehen, dann erneut prüfen. Sonst zufälliges Ziel aus `Ziele`; Standpunkt = Ziel + Richtung zum Lager · `Abstand` (0,5; Wasser 0,7; Fisch 0,6) ± 0,2 seitlich; Clip Laufen | `Los()` | `Sammler.Los()` |
 | Hin | `Geh(ziel)`: dreht mit `Drehen = 300°/s` zur Richtung aus `Hindernisse.Lenke()`, geht erst los, wenn der Winkel unter 50° ist, mit `Tempo` je Sekunde; Position wird mit `Hindernisse.Schiebe()` aus Kreisen gedrückt und auf Bodenhöhe gesetzt. Erreicht bei Abstand < 0,05 **oder** wenn der Abstand 5 s lang nicht kleiner wird (Stau vor Felsen zählt als angekommen) | `Geh()` | `Sammler.Geh()` |
-| Arbeiten | schaut zum Ziel, spielt `Arbeiten`-Clip für `SammelDauer` | `rest = SammelDauer` | `Update()`, Fall Hin → Arbeiten |
+| Arbeiten | schaut zum Ziel, spielt `Arbeiten`-Clip für `SammelDauer`; an einem Strauch mit `Vorkommen` wird die Ertragsmenge sofort vom Strauch genommen; „Baum fällen“ löst am Ende die Fällung aus ([[Objekte]]) | `rest = SammelDauer` | `Update()`, Fall Hin → Arbeiten |
 | Zurueck | Ablageplatz = `Lager` + Ring 0,6–1,2 zufällig, mit `Schiebe(…, Koerper + 0,2)` aus Feuer und Zelten gedrückt; Clip `Zurueck` (Tragen) | `rest <= 0` | Fall Arbeiten |
 | Abladen | `Abliefern()`: je `Ertrag` mit Wahrscheinlichkeit `Chance` `Stamm.Fuege(Schluessel, Menge)`; danach bei `Braucht` mit Wahrscheinlichkeit `Verschleiss` `Stamm.Nimm(Braucht, 1)` (Speer zerbrochen, Faustkeil kaputt); schaut zum Lager, Clip Stehen, wartet `Pause` | Ankunft | `Abliefern()` |
 | Warten | zählt `rest` herunter, dann `Los()` | | |
@@ -113,6 +113,22 @@ Wichtig: Die Nacht wird nur beim `Los()` geprüft. Wer bei Einbruch der Nacht un
 
 **Ausweichen:** `Koerper = 0,2` (Halbbreite). `Hindernisse.Lenke()` sieht 1,6 Einheiten voraus, wählt die Seite, auf der das Ziel liegt, merkt sich die Seite gegen Flattern und läuft tangential um den Kreis (+0,12 rad Spiel); Wasser zählt für Menschen als Hindernis (`land = true`: Probe 0,9 voraus, Kreis 0,7 + Körper). Ein Hindernis, in dem das Ziel selbst liegt (der Strauch), wird nicht umgangen.
 
+## Wegsuche (`Wegsuche.cs`)
+
+Menschen laufen nicht mehr nur „geradeaus und lokal ausweichen“, sondern suchen vor jedem Gang einen Weg.
+
+| Was | Regel | Werte | Code |
+|---|---|---|---|
+| Raster | je Körperklasse (0,25-m-Schritte) ein Raster von 0,5 m über dem Gelände; gesperrt sind Zellen in Hindernissen (Kreis + Körperbreite + 0,1) und unter Wasserspiegel + 0,08 | gebaut beim ersten Bedarf, verworfen bei jeder Hindernisänderung (`Hindernisse.Version`) | `Hole()` |
+| Suche | A* mit 8 Nachbarn, Ecken werden nicht geschnitten, Oktil-Heuristik; höchstens 40 000 Knoten | | `Finde()` |
+| Start/Ziel im Hindernis | nächste freie Zelle im Umkreis von 6 Zellen (Strauch, an den man herantritt); der letzte Wegpunkt ist das echte Ziel | | `FreieZelle()` |
+| Glättung | von jedem Punkt so weit geradeaus wie die Sichtlinie frei ist, nur Eckpunkte bleiben | Abtastung alle halbe Zelle | `Sicht()` |
+| Folgen | Wegpunkt gilt ab 0,3 m als erreicht (letzter 0,05 m); `Lenke()` weicht zusätzlich Bewegtem aus | | `Sammler.Geh()` |
+| Stocken | 2,5 s ohne Fortschritt → neuer Weg; nach dem dritten Mal gibt der Gang auf (zählt als angekommen) | `Sammler.Aufgegeben` | `Geh()` |
+| Zielwahl | `Los()` nimmt nur erreichbare Ziele (bis zu 3 Versuche), sonst 3 s warten; abgeerntete Sträucher und fallende Bäume werden übersprungen | | `Wegsuche.Erreichbar()` |
+
+Tiere nutzen weiterhin nur `Hindernisse.Lenke()` (sie ziehen frei umher, Ziele sind nicht fest).
+
 ## Schlafen im Zelt (`Sammler.Zelt`, `Person.ImZelt`)
 
 | Was | Regel | Werte | Code |
@@ -123,6 +139,41 @@ Wichtig: Die Nacht wird nur beim `Los()` geprüft. Wer bei Einbruch der Nacht un
 | Erholung | Verletzte heilen im Zelt mit `HeilungAmFeuer = 0,02`/s, wie am Feuer | | `Person.LateUpdate()` |
 | Morgens | tritt die Person vor den Eingang, wartet 1–3 s und nimmt die Arbeit auf | | `InsZelt(false)` |
 | Handwerker | schlafen weiterhin an ihrem Platz am Feuer | | |
+| Namensschild | im Zelt ausgeblendet (sie lägen übereinander); das Auswahlfenster des Zelts nennt die Schläfer | | `Person.LateUpdate()` |
+| Zuteilung | Kinder (unter 12) bekommen zuerst ein Zelt, dann die übrigen nach Namen | | `SammeltestSzene` |
+
+## Alter bestimmt Tempo und Kraft (`Person.Tempofaktor`, `Person.Kraftfaktor`)
+
+| Alter | Tempo | Kraft | Wirkung |
+|---|---|---|---|
+| Kleinkind (≤ 4) | 40 % | 20 % | folgt der Mutter mit 0,4 Einheiten/s |
+| Kind (5–11) | 65 % | 45 % | Nüsse sammeln dauert gut doppelt so lang |
+| Jugendlich (12–17) | 90 % | 75 % | |
+| Erwachsen (18–39) | 100 % | 100 % | Bezugswert |
+| Erwachsen (40–54) | 92 % | 90 % | |
+| Alt (≥ 55) | 70 % | 60 % | Holzfällen dauert 10 s statt 6; bringt 2 Holz statt 3 |
+
+Gehen: `Sammler.TempoWirksam = Tempo × Tempofaktor`. Arbeiten (Sammeln, Fällen, Jagen, Fischen …): `DauerWirksam = SammelDauer ÷ Kraftfaktor`. Schwere Erträge (Holz, Fleisch, Fell): `Menge × Kraftfaktor`, mindestens 1; Beeren, Pilze, Kräuter, Wasser unverändert. Das Auswahlfenster zeigt „Tempo … %, Kraft … %“ in der Gruppenzeile. Rennen und Jagen der Tiere sind davon unberührt.
+
+## Kinder sind nie allein (`Begleiter.cs`)
+
+| Regel | Umsetzung | Code |
+|---|---|---|
+| Bis 7 Jahre bei der Mutter | tagsüber folgt das Kind einer Frau des Stammes (nächste erwachsene Frau, bevorzugt mit demselben Zelt): ab 1,6 m Abstand geht es hinterher (Versatz schräg hinter ihr), ab 3,2 m mit 1,6-fachem Tempo; nah bei ihr steht es, schaut zu ihr und hüpft ab und zu. Eigene Komponenten (Sammler, Streuner) sind aus | `Folgt = true`, `Folgen()` |
+| 8–11 Jahre | spielen oder sammeln tagsüber selbst (Streuner bzw. Sammler bleiben an) | `Folgt = false` |
+| Sonnenuntergang bis Sonnenaufgang im Zelt | sobald `Tageslicht < 0,5`, bricht jedes Kind unter 12 ab, geht zum Eingang seines Zelts (zugeteilt; sonst das der Mutter; sonst das nächste) und legt sich hinein (`ImZelt`, sicher vor Raubtieren). Ohne Zelt schläft es neben der Mutter. Morgens tritt es vor den Eingang und folgt wieder bzw. spielt | `Nacht()`, `Aufstehen()` |
+| Anzeige | „Bei Monika“, „Geht ins Zelt“, „Schläft im Zelt“ im Auswahlfenster | `Text` |
+
+Die Zelte werden Kindern zuerst zugeteilt, dann Frauen, dann Männern (bis 4 je Zelt, Handwerker bleiben am Feuer).
+
+## Abend und Nacht: Kinder und Nachtwache (`Sammler.cs`)
+
+| Regel | Umsetzung | Werte | Code |
+|---|---|---|---|
+| Kinder abends ins Lager | ab der Abenddämmerung (`Tageslicht < 0,5`) bricht jedes Kind unter 12 seinen Gang ab (außer Heimweg und Abladen) und geht zum Schlafplatz, am besten ins Zelt; es schläft, bis es morgens wieder hell ist (`Tageslicht ≥ 0,5`) | | `Kind`, `Abend` |
+| Erwachsene halten abends Wache | Erwachsene (≥ 18) ohne Befehl beginnen am Abend keinen neuen Gang, sondern gehen zum Lager und stehen Wache: Ring 1,4–2,0 m um das Feuer, Blick nach außen, Speer in der Hand, Clip Stehen | | `ZurWache()`, Zustand `Wache` |
+| Nachtwache | bei Einbruch der Nacht bleiben `Nachtwachen = 2` Erwachsene (Männer zuerst, dann nach Namen) die ganze Nacht am Feuer; alle anderen gehen schlafen. Morgens nimmt die Wache die Arbeit wieder auf | 2 Wächter | `Wachen()`, `Waechter` |
+| Befohlene | wer einen Befehl hat, arbeitet bis zur Nacht weiter (wie bisher) | | `Befohlen` |
 
 ## Selbstständiges Handeln (`Sammler.WaehleSelbst()`, `Stamm.Zentrum`)
 

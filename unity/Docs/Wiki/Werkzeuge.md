@@ -48,10 +48,8 @@ Für die Arbeit direkt in Blender mit Viewport-Bildern beschreibt `unity/Docs/Mo
 |---|---|---|---|
 | Schauszene erzeugen (neu) | 1 | baut `Assets/Landschaft/Szenen/Landschaft.unity` aus allen FBX neu (Reihen je Modell mit vier Jahreszeiten, Raster, Probelandschaft 16 × 16); läuft auch automatisch beim ersten Öffnen, bei geänderter Modellliste und nach jedem FBX-Import (`AssetPostprocessor`) | `LandschaftSzene.cs` |
 | Schauszene öffnen | 2 | öffnet die Schauszene | `LandschaftSzene.cs` |
-| Sammel-Testszene erzeugen (neu) | 3 | baut `Sammeltest.unity` (`Build(1f)`), siehe [[Welt]] | `SammeltestSzene.cs` |
-| Sammel-Testszene öffnen | 4 | öffnet sie (baut sie, falls sie fehlt) | |
-| Sammel-Testszene groß (4×) erzeugen (neu) | 5 | baut `Sammeltest_Gross.unity` (`Build(2f)`) | |
-| Sammel-Testszene groß (4×) öffnen | 6 | öffnet sie | |
+| Sammel-Testszene erzeugen (neu) | 3 | baut `Sammeltest_Gross.unity` (`Build(2f)`, 160 m × 160 m), siehe [[Welt]] | `SammeltestSzene.cs` |
+| Sammel-Testszene öffnen | 4 | öffnet sie, baut sie, wenn sie fehlt | |
 | Modellkatalog für das Spiel erzeugen | 10 | schreibt `Assets/Landschaft/Resources/LandschaftModelle.asset` aus allen FBX (je Name vier Jahreszeiten-Prefabs oder Einzelmodell); läuft auch mit der Schauszene mit | `LandschaftModelleBauer.cs`, `LandschaftModelle.cs` |
 | Git: jetzt holen | 50 | sofort `fetch`, `merge --ff-only`, `lfs pull`, Import | `LandschaftGitSync.cs` |
 | Git: automatisch beim Fokus | 51 | Schalter (Häkchen) für das automatische Holen | |

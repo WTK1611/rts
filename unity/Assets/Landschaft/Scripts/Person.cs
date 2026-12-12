@@ -48,10 +48,15 @@ namespace Landschaft
         public bool Schwerverletzt => Verletzung >= 0.5f;
         /// <summary>Schläft im Zelt: für Raubtiere unerreichbar, heilt wie am Feuer.</summary>
         public bool ImZelt;
+        /// <summary>Gehtempo nach Alter (1 = Erwachsener): Kleinkind 0,4, Kind 0,65, Jugendlich 0,9, 18–39 1,0, 40–54 0,92, ab 55 0,7.</summary>
+        public float Tempofaktor => Alter <= 4 ? 0.4f : Alter <= 11 ? 0.65f : Alter <= 17 ? 0.9f : Alter < 40 ? 1f : Alter < 55 ? 0.92f : 0.7f;
+        /// <summary>Kraft nach Alter (1 = Erwachsener): bestimmt Arbeitsdauer (Fällen, Sammeln, Jagen) und schwere Erträge (Holz, Fleisch, Fell).</summary>
+        public float Kraftfaktor => Alter <= 4 ? 0.2f : Alter <= 11 ? 0.45f : Alter <= 17 ? 0.75f : Alter < 40 ? 1f : Alter < 55 ? 0.9f : 0.6f;
         public string Altersklasse => Alter <= 4 ? "Kleinkind" : Alter <= 11 ? "Kind" : Alter <= 17 ? "Jugendlich" : Alter < 55 ? "Erwachsen" : "Alt";
         /// <summary>Was die Person gerade tut (Sammler-Zustand oder Handwerker-Rezept).</summary>
         public string Taetigkeit()
         {
+            var bg = GetComponent<Begleiter>(); if (bg != null && bg.enabled && bg.Text != null) return bg.Text;
             var h = GetComponent<Handwerker>(); if (h != null && !string.IsNullOrEmpty(h.Aktuell)) return "Stellt her: " + h.Aktuell;
             var s = GetComponent<Sammler>();
             if (s != null)
@@ -61,7 +66,7 @@ namespace Landschaft
                 {
                     case "Hin": return "Unterwegs zur Arbeit" + aufgabe; case "Arbeiten": return "Arbeitet" + aufgabe; case "Zurueck": return "Bringt die Beute heim" + aufgabe;
                     case "Abladen": return "Lädt ab"; case "Warten": return "Rastet" + aufgabe; case "ZumSchlafplatz": return "Geht schlafen"; case "Schlafen": return "Schläft";
-                    case "Erholen": return "Erholt sich am Feuer"; case "Gehen": return "Geht zum befohlenen Ort"; case "Steht": return "Wartet auf Befehle";
+                    case "Erholen": return "Erholt sich am Feuer"; case "ZurWache": return "Geht zur Nachtwache"; case "Wache": return "Hält Wache am Lager"; case "Gehen": return "Geht zum befohlenen Ort"; case "Steht": return "Wartet auf Befehle";
                 }
             }
             return "Hält sich im Lager auf";
@@ -102,7 +107,7 @@ namespace Landschaft
             if (schildT == null) return;
             var cam = Camera.main; if (cam == null) return;
             float d = Vector3.Distance(cam.transform.position, schildT.position);
-            bool sichtbar = d < Sichtweite;
+            bool sichtbar = d < Sichtweite && !ImZelt;   // im Zelt kein Namensschild (sie lägen übereinander)
             if (schild.gameObject.activeSelf != sichtbar) schild.gameObject.SetActive(sichtbar);
             if (!sichtbar) return;
             schildT.rotation = Quaternion.LookRotation(schildT.position - cam.transform.position, Vector3.up);   // zur Kamera

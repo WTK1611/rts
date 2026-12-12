@@ -137,6 +137,8 @@ Vier Arten sind Raubtiere (`Wesen.Raubtier`); ihre Jagdwerte setzt der Szenenbau
 | Angriff | bei Abstand < 0,9: Clip Angriff (sonst Rennen), 2,6 s, dreht sich zum Opfer | nach 1 s Anlauf der **Biss**: ist das Opfer noch näher als 1,3 m, steigt seine `Person.Verletzung` um `Schaden` (siehe [[Menschen]], Verletzung); höchstens ein Biss je Angriff |
 | Rückzug | Clip Gehen mit 1,4-fachem Tempo Richtung `Mitte`, bis Abstand < `Radius · 0,6`, höchstens 10 s; `pause = Angriffspause` | danach normales Streifen; so lange keine neue Jagd |
 | Gruppe | jagt ein Tier der Gruppe, jagen alle Raubtiere der Gruppe mit (Wolfsrudel, Löwenpaar) | `Gruppe`, `Bedrohung` |
+| Hund | ein Hund näher als `Hundschreck = 2,5` beendet Jagd und Angriff (Rückzug), außer beim Höhlenbär; Beute flieht vor dem Hund wie vor einem Menschen | | `Hund.Nah()` |
+| Sicheres Lager | Wildtiere (alle außer dem Hund, am Boden) betreten die Schutzzone um brennende Feuer und Fackeln nicht: Ziele dort werden verworfen, ein Schritt hinein (`BetrittLager`) kehrt um (`Ruhen`) bzw. stoppt Jagd und Flucht (`Renne` → false → Rückzug). Die sechs Fackeln im Ring (Radius 5,2) spannen mit `Feuerschutz = 4,5` eine geschlossene Zone bis etwa 9,7 um das Lager, solange sie brennen (Abend bis Morgen; tagsüber nur das Lagerfeuer, Radius 4,5). Ohne Holz erlischt der Schutz | | `Streuner.Wild`, `BetrittLager()` |
 | Zeltschutz | wer im Zelt schläft (`Person.ImZelt`), wird von `NaechsterMensch()` übergangen: unerreichbar | | `Streuner.NaechsterMensch()` |
 | Feuerschutz | `AmFeuer(p)`: irgendein `Feuer` in `Feuer.Alle` mit `Brennt` (Glut > 0,3) näher als `Feuerschutz = 4,5` | Lagerfeuer und drei Fackeln schützen das Lager; ist das Holz aus und das Feuer zu Glut gesunken, fällt der Schutz weg |
 
@@ -148,9 +150,21 @@ Der **Hund** (`Gleichgueltig`) reagiert nicht auf Menschen. Enten, Fische, Biber
 
 Ziel 3 Einheiten voraus in Richtung r, Lenken um Hindernisse mit 1,5-facher Drehgeschwindigkeit, Schritt `Tempo · faktor · dt`; liefert false, wenn der nächste Punkt unter Wasser + 0,05 läge (Landtier rennt nicht ins Wasser).
 
+## Der Hund (`Hund.cs`)
+
+Hunde waren in der Steinzeit schon domestiziert: der Wolf wurde im späten Jungpaläolithikum zum Hund, der Hund von Bonn-Oberkassel wurde vor rund 14 200 Jahren zusammen mit zwei Menschen bestattet. Der Hund der Testszene gehört zum Stamm und hat drei Aufgaben, geprüft in dieser Reihenfolge jeden Frame:
+
+| Lage | Auslöser | Verhalten | Werte |
+|---|---|---|---|
+| Verteidigung | ein Raubtier jagt oder greift an, oder kommt dem Lager näher als `Wachradius` | rennt ihm entgegen (`Renntempo` 2,2), bleibt auf `Stellabstand` stehen, wendet sich ihm zu und bellt (Angriff-Clip alle 1,2 s). Das Raubtier bricht Jagd und Angriff ab, sobald ein Hund näher als `Hundschreck = 2,5` ist (`Rueckzug`); nur der Höhlenbär lässt sich nicht beeindrucken | Wachradius 14, Stellabstand 1,4 |
+| Jagd | ein Sammler mit Aufgabe „Tiere jagen“ ist unterwegs (`Hin` oder `Arbeiten`) und höchstens `Jagdweite` vom Lager entfernt | folgt dem nächsten Jäger schräg hinter ihm (`Folgeabstand` 1,8; ab 6 m im Rennen). Beute flieht auch vor dem Hund (`Hund.Nah(p, Scheu)`); ist beim Zuschlagen ein Hund näher als 6 m, bringt der Gang **1 Fleisch mehr** (`Sammler.mitHund`) | Jagdweite 60 |
+| Lager | sonst | streift zwischen Feuer und Fackelring umher (Ring 1,5–4,5), liegt 3–9 s, steht wieder auf | Tempo 0,9 |
+
+Der Hund ist kein Wildtier: ihn hält der Fackelring nicht auf, er betritt das Lager frei. Im Auswahlfenster steht „Begleitet Rainer auf der Jagd“, „Stellt Wolf“, „Liegt am Lager“ oder „Streift ums Lager“.
+
 ## Hindernisse (`Hindernisse.cs`)
 
-Register aller festen Hindernisse als Kreise (x, z, r) mit Raster (Zelle 2). `Lenke(p, ziel, koerper, ref seite, land)` liefert die Laufrichtung: Sichtweite `min(1,6; Abstand)`, Hindernis im Weg wenn seitlicher Abstand < r + Körper, Tangente plus 0,12 rad; steckt man schon im Kreis, seitlich hinaus; Wasser als Hindernis bei `land` (Probe 0,9 voraus, Radius 0,7 + Körper). `Schiebe(p, koerper)` drückt aus allen Kreisen (r + 0,6 · Körper) heraus. Tiere und Menschen sind selbst **keine** Hindernisse (`HindernisRadius` = 0), sie laufen durcheinander hindurch.
+Register aller festen Hindernisse als Kreise (x, z, r) mit Raster (Zelle 2). `Fuege()` und `Entferne()` (gefällter Baum) zählen `Version` hoch, worauf die [[Menschen|Wegsuche]] ihre Raster neu baut; `Drin(p, rand)` prüft, ob ein Punkt in einem Hindernis liegt. `Lenke(p, ziel, koerper, ref seite, land)` liefert die Laufrichtung: Sichtweite `min(1,6; Abstand)`, Hindernis im Weg wenn seitlicher Abstand < r + Körper, Tangente plus 0,12 rad; steckt man schon im Kreis, seitlich hinaus; Wasser als Hindernis bei `land` (Probe 0,9 voraus, Radius 0,7 + Körper). `Schiebe(p, koerper)` drückt aus allen Kreisen (r + 0,6 · Körper) heraus. Tiere und Menschen sind selbst **keine** Hindernisse (`HindernisRadius` = 0), sie laufen durcheinander hindurch.
 
 ## Unklar
 

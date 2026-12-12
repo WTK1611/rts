@@ -22,12 +22,14 @@ namespace Landschaft.EditorTools
         const string Root = "Assets/Landschaft";
         const string SceneDir = Root + "/Szenen";
         const string MatDir = Root + "/Materialien";
-        /// <summary>Szenendatei der zuletzt gebauten oder geöffneten Größe (Sammeltest.unity bzw. Sammeltest_Gross.unity).</summary>
+        /// <summary>Szenendatei: Sammeltest_Gross.unity (die kleine 80-m-Insel ist stillgelegt, Größe 1 baut nur noch, wer Build(1f) selbst aufruft).</summary>
         public static string ScenePath => SceneDir + "/Sammeltest" + Suffix + ".unity";
 
-        // Größe S: 1 = Insel 80 m × 80 m (Standard), 2 = viermal so große Fläche (160 m × 160 m). Lager und Beerenfelder
-        // bleiben beim Feuer; Rand, See, Fluss, Hügel, Wälder, Herden und Felsen rücken mit S nach außen, Mengen wachsen mit S².
-        static float S = 1f;
+        // Größe S: 2 = Insel 160 m × 160 m (Standard, die einzige gepflegte Welt). Lager und Beerenfelder bleiben beim Feuer;
+        // Rand, See, Fluss, Hügel, Wälder, Herden und Felsen rücken mit S nach außen, Mengen wachsen mit S². Die kleine Welt
+        // (S = 1, 80 m) wurde am 13.12.2026 in Rente geschickt: kein Menüpunkt mehr, keine Szenendatei, sie enthielt nichts,
+        // was die große nicht auch hat (die große hat zusätzlich Süd- und Westwald, weitere Herden und die Spielkamera).
+        static float S = 2f;
         static string Suffix => S > 1f ? "_Gross" : "";
         static float SeeGroesse => Mathf.Pow(S, 0.75f);  // der See wächst etwas langsamer als die Insel
         static int N = 161;                                // 80 m × 80 m in 0,5-m-Zellen: Insel plus Meeresboden
@@ -58,16 +60,10 @@ namespace Landschaft.EditorTools
         static int seedZaehler;
 
         [MenuItem("Landschaft/Sammel-Testszene erzeugen (neu)", priority = 3)]
-        public static void BuildMenu() => Build();
+        public static void BuildMenu() => Build(2f);
 
         [MenuItem("Landschaft/Sammel-Testszene öffnen", priority = 4)]
-        public static void Open() => Oeffne(1f);
-
-        [MenuItem("Landschaft/Sammel-Testszene groß (4×) erzeugen (neu)", priority = 5)]
-        public static void BuildGrossMenu() => Build(2f);
-
-        [MenuItem("Landschaft/Sammel-Testszene groß (4×) öffnen", priority = 6)]
-        public static void OpenGross() => Oeffne(2f);
+        public static void Open() => Oeffne(2f);
 
         static void Oeffne(float groesse)
         {
@@ -76,8 +72,8 @@ namespace Landschaft.EditorTools
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(ScenePath);
         }
 
-        /// <param name="groesse">1 = Standard (80 m), 2 = doppelte Kantenlänge, vierfache Fläche</param>
-        public static void Build(float groesse = 1f)
+        /// <param name="groesse">2 = Standard (160 m × 160 m); 1 = die stillgelegte kleine Insel (80 m), nur noch per Code</param>
+        public static void Build(float groesse = 2f)
         {
             namen = new Namen.Ziehung("de", 7);
             S = groesse; N = Mathf.RoundToInt(160f * S) + 1; Ursprung = -40f * S;
@@ -129,11 +125,11 @@ namespace Landschaft.EditorTools
                 var f = fgo.AddComponent<Feuer>(); f.Staerke = 1f; f.Flammenmesh = flamme != null ? flamme.transform : null; lagerfeuer = f;
                 if (flamme != null) foreach (var t in flamme.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
             }
-            foreach (var a in new[] { 150f, 205f, 255f })
+            // Lager: Feuer in der Mitte, drei Zelte gleichmäßig darum (Eingang zum Feuer), sechs Fackeln als Ring um Lager und Zelte
+            foreach (var a in new[] { 90f, 210f, 330f }) Setze("Lager", "Zelt_01", Kreis(feuer, 3.4f, a), a + 180f);
+            foreach (var a in new[] { 30f, 90f, 150f, 210f, 270f, 330f })
             {
-                Setze("Lager", "Zelt_01", Kreis(feuer, 3.3f, a), a + 180f);   // Eingang zum Feuer
-                // Fackel neben jedem Zelteingang: Leuchte für die Nacht
-                var fackel = Setze("Menschen", "Fackel", Kreis(feuer, 2.05f, a + 14f), a, 1f, false, null, false);
+                var fackel = Setze("Menschen", "Fackel", Kreis(feuer, 5.2f, a), a + 180f, 1f, false, null, false);   // Leuchten für die Nacht, außen um die Zelte
                 if (fackel != null)
                 {
                     foreach (var t in fackel.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
@@ -143,12 +139,12 @@ namespace Landschaft.EditorTools
                     var ff = fg.AddComponent<Feuer>(); ff.Staerke = 0.35f; ff.Reichweite = 5f; ff.Helligkeit = 1.6f; fackelFeuer.Add(ff);   // Abendlicht: etwa ein Viertel des Lagerfeuers
                 }
             }
-            Setze("Lager", "Holzstapel", new Vector3(2.7f, 0, -1.9f), 20f);
-            Setze("Lager", "Trockengestell", new Vector3(-3.1f, 0, 2.3f), -30f);
-            Setze("Lager", "Vorratsgrube", new Vector3(3.1f, 0, 1.6f), 0f);
-            Setze("Lager", "Totem_02", new Vector3(-4.7f, 0, -3.6f), 160f);   // frei zwischen den Zelten, nicht davor
-            Setze("Gegenstaende", "Beerenkorb", new Vector3(1.0f, 0, 1.1f), 40f);
-            Setze("Gegenstaende", "Fellbuendel", new Vector3(-2.2f, 0, 0.2f), 0f);
+            { var hs = Setze("Lager", "Holzstapel", Kreis(feuer, 4.2f, 150f), 150f + 90f); if (hs != null) { hs.AddComponent<Holzstapel>(); foreach (var tr in hs.GetComponentsInChildren<Transform>(true)) tr.gameObject.isStatic = false; } }   // wächst mit dem Holzvorrat
+            Setze("Lager", "Trockengestell", Kreis(feuer, 4.1f, 270f), 0f);        // zwischen den Zelten bei 210° und 330°
+            Setze("Lager", "Vorratsgrube", Kreis(feuer, 3.9f, 30f), 0f);           // zwischen den Zelten bei 330° und 90°
+            Setze("Lager", "Totem_02", Kreis(feuer, 6.2f, 180f), 0f);              // außerhalb des Fackelrings, frei
+            Setze("Gegenstaende", "Beerenkorb", Kreis(feuer, 1.3f, 60f), 40f);
+            Setze("Gegenstaende", "Fellbuendel", Kreis(feuer, 1.3f, 300f), 0f);
 
             // ---------------------------------------------------------------- See: Schilf am Ufer, Seerosen und Fische im Tiefen, Einbaum am Strand
             var see = new Vector3(seeMitte.x, 0, seeMitte.y);
@@ -224,6 +220,7 @@ namespace Landschaft.EditorTools
                 while (gesetzt < 5 && tries++ < 200)
                 {
                     var s = Setze("Pflanzen", "Beerenstrauch", Kreis(felder[f], 2.2f * Mathf.Sqrt(Zufall()), Zufall() * 360f), Zufall() * 360f, 0.9f + 0.25f * Zufall(), true);
+                    if (s != null) { var v = s.AddComponent<Vorkommen>(); v.Max = 6 + (int)(Zufall() * 5f); v.Vorrat = v.Max; }   // 6–10 Beeren je Strauch
                     if (s != null) { straeucher[f].Add(s.transform); gesetzt++; }
                 }
                 for (int i = 0; i < 2; i++) Setze("Pflanzen", "Busch", Kreis(felder[f], 2.4f + 0.8f * Zufall(), Zufall() * 360f), Zufall() * 360f, 1f, true);
@@ -275,6 +272,7 @@ namespace Landschaft.EditorTools
             Herde("Hase", 2, felder[1], 2.8f, 0.9f, new[] { "Stehen", "Fressen" }, 1f, 4f);
             Herde("Gans", 3, new Vector3(-8f, 0, 5.5f) * S, 2f, 0.35f, new[] { "Stehen" });
             Herde("Hund", 1, new Vector3(1.5f, 0, -2.2f), 2.5f, 0.7f, new[] { "Stehen", "Liegen" });
+            foreach (var st in UnityEngine.Object.FindObjectsByType<Streuner>(FindObjectsSortMode.None)) if (st.name.StartsWith("Hund") && st.GetComponent<Hund>() == null) { var h = st.gameObject.AddComponent<Hund>(); h.Lager = feuer; }   // Jagdbegleiter und Lagerwächter
             if (S > 1f)
             {   // große Welt: weitere Herden und ein zweites Wolfsrudel in den Außenbezirken
                 Herde("Rentier", 6, new Vector3(24f, 0, -30f), 4f, 0.6f, new[] { "Stehen", "Fressen", "Fressen" });
@@ -349,7 +347,7 @@ namespace Landschaft.EditorTools
 
             // ---------------------------------------------------------------- Menschen: Rollen der Wirtschaft und Lagerleben
             var ablage = new Vector3(1.3f, 0, 1.0f);
-            var holzplatz = new Vector3(2.7f, 0, -1.9f);                      // Holzstapel
+            var holzplatz = Kreis(feuer, 4.2f, 150f);                         // Holzstapel
             int schlafplaetze = 0;
             Func<Vector3> Nachtplatz = () => Kreis(feuer, 1.7f, 35f + (schlafplaetze++) * 33f);
             var marken = new GameObject("Zielmarken").transform; marken.SetParent(welt);
@@ -395,20 +393,6 @@ namespace Landschaft.EditorTools
             if ((sk = Holt("Teen_M", 110f, 0.5f, fischZiele.ToArray(), ablage, "Stehen", 9f, ("Fisch", 1, 0.8f))) != null) { sk.Abstand = 0.6f; sk.Getragen = Steckteil(sk.gameObject, "Harpune", "RightHand"); }
             if ((sk = Holt("Mann_02", 170f, 0.6f, jagdZiele, ablage, "Jagen", 7f, ("Fleisch", 2, 1f), ("Fell", 1, 0.5f), ("Knochen", 1, 0.6f))) != null)
             { sk.Braucht = "Speere"; sk.Verschleiss = 0.25f; sk.Getragen = Steckteil(sk.gameObject, "Speer", "RightHand"); }
-            var zelte = new List<Transform>(); foreach (Transform o in welt) if (o.name.StartsWith("Zelt")) zelte.Add(o);
-            int zeltIndex = 0;
-            foreach (var sm in UnityEngine.Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None).OrderBy(x => x.name))
-            {
-                Ausruesten(sm); sm.Welt = welt; sm.Zielmarken = marken;                                   // Korb, Harpune, Speer; eigene Zielsuche
-                if (zelte.Count > 0 && zeltIndex < zelte.Count * 4) { sm.Zelt = zelte[zeltIndex % zelte.Count]; zeltIndex++; }   // Schlafplatz im Zelt, bis 4 je Zelt
-            }
-            // Handwerker am Feuer
-            {
-                var hp = new Vector3(-1.3f, 0, 0.9f); var d = feuer - hp;
-                var fig = Figur("Menschen", "Alt_M", hp, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, menschen);
-                if (fig != null) { var h = fig.AddComponent<Handwerker>(); h.Seed = ++seedZaehler; fig.GetComponent<ClipSpieler>().Start = "Knien"; }
-            }
-            // Statusleiste oben und Wirtschaft (Essen, Trinken, Feuerholz)
             var stamm = SpielstatusBauer.Baue(root.transform, models, menschen, zelte: 3, koerbe: 3);
             stamm.Name = "der " + Namen.Stammesname("de", 3);   // "Stamm der Mammuts"
             {   // Minikarte unten rechts: Kamera unter den Wolken (19 m), aber über dem höchsten Punkt des Geländes
@@ -431,10 +415,34 @@ namespace Landschaft.EditorTools
                 auswahl.Gesperrt = gesperrt.Concat(new[] { auswahl.Fenster }).ToArray(); auswahl.Welt = welt;
                 var befehle = auswahl.gameObject.AddComponent<Befehle>();
                 befehle.Auswahl = auswahl; befehle.Welt = welt; befehle.Zielmarken = marken; befehle.Lager = feuer; befehle.Meeresspiegel = Meer + 0.1f;
+                var stumpf = Modell("Totholz", "Baumstumpf"); if (stumpf != null) befehle.Stumpf = (GameObject[])stumpf.Variants.Clone();   // für gefällte Bäume
             }
             var wirtschaft = root.AddComponent<Wirtschaft>(); wirtschaft.Stamm = stamm; wirtschaft.Lagerfeuer = lagerfeuer; wirtschaft.Fackeln = fackelFeuer.ToArray();
             Steht("Kleinkind_W", new Vector3(1.5f, 0, -0.7f), feuer, "Stehen");
             Streift("Kind_W", new Vector3(-2.6f, 0, -1.6f), 2.2f, 0.45f, new[] { "Stehen", "Springen" }, 1f, 3f);
+            // Kinder sind nie allein: bis 7 Jahre begleiten sie tagsüber ihre Mutter (nächste Frau, bevorzugt gleiches Zelt);
+            // alle Kinder gehen von Sonnenuntergang bis Sonnenaufgang ins Zelt
+            foreach (var p in UnityEngine.Object.FindObjectsByType<Person>(FindObjectsSortMode.None))
+                if (p.Alter < 12 && p.GetComponent<Begleiter>() == null) { var bg = p.gameObject.AddComponent<Begleiter>(); bg.Folgt = p.Alter <= 7; bg.Tempo = p.Alter <= 4 ? 0.4f : 0.5f; }
+            var zelte = new List<Transform>(); foreach (Transform o in welt) if (o.name.StartsWith("Zelt")) zelte.Add(o);
+            int zeltIndex = 0;
+            foreach (var sm in UnityEngine.Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None)) { Ausruesten(sm); sm.Welt = welt; sm.Zielmarken = marken; }   // Korb, Harpune, Speer; eigene Zielsuche
+            // Zelte zuteilen (bis 4 je Zelt): Kinder zuerst, dann Frauen, dann Männer; Handwerker bleiben am Feuer
+            foreach (var p in UnityEngine.Object.FindObjectsByType<Person>(FindObjectsSortMode.None).Where(x => x.GetComponent<Handwerker>() == null)
+                         .OrderBy(x => x.Alter < 12 ? 0 : !x.Maennlich ? 1 : 2).ThenBy(x => x.name))
+            {
+                if (zelte.Count == 0 || zeltIndex >= zelte.Count * 4) break;
+                var zelt = zelte[zeltIndex % zelte.Count]; zeltIndex++;
+                var sm = p.GetComponent<Sammler>(); if (sm != null) sm.Zelt = zelt;
+                var bg = p.GetComponent<Begleiter>(); if (bg != null) bg.Zelt = zelt;
+            }
+            // Handwerker am Feuer
+            {
+                var hp = new Vector3(-1.3f, 0, 0.9f); var d = feuer - hp;
+                var fig = Figur("Menschen", "Alt_M", hp, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, menschen);
+                if (fig != null) { var h = fig.AddComponent<Handwerker>(); h.Seed = ++seedZaehler; fig.GetComponent<ClipSpieler>().Start = "Knien"; }
+            }
+            // Statusleiste oben und Wirtschaft (Essen, Trinken, Feuerholz)
 
             // ---------------------------------------------------------------- Kamera
             var cam = new GameObject("Kamera").AddComponent<Camera>();

@@ -85,7 +85,7 @@ Alle Objekte werden auf Geländehöhe gesetzt, nur an Land, nicht zu steil, mit 
 
 | Was | Menge | Wo |
 |---|---|---|
-| Lager | Lagerfeuer + Flamme_Mittel bei (0, 0); 3 Zelte (`Zelt_01`) im Radius 3,3 bei 150°, 205°, 255°, Eingang zum Feuer; je eine Fackel bei Radius 2,05 (Winkel + 14°); Holzstapel (2,7, −1,9); Trockengestell (−3,1, 2,3); Vorratsgrube (3,1, 1,6); Totem_02 (−4,7, −3,6); Beerenkorb (1,0, 1,1); Fellbündel (−2,2, 0,2) | Mitte |
+| Lager | Lagerfeuer + Flamme_Mittel bei (0, 0) in der Mitte; 3 Zelte (`Zelt_01`) gleichmäßig darum im Radius 3,4 bei 90°, 210°, 330°, Eingang zum Feuer; 6 Fackeln als äußerer Ring im Radius 5,2 bei 30°, 90°, … 330° (je mit eigenem `Feuer`, Staerke 0,35); dazwischen Vorratsgrube (3,9 @ 30°), Holzstapel (4,2 @ 150°, Ablage der Holzsammler), Trockengestell (4,1 @ 270°); Totem_02 außerhalb des Fackelrings (6,2 @ 180°); Beerenkorb und Fellbündel am Feuer (1,3 @ 60° / 300°). Nachtplätze im Ring 1,7, Wache im Ring 1,4–2,0 |
 | Nordwald | 40 Nadelbäume, 26 Laubbäume in (−24, 13, 48, 12); 2 Totbäume, 5 Totholz, 6 Baumstümpfe, 10 Farne, 8 Pilze | Nordrand |
 | Ostwald | 22 Nadelbäume, 16 Laubbäume in (13, −24, 12, 37) | Ostrand |
 | Wiese | 5 Laubbäume, 3 Nadelbäume, 2 Baumstümpfe einzeln in (−24, −24, 48, 48) | überall |
@@ -99,19 +99,9 @@ Alle Objekte werden auf Geländehöhe gesetzt, nur an Land, nicht zu steil, mit 
 | Fluss | 16 Schilf an beiden Ufern | Flusslauf |
 | Zielmarken | leere Objekte unter „Zielmarken“: 3 Wasserstellen (Flussanteil 0,3/0,42/0,55, Lagerseite), 3 Fischplätze (Seeufer bei −40°, −15°, 10° zur Lagerrichtung), 3 Jagdplätze (−4, −10), (−2, −19), (−18, 7) | siehe [[Menschen]] |
 
-## Große Welt (4×)
+## Die Welt (160 m × 160 m)
 
-Menü **Landschaft → Sammel-Testszene groß (4×) erzeugen (neu)** ruft `Build(2f)` auf und schreibt `Sammeltest_Gross.unity`.
-
-| Regel | Wert | Wo im Code |
-|---|---|---|
-| Faktor | `S = 2`: Kantenlänge 160 × 160, Raster 321 × 321 (rund 207 000 Dreiecke), vierfache Fläche | `Build()`: `N = 160·S + 1`, `Ursprung = −40·S` |
-| Was mitwächst | Inselrand, Hügel, Fluss, Wälder, Herdenplätze, Felsen, Strand, Wolkenfeld (48·S), Meer (235·S), Himmelskuppel (220·S); Streuflächen über `Flaeche()`; Mengen über `Anz(n) = n·S²` | `Flaeche()`, `Anz()` |
-| See | wächst nur mit `S^0,75` (`SeeGroesse`) | `SeeGroesse` |
-| Was bleibt | Lager und Beerenfelder bleiben beim Feuer; Holz wird an den nächsten Bäumen geholt | `Build()` |
-| Zusätzlich | 4 Außenhügel (22, −36; −32, 26; 4, 34; 36, 8), Südwald (40 Laub-, 30 Nadelbäume), Westwald (36 Nadel-, 20 Laubbäume), 24 Farne; weitere Herden (siehe [[Tiere]]) | `Form()`, `Build()` bei `S > 1` |
-| Ergebnis laut Doku | 3280 Weltobjekte, 83 Tiere | `Modelle/README.md` |
-| Kamera | Spielkamera statt Flugkamera, `Grenze = 40·S` | siehe [[Steuerung]] |
+Menü **Landschaft → Sammel-Testszene erzeugen (neu)** ruft `Build(2f)` auf und schreibt `Sammeltest_Gross.unity`. Es gibt nur noch diese eine Welt: die kleine 80-m-Insel (`Build(1f)`, `Sammeltest.unity`) wurde am 13.12.2026 stillgelegt, weil sie bei jeder Änderung mitgepflegt werden musste und nichts enthielt, was die große nicht auch hat. Beide entstanden aus demselben Bauskript mit dem Faktor `S`; die große Welt hat zusätzlich Süd- und Westwald mit Farn, weitere Herden (Rentiere, Hirsche, ein zweites Wolfsrudel) in den Außenbezirken, vier Außenhügel und die [[Steuerung|Spielkamera]]. Lager und Beerenfelder bleiben beim Feuer; Rand, See, Fluss, Hügel, Wälder, Herden und Felsen rücken mit `S` nach außen, Mengen wachsen mit `S²`.
 
 ## Sichtfeld und Nebel des Krieges (`Sichtfeld.cs`, `NebelSchleier.shader`, `NebelSchleierBauer.cs`)
 

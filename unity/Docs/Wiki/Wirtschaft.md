@@ -29,7 +29,7 @@ Schlüssel sind die Strings, die `Sammler.Ertraege`, `Rezepte`, `Stamm` und `Spi
 | | `Nuesse` | 9 | Kind: 2 (100 %) | Platz 5 |
 | | `Honig` | 1 | keine Quelle in der Szene | Platz 6 |
 | | `Wasser` | 12 | Wasserträgerin: 4 (100 %) | Trinken |
-| Rohstoffe | `Holz` | 24 | Holzsammler: 3 (100 %), braucht Faustkeil | Lagerfeuer 8/Tag, Fackeln 1/Nacht je Fackel, Rezepte Speer, Korb, Zelt |
+| Rohstoffe | `Holz` | 24 | Holzsammler: 3 (100 %), braucht Faustkeil | Lagerfeuer 8/Tag, Fackeln 1/Nacht je Fackel (6 Fackeln), Rezepte Speer, Korb, Zelt |
 | | `Feuerstein` | 7 | Teen_W an den Felsen: 1 (70 %) | Rezepte Klinge, Faustkeil |
 | | `Fell` | 4 | Jäger: 1 (50 %) | Rezept Zelt |
 | | `Knochen` | 5 | Jäger: 1 (60 %) | kein Verbrauch |
@@ -73,7 +73,7 @@ Jeder Gang eines Sammlers dauert Hinweg + `SammelDauer` + Rückweg + `Pause`; di
 | Wasserträgerin | Flussufer, Tempo 0,5 | 3 s (Knien) | 4 Wasser |
 | Holzsammler | 8 nächste Bäume beim Holzstapel, Tempo 0,55 | 5 s | 3 Holz; Faustkeil zu 10 % kaputt |
 | Fischer | Seeufer, Tempo 0,5 | 9 s (Stehen, Harpune) | 1 Fisch (80 %) |
-| Jäger | drei Jagdplätze, Tempo 0,6 | 7 s (Jagen) | 2 Fleisch, 1 Fell (50 %), 1 Knochen (60 %); Speer zu 25 % zerbrochen |
+| Jäger (mit Hund +1 Fleisch, wenn er beim Zuschlagen näher als 6 m ist) | drei Jagdplätze, Tempo 0,6 | 7 s (Jagen) | 2 Fleisch, 1 Fell (50 %), 1 Knochen (60 %); Speer zu 25 % zerbrochen |
 
 ## Rezepte (`Rezepte.Alle` in `Wirtschaft.cs`)
 

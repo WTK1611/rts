@@ -42,6 +42,15 @@ namespace Landschaft
         {
             public Transform T; public Person P; public Streuner S; public float Hoehe; public Bounds Umriss; public bool Objekt;
             public static Ziel VonObjekt(Transform t, Bounds b) { return new Ziel { T = t, Objekt = true, Umriss = b, Hoehe = Mathf.Max(0.3f, b.size.y) }; }
+            /// <summary>Feuer zu einem Weltobjekt: eigene Komponente, sonst (Modell „Lagerfeuer_01“, die Flammen hängen am eigenen Objekt „Feuer“) das Lagerfeuer der Wirtschaft.</summary>
+            public static Feuer FeuerVon(Transform t)
+            {
+                if (t == null) return null;
+                var f = t.GetComponentInChildren<Feuer>(); if (f != null) return f;
+                if (t.name.StartsWith("Lagerfeuer") && Wirtschaft.Aktiv != null) return Wirtschaft.Aktiv.Lagerfeuer;
+                if (t.name.StartsWith("Fackel") && Wirtschaft.Aktiv != null) { Feuer best = null; float bd = 2.5f; foreach (var fk in Wirtschaft.Aktiv.Fackeln) if (fk != null) { float d = (fk.transform.position - t.position).magnitude; if (d < bd) { bd = d; best = fk; } } return best; }
+                return null;
+            }
             public static Ziel Von(Person p) { return new Ziel { T = p.transform, P = p, Hoehe = p.Hoehe }; }
             public static Ziel Von(Streuner s)
             {
@@ -58,6 +67,7 @@ namespace Landschaft
                 get
                 {
                     if (P != null) return P.Taetigkeit();
+                    { var hd = T != null ? T.GetComponent<Hund>() : null; if (hd != null && hd.enabled) return hd.Tut; }   // der Hund des Stammes, egal wie er gewählt wurde
                     if (Objekt)
                     {   // was Sammler hier holen, und wie viele gerade unterwegs sind
                         string ertrag = null; int unterwegs = 0;
@@ -68,9 +78,10 @@ namespace Landschaft
                             if (sm.ZielObjekt == T) unterwegs++;
                         }
                         if (ertrag != null) return "Sammelziel: " + ertrag + (unterwegs > 0 ? " (" + unterwegs + " dabei)" : "");
-                        var f = T.GetComponentInChildren<Feuer>(); if (f != null) return f.Staerke > 0.5f ? "Brennt, wärmt und schützt" : "Fackel, brennt";
+                        var f = FeuerVon(T); if (f != null) return f.Staerke > 0.5f ? "Brennt, wärmt und schützt" : "Fackel, brennt";
                         return "Teil der Landschaft";
                     }
+                    { var hund = S.GetComponent<Hund>(); if (hund != null && hund.enabled) return hund.Tut; }
                     switch (S.Tut) { case "Flucht": return "Flieht"; case "Jagd": return "Jagt"; case "Angriff": return "Greift an"; case "Rueckzug": return "Zieht sich zurück"; }
                     return S.Leittier != null ? "Folgt der Gruppe" : "Zieht umher";
                 }
@@ -176,7 +187,7 @@ namespace Landschaft
                     zieht = false;
                     if (Rahmen != null) Rahmen.gameObject.SetActive(false);
                     if ((pos - start).magnitude > 6f) WaehleAlle(ImRahmen(start, pos));
-                    else { var z = Naechste(pos); WaehleAlle(z != null ? new System.Collections.Generic.List<Ziel> { z } : new System.Collections.Generic.List<Ziel>()); }
+                    else { var z = Naechste(pos); WaehleAlle(z != null ? MitBewohnern(z) : new System.Collections.Generic.List<Ziel>()); }
                 }
             }
 #endif
@@ -225,7 +236,7 @@ namespace Landschaft
                 if (t.childCount == 0 && t.GetComponent<Renderer>() == null) continue;
                 if (t.name == "Gelaende" || t.name == "Wasser" || t.name == "Meer" || t.name == "Zielmarken" || t.name == "Himmel" || t.name == "Wolken") continue;
                 if (Schmuck(t.name)) continue;                                               // Gras, Kiesel, Schilf: nicht wählbar, ein Klick darauf ist ein Klick ins Leere
-                var r = t.GetComponentsInChildren<Renderer>(); if (r.Length == 0) continue;
+                var r = System.Array.FindAll(t.GetComponentsInChildren<Renderer>(), x => !(x is ParticleSystemRenderer)); if (r.Length == 0) continue;   // Rauch und Funken zählen nicht zum Umriss
                 var b = r[0].bounds; for (int i = 1; i < r.Length; i++) b.Encapsulate(r[i].bounds);
                 if (b.size.x > 40f || b.size.z > 40f) continue;                              // Himmel, Meer, Schleier
                 if (sf != null && sf.Entdeckt(b.center) < 0.25f) continue;
@@ -249,6 +260,16 @@ namespace Landschaft
         static bool Schmuck(string n) { foreach (var s in SchmuckNamen) if (n.StartsWith(s)) return true; return false; }
 
         public void Waehle(Person p) => WaehleAlle(p != null ? new System.Collections.Generic.List<Ziel> { Ziel.Von(p) } : new System.Collections.Generic.List<Ziel>());
+
+        /// <summary>Ein Zelt bringt seine Schläfer mit: das Zelt als Hauptbild, die zugeteilten Mitglieder als Kacheln.</summary>
+        System.Collections.Generic.List<Ziel> MitBewohnern(Ziel z)
+        {
+            var liste = new System.Collections.Generic.List<Ziel> { z };
+            if (z.Objekt && z.T != null && z.T.name.StartsWith("Zelt"))
+                foreach (var sm in FindObjectsByType<Sammler>(FindObjectsSortMode.None))
+                    if (sm.Zelt == z.T) { var p = sm.GetComponent<Person>(); if (p != null) liste.Add(Ziel.Von(p)); }
+            return liste;
+        }
 
         public void WaehleAlle(System.Collections.Generic.List<Ziel> ziele)
         {
@@ -346,12 +367,23 @@ namespace Landschaft
                 }
             if (NameText != null) NameText.text = p.Name;
             if (AlterText != null) AlterText.text = p.Alter;
-            if (GruppeText != null) GruppeText.text = p.Gruppe;
+            if (GruppeText != null) GruppeText.text = p.Gruppe + (p.P != null ? "  ·  Tempo " + Mathf.RoundToInt(p.P.Tempofaktor * 100f) + " %, Kraft " + Mathf.RoundToInt(p.P.Kraftfaktor * 100f) + " %" : "");
             float v = p.Verfassung;
-            if (VerfassungText != null) VerfassungText.text = "Verfassung: " + p.VerfassungText;
+            string verfassung = "Verfassung: " + p.VerfassungText; bool feuerBalken = false;
+            if (p.Objekt && p.T != null)
+            {   // Lagerfeuer: Balken zeigt, ob das Holz bis Sonnenaufgang reicht
+                var f = Ziel.FeuerVon(p.T); var w = Wirtschaft.Aktiv; var st = Stamm.Aktiv;
+                if (f != null && f.Staerke > 0.5f && w != null && st != null)
+                {
+                    float noetig = w.HolzBisMorgen(); int holz = st.Wert("Holz");
+                    v = noetig > 0f ? Mathf.Clamp01(holz / noetig) : 1f; feuerBalken = true;
+                    verfassung = (holz >= noetig ? "Brennt die Nacht durch" : "Erlischt vor dem Morgen") + "  ·  Holz " + holz + " / " + Mathf.CeilToInt(noetig);
+                }
+            }
+            if (VerfassungText != null) VerfassungText.text = verfassung;
             if (VerfassungBalken != null)
             {
-                VerfassungBalken.transform.parent.gameObject.SetActive(!p.Objekt);
+                VerfassungBalken.transform.parent.gameObject.SetActive(!p.Objekt || feuerBalken);
                 var rt2 = VerfassungBalken.rectTransform; rt2.anchorMin = Vector2.zero; rt2.anchorMax = new Vector2(v, 1f); rt2.offsetMin = rt2.offsetMax = Vector2.zero;
                 VerfassungBalken.color = v >= 0.8f ? Gut : v >= 0.5f ? Mittel : Schlecht;
             }

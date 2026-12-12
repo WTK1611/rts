@@ -37,11 +37,12 @@ namespace Landschaft.EditorTools
             var ring = SpielstatusBauer.Bild(halter.transform, "Ring", new Color(0.62f, 0.45f, 0.24f)); ring.sprite = Ring();
             var rrt = ring.rectTransform; rrt.anchorMin = rrt.anchorMax = new Vector2(0.5f, 0.5f); rrt.sizeDelta = new Vector2(groesse + 2f * rand, groesse + 2f * rand);
             string[] namen = { "N", "O", "S", "W" }; Vector2[] richt = { Vector2.up, Vector2.right, Vector2.down, Vector2.left };
+            var plaketten = new RectTransform[4];
             for (int i = 0; i < 4; i++)
             {
                 var pl = SpielstatusBauer.Bild(halter.transform, "Plakette_" + namen[i], new Color(0.93f, 0.86f, 0.70f)); pl.sprite = Plakette();
                 var plrt = pl.rectTransform; plrt.anchorMin = plrt.anchorMax = new Vector2(0.5f, 0.5f); plrt.sizeDelta = new Vector2(22f, 22f);
-                plrt.anchoredPosition = richt[i] * (groesse * 0.5f + rand * 0.5f);
+                plrt.anchoredPosition = richt[i] * (groesse * 0.5f + rand * 0.5f); plaketten[i] = plrt;
                 var t = SpielstatusBauer.Schrift(pl.transform, namen[i], font, 13, new Color(0.25f, 0.16f, 0.08f), FontStyle.Bold);
                 t.alignment = TextAnchor.MiddleCenter; var trt = t.rectTransform; trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.offsetMin = trt.offsetMax = Vector2.zero;
                 Object.DestroyImmediate(t.GetComponent<Shadow>());
@@ -51,13 +52,14 @@ namespace Landschaft.EditorTools
             var kamGo = new GameObject("Minikarten-Kamera"); kamGo.transform.position = new Vector3(0f, kameraHoehe, 0f);
             kamGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             var kam = kamGo.AddComponent<Camera>();
-            kam.orthographic = true; kam.cullingMask = ~(1 << AuswahlBauer.Schildebene()); kam.orthographicSize = radius; kam.nearClipPlane = 0.3f; kam.farClipPlane = kameraHoehe + 30f;
+            kam.orthographic = true; kam.cullingMask = ~(1 << AuswahlBauer.Schildebene()) & ~(1 << Partikel.Effektebene); kam.orthographicSize = radius; kam.nearClipPlane = 0.3f; kam.farClipPlane = kameraHoehe + 30f;
             kam.clearFlags = CameraClearFlags.SolidColor; kam.backgroundColor = new Color(0.2f, 0.42f, 0.68f); kam.depth = -10; kam.enabled = false;
             var zusatz = kamGo.AddComponent<UniversalAdditionalCameraData>(); zusatz.renderPostProcessing = false; zusatz.renderShadows = false; zusatz.antialiasing = AntialiasingMode.None;
 
             var mk = halter.AddComponent<Minikarte>();
             mk.Kartenkamera = kam; mk.Karte = karte; mk.Nebel = nebel; mk.Keil = keil.rectTransform; mk.Lagerpunkt = lager_.rectTransform; mk.Punkte = prt;
             mk.Punktbild = Scheibe(); mk.Spiel = spiel; mk.Radius = radius; mk.Lager = lager;
+            mk.Maske = maske.rectTransform; mk.Plaketten = plaketten;   // dreht sich mit der Kamera (Q/E)
             return mk;
         }
 

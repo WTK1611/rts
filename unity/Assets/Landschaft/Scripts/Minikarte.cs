@@ -18,6 +18,9 @@ namespace Landschaft
         public Camera Kartenkamera;
         public RawImage Karte, Nebel;
         public RectTransform Keil, Lagerpunkt, Punkte;
+        [Tooltip("Runde Maske mit Karte, Nebel und Punkten: dreht sich mit der Spielkamera (Q/E), Blickrichtung oben")] public RectTransform Maske;
+        [Tooltip("Plaketten N, O, S, W am Ring: wandern mit der Drehung, Schrift bleibt aufrecht")] public RectTransform[] Plaketten;
+        Vector2[] plakettenBasis;
         public Sprite Punktbild;
         public Spielkamera Spiel;
         [Tooltip("Halbe Kantenlänge des Weltausschnitts in Metern (Kreis der Karte); gleich dem Sichtfeld-Radius")] public float Radius = 34f;
@@ -52,6 +55,7 @@ namespace Landschaft
             kartenTimer -= Time.deltaTime;
             if (kartenTimer <= 0f) { kartenTimer = Kartentakt; Kartenkamera.enabled = true; rendert = true; }
 
+            if (Spiel == null && Camera.main != null) Spiel = Camera.main.GetComponent<Spielkamera>();   // die Spielkamera entsteht im Szenenbau erst nach der Minikarte
             var personen = Person.Alle;
             if (Nebel.texture == null && Sichtfeld.Aktiv != null && Sichtfeld.Aktiv.Textur != null) Nebel.texture = Sichtfeld.Aktiv.Textur;
             if (Nebel.enabled != (Nebel.texture != null)) Nebel.enabled = Nebel.texture != null;   // ohne Textur zeichnet RawImage weiß
@@ -73,9 +77,18 @@ namespace Landschaft
             if (Keil != null && Spiel != null)
             {
                 Keil.anchoredPosition = Auf(Spiel.Ziel, halb);
-                Keil.localRotation = Quaternion.Euler(0f, 0f, -Spiel.Drehung);   // Blickrichtung: +z = Norden = oben
+                Keil.localRotation = Quaternion.Euler(0f, 0f, -Spiel.Drehung);   // Blickrichtung in Weltkoordinaten (+z = Norden)
                 float groesse = Mathf.Lerp(14f, 40f, Mathf.InverseLerp(Spiel.MinAbstand, Spiel.MaxAbstand, Spiel.Abstand));
                 Keil.sizeDelta = new Vector2(groesse, groesse);
+            }
+            // Karte dreht sich mit der Kamera: die Blickrichtung zeigt auf der Karte nach oben, die Himmelsrichtungen wandern mit
+            float dreh = Spiel != null ? Spiel.Drehung : 0f;
+            if (Maske != null) Maske.localRotation = Quaternion.Euler(0f, 0f, dreh);
+            if (Plaketten != null)
+            {
+                if (plakettenBasis == null || plakettenBasis.Length != Plaketten.Length) { plakettenBasis = new Vector2[Plaketten.Length]; for (int i = 0; i < Plaketten.Length; i++) plakettenBasis[i] = Plaketten[i] != null ? Plaketten[i].anchoredPosition : Vector2.zero; }
+                var q = Quaternion.Euler(0f, 0f, dreh);
+                for (int i = 0; i < Plaketten.Length; i++) if (Plaketten[i] != null) Plaketten[i].anchoredPosition = (Vector2)(q * plakettenBasis[i]);
             }
         }
 

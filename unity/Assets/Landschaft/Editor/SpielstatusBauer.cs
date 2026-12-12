@@ -209,6 +209,14 @@ namespace Landschaft.EditorTools
             status.BannerWetter = Schrift(chip4.transform, "Klar", font, 13, Color.white, FontStyle.Bold);
             status.BannerWind = Schrift(chip4.transform, "", font, 10, new Color(0.75f, 0.82f, 0.9f), FontStyle.Normal);
 
+            // Chip Temperatur
+            var chip5 = Chip(banner.transform, new Color(0.24f, 0.16f, 0.16f));
+            status.BannerTemperaturPunkt = Bild(chip5.transform, "Punkt", new Color(0.95f, 0.85f, 0.4f)); status.BannerTemperaturPunkt.sprite = Kreis();
+            var te = status.BannerTemperaturPunkt.gameObject.AddComponent<LayoutElement>(); te.preferredWidth = 10f; te.preferredHeight = 10f;
+            status.BannerTemperatur = Schrift(chip5.transform, "12 °C", font, 13, Color.white, FontStyle.Bold);
+            status.BannerTemperaturWort = Schrift(chip5.transform, "mild", font, 10, new Color(0.9f, 0.8f, 0.78f), FontStyle.Normal);
+            status.BannerChips = new[] { chip1.GetComponent<RectTransform>(), chip2.GetComponent<RectTransform>(), chip3.GetComponent<RectTransform>(), chip4.GetComponent<RectTransform>(), chip5.GetComponent<RectTransform>() };
+
             // Tagesfortschritt als Streifen am unteren Rand des Banners
             var spur = Bild(banner.transform, "Fortschritt", new Color(1f, 1f, 1f, 0.12f)); spur.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             var srt = spur.rectTransform; srt.anchorMin = new Vector2(0f, 0f); srt.anchorMax = new Vector2(1f, 0f); srt.pivot = new Vector2(0.5f, 0f); srt.anchoredPosition = Vector2.zero; srt.sizeDelta = new Vector2(0f, 4f);
@@ -267,10 +275,13 @@ namespace Landschaft.EditorTools
             return schluessel;
         }
 
+        /// <summary>Symbole der Leiste aus den 3D-Modellen rendern (false) statt der gemalten Webspiel-Bilder (true).</summary>
+        const bool NutzeWebBilder = false;
+
         static Sprite Symbol(List<LandschaftSzene.Model> models, Posten p)
         {
-            if (WebBilder.TryGetValue(p.Schluessel, out var web))
-            {   // gemaltes Symbol des Webspiels, als Sprite importiert
+            if (NutzeWebBilder && WebBilder.TryGetValue(p.Schluessel, out var web))
+            {   // gemaltes Symbol des Webspiels, als Sprite importiert (aus: die Leiste zeigt Bilder der 3D-Modelle)
                 string pfad = $"{WebOrdner}/{web}.png";
                 var ti = UnityEditor.AssetImporter.GetAtPath(pfad) as UnityEditor.TextureImporter;
                 if (ti != null && ti.textureType != UnityEditor.TextureImporterType.Sprite) { ti.textureType = UnityEditor.TextureImporterType.Sprite; ti.mipmapEnabled = false; ti.SaveAndReimport(); }

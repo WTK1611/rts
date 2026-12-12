@@ -70,11 +70,11 @@ namespace Landschaft.EditorTools
 
             var kamGo = new GameObject("Portraet-Kamera"); var kam = kamGo.AddComponent<Camera>();
             kam.fieldOfView = 28f; kam.nearClipPlane = 0.05f; kam.farClipPlane = 60f; kam.depth = -9; kam.enabled = false;
-            kam.clearFlags = CameraClearFlags.SolidColor; kam.backgroundColor = new Color(0.16f, 0.2f, 0.14f); kam.cullingMask = ~(1 << schildebene);
+            kam.clearFlags = CameraClearFlags.SolidColor; kam.backgroundColor = new Color(0.16f, 0.2f, 0.14f); kam.cullingMask = ~(1 << schildebene) & ~(1 << Partikel.Effektebene);
             var zusatz = kamGo.AddComponent<UniversalAdditionalCameraData>(); zusatz.renderPostProcessing = false; zusatz.antialiasing = AntialiasingMode.None;
             var kachelKamGo = new GameObject("Kachel-Kamera"); var kachelKam = kachelKamGo.AddComponent<Camera>();
             kachelKam.fieldOfView = 28f; kachelKam.nearClipPlane = 0.05f; kachelKam.farClipPlane = 60f; kachelKam.depth = -9; kachelKam.enabled = false;
-            kachelKam.clearFlags = CameraClearFlags.SolidColor; kachelKam.backgroundColor = new Color(0.16f, 0.2f, 0.14f); kachelKam.cullingMask = ~(1 << schildebene);
+            kachelKam.clearFlags = CameraClearFlags.SolidColor; kachelKam.backgroundColor = new Color(0.16f, 0.2f, 0.14f); kachelKam.cullingMask = ~(1 << schildebene) & ~(1 << Partikel.Effektebene);
             var kz = kachelKamGo.AddComponent<UniversalAdditionalCameraData>(); kz.renderPostProcessing = false; kz.antialiasing = AntialiasingMode.None;
 
             var a = leinwand.gameObject.AddComponent<Auswahl>();

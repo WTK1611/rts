@@ -32,6 +32,10 @@ Alle Weltobjekte der Unity-Szenen sind Low-Poly-FBX-Modelle, die Blender-Skripte
 | Busch_01 | `Busch_01_<Jz>.*`, Skript `busch.py` | Höhe 0,60, Ø 0,87 | Frühling Blüten, Sommer grün, Herbst orange-braun; Winter zweites Mesh (Zweige + Schnee) | 2 je Beerenfeld als Deko; Hindernis `Width · 0,42` |
 | Beerenstrauch_01 (rot, Himbeere) | `Beerenstrauch_01_<Jz>.*` | Höhe 0,71, Ø 0,81, 18 Beeren | Sommer rote Beeren, Herbst Hagebutten, Winter 5 Hagebutten bleiben | 5 je Beerenfeld (3 Felder); **Ziele der zwei Beerensammlerinnen**: 2 Beeren je Gang |
 | Beerenstrauch_02 (blau, Heidelbeere) | `Beerenstrauch_02_<Jz>.*` | Höhe 0,51, Ø 1,00, 22 Beeren | Sommer blaue Beeren, Herbst dunkelblau | wie _01 (zufällige Wahl) |
+
+**Beerenvorrat (`Vorkommen.cs`):** jeder Strauch in der Testszene trägt 6–10 Beeren (`Max`). Ein Sammelgang nimmt die Ertragsmenge (2) sofort beim Pflücken; der Strauch zeigt nur noch so viele Beeren, wie übrig sind (die Dreiecke des Teilnetzes mit Material `Beere…` werden anteilig weggelassen, in allen vier Jahreszeiten-Varianten). Leere Sträucher werden von Sammlern übersprungen. In Sommer und Herbst wächst alle 40 s eine Beere nach, in Frühling und Winter nicht. Ins Lager kommt nur, was der Strauch hergab.
+
+**Baum fällen (`Faellung.cs`):** endet ein Gang „Baum fällen“, kippt der Baum in 1,8 s vom Fäller weg um den Fuß (bis 88°, beschleunigt), liegt 0,8 s, sinkt in 0,6 s ein und verschwindet. Sofort beim Kippen wird sein Hindernis entfernt, der Wind lässt ihn los, und er heißt `Gefaellt_…` (kein Ziel mehr). An seiner Stelle entsteht ein `Baumstumpf_01` mit vier Jahreszeiten-Varianten (Prefabs in `Befehle.Stumpf`), eingetragen beim Jahresverlauf und als Hindernis (r 0,3): er dient fortan „Holz sammeln“. Die Wegsuche baut ihr Raster danach neu.
 | Pilze_01 (Steinpilze) | `Pilze_01.*`, Skript `kleinpflanzen.py` | 0,25 hoch, Ø 0,52 | keine (ein Mesh) | 8 im Nordwald, 2 je Beerenfeld; **Ziele der Pilzsammlerin**: 1 Pilz je Gang |
 | Pilze_02 (Pfifferlinge) | `Pilze_02.*` | 0,13 hoch, Ø 0,35 | keine | wie _01 |
 | Pilze_03 (Fliegenpilze) | `Pilze_03.*` | 0,32 hoch, Ø 0,51 | keine | wie _01 |
@@ -99,17 +103,17 @@ Totholz ist in der Testszene reine Deko; Holz liefert nur der Holzsammler an leb
 |---|---|---|---|---|
 | Lagerfeuer_01 | `Lagerfeuer_01_<Jz>`, Skript `lager.py` | Ø 1,0, 0,38 hoch | Winter Schnee | Mitte (0, 0); darauf das Objekt „Feuer“ mit `Feuer.cs` (Stärke 1) – Lichtquelle, Partikel, Feuerschutz vor Wölfen, verbrennt 8 Holz je Tag |
 | Flamme_Klein / _Mittel / _Gross | `Flamme_*.fbx` ohne Jahreszeit | drei Größen Doppelkegel | keine | `Flamme_Mittel` sitzt auf dem Feuer; `Feuer.cs` **schaltet die Renderer des Flammenmeshes aus** und ersetzt sie durch Partikelflammen |
-| Totem_01 / _02 / _03 | `Totem_0x_<Jz>` | 1,0 × 2,5 (Totem_03 1,5 breit) | Winter Schneehaube | Totem_02 bei (−4,7, −3,6); `Spielerfarbe`-Material (Bänder) |
-| Zelt_01 | `Zelt_01_<Jz>` | Ø 1,6, 1,5 hoch | Winter Schnee | 3 Zelte im Radius 3,3 um das Feuer; Posten „Zelte“ startet mit 3; Hindernis |
+| Totem_01 / _02 / _03 | `Totem_0x_<Jz>` | 1,0 × 2,5 (Totem_03 1,5 breit) | Winter Schneehaube | Totem_02 außerhalb des Fackelrings (6,2 @ 180°); `Spielerfarbe`-Material (Bänder) |
+| Zelt_01 | `Zelt_01_<Jz>` | Ø 1,6, 1,5 hoch | Winter Schnee | 3 Zelte gleichmäßig um das Feuer (Radius 3,4 bei 90°, 210°, 330°, Eingang zum Feuer); Posten „Zelte“ startet mit 3; Hindernis |
 | Windschirm | `Windschirm_<Jz>` | 1,4 breit | | nur Schauszene |
-| Holzstapel | `Holzstapel_<Jz>` | 1,1 × 0,56 × 0,9 | | bei (2,7, −1,9); **Ablageplatz des Holzsammlers**; Symbol für „Holz“ |
-| Trockengestell | `Trockengestell_<Jz>` | 1,4 × 1,2 | | bei (−3,1, 2,3), Deko |
+| Holzstapel | `Holzstapel_<Jz>` | 1,1 × 0,56 × 0,9 | | 4,2 @ 150° zwischen zwei Zelten; **Ablageplatz des Holzsammlers**; Symbol für „Holz“; **wächst und schrumpft mit dem Holzvorrat** (`Holzstapel.cs`: Höhe × 0,35 leer … × 1,3 an der Obergrenze, Breite × 0,7 … 1,15; alle 0,5 s nach `Stamm.Wert("Holz")`) |
+| Trockengestell | `Trockengestell_<Jz>` | 1,4 × 1,2 | | 4,1 @ 270° zwischen zwei Zelten, Deko |
 | Kochgrube | `Kochgrube_<Jz>` | Ø 0,8 | | nur Schauszene |
-| Vorratsgrube | `Vorratsgrube_<Jz>` | Ø 0,8 | | bei (3,1, 1,6), Deko |
+| Vorratsgrube | `Vorratsgrube_<Jz>` | Ø 0,8 | | 3,9 @ 30° zwischen zwei Zelten, Deko |
 | Einbaum | `Einbaum_<Jz>` | 2,2 × 0,5 | | am Seestrand Richtung Lager; Hindernis `Width · 0,4` |
 | Mammutknochenhuette, Grubenhaus, Langhaus, Hoehleneingang, Abri | `<Name>_<Jz>` | Ø 2,4 / 2,2 × 1,8 / 4,0 × 1,8 × 1,7 / 3,0 × 2,0 / 3,0 × 1,6 | Winter Schnee auf Dächern | nur Schauszene („spätere Stufen“) |
 
-Fackeln sind Steckteile der Menschen (`Assets/Landschaft/Menschen/Fackel`), stehen aber in der Testszene als Lagerobjekte neben jedem Zelteingang mit eigenem `Feuer` (Stärke 0,1, Reichweite 3, Helligkeit 1,4); sie zählen zum Feuerschutz und verbrauchen nachts Holz ([[Wirtschaft]]).
+Fackeln sind Steckteile der Menschen (`Assets/Landschaft/Menschen/Fackel`), stehen aber in der Testszene als sechs Lagerobjekte im Ring (Radius 5,2) um Feuer und Zelte, jede mit eigenem `Feuer` (Staerke 0,35, Reichweite 5, Helligkeit 1,6): sie brennen von der Abend- bis zur Morgendämmerung, verbrauchen dabei Holz ([[Wirtschaft]]) und bilden die **Grenze des sicheren Lagers**: Wildtiere betreten die Zone um brennende Fackeln (4,5) nicht, Raubtiere brechen die Jagd dort ab ([[Tiere]]).
 
 ## Gegenstände (`Assets/Landschaft/Gegenstaende/`, keine Jahreszeiten)
 

@@ -50,6 +50,23 @@ namespace Landschaft
         float nahrung, wasser, holz;   // Bruchteile, die noch nicht abgebucht sind
 
         public static bool Nacht => Tagesverlauf.Aktiv != null && Tagesverlauf.Aktiv.Tageslicht < 0.12f;
+        public static Wirtschaft Aktiv;
+        void OnEnable() { Aktiv = this; }
+        void OnDisable() { if (Aktiv == this) Aktiv = null; }
+
+        /// <summary>Holz, das Lagerfeuer und Fackeln bis zum nächsten Sonnenaufgang brauchen (Feuer rund um die Uhr, Fackeln in Dämmerung und Nacht).</summary>
+        public float HolzBisMorgen()
+        {
+            var tv = Tagesverlauf.Aktiv; if (tv == null) return FeuerHolzJeTag * 0.5f;
+            float aufgang = (12f - tv.Tageslaenge * 0.5f) / 24f;                       // Tagesanteil des Sonnenaufgangs
+            float bis = aufgang - tv.Zeit; if (bis <= 0.001f) bis += 1f;                 // bis zum nächsten Aufgang
+            float nachtAnteil = Mathf.Clamp01((24f - tv.Tageslaenge) / 24f + 0.08f);    // Dämmerung und Nacht
+            float fackelZeit = Mathf.Min(bis, nachtAnteil);
+            return bis * FeuerHolzJeTag + fackelZeit * Fackeln.Length * FackelHolzJeNacht * 2f;
+        }
+
+        /// <summary>Holzverbrauch je Tag: Feuer plus alle Fackeln (je 1 je Nacht).</summary>
+        public float HolzJeTag => FeuerHolzJeTag + Fackeln.Length * FackelHolzJeNacht;
 
         void Update()
         {

@@ -29,6 +29,8 @@ namespace Landschaft
         [Tooltip("Füllbalken: grün bis 40 %, gelb bis 75 %, orange bis 100 %, rot voll")]
         public Color BalkenGruen = new Color(0.45f, 0.78f, 0.35f), BalkenGelb = new Color(0.9f, 0.8f, 0.3f), BalkenOrange = new Color(0.95f, 0.6f, 0.25f), BalkenRot = new Color(0.9f, 0.3f, 0.25f);
         [Header("Stammesbanner unten mittig")]
+        public Text BannerTemperatur, BannerTemperaturWort; public Image BannerTemperaturPunkt;
+        [Tooltip("Chips des Banners für Mouse-over: Menschen, Jahreszeit, Uhr, Wetter, Temperatur")] public RectTransform[] BannerChips;
         public Text BannerName, BannerMenschen, BannerJahreszeit, BannerJahreszeitTag, BannerUhr, BannerPhase, BannerWetter, BannerWind; public Image BannerJahreszeitPunkt, BannerGestirn, BannerFortschritt, BannerWetterPunkt;
         public Color[] JahreszeitFarben = { new Color(0.55f, 0.85f, 0.4f), new Color(0.95f, 0.8f, 0.3f), new Color(0.9f, 0.55f, 0.25f), new Color(0.9f, 0.93f, 1f) };
         static readonly string[] JahreszeitNamen = { "Frühling", "Sommer", "Herbst", "Winter" };
@@ -110,7 +112,27 @@ namespace Landschaft
             int treffer = -1;
             for (int i = 0; i < Eintraege.Length && treffer < 0; i++)
                 if (Eintraege[i].Feld != null && RectTransformUtility.RectangleContainsScreenPoint(Eintraege[i].Feld, pos, cam)) treffer = i;
+            if (treffer < 0 && BannerChips != null)
+                for (int i = 0; i < BannerChips.Length && treffer < 0; i++)
+                    if (BannerChips[i] != null && RectTransformUtility.RectangleContainsScreenPoint(BannerChips[i], pos, cam)) treffer = 1000 + i;
             if (treffer < 0) { Verstecke(); return; }
+            if (treffer >= 1000)
+            {   // unteres Banner: Hinweis über dem Chip
+                if (treffer != gezeigt) { gezeigt = treffer; Hinweisfeld.gameObject.SetActive(true); }
+                HinweisText.text = Bannerhinweis(treffer - 1000);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(Hinweisfeld);
+                var eck = new Vector3[4]; BannerChips[treffer - 1000].GetWorldCorners(eck);
+                float sk = Leinwand != null ? Leinwand.scaleFactor : 1f;
+                var q = eck[1]; q.y += (6f + Hinweisfeld.rect.height) * sk;
+                float br = Hinweisfeld.rect.width * sk; if (q.x + br > Screen.width - 8f) q.x = Screen.width - 8f - br;
+                Hinweisfeld.position = q; return;
+            }
+            if (maus.leftButton.wasPressedThisFrame)
+            {   // Schnellauswahl per Klick auf das Symbol: wie die Tasten 2, 3, 4
+                var aw = UnityEngine.Object.FindFirstObjectByType<Auswahl>(); string k = Eintraege[treffer].Schluessel;
+                int gruppe = k == "Maenner" ? 2 : k == "Frauen" ? 3 : k == "Kinder" ? 4 : 0;
+                if (aw != null && gruppe > 0) aw.WaehleGruppe(gruppe);
+            }
             if (treffer != gezeigt)
             {
                 gezeigt = treffer;
@@ -168,6 +190,48 @@ namespace Landschaft
                 if (BannerWetterPunkt != null) BannerWetterPunkt.color = farbe;
                 if (BannerWind != null) BannerWind.text = w.Windstaerke > 0.05f ? "Wind " + Mathf.RoundToInt(w.Windstaerke * 100f) + " %" : "";
             }
+            if (w != null && BannerTemperatur != null)
+            {
+                int grad = Mathf.RoundToInt(w.Temperatur);
+                BannerTemperatur.text = (grad < 0 ? "−" + (-grad) : grad.ToString()) + " °C";
+                if (BannerTemperaturWort != null) BannerTemperaturWort.text = w.Temperaturwort;
+                if (BannerTemperaturPunkt != null) BannerTemperaturPunkt.color = grad < 0 ? new Color(0.6f, 0.8f, 1f) : grad < 10 ? new Color(0.7f, 0.9f, 0.9f) : grad < 20 ? new Color(0.95f, 0.85f, 0.4f) : new Color(1f, 0.55f, 0.3f);
+            }
+        }
+
+        /// <summary>Mouse-over-Text für die Chips des unteren Banners.</summary>
+        string Bannerhinweis(int i)
+        {
+            var jahr = Jahresverlauf.Aktiv; var tag = Tagesverlauf.Aktiv; var w = Wetter.Aktiv;
+            switch (i)
+            {
+                case 0: return $"<b>Stamm</b>   {(stamm != null ? stamm.Erwachsene + stamm.Kinder : 0)} Mitglieder: {(stamm != null ? stamm.Erwachsene : 0)} Erwachsene, {(stamm != null ? stamm.Kinder : 0)} Kinder\nKlick auf Männer, Frauen oder Kinder in der oberen Leiste wählt die Gruppe; Tasten 1–4.";
+                case 1:
+                {
+                    int j = jahr != null ? Mathf.Clamp(jahr.Jahreszeit, 0, 3) : 0; float f = jahr != null ? jahr.Fortschritt : 0f;
+                    string[] folgen = { "Beeren wachsen noch nicht nach; Tag 12 h", "Beeren wachsen nach, Tag bis 16 h, warm", "Beeren wachsen nach, Laub färbt sich, Tag 12 h", "See zugefroren, Schnee, Tag 8 h, kein Nachwuchs, Nächte lang und sehr kalt" };
+                    return $"<b>{JahreszeitNamen[j]}</b>   Jahreszeit {j + 1} von 4, zu {Mathf.RoundToInt(f * 100f)} % vorbei{(jahr != null ? ", je " + Mathf.RoundToInt(jahr.JahreszeitDauer / 60f) + " min" : "")}\n{folgen[j]}";
+                }
+                case 2:
+                {
+                    if (tag == null) return "<b>Uhrzeit</b>";
+                    float h = tag.Zeit * 24f; int st = Mathf.FloorToInt(h) % 24, mi = Mathf.FloorToInt((h - Mathf.Floor(h)) * 60f);
+                    float auf = 12f - tag.Tageslaenge * 0.5f, unter = 12f + tag.Tageslaenge * 0.5f;
+                    return $"<b>{st:00}:{mi:00}</b>   Tag {Mathf.RoundToInt(tag.TagDauer / 60f)} min; Sonnenaufgang {Mathf.FloorToInt(auf)}:{Mathf.RoundToInt((auf - Mathf.Floor(auf)) * 60f):00}, Untergang {Mathf.FloorToInt(unter)}:{Mathf.RoundToInt((unter - Mathf.Floor(unter)) * 60f):00}; Tageslicht {Mathf.RoundToInt(tag.Tageslicht * 100f)} %\nNacht: Menschen schlafen (Kinder ab der Abenddämmerung), zwei Erwachsene halten Wache am Feuer; Fackeln brennen und verbrauchen Holz. Der Balken unten zeigt den Tagesfortschritt.";
+                }
+                case 3:
+                {
+                    if (w == null) return "<b>Wetter</b>";
+                    string wirkung = w.Zustand == Wetter.Art.Sturm ? "Sturm: Bäume biegen sich, Blitze, kein Regenbogen; Tiere drängen sich." : w.Zustand == Wetter.Art.Regen ? (w.Schnee ? "Schnee: Schneedecke, kalt." : "Regen: bei Sonne Regenbogen; Boden dunkler.") : w.Zustand == Wetter.Art.Wind ? "Wind: Wolken ziehen schnell, Rauch und Flammen neigen sich." : w.Zustand == Wetter.Art.Wolkig ? "Wolkig: weniger Licht, kühler." : "Klar: volle Sonne, warm; nachts Sterne und Mond.";
+                    return $"<b>{BannerWetter.text}</b>   Wind {Mathf.RoundToInt(w.Windstaerke * 100f)} %, Bewölkung {Mathf.RoundToInt(w.Truebung * 100f)} %, Niederschlag {Mathf.RoundToInt(w.Niederschlag * 100f)} %\n{wirkung} Das Wetter wechselt alle {Mathf.RoundToInt(w.DauerMin / 60f)}–{Mathf.RoundToInt(w.DauerMax / 60f)} min.";
+                }
+                case 4:
+                {
+                    if (w == null) return "<b>Temperatur</b>";
+                    return $"<b>{BannerTemperatur.text}</b>   {w.Temperaturwort}\nJahreszeit (Winter −6 … Sommer +21 °C), Tageszeit (±4 °C, kältester Punkt gegen 3 Uhr, wärmster gegen 15 Uhr), Sonne bis +2, Wolken −3, Niederschlag −2, Wind bis −4 °C.";
+                }
+            }
+            return "";
         }
 
         string Hinweistext(int i)

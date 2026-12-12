@@ -34,6 +34,7 @@ namespace Landschaft
         [Tooltip("Beute: Abstand, ab dem ein Mensch das Tier aufscheucht")] public float Scheu = 4f;
         [Tooltip("Raubtier: Abstand, in dem Menschen gejagt werden")] public float Jagdweite = 9f;
         [Tooltip("Abstand zu brennendem Feuer oder Fackel, in dem Menschen sicher sind")] public float Feuerschutz = 4.5f;
+        [Tooltip("Ein Hund näher als das bricht Jagd und Angriff eines Raubtiers ab (außer Höhlenbär)")] public float Hundschreck = 2.5f;
         [Tooltip("Elternobjekt der Menschen (vom Szenenbauer gesetzt)")] public Transform Menschen;
         public string Rennen = "Rennen", Angriff = "Angriff";
         [Tooltip("Leittier der Gruppe; Mitläufer halten sich im Folgeabstand um es und ziehen mit ihm")] public Transform Leittier;
@@ -53,7 +54,10 @@ namespace Landschaft
         float warte, bestAbstand, stockt;
         bool unterwegs;
         int seite;
+        public static readonly List<Streuner> Alle = new List<Streuner>();
         enum Alarm { Keiner, Flucht, Jagd, Angriff, Rueckzug }
+        void OnEnable() { Alle.Add(this); }
+        void OnDisable() { Alle.Remove(this); }
         Alarm alarm; Transform opfer; float alarmRest, pause;
         /// <summary>Für Anzeigen: ruhig, flieht, jagt, greift an, zieht sich zurück.</summary>
         public string Tut => alarm.ToString();
@@ -115,7 +119,7 @@ namespace Landschaft
                 float r = radius * (float)Math.Sqrt(rng.NextDouble());
                 if (Hoehe > 0f) r = Radius * (0.6f + 0.4f * (float)rng.NextDouble());   // Vögel kreisen weit außen
                 ziel = mitte + new Vector3((float)Math.Cos(a) * r, Hoehe, (float)Math.Sin(a) * r);
-                if (ZielErlaubt(ziel)) break;
+                if (ZielErlaubt(ziel) && !(Wild && AmFeuer(ziel))) break;
             }
             unterwegs = true; seite = 0; bestAbstand = float.MaxValue; stockt = 0f;
             clips?.Spiele(Gehen);
@@ -136,6 +140,11 @@ namespace Landschaft
         }
 
         /// <summary>Brennt ein Feuer oder eine Fackel nahe genug an p, um Raubtiere fernzuhalten?</summary>
+        /// <summary>Wildtier (alles außer dem Hund, am Boden): meidet das sichere Lager, die Zone um brennende Feuer und Fackeln.</summary>
+        bool Wild => Hoehe <= 0f && !name.StartsWith("Hund");
+        /// <summary>Betritt der Schritt von p nach n die Schutzzone? (Wer schon drin ist, darf hinaus.)</summary>
+        bool BetrittLager(Vector3 p, Vector3 n) => Wild && AmFeuer(n) && !AmFeuer(p);
+
         bool AmFeuer(Vector3 p)
         {
             foreach (var f in Feuer.Alle)
@@ -153,6 +162,7 @@ namespace Landschaft
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(richtung, Vector3.up), Drehen * 1.5f * Time.deltaTime);
             var n = Hindernisse.Schiebe(p + richtung * Tempo * faktor * Time.deltaTime, Koerper);
             if (Gelaende.Aktiv != null && Gelaende.HoeheBei(n) < Gelaende.Aktiv.Wasser + 0.05f) return false;
+            if (BetrittLager(p, n)) return false;                            // Fackelring: Grenze des sicheren Lagers
             transform.position = AufHoehe(n);
             return true;
         }
@@ -177,6 +187,7 @@ namespace Landschaft
                     if (Art == Wesen.Beute)
                     {
                         opfer = NaechsterMensch(Scheu);
+                        if (opfer == null) { var hund = Hund.Nah(p, Scheu); if (hund != null) opfer = hund.transform; }   // Beute flieht auch vor dem Hund
                         if (opfer == null) return false;
                         alarm = Alarm.Flucht; alarmRest = 2.5f; seite = 0; clips?.Spiele(Rennen); unterwegs = false;
                         return true;
@@ -199,6 +210,7 @@ namespace Landschaft
                 case Alarm.Jagd:
                 {
                     if (opfer == null || AmFeuer(opfer.position) || (alarmRest -= Time.deltaTime) <= 0f) { Rueckzug(); return true; }
+                    if (Hund.Nah(p, Hundschreck) != null && !name.StartsWith("Hoehlenbaer")) { Rueckzug(); return true; }   // vom Hund gestellt (nur der Bär lässt sich nicht beeindrucken)
                     var d = opfer.position - p; d.y = 0f;
                     if (d.magnitude < 0.9f)
                     {   // erreicht: Angriff
@@ -211,6 +223,7 @@ namespace Landschaft
                     return true;
                 }
                 case Alarm.Angriff:
+                    if (Hund.Nah(p, Hundschreck) != null && !name.StartsWith("Hoehlenbaer")) { Rueckzug(); return true; }
                     if (opfer != null) { var d = opfer.position - p; d.y = 0f; if (d.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d.normalized, Vector3.up), Drehen * Time.deltaTime); }
                     alarmRest -= Time.deltaTime;
                     if (!gebissen && alarmRest <= 1.6f && opfer != null)
@@ -269,6 +282,7 @@ namespace Landschaft
                     n = Hindernisse.Schiebe(n, Koerper);
                     // Landtier vor dem Wasser: nicht hinein, lieber umkehren und ein neues Ziel suchen
                     if (Lebensraum == Raum.Land && Gelaende.Aktiv != null && Gelaende.HoeheBei(n) < Gelaende.Aktiv.Wasser + 0.05f) { Ruhen(); return; }
+                    if (BetrittLager(p, n)) { Ruhen(); return; }             // vor dem Fackelring umkehren
                     n = AufHoehe(n);
                 }
                 transform.position = n;

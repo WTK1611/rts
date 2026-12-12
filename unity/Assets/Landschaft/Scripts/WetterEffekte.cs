@@ -182,11 +182,15 @@ namespace Landschaft
         }
 
         /// <summary>Rauchsäule über einem Feuer: weiche graue Schwaden, die aufsteigen, größer werden, verwehen und verblassen.</summary>
+        /// <summary>Ebene für großflächige Effekte (Rauch), die nur die Spielkamera zeichnet.</summary>
+        public const int Effektebene = 29;
+
         public static ParticleSystem Rauch(Transform parent, Vector3 localPos, float staerke = 1f)
         {
             var go = new GameObject("Rauch");
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
+            go.layer = Effektebene;                                           // Porträt-, Kachel- und Kartenkamera lassen den Rauch weg (dort erschien er als große Quadrate)
             var ps = go.AddComponent<ParticleSystem>();
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.renderMode = ParticleSystemRenderMode.Billboard;

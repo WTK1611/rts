@@ -37,7 +37,7 @@ Blickt von oben schräg auf einen Zielpunkt `Ziel` am Boden, wie in einem Strate
 | Mindesthöhe | Kamera nie tiefer als `MinHoehe` über Gelände und Wasser; falls doch, wird sie hochgeschoben und blickt weiter auf das Ziel (`LookAt`) | Szenenbauer: `MinHoehe = höchster Baum · 1,2`, `MinAbstand = max(6, MinHoehe)`; Konsole: „Spielkamera: höchster Baum x m, Mindesthöhe y m.“ | `Lege()` |
 | Start | `Ziel = (0, 0, 0)`, `Abstand = 28`, `Drehung = 0` | `Build()` bei `S > 1` | |
 
-Alle Bewegungen laufen mit `Time.unscaledDeltaTime`. `Ziel`, `Drehung`, `Abstand`, `MinAbstand` und `MaxAbstand` liest die Minikarte für ihren Keil.
+Alle Bewegungen laufen mit `Time.unscaledDeltaTime`. `Ziel`, `Drehung`, `Abstand`, `MinAbstand` und `MaxAbstand` liest die Minikarte für ihren Keil und für die Drehung der ganzen Karte: Q/E (und die rechte Maustaste) drehen Karte und Himmelsrichtungen mit, die Blickrichtung zeigt auf der Karte stets nach oben.
 
 ## Minikarte (`Minikarte.cs`, `MinikarteBauer.cs`)
 
@@ -74,7 +74,7 @@ Linksklick wählt ein Stammesmitglied, ein Tier oder ein Weltobjekt; mit gedrüc
 | Gesperrte Flächen | Klicks auf Leiste, Stammesbanner, Minikarte und das Auswahlfenster wählen nichts | `Gesperrt[]` | `UeberHud()` |
 | Abwählen | Escape oder Klick ins Leere (Boden, Wasser, Gras, Kiesel, Schilf, Seerosen und Bodenplatten zählen als Leere); das Fenster verschwindet | `SchmuckNamen` | `Schmuck()` |
 | Objektumriss | der Zeiger muss in einer Ellipse im Schirm-Rechteck des Objekts liegen, die leeren Ecken des Rechtecks zählen nicht | `ex² + ey² ≤ 1,15` | `ObjektUnter()` |
-| Schnellauswahl | Taste **1** ganzer Stamm, **2** Männer (männlich, ≥ 18), **3** Frauen (weiblich, ≥ 18), **4** Kinder und Jugendliche (< 18) | | `WaehleGruppe()` |
+| Schnellauswahl | Taste **1** ganzer Stamm, **2** Männer (männlich, ≥ 18), **3** Frauen (weiblich, ≥ 18), **4** Kinder und Jugendliche (< 18); ebenso ein **Klick auf das Symbol Männer, Frauen oder Kinder in der Statusleiste** (`Spielstatus.Hinweis()`) | | `WaehleGruppe()` |
 | Markierung | gelber flacher Ring am Boden (Kreisring 0,30–0,38 m, 40 Segmente, unbeleuchtet), keine gefüllte Scheibe; bei Tieren Ring × `clamp(Höhe · 1,4; 0,8–4)`, bei Objekten × `clamp(Breite · 1,6; 0,8–12)` | | `RingMesh()` |
 | Fenster | links, vertikal mittig, 200 px breit, dunkel (α 0,9): Porträt 225 px hoch im Holzrahmen, Name (18 fett), Alter, Gruppe, Verfassung mit Balken (grün ≥ 0,8, gelb ≥ 0,5, sonst rot), Tätigkeit (kursiv), darunter die **Angebotszeile** (10 pt, beige): bei Menschen „Selbstständig: Beeren sammeln“ oder „Befohlen: …“ bzw. „Handwerker am Feuer“, bei Objekten und Tieren, was sie bieten, schützen, heilen oder speichern | | `AuswahlBauer.Baue()`, `Ziel.Angebot` |
 | Porträt | eigene Kamera (FOV 28, ohne Nachbearbeitung, Hintergrund dunkelgrün) in eine 256 × 320-`RenderTexture`, nur eingeschaltet, solange etwas gewählt ist; Menschen von schräg vorn auf Kopf und Oberkörper (Abstand 1,5 · Höhe), Tiere von der Seite (2,6 · Höhe), Objekte von schräg oben, ganz im Bild (1,7 · größte Kante + 0,6 m) | | `Folge()` |
@@ -91,9 +91,9 @@ Angebotszeile je Objekt (`Befehle.Beschreibung()`):
 | Nadelbaum, Mammutbaum, Totbaum | Bietet: Holz (3 je Gang, mit Faustkeil) |
 | Totholz, Baumstumpf | Bietet: Holz (2 je Gang, ohne Werkzeug) |
 | Fels, Stein, Feuerstein, Kiesel | Bietet: Feuerstein (1, 70 %), Ocker (1, 20 %) |
-| Lagerfeuer | Schutz vor Raubtieren (4,5 m), Heilung 5-mal schneller, verbraucht 8 Holz je Tag |
+| Lagerfeuer | Schutz 4,5 m, Heilung 5-mal schneller; **Holzlage:** Holz im Lager, Verbrauch (8 je Tag + 6 Fackeln je 1 je Nacht = 14), Reichweite, und ob es bis Sonnenaufgang durchbrennt (`Wirtschaft.HolzBisMorgen()`). Der Balken im Fenster zeigt Holz ÷ nötig bis zum Morgen (grün ≥ 80 %, gelb ≥ 50 %, rot) |
 | Fackel | Schutz vor Raubtieren (4,5 m), Licht am Abend, 1 Holz je Nacht |
-| Zelt | Schutz: Schlafplatz für 4, nachts sicher vor Raubtieren; Erholung: Verletzte heilen im Schlaf wie am Feuer |
+| Zelt | Schutz: Schlafplatz für 4, nachts sicher vor Raubtieren; Erholung: Verletzte heilen im Schlaf wie am Feuer; „Schläft hier: …“ mit den zugeteilten Namen und wie viele gerade drin sind. **Ein Klick auf ein Zelt wählt das Zelt als Hauptbild und seine Schläfer als Porträtkacheln** darunter, wie bei der Mehrfachauswahl (`Auswahl.MitBewohnern()`) |
 | Holzstapel, Trockengestell, Vorratsgrube | Speichert: Holz / Fleisch, Fisch, Felle / Beeren, Pilze, Nüsse, Honig, Wasser |
 | Totem, Steinkreis, Opferstein, Monolith | Heiliger Ort, ohne Wirkung |
 | Beutetier | Bietet: Fleisch (2), Fell (1, 50 %), Knochen (1, 60 %) je Jagd, mit Speer |

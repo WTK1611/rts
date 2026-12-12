@@ -21,7 +21,7 @@ Vier Laufzeitskripte in `unity/Assets/Landschaft/Scripts/` bilden Zeit und Wette
 | Sonnen-/Mondscheibe | auf Abstand 205 in Blickrichtung, sichtbar ab `y > −0,1`, ausgeblendet bei `Trübung ≥ 0,7` | | |
 | Sterne | sichtbar, wenn `Tageslicht < 0,35` und `Trübung < 0,5` | | |
 | Umgebungslicht | `ambientSky`, `Equator`, `Ground` zwischen Nacht- und Tagwerten, bei Trübung grau; `Blitz` hellt zusätzlich auf | `RenderSettings` | |
-| Nacht | sehr dunkel: Himmel (0,012; 0,016; 0,034), Horizont (0,014; 0,016; 0,026), Boden (0,006; 0,007; 0,009), jeweils × (0,6 + 0,8 · Mondschein) mit Mondschein = beleuchteter Anteil × Mondhöhe; Wolken hellen die Nacht nicht auf (Trübung nachts nur zu 30 % grau, dazu × 0,5 bei voller Bewölkung) | `Anwenden()` | ohne Feuer und Fackeln sieht man nachts fast nichts; bei Neumond und Wolken ist es stockdunkel |
+| Nacht | nur Schemen der Umgebung: Himmel (0,004; 0,005; 0,012), Horizont (0,004; 0,005; 0,009), Boden (0,002; 0,002; 0,003), jeweils × (0,5 + 0,9 · Mondschein) mit Mondschein = beleuchteter Anteil × Mondhöhe; Wolken hellen die Nacht nicht auf (Trübung nachts nur zu 30 % grau, dazu × 0,5 bei voller Bewölkung) | `Anwenden()` | ohne Feuer und Fackeln sieht man nachts fast nichts; bei Neumond und Wolken ist es stockdunkel |
 | Nebel | immer linear, Farbe = Horizont; Start 35 → 8, Ende 240 → 60 mit Trübung | `RenderSettings.fog` | Ferne verschwimmt bei Wolken; die Kuppel bleibt dank Shader `Landschaft/Himmel` nebelfrei |
 | Kamerahintergrund | = Horizontfarbe | `Kamera.backgroundColor` | |
 
@@ -113,6 +113,23 @@ Nicht in der Sammel-Testszene eingebaut: die Komponente `WetterEffekte` (`Create
 ## Tiefenschärfe (`Schaerfe.cs`)
 
 Autofokus für das URP-Volume der Testszene (Bokeh f/4,5, 55 mm, 6 Blätter; Bloom 0,35; Vignette 0,28; ACES): tastet den Blickstrahl in 0,5-Schritten bis `MaxAbstand = 60` am Gelände (und Wasserspiegel) ab und zieht `focusDistance` mit `Tempo = 2` weich dorthin, mindestens `MinAbstand = 2`.
+
+## Temperatur (`Wetter.Temperatur`)
+
+Lufttemperatur in °C, jeden Frame aus Jahreszeit, Tageszeit und Wetter berechnet und im Banner unten als eigener Chip gezeigt (Punktfarbe: blau unter 0, türkis bis 10, gelb bis 20, orange darüber; Wort: eisig < −5, frostig < 3, kalt < 10, mild < 17, warm < 25, heiß).
+
+| Anteil | Formel | Werte |
+|---|---|---|
+| Jahresgang | Mitte der Jahreszeiten Frühling 7, Sommer 21, Herbst 9, Winter −6 °C; zwischen den Mitten linear über `Fortschritt` interpoliert | |
+| Tagesgang | `4 · cos((Zeit − 0,62) · 2π)`: wärmster Punkt gegen 15 Uhr, kältester gegen 3 Uhr | ±4 °C |
+| Sonne | `+2 · Tageslicht · (1 − Trübung)` | bis +2 |
+| Wetter | `−3 · Trübung − 2 · Niederschlag − 4 · Windstärke` (Windkühle) | bis −9 |
+
+Beispiele: Sommermittag klar ≈ 26 °C, Sommernacht ≈ 17, Winternacht bei Sturm ≈ −17 °C. Die Temperatur hat noch keine Spielwirkung (kein Frieren); Schnee richtet sich weiter nach der Jahreszeit.
+
+## Mouse-over im Banner
+
+Jeder Chip des unteren Banners zeigt beim Überfahren einen Hinweis über dem Chip (`Spielstatus.Bannerhinweis()`): Stamm (Erwachsene, Kinder, Gruppenwahl), Jahreszeit (Nummer, Fortschritt, Dauer, Folgen), Uhrzeit (Tagdauer, Sonnenauf- und -untergang, Tageslicht, Nachtregeln), Wetter (Wind, Bewölkung, Niederschlag, Wirkung, Wechselrhythmus) und Temperatur (Zusammensetzung).
 
 ## Tagesverläufe je Jahreszeit (gemessen in der großen Welt)
 
