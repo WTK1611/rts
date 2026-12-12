@@ -1,0 +1,26 @@
+{
+  "Wedel_Fruehling": {
+    "srgb": [
+      0.36,
+      0.66,
+      0.26
+    ],
+    "hex": "#5CA842"
+  },
+  "Wedel_Hell_Fruehling": {
+    "srgb": [
+      0.52,
+      0.8,
+      0.34
+    ],
+    "hex": "#85CC57"
+  },
+  "Stiel_Fruehling": {
+    "srgb": [
+      0.38,
+      0.3,
+      0.16
+    ],
+    "hex": "#614C29"
+  }
+}

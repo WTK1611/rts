@@ -236,6 +236,54 @@ und im Winter Schnee; Stein wird im Winter etwas kühler. Am Vulkan wird die `As
 Flanke im Winter zu Schnee, die Lava bleibt. In Unity sollten `Lava` und `Lava_Hell` ein
 Emissions-Material bekommen, damit sie nachts leuchten (die FBX trägt nur die Farbe).
 
+## Trockengras_01, Schilf_01, Kaktus_01/02, Farn_01, Seerosen_01
+
+![Pflanzen2 Jahreszeiten](Pflanzen2_Jahreszeiten.png)
+
+*Reihen von vorn: Trockengras, Schilf, Kaktus_01, Kaktus_02, Farn, Seerosen; Spalten Frühling, Sommer, Herbst, Winter (Kakteen ohne Jahreszeiten).*
+
+| | |
+|---|---|
+| Dateien | `Assets/Landschaft/Pflanzen/{Trockengras_01,Schilf_01,Farn_01,Seerosen_01}_{Jahreszeit}.*`, `Kaktus_01.*`, `Kaktus_02.*` |
+| Skript | `Tools/Blender/pflanzen2.py` |
+| Maße | Trockengras Ø 0,7, 0,45 hoch; Schilf Ø 0,6, 1,0 hoch; Kaktus 0,86 / 0,7 hoch; Farn Ø 0,9, 0,45 hoch; Seerosen Ø 1,0, flach |
+| Entspricht | `DryGrass`, `Reeds`, `Cactus`; Farn und Seerosen neu |
+
+Trockengras ist ein lockeres Büschel aus geknickten Halmen mit Rispen, im Winter mit Schneefleck am Fuß. Schilf hat
+gerade Halme mit braunen Kolben; im Winter stehen die Halme fahl und gebrochen. Die Kakteen sind
+achteckige Säulen mit Armen und Blütenkronen und haben keine Jahreszeiten. Der Farn besteht aus
+gefiederten Wedeln (`frond()`), die im Winter braun hängen. Die Seerosen sind Blätter mit Kerbe auf
+dem Wasser, Blüten im Sommer, geschlossene Knospen im Frühling, braune Blätter im Herbst, im Winter
+nur Blätter unter einer dünnen Eis-/Schneefläche.
+
+## Lager und Bauten (vier Jahreszeiten)
+
+![Lager Jahreszeiten](Lager_Jahreszeiten.png)
+
+*Reihen von vorn: Flammen klein/mittel/groß, Lagerfeuer, Totem_01–03, Zelt, Windschirm, Holzstapel, Trockengestell, Kochgrube, Vorratsgrube, Einbaum.*
+
+![Bauten Jahreszeiten](Bauten_Jahreszeiten.png)
+
+*Reihen von vorn: Mammutknochenhütte, Grubenhaus, Langhaus, Höhleneingang, Abri.*
+
+| | |
+|---|---|
+| Dateien | `Assets/Landschaft/Lager/<Modell>_{Jahreszeit}.*`; Flammen ohne Jahreszeit: `Flamme_Klein`, `Flamme_Mittel`, `Flamme_Gross` |
+| Skript | `Tools/Blender/lager.py` |
+| Maße | Lagerfeuer Ø 1,0, 0,38 hoch; Totem 1,0 × 2,5 (Totem_03 mit Flügeln 1,5 breit); Zelt Ø 1,6, 1,5 hoch; Windschirm 1,4 breit; Holzstapel 1,1 × 0,56 × 0,9; Trockengestell 1,4 × 1,2; Kochgrube / Vorratsgrube Ø 0,8; Mammutknochenhütte Ø 2,4, 1,5 hoch; Grubenhaus 2,2 × 1,8; Langhaus 4,0 × 1,8 × 1,7; Höhleneingang 3,0 × 2,0; Abri 3,0 × 1,6; Einbaum 2,2 × 0,5 |
+| Materialien | `Holz`, `Holz_Dunkel`, `Fell`, `Fell_Hell`, `Stein`, `Knochen`, `Lehm`, `Schilf`, `Spielerfarbe` (Totem-Bänder, Zelt-Streifen, Flaggen), `Flamme`, `Flamme_Hell`, `Glut`, `Decke`/`Schnee` im Winter |
+| Entspricht | `Campfire`, `Flame*`, `Totem`, `Tent`, `LogPile`; alles andere neu |
+
+Die Flammen sind drei Größen eines gezackten Doppelkegels, ohne Jahreszeit; das Lagerfeuer trägt
+Steinkreis, Holzscheite und Glut und wird in Unity mit einer Flamme kombiniert. Die Totems wachsen
+mit dem Stamm: Pfahl mit Gesichtern, dann Hörner, dann Flügel. `Spielerfarbe` ist ein eigenes
+Material, das in Unity pro Spieler ersetzt wird. Zelt (Stangen mit Fellbahnen), Windschirm,
+Trockengestell (Fleisch und Felle an Stangen) und die Gruben sind kleine Lagerprops; die Bauten
+(Mammutknochenhütte aus Stoßzahnbögen und Knochen, Grubenhaus mit Rasendach, Langhaus mit
+Flechtwänden und Schilfdach, Höhleneingang und Abri als Geländeobjekte) sind die späteren Stufen.
+Jahreszeiten nur über Farben: Rasen- und Mooskappen wechseln, im Winter liegen Schneehauben auf
+Dächern, Stangen und Totems.
+
 ## In Unity verwenden
 
 Liegt das Unity-Projekt woanders (z. B. `/Volumes/Dock/unity/staemme3d/My project (1)/Assets`

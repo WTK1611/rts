@@ -1,0 +1,34 @@
+{
+  "Halm_Fruehling": {
+    "srgb": [
+      0.72,
+      0.7,
+      0.36
+    ],
+    "hex": "#B8B25C"
+  },
+  "Halm_Hell_Fruehling": {
+    "srgb": [
+      0.84,
+      0.8,
+      0.46
+    ],
+    "hex": "#D6CC75"
+  },
+  "Aehre_Fruehling": {
+    "srgb": [
+      0.8,
+      0.7,
+      0.4
+    ],
+    "hex": "#CCB266"
+  },
+  "Schnee_Fruehling": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  }
+}

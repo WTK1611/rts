@@ -72,14 +72,14 @@ def join(objs):
     bpy.ops.object.join()
     return objs[0]
 
-def export(ob, out, name, colors, save_blend=True):
+def export(ob, out, name, colors, save_blend=True, rig=None):
     """FBX und OBJ. Unity liest Materialfarben als sRGB, Blender rechnet linear: für den Export
     werden die Farben vorübergehend als sRGB-Zahlen eingetragen, damit sie in Unity stimmen."""
     os.makedirs(out, exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True); bpy.context.view_layer.objects.active = ob
     # Ursprung des Objekts auf den Welt-Nullpunkt (Stammfuß) legen, auch nach join()
-    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    if rig is None: bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     saved = {}
     for m in ob.data.materials:
         bsdf = m.node_tree.nodes.get("Principled BSDF")
@@ -87,12 +87,28 @@ def export(ob, out, name, colors, save_blend=True):
         rgb = colors[m.name]
         bsdf.inputs["Base Color"].default_value = (*rgb, 1.0); m.diffuse_color = (*rgb, 1.0)
     try:
-        bpy.ops.export_scene.fbx(
-            filepath=os.path.join(out, name + ".fbx"), use_selection=True,
-            apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", global_scale=1.0,
-            axis_forward="-Z", axis_up="Y", bake_space_transform=True,
-            object_types={"MESH"}, mesh_smooth_type="FACE", use_mesh_modifiers=True,
-            add_leaf_bones=False, path_mode="STRIP", colors_type="SRGB")
+        if rig is not None:
+            # Figur mit Skelett: Armature mit auswählen, Aktionen als Clips mit exportieren.
+            # Kein bake_space_transform (bei Armaturen unzuverlässig); Unity dreht die Wurzel selbst.
+            rig.select_set(True); bpy.context.view_layer.objects.active = rig
+            bpy.ops.export_scene.fbx(
+                filepath=os.path.join(out, name + ".fbx"), use_selection=True,
+                apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", global_scale=1.0,
+                axis_forward="-Z", axis_up="Y", bake_space_transform=False,
+                object_types={"ARMATURE", "MESH"}, mesh_smooth_type="FACE", use_mesh_modifiers=True,
+                add_leaf_bones=False, primary_bone_axis="Y", secondary_bone_axis="X", armature_nodetype="NULL",
+                bake_anim=True, bake_anim_use_all_bones=True, bake_anim_use_nla_strips=False,
+                bake_anim_use_all_actions=True, bake_anim_force_startend_keying=True,
+                bake_anim_step=1.0, bake_anim_simplify_factor=0.0,
+                path_mode="STRIP", colors_type="SRGB")
+            bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+        else:
+            bpy.ops.export_scene.fbx(
+                filepath=os.path.join(out, name + ".fbx"), use_selection=True,
+                apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", global_scale=1.0,
+                axis_forward="-Z", axis_up="Y", bake_space_transform=True,
+                object_types={"MESH"}, mesh_smooth_type="FACE", use_mesh_modifiers=True,
+                add_leaf_bones=False, path_mode="STRIP", colors_type="SRGB")
         bpy.ops.wm.obj_export(
             filepath=os.path.join(out, name + ".obj"), export_selected_objects=True,
             forward_axis="NEGATIVE_Z", up_axis="Y", export_materials=True,

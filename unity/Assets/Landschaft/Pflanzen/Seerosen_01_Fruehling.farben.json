@@ -1,0 +1,42 @@
+{
+  "Blatt_Fruehling": {
+    "srgb": [
+      0.34,
+      0.6,
+      0.3
+    ],
+    "hex": "#57994C"
+  },
+  "Blatt_Hell_Fruehling": {
+    "srgb": [
+      0.46,
+      0.72,
+      0.36
+    ],
+    "hex": "#75B85C"
+  },
+  "Bluete_Fruehling": {
+    "srgb": [
+      0.96,
+      0.78,
+      0.84
+    ],
+    "hex": "#F5C7D6"
+  },
+  "Bluete_Mitte_Fruehling": {
+    "srgb": [
+      0.98,
+      0.86,
+      0.36
+    ],
+    "hex": "#FADB5C"
+  },
+  "Wasser_Fruehling": {
+    "srgb": [
+      0.36,
+      0.62,
+      0.78
+    ],
+    "hex": "#5C9EC7"
+  }
+}

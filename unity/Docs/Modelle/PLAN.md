@@ -24,10 +24,10 @@ Legende: ✅ fertig · 🔧 in Arbeit · ⬜ offen · Jz = vier Jahreszeiten
 | Pilze_01 Steinpilz, _02 Pfifferling, _03 Fliegenpilz | `Mushroom` | ✅ |
 | Gras_01 Büschel, Gras_02 Blumenwiese | `GrassTuft`, `Flowers` | ✅ Jz |
 | Kraut_01 | `Herb` | ✅ Jz |
-| Trockengras_01 (Steppe/Savanne) | `DryGrass` | ⬜ |
-| Schilf_01 (Ufer) | `Reeds` | ⬜ |
-| Kaktus_01, _02 (Wüste) | `Cactus` | ⬜ |
-| Farn_01, Seerosen_01 | neu | ⬜ |
+| Trockengras_01 (Steppe/Savanne) | `DryGrass` | ✅ |
+| Schilf_01 (Ufer) | `Reeds` | ✅ |
+| Kaktus_01, _02 (Wüste) | `Cactus` | ✅ |
+| Farn_01, Seerosen_01 | neu | ✅ |
 
 ## 3. Totholz (`Assets/Landschaft/Totholz`) ✅
 | Modell | Status |
@@ -52,6 +52,7 @@ Legende: ✅ fertig · 🔧 in Arbeit · ⬜ offen · Jz = vier Jahreszeiten
 | Wasserfall_01 (Terrassenstufe) | neu, passt zum terrassierten Gelände |
 | Fisch_01–03 (Forelle, Lachs, Hecht) | `Fish` |
 | Eisfläche, Eiszapfen (Winter) | Farbwechsel der Wasserfläche |
+| Geysir_01 (Sinterterrasse, Fontäne, Dampf als Partikel) | neu, Geländeobjekt; in allen Jahreszeiten gleich (ein Mesh, keine Jz-Varianten) |
 
 ## 6. Tiere (`Assets/Landschaft/Tiere`) ⬜
 Ein Skript pro Tier, Posen als getrennte Meshes (stehend, laufend) oder später Rig.
@@ -110,7 +111,7 @@ Reihenfolge innerhalb des Abschnitts: 1. Grundfigur Mann/Frau erwachsen → 2. d
 Altersklassen → 3. Steckteile → 4. Posen. Die Schauszene zeigt die 14 Figuren als Reihe nach Alter,
 Mann und Frau nebeneinander, der Mensch-Platzhalter entfällt dann.
 
-## 8. Lager und Bauten (`Assets/Landschaft/Lager`) ⬜
+## 8. Lager und Bauten (`Assets/Landschaft/Lager`) ✅
 | Modell | Spiel |
 |---|---|
 | Lagerfeuer_01 (Steinkreis, Holz, Flamme klein/mittel/groß) | `Campfire`, `Flame*` |
@@ -150,10 +151,10 @@ Kleine Modelle für Figuren-Hände, Lagerplätze und Ressourcen-Symbole.
 ## Reihenfolge
 1. ✅ Bäume → ✅ Sträucher → ✅ Pilze/Gras/Kraut → ✅ Totholz
 2. ✅ Steine, Felsen, Vulkan
-3. ⬜ restliche Pflanzen (nächster Schritt) (Trockengras, Schilf, Kakteen, Farn)
-4. ⬜ Lager: Lagerfeuer, Totem, Zelt, Holzstapel (die Props, die das Spiel schon hat)
-5. ⬜ Menschen (Grundfigur Mann/Frau, dann Baby bis Alt, dann Rollen als Steckteile)
+3. ✅ restliche Pflanzen (Trockengras, Schilf, Kakteen, Farn, Seerosen)
+4. ✅ Lager und Bauten (Lagerfeuer, Totem, Zelt, Holzstapel, Gestelle, Gruben, Hütten, Höhle, Abri, Einbaum)
+5. ⬜ Menschen (nächster Schritt: Grundfigur mit Skelett, Baby bis Alt, Rollen als Steckteile, Animationsclips)
 6. ⬜ Tiere (erst die, die das Spiel hat: Mammut, Wisent, Rentier, Hirsch, Riesenhirsch, Hase, Höhlenlöwe, Bär, Wolf, Fisch)
-7. ⬜ Gegenstände, heilige Orte, Wasser/Wasserfall
+7. ⬜ Gegenstände, heilige Orte, Wasser/Wasserfall/Geysir
 8. ⬜ Umschalter in `WorldStreamer`/`PropPlacer`: FBX-Prefabs statt Voxel je `PropKind`
 9. ⬜ Animationen für Menschen und Tiere (Rig in Blender per Skript, Export mit Clips)

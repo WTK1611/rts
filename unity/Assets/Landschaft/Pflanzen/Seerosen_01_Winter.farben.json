@@ -1,0 +1,42 @@
+{
+  "Blatt_Winter": {
+    "srgb": [
+      0.62,
+      0.6,
+      0.5
+    ],
+    "hex": "#9E9980"
+  },
+  "Blatt_Hell_Winter": {
+    "srgb": [
+      0.76,
+      0.74,
+      0.66
+    ],
+    "hex": "#C2BDA8"
+  },
+  "Bluete_Winter": {
+    "srgb": [
+      0.88,
+      0.9,
+      0.92
+    ],
+    "hex": "#E0E6EB"
+  },
+  "Bluete_Mitte_Winter": {
+    "srgb": [
+      0.8,
+      0.82,
+      0.84
+    ],
+    "hex": "#CCD1D6"
+  },
+  "Wasser_Winter": {
+    "srgb": [
+      0.8,
+      0.88,
+      0.94
+    ],
+    "hex": "#CCE0F0"
+  }
+}
