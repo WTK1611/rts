@@ -26,7 +26,7 @@ namespace Landschaft.EditorTools
         static readonly (string schluessel, int jePerson, int fest)[] Grenzen =
         {
             ("Holz", 10, 0), ("Wasser", 4, 0), ("Beeren", 5, 0), ("Pilze", 4, 0), ("Fleisch", 8, 0), ("Fisch", 4, 0), ("Nuesse", 4, 0), ("Honig", 2, 0),
-            ("Feuerstein", 5, 0), ("Fell", 3, 0), ("Knochen", 3, 0), ("Ocker", 2, 0),
+            ("Feuerstein", 5, 0), ("Fell", 3, 0), ("Knochen", 3, 0), ("Ocker", 2, 0), ("Kraeuter", 3, 0),
             ("Klingen", 0, 12), ("Speere", 0, 8), ("Faustkeile", 0, 6), ("Koerbe", 0, 10), ("Zelte", 0, 6),
         };
 
@@ -59,7 +59,8 @@ namespace Landschaft.EditorTools
                 new Posten("Feuerstein", "Feuerstein", "Gegenstaende", "Feuerstein_Knolle", 7, "Feuerstein-Knollen von den Felsen.\nQuelle: Jugendliche sucht an den Felsen, 1 je Gang (nicht immer fündig)."),
                 new Posten("Fell", "Fell", "Gegenstaende", "Fellbuendel", 4, "Felle von der Jagd.\nQuelle: Jäger, 1 bei jeder zweiten Jagd."),
                 new Posten("Knochen", "Knochen", "", "Knochen", 5, "Knochen von der Jagd, für Schmuck und Werkzeug.\nQuelle: Jäger, 1 bei den meisten Jagden."),
-                new Posten("Ocker", "Ocker", "Gegenstaende", "Ocker", 2, "Ocker-Farberde von den Felsen, für Bemalung und Höhlenmalerei.\nQuelle: Jugendliche an den Felsen, selten.") }),
+                new Posten("Ocker", "Ocker", "Gegenstaende", "Ocker", 2, "Ocker-Farberde von den Felsen, für Bemalung und Höhlenmalerei.\nQuelle: Jugendliche an den Felsen, selten."),
+                new Posten("Kraeuter", "Kräuter", "Pflanzen", "Kraut_01", 0, "Heilkräuter von Kraut und Farn, bisher ohne Verwendung.\nQuelle: Befehl „Kräuter sammeln“ (Rechtsklick auf Kraut oder Farn), 1 je Gang.") }),
             ("Hergestellt", new[] {
                 new Posten("Klingen", "Klingen", "Gegenstaende", "Klinge", 3, "Steinklingen, vom Handwerker aus Feuerstein geschlagen."),
                 new Posten("Speere", "Speere", "Menschen", "Speer", 4, "Speere für die Jagd. Ohne Speer bleibt der Jäger am Lager; bei jeder vierten Jagd zerbricht einer."),

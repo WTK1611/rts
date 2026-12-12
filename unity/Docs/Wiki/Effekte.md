@@ -45,7 +45,7 @@ Diese Seite sammelt **alle sichtbaren Effekte** der Unity-Szene: was man sieht, 
 
 ## Feuer (`Feuer.cs`, Partikelhelfer in `WetterEffekte.cs`, Klasse `Partikel`)
 
-Gilt für das Lagerfeuer (`Staerke = 1`) und die drei Fackeln (`Staerke = 0,1`, `Reichweite = 3`, `Helligkeit = 1,4`). Viele Größen skalieren mit `k = √Stärke`.
+Gilt für das Lagerfeuer (`Staerke = 1`) und die drei Fackeln (`Staerke = 0,35`, `Reichweite = 5`, `Helligkeit = 1,6`: etwa ein Viertel des Lagerfeuers, Lichtradius 3 m). Die Fackeln brennen von der Abenddämmerung (`Tageslicht < 0,5`) bis zur Morgendämmerung, nicht nur in der eigentlichen Nacht. Viele Größen skalieren mit `k = √Stärke`.
 
 | Effekt | Was man sieht | Wann | Werte | Datei |
 |---|---|---|---|---|

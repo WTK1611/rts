@@ -26,6 +26,22 @@ namespace Landschaft
             return 0;
         }
         [Tooltip("Elternobjekt der Menschen; die Kinder werden nach Namen gezählt")] public Transform Menschen;
+        [Tooltip("Lagerfeuer und Zelte: zählen beim Zentrum wie Stammesmitglieder")] public List<Transform> Lagerplaetze = new List<Transform>();
+        [Tooltip("Wie weit sich Selbstständige tags vom Zentrum entfernen (m)")] public float Tagesradius = 22f;
+        [Tooltip("Wie weit abends und nachts (m); der Szenenbauer setzt die Sichtweite")] public float Nachtradius = 12f;
+        /// <summary>Zentrum des Stammes: Schwerpunkt aller Mitglieder und der Lagerplätze, jede Sekunde neu.</summary>
+        public Vector3 Zentrum { get; private set; }
+        /// <summary>Erlaubte Entfernung vom Zentrum: tags Tagesradius, ab der Abenddämmerung (Tageslicht < 0,5) Nachtradius.</summary>
+        public float Radius { get { var t = Tagesverlauf.Aktiv; return t != null && t.Tageslicht < 0.5f ? Nachtradius : Tagesradius; } }
+        float zentrumZeit = -1f;
+        public void RechneZentrum()
+        {
+            var sum = Vector3.zero; int n = 0;
+            foreach (var p in Person.Alle) if (p != null) { sum += p.transform.position; n++; }
+            foreach (var l in Lagerplaetze) if (l != null) { sum += l.position; n++; }
+            Zentrum = n > 0 ? sum / n : Vector3.zero;
+        }
+        void Update() { if (Time.time - zentrumZeit >= 1f) { zentrumZeit = Time.time; RechneZentrum(); } }
         [Tooltip("Zeitfenster der Bilanz in Sekunden")] public float Fenster = 60f;
 
         /// <summary>Von der Wirtschaft gesetzt: es gibt nichts mehr zu essen bzw. zu trinken.</summary>
@@ -50,6 +66,14 @@ namespace Landschaft
         public void Setze(string schluessel, int menge) { werte[schluessel] = menge; Geaendert?.Invoke(); }
 
         /// <summary>Erhöht (oder bei negativer Menge senkt) einen Bestand und merkt sich die Änderung für die Bilanz.</summary>
+        /// <summary>Die letzten Meldungen (Angriffe, verlorene Vorräte); neueste zuletzt, höchstens 20.</summary>
+        public readonly List<string> Meldungen = new List<string>();
+        public void Melde(string text)
+        {
+            Meldungen.Add(text); if (Meldungen.Count > 20) Meldungen.RemoveAt(0);
+            Debug.Log("[Stamm] " + text);
+        }
+
         public void Fuege(string schluessel, int menge)
         {
             if (menge == 0) return;

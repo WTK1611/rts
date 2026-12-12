@@ -140,7 +140,7 @@ namespace Landschaft.EditorTools
                     // Flamme an die Spitze des Modells (aus den Renderer-Grenzen), klein und schwach
                     var rs = fackel.GetComponentsInChildren<Renderer>(); float spitze = rs.Length > 0 ? rs.Max(r => r.bounds.max.y) - fackel.transform.position.y - 0.03f : 0.4f;
                     var fg = new GameObject("Fackelfeuer"); fg.transform.SetParent(fackel.transform, false); fg.transform.localPosition = Vector3.up * spitze;
-                    var ff = fg.AddComponent<Feuer>(); ff.Staerke = 0.1f; ff.Reichweite = 3f; ff.Helligkeit = 1.4f; fackelFeuer.Add(ff);
+                    var ff = fg.AddComponent<Feuer>(); ff.Staerke = 0.35f; ff.Reichweite = 5f; ff.Helligkeit = 1.6f; fackelFeuer.Add(ff);   // Abendlicht: etwa ein Viertel des Lagerfeuers
                 }
             }
             Setze("Lager", "Holzstapel", new Vector3(2.7f, 0, -1.9f), 20f);
@@ -270,6 +270,7 @@ namespace Landschaft.EditorTools
             Herde("Mammut", 1, new Vector3(-9f, 0, -17f) * S, 3f, 0.35f, new[] { "Stehen", "Fressen" });
             Herde("Mammut_Kalb", 1, new Vector3(-9f, 0, -17f) * S, 3f, 0.4f, new[] { "Stehen", "Fressen" });
             Herde("Wolf", 2, new Vector3(-18f, 0, -6f) * S, 2.5f, 0.7f, new[] { "Stehen", "Liegen", "Stehen" });
+            Herde("Hoehlenbaer", 1, new Vector3(-20f, 0, -15f), 3f, 0.45f, new[] { "Stehen", "Liegen", "Fressen" }, 4f, 10f);   // Einzelgänger hinter dem Felsplateau (−13, −12), feste Lage
             Herde("Hase", 2, felder[0], 2.8f, 0.9f, new[] { "Stehen", "Fressen" }, 1f, 4f);
             Herde("Hase", 2, felder[1], 2.8f, 0.9f, new[] { "Stehen", "Fressen" }, 1f, 4f);
             Herde("Gans", 3, new Vector3(-8f, 0, 5.5f) * S, 2f, 0.35f, new[] { "Stehen" });
@@ -283,6 +284,8 @@ namespace Landschaft.EditorTools
                 Herde("Mammut", 2, new Vector3(-26f, 0, -30f), 4f, 0.35f, new[] { "Stehen", "Fressen" });
                 Herde("Mammut_Kalb", 1, new Vector3(-26f, 0, -30f), 4f, 0.4f, new[] { "Stehen", "Fressen" });
                 Herde("Wolf", 3, new Vector3(30f, 0, 32f), 3f, 0.7f, new[] { "Stehen", "Liegen", "Stehen" });
+                Herde("Hoehlenloewe", 2, new Vector3(-40f, 0, -8f), 4f, 0.6f, new[] { "Liegen", "Stehen", "Liegen" }, 4f, 12f);   // Paar im Westen
+                Herde("Saebelzahnkatze", 1, new Vector3(38f, 0, -20f), 3f, 0.55f, new[] { "Liegen", "Stehen" }, 5f, 14f);      // lauert im Osten
                 Herde("Hase", 3, new Vector3(16f, 0, -14f), 3f, 0.9f, new[] { "Stehen", "Fressen" }, 1f, 4f);
                 Herde("Gans", 4, new Vector3(-22f, 0, 36f), 2.5f, 0.35f, new[] { "Stehen" });
             }
@@ -392,6 +395,7 @@ namespace Landschaft.EditorTools
             if ((sk = Holt("Teen_M", 110f, 0.5f, fischZiele.ToArray(), ablage, "Stehen", 9f, ("Fisch", 1, 0.8f))) != null) { sk.Abstand = 0.6f; sk.Getragen = Steckteil(sk.gameObject, "Harpune", "RightHand"); }
             if ((sk = Holt("Mann_02", 170f, 0.6f, jagdZiele, ablage, "Jagen", 7f, ("Fleisch", 2, 1f), ("Fell", 1, 0.5f), ("Knochen", 1, 0.6f))) != null)
             { sk.Braucht = "Speere"; sk.Verschleiss = 0.25f; sk.Getragen = Steckteil(sk.gameObject, "Speer", "RightHand"); }
+            foreach (var sm in UnityEngine.Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None)) { Ausruesten(sm); sm.Welt = welt; sm.Zielmarken = marken; }   // Korb, Harpune, Speer; eigene Zielsuche
             // Handwerker am Feuer
             {
                 var hp = new Vector3(-1.3f, 0, 0.9f); var d = feuer - hp;
@@ -409,6 +413,9 @@ namespace Landschaft.EditorTools
                 // Nebel des Krieges: Sichtfeld aller Mitglieder, Schleier über dem Gelände, Objekte im Unbekannten aus
                 var sf = root.AddComponent<Sichtfeld>();
                 sf.Radius = 34f * S; sf.Sichtweite = 12f * Mathf.Sqrt(S); sf.Lagerradius = 20f * Mathf.Sqrt(S); sf.Lager = Vector3.zero;
+                stamm.Tagesradius = 22f * Mathf.Sqrt(S); stamm.Nachtradius = sf.Sichtweite;   // Selbstständige bleiben tags 22 m · √S, abends die Sichtweite vom Zentrum
+                stamm.Lagerplaetze.Clear();
+                foreach (Transform o in welt) if (o.name.StartsWith("Lagerfeuer") || o.name == "Feuer" || o.name.StartsWith("Zelt")) stamm.Lagerplaetze.Add(o);
                 sf.Tiere = tiere;
                 NebelSchleierBauer.Einrichten();   // Vollbild-Pass am PC-Renderer
                 var hud = GameObject.Find("Spielstatus").transform;
@@ -416,6 +423,8 @@ namespace Landschaft.EditorTools
                 foreach (var n in new[] { "Leiste", "Stammesbanner", "Minikarte" }) { var g = hud.Find(n); if (g != null) gesperrt.Add(g as RectTransform); }
                 var auswahl = AuswahlBauer.Baue(hud, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), gesperrt.ToArray());
                 auswahl.Gesperrt = gesperrt.Concat(new[] { auswahl.Fenster }).ToArray(); auswahl.Welt = welt;
+                var befehle = auswahl.gameObject.AddComponent<Befehle>();
+                befehle.Auswahl = auswahl; befehle.Welt = welt; befehle.Zielmarken = marken; befehle.Lager = feuer; befehle.Meeresspiegel = Meer + 0.1f;
             }
             var wirtschaft = root.AddComponent<Wirtschaft>(); wirtschaft.Stamm = stamm; wirtschaft.Lagerfeuer = lagerfeuer; wirtschaft.Fackeln = fackelFeuer.ToArray();
             Steht("Kleinkind_W", new Vector3(1.5f, 0, -0.7f), feuer, "Stehen");
@@ -1122,6 +1131,15 @@ namespace Landschaft.EditorTools
             return inst;
         }
 
+        /// <summary>Raubtiere und ihre Jagdwerte: Jagdweite (m), Tempofaktor bei der Jagd, Verletzung je Biss, Pause nach dem Angriff (s), längste Jagd (s).</summary>
+        static readonly Dictionary<string, (float jagdweite, float jagdtempo, float schaden, float pause, float dauer)> Raubtiere = new Dictionary<string, (float, float, float, float, float)>
+        {
+            { "Wolf",            (9f,  2.0f, 0.20f, 15f, 12f) },   // Rudel, schnell, kleiner Biss
+            { "Hoehlenbaer",     (7f,  1.4f, 0.45f, 25f, 9f)  },   // Einzelgänger, langsam, schwerer Prankenhieb
+            { "Hoehlenloewe",    (11f, 2.2f, 0.35f, 20f, 10f) },   // weites Revier, sehr schnell
+            { "Saebelzahnkatze", (8f,  2.4f, 0.40f, 20f, 7f)  },   // Lauerjäger: kurzer, harter Sprint
+        };
+
         static void Herde(string name, int count, Vector3 mitte, float radius, float tempo, string[] ruhe, float ruheMin = 2f, float ruheMax = 6f)
         {
             var gruppe = new List<Streuner>(); Transform leittier = null;   // das erste Tier führt, die anderen ziehen mit ihm
@@ -1137,7 +1155,8 @@ namespace Landschaft.EditorTools
                 s.Menschen = menschen;
                 s.Gruppe = gruppe; gruppe.Add(s);
                 if (leittier == null) leittier = fig.transform; else { s.Leittier = leittier; s.Folgeabstand = Mathf.Clamp(radius * 0.6f, 1.5f, 3f); }
-                s.Art = name == "Wolf" ? Streuner.Wesen.Raubtier : name == "Hund" ? Streuner.Wesen.Gleichgueltig : Streuner.Wesen.Beute;   // Beute scheut Menschen, Wölfe jagen sie
+                s.Art = Raubtiere.ContainsKey(name) ? Streuner.Wesen.Raubtier : name == "Hund" ? Streuner.Wesen.Gleichgueltig : Streuner.Wesen.Beute;   // Beute scheut Menschen, Raubtiere jagen sie
+                if (Raubtiere.TryGetValue(name, out var rw)) { s.Jagdweite = rw.jagdweite; s.Jagdtempo = rw.jagdtempo; s.Schaden = rw.schaden; s.Angriffspause = rw.pause; s.Jagddauer = rw.dauer; }
                 if (name.StartsWith("Mammut")) s.Scheu = 2.5f;                                                                          // Mammuts lassen sich nicht so leicht scheuchen
                 var m = models.FirstOrDefault(x => x.Group == "Tiere" && x.Name == name);
                 if (m != null) s.Koerper = Mathf.Clamp(m.Width * 0.3f, 0.15f, 0.8f);
@@ -1163,6 +1182,25 @@ namespace Landschaft.EditorTools
         }
 
         /// <summary>Steckteil (Korb, Speer, Harpune …) an einen Handknochen hängen.</summary>
+        /// <summary>Jeder Sammler bekommt Korb (linke Hand), Harpune und Speer (rechte Hand) als Steckteile; nur das der Aufgabe ist sichtbar.</summary>
+        static void Ausruesten(Sammler sk)
+        {
+            var teile = new List<Transform>();
+            foreach (var (teil, knochen) in new[] { ("Korb", "LeftHand"), ("Harpune", "RightHand"), ("Speer", "RightHand") })
+            {
+                Transform t = sk.Getragen != null && sk.Getragen.name == teil ? sk.Getragen : null;
+                if (t == null) { t = Steckteil(sk.gameObject, teil, knochen); if (t != null) t.gameObject.SetActive(false); }
+                if (t != null) teile.Add(t);
+            }
+            sk.Steckteile = teile.ToArray();
+            if (string.IsNullOrEmpty(sk.Aufgabe))
+            {
+                var e = sk.Ertraege != null && sk.Ertraege.Length > 0 ? sk.Ertraege[0].Schluessel : "";
+                sk.Aufgabe = e == "Beeren" ? "Beeren sammeln" : e == "Pilze" ? "Pilze sammeln" : e == "Nuesse" ? "Nüsse sammeln" : e == "Feuerstein" ? "Feuerstein suchen"
+                    : e == "Wasser" ? "Wasser holen" : e == "Holz" ? "Holz sammeln" : e == "Fisch" ? "Fische fangen" : e == "Fleisch" ? "Tiere jagen" : e;
+            }
+        }
+
         static Transform Steckteil(GameObject fig, string teil, string knochen)
         {
             var m = models.FirstOrDefault(x => x.Group == "Menschen" && x.Name == teil);

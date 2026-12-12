@@ -24,7 +24,7 @@ namespace Landschaft
         public Camera Portraetkamera;
         public RawImage Portraet;
         public RectTransform Fenster;
-        public Text NameText, AlterText, GruppeText, VerfassungText, TaetigkeitText, ListeText;
+        public Text NameText, AlterText, GruppeText, VerfassungText, TaetigkeitText, ListeText, AngebotText;
         public RectTransform Rahmen;   // Auswahlrahmen beim Aufziehen
         public RectTransform Kacheln;  // Raster der kleinen Porträts bei Mehrfachauswahl
         public Camera Kachelkamera;    // rendert reihum je Frame eine Kachel (manuell, Kamera aus)
@@ -75,6 +75,16 @@ namespace Landschaft
                     return S.Leittier != null ? "Folgt der Gruppe" : "Zieht umher";
                 }
             }
+            /// <summary>Was das Gewählte bietet, schützt oder speichert (Objekte und Tiere); bei Menschen die Rolle.</summary>
+            public string Angebot
+            {
+                get
+                {
+                    if (P != null) { var sm = P.GetComponent<Sammler>(); var hw = P.GetComponent<Handwerker>(); return hw != null ? "Handwerker am Feuer" : sm != null ? (sm.Befohlen ? "Befohlen: " : "Selbstständig: ") + (string.IsNullOrEmpty(sm.Aufgabe) ? "ohne Aufgabe" : sm.Aufgabe) : ""; }
+                    if (Objekt) return Befehle.Beschreibung(T.name);
+                    return Befehle.Beschreibung(S);
+                }
+            }
             static string Tierart(string n) { int i = n.IndexOf('_'); var a = i > 0 ? n.Substring(0, i) : n; if (n.Contains("Kalb")) a += "kalb"; return a; }
             static string Art(string n) { int i = n.IndexOf('_'); var a = i > 0 ? n.Substring(0, i) : n; return a.Replace("Bodenplatte", "Boden"); }
             static string Jahreszeit(string n)
@@ -120,11 +130,34 @@ namespace Landschaft
 
         void OnDestroy() { if (rt != null) rt.Release(); foreach (var k in kacheln) if (k.rt != null) k.rt.Release(); }
 
+        public Mesh Ringnetz => ringMesh;
+        public Material Ringmaterial => ringMaterial;
+
+        /// <summary>Schnellauswahl: 1 ganzer Stamm, 2 Männer, 3 Frauen, 4 Kinder und Jugendliche.</summary>
+        public void WaehleGruppe(int taste)
+        {
+            var liste = new System.Collections.Generic.List<Ziel>();
+            foreach (var p in Person.Alle)
+            {
+                if (p == null) continue;
+                bool passt = taste == 1 || (taste == 2 && p.Maennlich && p.Alter >= 18) || (taste == 3 && !p.Maennlich && p.Alter >= 18) || (taste == 4 && p.Alter < 18);
+                if (passt) liste.Add(Ziel.Von(p));
+            }
+            WaehleAlle(liste);
+        }
+
         void Update()
         {
 #if ENABLE_INPUT_SYSTEM
             var maus = Mouse.current; var tastatur = Keyboard.current;
             if (tastatur != null && tastatur.escapeKey.wasPressedThisFrame) Waehle(null);
+            if (tastatur != null)
+            {
+                if (tastatur.digit1Key.wasPressedThisFrame) WaehleGruppe(1);
+                if (tastatur.digit2Key.wasPressedThisFrame) WaehleGruppe(2);
+                if (tastatur.digit3Key.wasPressedThisFrame) WaehleGruppe(3);
+                if (tastatur.digit4Key.wasPressedThisFrame) WaehleGruppe(4);
+            }
             if (maus != null)
             {
                 Vector2 pos = maus.position.ReadValue();
@@ -150,7 +183,7 @@ namespace Landschaft
             if (Gewaehlt != null) Folge();
         }
 
-        bool UeberHud(Vector2 schirm)
+        public bool UeberHud(Vector2 schirm)
         {
             if (Gesperrt == null) return false;
             var cam = leinwand != null && leinwand.renderMode != RenderMode.ScreenSpaceOverlay ? leinwand.worldCamera : null;
@@ -167,7 +200,7 @@ namespace Landschaft
                 if (s != null && s.GetComponent<Person>() == null && (sf == null || sf.Sichtbar(s.transform.position) > 0.25f)) yield return Ziel.Von(s);
         }
 
-        Ziel Naechste(Vector2 schirm)
+        public Ziel Naechste(Vector2 schirm)
         {
             var cam = Camera.main; if (cam == null) return null;
             Ziel beste = null; float bester = Trefferradius * Trefferradius;
@@ -191,6 +224,7 @@ namespace Landschaft
             {
                 if (t.childCount == 0 && t.GetComponent<Renderer>() == null) continue;
                 if (t.name == "Gelaende" || t.name == "Wasser" || t.name == "Meer" || t.name == "Zielmarken" || t.name == "Himmel" || t.name == "Wolken") continue;
+                if (Schmuck(t.name)) continue;                                               // Gras, Kiesel, Schilf: nicht wählbar, ein Klick darauf ist ein Klick ins Leere
                 var r = t.GetComponentsInChildren<Renderer>(); if (r.Length == 0) continue;
                 var b = r[0].bounds; for (int i = 1; i < r.Length; i++) b.Encapsulate(r[i].bounds);
                 if (b.size.x > 40f || b.size.z > 40f) continue;                              // Himmel, Meer, Schleier
@@ -203,11 +237,16 @@ namespace Landschaft
                     lx = Mathf.Min(lx, p.x); ly = Mathf.Min(ly, p.y); hx = Mathf.Max(hx, p.x); hy = Mathf.Max(hy, p.y);
                 }
                 if (hinten || schirm.x < lx - 4f || schirm.x > hx + 4f || schirm.y < ly - 4f || schirm.y > hy + 4f) continue;
+                float ex = (schirm.x - 0.5f * (lx + hx)) / Mathf.Max(8f, 0.5f * (hx - lx) + 4f), ey = (schirm.y - 0.5f * (ly + hy)) / Mathf.Max(8f, 0.5f * (hy - ly) + 4f);
+                if (ex * ex + ey * ey > 1.15f) continue;                                     // Ellipse statt Rechteck: die leeren Ecken zählen nicht
                 float flaeche = (hx - lx) * (hy - ly);
                 if (flaeche < kleinste) { kleinste = flaeche; beste = Ziel.VonObjekt(t, b); }
             }
             return beste;
         }
+
+        static readonly string[] SchmuckNamen = { "Gras", "Trockengras", "Kiesel", "Schilf", "Seerosen", "Bodenplatte" };
+        static bool Schmuck(string n) { foreach (var s in SchmuckNamen) if (n.StartsWith(s)) return true; return false; }
 
         public void Waehle(Person p) => WaehleAlle(p != null ? new System.Collections.Generic.List<Ziel> { Ziel.Von(p) } : new System.Collections.Generic.List<Ziel>());
 
@@ -316,7 +355,7 @@ namespace Landschaft
                 var rt2 = VerfassungBalken.rectTransform; rt2.anchorMin = Vector2.zero; rt2.anchorMax = new Vector2(v, 1f); rt2.offsetMin = rt2.offsetMax = Vector2.zero;
                 VerfassungBalken.color = v >= 0.8f ? Gut : v >= 0.5f ? Mittel : Schlecht;
             }
-            if (TaetigkeitText != null) TaetigkeitText.text = p.Taetigkeit;
+            if (TaetigkeitText != null) TaetigkeitText.text = p.Taetigkeit; if (AngebotText != null) AngebotText.text = p.Angebot;
             if (ListeText != null)
             {
                 if (Gewaehlte.Count > 1) { ListeText.text = "<b>" + Gewaehlte.Count + " gewählt</b>"; ListeText.gameObject.SetActive(true); }

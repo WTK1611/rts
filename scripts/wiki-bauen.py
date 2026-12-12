@@ -16,7 +16,7 @@ QUELLE = WURZEL / "unity" / "Docs" / "Wiki"
 ZIEL = WURZEL / "public" / "wiki"
 BILDER = ZIEL / "bilder"
 
-REIHENFOLGE = ["Start", "Welt", "Objekte", "Menschen", "Tiere", "Wirtschaft", "Statusleiste",
+REIHENFOLGE = ["Start", "Welt", "Objekte", "Menschen", "Tiere", "Wirtschaft", "Oberflaeche", "Statusleiste",
                "Wetter-und-Zeit", "Effekte", "Steuerung", "Regeln-Webspiel", "Werkzeuge"]
 
 STIL = """
@@ -48,10 +48,11 @@ KARTEN_TEXT = {
     "Menschen": "Altersklassen, Clips, Rollen, Tag und Nacht, Werkzeuge",
     "Tiere": "Herden, Leittier, Beute und Raubtiere, Feuerschutz, Wasser und Luft",
     "Wirtschaft": "Ressourcen, Verbrauch, Speisefolge, Rezepte, Handwerker",
+    "Oberflaeche": "Alle Flächen auf dem Schirm: Leiste, Banner, Minikarte, Auswahlfenster, Befehle",
     "Statusleiste": "Posten, Symbole, Bilanz, Mouse-over, Warnungen",
     "Wetter-und-Zeit": "Tag, Mond, Jahreszeiten, Wetter, Regenbogen, Feuer",
     "Effekte": "Sonne, Mond, Sterne, Wolken, Regen, Schnee, Feuer, Wasser, Tiefenschärfe",
-    "Steuerung": "Spielkamera und Flugkamera: Tasten, Maus, Grenzen",
+    "Steuerung": "Kamera, Auswahl, Befehle mit rechter Maus, Gruppentasten, Minikarte",
     "Regeln-Webspiel": "Alle Regeln des alten Browserspiels, vollständig, zum Vergleich",
     "Werkzeuge": "Blender-Skripte, Modellblätter, Sync, Menüpunkte",
 }
@@ -109,8 +110,8 @@ def navigation(aktiv: str, namen) -> str:
 def seite_html(titel: str, inhalt: str, aktiv: str, namen) -> str:
     return f"""<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{titel} – Stämme: Jäger und Sammler</title><link rel="icon" href="../favicon.ico"><style>{STIL}</style></head>
-<body><header class="kopf"><a href="index.html"><img src="../icon.png" alt=""></a><div><h1>Stämme – Jäger und Sammler</h1><div class="dim">Wiki: Objekte, Verhalten und Regeln des Spiels</div></div></header>
+<title>{titel} – Stämme: Jäger und Sammler</title><link rel="icon" href="favicon.ico"><style>{STIL}</style></head>
+<body><header class="kopf"><a href="index.html"><img src="icon.png" alt=""></a><div><h1>Stämme – Jäger und Sammler</h1><div class="dim">Wiki: Objekte, Verhalten und Regeln des Spiels</div></div></header>
 <div class="rahmen">{navigation(aktiv, namen)}<main>{inhalt}</main></div></body></html>"""
 
 
@@ -123,7 +124,7 @@ def landing(md: str, namen) -> str:
     held = ('<section class="held"><div><h1>Stämme – Jäger und Sammler</h1><p>Ein Steinzeit-Strategiespiel: ein Stamm aus Jägern und Sammlern, '
             'eine lebendige Insel aus Low-Poly-Modellen, Tage, Jahreszeiten, Wetter und eine Wirtschaft aus Beeren, Holz, Fellen und Feuer.</p>'
             '<p><a class="knopf" href="https://js.tobis.io/">Spiel starten</a><a class="knopf" style="background:var(--akzent)" href="Wirtschaft.html">Regeln lesen</a></p></div>'
-            '<img src="../icon.png" alt="Jäger und Sammler"></section>'
+            '<img src="icon.png" alt="Jäger und Sammler"></section>'
             f'<div class="karten">{karten}</div>')
     return seite_html("Start", held + html, "Start", namen)
 
@@ -132,6 +133,11 @@ def main():
     if not QUELLE.exists():
         sys.exit(f"Wiki-Quelle fehlt: {QUELLE}")
     ZIEL.mkdir(parents=True, exist_ok=True)
+    # Icon und Favicon liegen mit im Wiki-Ordner: das eigenständige Wiki (deploy/wiki) liefert nur public/wiki aus,
+    # dort gäbe es kein ../icon.png
+    for name in ("icon.png", "favicon.ico"):
+        quelle = WURZEL / "public" / name
+        if quelle.exists(): shutil.copy2(quelle, ZIEL / name)
     namen = seiten_namen()
     for n in namen:
         md = (QUELLE / f"{n}.md").read_text(encoding="utf-8")

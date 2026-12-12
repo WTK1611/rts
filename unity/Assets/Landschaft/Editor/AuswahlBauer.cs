@@ -45,6 +45,8 @@ namespace Landschaft.EditorTools
             var fuellung = SpielstatusBauer.Bild(spur.transform, "Fuellung", new Color(0.45f, 0.78f, 0.35f));
             var frt2 = fuellung.rectTransform; frt2.anchorMin = Vector2.zero; frt2.anchorMax = Vector2.one; frt2.offsetMin = frt2.offsetMax = Vector2.zero;
             var tut = SpielstatusBauer.Schrift(fenster.transform, "Arbeitet", font, 12, new Color(0.75f, 0.9f, 0.7f), FontStyle.Italic);
+            var angebot = SpielstatusBauer.Schrift(fenster.transform, "Bietet: Holz", font, 10, new Color(0.85f, 0.78f, 0.6f), FontStyle.Normal);
+            angebot.horizontalOverflow = HorizontalWrapMode.Wrap; angebot.verticalOverflow = VerticalWrapMode.Overflow;
             var liste = SpielstatusBauer.Schrift(fenster.transform, "", font, 11, new Color(0.85f, 0.85f, 0.8f), FontStyle.Normal); liste.supportRichText = true; liste.gameObject.SetActive(false);
             // Kacheln der Mehrfachauswahl: Raster 3 × n unter dem Hauptporträt
             var kachelnGo = new GameObject("Kacheln", typeof(RectTransform)); kachelnGo.transform.SetParent(fenster.transform, false);
@@ -52,8 +54,6 @@ namespace Landschaft.EditorTools
             raster.constraint = GridLayoutGroup.Constraint.FixedColumnCount; raster.constraintCount = 3; raster.childAlignment = TextAnchor.UpperLeft;
             kachelnGo.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             kachelnGo.SetActive(false);
-            var hinweis = SpielstatusBauer.Schrift(fenster.transform, "Klick wählt, Rahmen ziehen wählt mehrere, Esc schließt", font, 9, new Color(0.5f, 0.5f, 0.45f), FontStyle.Normal);
-            hinweis.horizontalOverflow = HorizontalWrapMode.Wrap;
 
             // Auswahlrahmen: durchsichtige Fläche mit hellem Rand (Rand als vier dünne Bilder)
             var rahmenGo = SpielstatusBauer.Bild(leinwand, "Auswahlrahmen", new Color(1f, 1f, 1f, 0f)); rahmenGo.raycastTarget = false;   // keine Füllung, nur Rand
@@ -79,7 +79,7 @@ namespace Landschaft.EditorTools
 
             var a = leinwand.gameObject.AddComponent<Auswahl>();
             a.Portraetkamera = kam; a.Portraet = portraet; a.Fenster = frt; a.NameText = name; a.AlterText = alter; a.GruppeText = gruppe;
-            a.VerfassungText = verf; a.VerfassungBalken = fuellung; a.TaetigkeitText = tut; a.ListeText = liste; a.Rahmen = rahmenGo.rectTransform; a.Gesperrt = gesperrt;
+            a.VerfassungText = verf; a.VerfassungBalken = fuellung; a.TaetigkeitText = tut; a.AngebotText = angebot; a.ListeText = liste; a.Rahmen = rahmenGo.rectTransform; a.Gesperrt = gesperrt;
             a.Kacheln = kachelnGo.GetComponent<RectTransform>(); a.Kachelkamera = kachelKam; a.Schrift = font;
             return a;
         }

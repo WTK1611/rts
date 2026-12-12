@@ -61,11 +61,12 @@ Aufgesetzt mit `SammeltestSzene.Herde(name, count, mitte, radius, tempo, ruhe, r
 | Mammut | 1 | (−9, −17) | 3 | 0,35 | Stehen, Fressen | 2–6 | Beute, `Scheu = 2,5` |
 | Mammut_Kalb | 1 | (−9, −17) | 3 | 0,4 | Stehen, Fressen | 2–6 | Beute, `Scheu = 2,5` |
 | Wolf | 2 | (−18, −6) | 2,5 | 0,7 | Stehen, Liegen, Stehen | 2–6 | **Raubtier** |
+| Höhlenbär | 1 | (−20, −15) hinter dem Felsplateau, feste Lage | 3 | 0,45 | Stehen, Liegen, Fressen | 4–10 | **Raubtier**, Einzelgänger |
 | Hase | 2 + 2 | Beerenfelder 1 und 2 | 2,8 | 0,9 | Stehen, Fressen | 1–4 | Beute |
 | Gans | 3 | (−8, 5,5) | 2 | 0,35 | Stehen | 2–6 | Beute |
 | Hund | 1 | (1,5, −2,2) im Lager | 2,5 | 0,7 | Stehen, Liegen | 2–6 | Gleichgültig |
 
-Große Welt (`S > 1`) zusätzlich: Rentier 6 (24, −30; r 4), Hirsch 3 (−30, −22; r 3), Wildpferd 4 (34, 10; r 3,5), Wildschwein 3 (−36, 24; r 2,5), Mammut 2 + Kalb 1 (−26, −30; r 4), Wolf 3 (30, 32; r 3), Hase 3 (16, −14; r 3), Gans 4 (−22, 36; r 2,5). Die Standardherden rücken mit `· S` nach außen.
+Große Welt (`S > 1`) zusätzlich: Rentier 6 (24, −30; r 4), Hirsch 3 (−30, −22; r 3), Wildpferd 4 (34, 10; r 3,5), Wildschwein 3 (−36, 24; r 2,5), Mammut 2 + Kalb 1 (−26, −30; r 4), Wolf 3 (30, 32; r 3), Höhlenlöwe 2 (−40, −8; r 4), Säbelzahnkatze 1 (38, −20; r 3), Hase 3 (16, −14; r 3), Gans 4 (−22, 36; r 2,5). Die Standardherden rücken mit `· S` nach außen.
 
 Je Herdentier: `Koerper = clamp(Width · 0,3; 0,15–0,8)`, `Folgeabstand = clamp(radius · 0,6; 1,5–3)`, Startposition im Kreis `radius · 0,7` (nicht im Wasser), `Menschen` = Elternobjekt der Menschen.
 
@@ -118,15 +119,27 @@ Gilt nur für `Art == Beute`, Landtiere, nicht Flieger (`Reagiere()` bricht sons
 | Flucht | `Renne()` weg vom Menschen (plus 0,4 Anteil Richtung Revier-Mitte) mit **2,2-fachem Tempo**; der nächste Mensch in `Scheu · 2,2` bleibt die Bedrohung | Tier rennt um Hindernisse, nicht ins Wasser |
 | Ende | Abstand größer als `2 · Scheu`, **oder** `Renne()` kommt nicht weiter (Wasser), **oder** länger als 8,5 s (`alarmRest < −6`) | zurück zu Ruhen; danach ziehen die Tiere über normale Ziele ins Revier zurück |
 
-### Raubtier: Jagd auf Menschen (Wölfe)
+### Raubtiere: Jagd auf Menschen
+
+Vier Arten sind Raubtiere (`Wesen.Raubtier`); ihre Jagdwerte setzt der Szenenbauer aus der Tabelle `SammeltestSzene.Raubtiere`:
+
+| Art | Jagdweite (m) | Jagdtempo (× Tempo) | Verletzung je Biss | Pause nach Angriff (s) | längste Jagd (s) | Vorkommen |
+|---|---|---|---|---|---|---|
+| Wolf | 9 | 2,0 | 0,20 | 15 | 12 | Rudel 2 (Standard) und 3 (große Welt) |
+| Höhlenbär | 7 | 1,4 | 0,45 | 25 | 9 | 1 Einzelgänger am Felsplateau (beide Welten) |
+| Höhlenlöwe | 11 | 2,2 | 0,35 | 20 | 10 | Paar im Westen (große Welt) |
+| Säbelzahnkatze | 8 | 2,4 | 0,40 | 20 | 7 | 1 Lauerjäger im Osten (große Welt) |
 
 | Schritt | Werte | Folge |
 |---|---|---|
-| Auslöser | `pause <= 0` und nächster Mensch in `Jagdweite = 9`, der **nicht** am Feuer steht | Alarm Jagd, `alarmRest = 12 s`, Clip Rennen |
-| Jagd | `Renne()` auf den Menschen mit **2-fachem Tempo**; Abbruch (→ Rückzug), wenn der Mensch ans Feuer kommt, die 12 s ablaufen oder der Weg versperrt ist | |
-| Angriff | bei Abstand < 0,9: Clip Angriff (sonst Rennen), 2,6 s, dreht sich zum Opfer | **keine Wirkung auf den Menschen** (keine HP) |
-| Rückzug | Clip Gehen mit 1,4-fachem Tempo Richtung `Mitte`, bis Abstand < `Radius · 0,6`, höchstens 10 s; `pause = Angriffspause = 15 s` | danach normales Streifen; 15 s lang keine neue Jagd |
-| Feuerschutz | `AmFeuer(p)`: irgendein `Feuer` in `Feuer.Alle` mit `Brennt` (Glut > 0,3) näher als `Feuerschutz = 4,5` | Lagerfeuer und drei Fackeln schützen das Lager; ist das Holz aus und das Feuer zu Glut gesunken, fällt der Schutz |
+| Auslöser | `pause <= 0` und nächster Mensch in `Jagdweite`, der **nicht** am Feuer steht | Alarm Jagd, `alarmRest = Jagddauer`, Clip Rennen |
+| Jagd | `Renne()` auf den Menschen mit `Jagdtempo`; Abbruch (→ Rückzug), wenn der Mensch ans Feuer kommt, die Jagddauer abläuft oder der Weg versperrt ist | |
+| Angriff | bei Abstand < 0,9: Clip Angriff (sonst Rennen), 2,6 s, dreht sich zum Opfer | nach 1 s Anlauf der **Biss**: ist das Opfer noch näher als 1,3 m, steigt seine `Person.Verletzung` um `Schaden` (siehe [[Menschen]], Verletzung); höchstens ein Biss je Angriff |
+| Rückzug | Clip Gehen mit 1,4-fachem Tempo Richtung `Mitte`, bis Abstand < `Radius · 0,6`, höchstens 10 s; `pause = Angriffspause` | danach normales Streifen; so lange keine neue Jagd |
+| Gruppe | jagt ein Tier der Gruppe, jagen alle Raubtiere der Gruppe mit (Wolfsrudel, Löwenpaar) | `Gruppe`, `Bedrohung` |
+| Feuerschutz | `AmFeuer(p)`: irgendein `Feuer` in `Feuer.Alle` mit `Brennt` (Glut > 0,3) näher als `Feuerschutz = 4,5` | Lagerfeuer und drei Fackeln schützen das Lager; ist das Holz aus und das Feuer zu Glut gesunken, fällt der Schutz weg |
+
+Die Meldung „… wurde von Höhlenbär angegriffen“ landet in `Stamm.Meldungen` (letzte 20) und in der Konsole. Modelle ohne Einsatz: Wisent, Wollnashorn, Riesenhirsch und Auerochse liegen fertig im Ordner `Tiere`, stehen aber in keiner Szene.
 
 Der **Hund** (`Gleichgueltig`) reagiert nicht auf Menschen. Enten, Fische, Biber, Otter und der Adler reagieren nicht (kein Land-Lebensraum bzw. Flieger), auch wenn ihnen `Art` zugewiesen wäre; in der Szene bleiben sie `Gleichgueltig`.
 

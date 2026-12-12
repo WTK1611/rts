@@ -113,6 +113,21 @@ Wichtig: Die Nacht wird nur beim `Los()` geprüft. Wer bei Einbruch der Nacht un
 
 **Ausweichen:** `Koerper = 0,2` (Halbbreite). `Hindernisse.Lenke()` sieht 1,6 Einheiten voraus, wählt die Seite, auf der das Ziel liegt, merkt sich die Seite gegen Flattern und läuft tangential um den Kreis (+0,12 rad Spiel); Wasser zählt für Menschen als Hindernis (`land = true`: Probe 0,9 voraus, Kreis 0,7 + Körper). Ein Hindernis, in dem das Ziel selbst liegt (der Strauch), wird nicht umgangen.
 
+## Selbstständiges Handeln (`Sammler.WaehleSelbst()`, `Stamm.Zentrum`)
+
+Wer keinen Befehl hat, handelt selbst: vor jedem Gang wählt der Sammler die Aufgabe, die den knappsten Vorrat des Stammes auffüllt, mit dem, was er in Reichweite des Stammeszentrums vorfindet.
+
+| Was | Regel | Werte | Code |
+|---|---|---|---|
+| Zentrum des Stammes | Schwerpunkt aller Mitglieder und der Lagerplätze (Lagerfeuer, Zelte), jede Sekunde neu berechnet | | `Stamm.RechneZentrum()`, `Lagerplaetze` |
+| Reichweite | tags `Tagesradius = 22 · √S` m vom Zentrum, ab der Abenddämmerung (`Tageslicht < 0,5`) nur noch `Nachtradius` = Sichtweite des Stammes (`12 · √S`); Ziele außerhalb werden nicht gewählt, ein laufender Gang wird zu Ende gebracht | kleine Welt 22 m / 12 m, große 31 m / 17 m | `Stamm.Radius` |
+| Füllstand | je Posten `Wert / Obergrenze` + 0,15 für jedes andere Mitglied, das diese Aufgabe gerade hat (verteilt die Leute) | | `WaehleSelbst()` |
+| Auswahl | der niedrigste Füllstand gewinnt, wenn es Ziele in Reichweite gibt und das Werkzeug da ist (Faustkeil zum Fällen, Speer zur Jagd); die laufende Aufgabe bleibt, solange ihr Füllstand höchstens 0,2 über dem besten liegt | | `Befehle.Selbstwahl` |
+| Kandidaten | Beeren (Beerenstrauch), Pilze, Nüsse (Laubbaum), Holz sammeln (Totholz, Baumstumpf), Baum fällen, Feuerstein (Fels, Stein), Wasser (Marke Wasserstelle), Fisch (Marke Fischplatz), Fleisch (Marke Jagdplatz). Kräuter nur auf Befehl | bis zu 6 Ziele, nächste zuerst | `Befehle.ZieleIn()` |
+| Kinder | unter 12 Jahren keine Aufgaben mit Werkzeug und keine Jagd | | |
+| Befohlene | ein Befehl ([[Steuerung]]) setzt `Befohlen`; die Aufgabe bleibt, bis ein neuer Befehl kommt. Nach „gehen“ wartet die Person `Wartezeit = 15` s am Ort und handelt dann wieder selbst | | `Befohlen`, `Zustand.Steht` |
+| Werkzeug fehlt | wer eine Werkzeugaufgabe hat und das Werkzeug ist aus, wartet am Lager 3 s und wählt dann neu (Selbstständige nehmen eine andere Aufgabe) | | `Los()` |
+
 ## Verhalten: Handwerker (`Handwerker.cs`)
 
 Zustandsfolge: **Warten (Stehen) → Arbeiten (Knien, Zutaten entnommen) → Ergebnis einlegen → Pause → Warten …**; nachts **Schlafen**, sobald kein Stück in Arbeit ist.
@@ -136,9 +151,19 @@ Rezepte, Soll-Mengen und Zutaten stehen in [[Wirtschaft]]. Die Statusleiste zeig
 
 Der Verschleiß wird erst beim Abliefern gewürfelt; der Gang bringt also noch seinen Ertrag, auch wenn das Werkzeug dabei zerbricht. Startbestände: Faustkeile 2, Speere 4 ([[Statusleiste]]).
 
+## Verletzung und Heilung (`Person.cs`)
+
+| Was | Regel | Werte |
+|---|---|---|
+| Biss | ein Raubtierangriff ([[Tiere]]) erhöht `Verletzung` (0 … 1) um den `Schaden` der Art (Wolf 0,20, Höhlenbär 0,45, Höhlenlöwe 0,35, Säbelzahnkatze 0,40), zählt `Person.Angriffe` hoch und meldet „Name wurde von Art angegriffen“ an `Stamm.Meldungen` | `Verletze()` |
+| Heilung | beginnt 10 s nach dem letzten Angriff: fern vom Feuer `Heilung = 0,004`/s, im Umkreis von 4,5 m um ein brennendes Feuer `HeilungAmFeuer = 0,02`/s (ein Wolfsbiss heilt am Feuer in 10 s, ein Bärenhieb in 23 s) | `LateUpdate()` |
+| Verfassung | `1 − Verletzung`, dann −0,4 bei Hunger, −0,3 bei Durst, −0,1 ab 55 Jahren, −0,05 bis 4 Jahre; der Text bekommt „, verletzt“ ab Verletzung 0,3 | `Verfassung()`, `VerfassungText()` |
+| Schwer verletzt | ab Verletzung 0,5 lässt ein Sammler die Arbeit liegen: Zustand `Erholen`; hat der Stamm Kräuter, wird 1 verbraucht und die Verletzung sinkt sofort um 0,2; geht bis 1,6 m ans Lagerfeuer, sitzt (Clip Sitzen, sonst Stehen) und prüft alle 2 s; unter 0,2 geht es weiter (nachts zum Schlafplatz). Im Auswahlfenster steht „Erholt sich am Feuer“ | `Sammler.Los()`, `Zustand.Erholen` |
+| Keine Folgen darüber hinaus | niemand stirbt, Handwerker arbeiten verletzt weiter | |
+
 ## Menschen und Tiere
 
-Menschen sind für `Streuner` **Beute-Scheucher und Raubtier-Opfer**: `Streuner.Menschen` zeigt auf das Elternobjekt „Menschen“; Beutetiere fliehen, wenn ein Mensch näher als `Scheu` kommt, Wölfe jagen Menschen in `Jagdweite = 9`, brechen aber ab, wenn der Mensch näher als `Feuerschutz = 4,5` an einem brennenden Feuer steht. Der Angriff hat **keine Folge** für den Menschen (keine HP, kein Tod in der Unity-Szene). Einzelheiten in [[Tiere]].
+Menschen sind für `Streuner` **Beute-Scheucher und Raubtier-Opfer**: `Streuner.Menschen` zeigt auf das Elternobjekt „Menschen“; Beutetiere fliehen, wenn ein Mensch näher als `Scheu` kommt, Raubtiere (Wolf, Höhlenbär, Höhlenlöwe, Säbelzahnkatze) jagen Menschen in ihrer `Jagdweite`, brechen aber ab, wenn der Mensch näher als `Feuerschutz = 4,5` an einem brennenden Feuer steht. Ein Biss verletzt (siehe oben); niemand stirbt. Einzelheiten in [[Tiere]].
 
 ## Unklar
 

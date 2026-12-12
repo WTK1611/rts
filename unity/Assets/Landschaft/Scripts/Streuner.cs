@@ -40,6 +40,12 @@ namespace Landschaft
         public float Folgeabstand = 2.5f;
         [Tooltip("Alle Tiere der Gruppe (gemeinsame Liste): flieht oder jagt eines, tun es alle")] public List<Streuner> Gruppe;
         [Tooltip("Pause nach einem Angriff in Sekunden")] public float Angriffspause = 15f;
+        [Tooltip("Raubtier: Verletzung (0 … 1), die ein Biss dem Menschen zufügt")] public float Schaden = 0.25f;
+        [Tooltip("Raubtier: Tempofaktor bei der Jagd (Wolf 2, Bär 1,4)")] public float Jagdtempo = 2f;
+        [Tooltip("Raubtier: Sekunden, die eine Jagd höchstens dauert")] public float Jagddauer = 12f;
+        public string Anzeigename => Tierart(name);
+        public static string Tierart(string n) { int i = n.IndexOf('_'); var a = i > 0 ? n.Substring(0, i) : n; if (n.Contains("Kalb")) a += "kalb"; return a.Replace("Hoehlenbaer", "Höhlenbär").Replace("Hoehlenloewe", "Höhlenlöwe").Replace("Saebelzahnkatze", "Säbelzahnkatze"); }
+        bool gebissen;
 
         ClipSpieler clips;
         System.Random rng;
@@ -165,7 +171,7 @@ namespace Landschaft
                         {
                             if (g == null || g == this || g.Bedrohung == null) continue;
                             if (g.Flieht && Art == Wesen.Beute) { opfer = g.Bedrohung; alarm = Alarm.Flucht; alarmRest = 2.5f; seite = 0; clips?.Spiele(Rennen); unterwegs = false; return true; }
-                            if (g.Jagt && Art == Wesen.Raubtier && pause <= 0f) { opfer = g.Bedrohung; alarm = Alarm.Jagd; alarmRest = 12f; seite = 0; clips?.Spiele(Rennen); unterwegs = false; return true; }
+                            if (g.Jagt && Art == Wesen.Raubtier && pause <= 0f) { opfer = g.Bedrohung; alarm = Alarm.Jagd; alarmRest = Jagddauer; seite = 0; clips?.Spiele(Rennen); unterwegs = false; return true; }
                         }
                     if (Art == Wesen.Beute)
                     {
@@ -177,7 +183,7 @@ namespace Landschaft
                     if (pause > 0f) return false;
                     opfer = NaechsterMensch(Jagdweite);
                     if (opfer == null || AmFeuer(opfer.position)) return false;
-                    alarm = Alarm.Jagd; alarmRest = 12f; seite = 0; clips?.Spiele(Rennen); unterwegs = false;
+                    alarm = Alarm.Jagd; alarmRest = Jagddauer; seite = 0; clips?.Spiele(Rennen); unterwegs = false;
                     return true;
                 case Alarm.Flucht:
                 {   // weg vom Menschen, bis er weit genug entfernt ist
@@ -195,17 +201,24 @@ namespace Landschaft
                     var d = opfer.position - p; d.y = 0f;
                     if (d.magnitude < 0.9f)
                     {   // erreicht: Angriff
-                        alarm = Alarm.Angriff; alarmRest = 2.6f;
+                        alarm = Alarm.Angriff; alarmRest = 2.6f; gebissen = false;
                         transform.rotation = Quaternion.LookRotation(d.normalized, Vector3.up);
                         clips?.Spiele(clips != null && clips.Hat(Angriff) ? Angriff : Rennen);
                         return true;
                     }
-                    if (!Renne(d, 2f)) Rueckzug();
+                    if (!Renne(d, Jagdtempo)) Rueckzug();
                     return true;
                 }
                 case Alarm.Angriff:
                     if (opfer != null) { var d = opfer.position - p; d.y = 0f; if (d.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d.normalized, Vector3.up), Drehen * Time.deltaTime); }
-                    if ((alarmRest -= Time.deltaTime) <= 0f) Rueckzug();
+                    alarmRest -= Time.deltaTime;
+                    if (!gebissen && alarmRest <= 1.6f && opfer != null)
+                    {   // Biss nach einer Sekunde Anlauf: trifft, wenn das Opfer noch in Reichweite ist
+                        gebissen = true;
+                        var d = opfer.position - p; d.y = 0f;
+                        if (d.magnitude < 1.3f) { var person = opfer.GetComponent<Person>(); if (person != null) person.Verletze(Schaden, Anzeigename); }
+                    }
+                    if (alarmRest <= 0f) Rueckzug();
                     return true;
                 case Alarm.Rueckzug:
                 {   // zurück ins eigene Revier

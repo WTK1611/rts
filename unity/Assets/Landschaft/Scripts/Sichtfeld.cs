@@ -29,14 +29,21 @@ namespace Landschaft
         float[] entdeckt, sichtbar; Color32[] px; float timer;
         readonly List<(Transform t, Renderer[] r, bool tier)> objekte = new List<(Transform, Renderer[], bool)>();
 
-        void OnEnable() { Aktiv = this; }
-        void OnDisable() { if (Aktiv == this) Aktiv = null; Shader.SetGlobalVector("_NebelParam", Vector4.zero); }
+        void OnEnable() { Aktiv = this; UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += VorKamera; }
+        void OnDisable() { if (Aktiv == this) Aktiv = null; Shader.SetGlobalVector("_NebelParam", Vector4.zero); UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= VorKamera; }
+
+        /// <summary>Nur die Spielkamera bekommt den Nebelschleier; Porträt-, Kachel- und Minikartenkamera rendern scharf.</summary>
+        void VorKamera(UnityEngine.Rendering.ScriptableRenderContext ctx, Camera cam)
+        {
+            bool haupt = cam == Camera.main;
+            Shader.SetGlobalVector("_NebelParam", new Vector4(0f, Radius, 0f, haupt ? Verwischung : 0f));
+        }
 
         void Start()
         {
             Textur = new Texture2D(Aufloesung, Aufloesung, TextureFormat.RGBA32, false) { name = "Nebel", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
             entdeckt = new float[Aufloesung * Aufloesung]; sichtbar = new float[entdeckt.Length]; px = new Color32[entdeckt.Length];
-            Shader.SetGlobalTexture("_Nebel", Textur); Shader.SetGlobalVector("_NebelParam", new Vector4(0f, Radius, 0f, Verwischung));
+            Shader.SetGlobalTexture("_Nebel", Textur);
             if (Tiere != null) foreach (Transform c in Tiere) objekte.Add((c, c.GetComponentsInChildren<Renderer>(true), true));
             Decke(Lager, Lagerradius); Rechne();
         }

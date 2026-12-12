@@ -1,4 +1,4 @@
-# Steuerung, Auswahl und Minikarte (Unity-Sammel-Testszene)
+# Steuerung, Auswahl, Befehle und Minikarte (Unity-Sammel-Testszene)
 
 In der Unity-Szene steuert der Spieler nur die Kamera; Menschen und Tiere laufen von selbst. Beide Kameras nutzen das **neue Input System** (`UnityEngine.InputSystem`, `#if ENABLE_INPUT_SYSTEM`) und hängen an der Kamera „Kamera“ (Blickfeld 42°, Near 0,1, Far 500). Die Standardszene bekommt die `Flugkamera`, die große Welt (4×) die `Spielkamera` (`SammeltestSzene.Build()`, `S > 1`). Die Minikarte unten rechts zeigt Zielpunkt und Blickrichtung der Spielkamera.
 
@@ -63,7 +63,7 @@ Die Formen (Scheibe, Ring, Keil, Plakette, Kreis) werden einmal als PNG-Sprites 
 
 ## Auswahl mit der Maus (`Auswahl.cs`, `AuswahlBauer.cs`)
 
-Linksklick wählt ein Stammesmitglied, ein Tier oder ein Weltobjekt; mit gedrückter linker Maustaste zieht man einen Rahmen, der alle Figuren darin wählt. Links erscheint ein Fenster mit Porträt und Angaben. Es gibt keine Befehle: die Auswahl zeigt nur, was ist.
+Linksklick wählt ein Stammesmitglied, ein Tier oder ein Weltobjekt; mit gedrückter linker Maustaste zieht man einen Rahmen, der alle Figuren darin wählt. Links erscheint ein Fenster mit Porträt und Angaben. Befehle gibt die rechte Maustaste (Abschnitt unten). Die Auswahl selbst zeigt, was ist.
 
 | Was | Regel | Werte | Code |
 |---|---|---|---|
@@ -72,12 +72,33 @@ Linksklick wählt ein Stammesmitglied, ein Tier oder ein Weltobjekt; mit gedrüc
 | Klick auf Objekt | trifft der Klick keine Figur, wird das Weltobjekt gewählt, dessen Schirm-Umriss (projizierte Renderer-Bounds, 4 px Toleranz) den Zeiger enthält; bei mehreren das kleinste. Nur entdeckte Objekte (`Entdeckt > 0,25`), nicht Gelände, Wasser, Meer, Himmel, Wolken, Zielmarken, nichts über 40 m Breite | | `ObjektUnter()` |
 | Rahmen | ab 6 px Mausweg erscheint ein weißer Rand ohne Füllung; beim Loslassen werden alle Figuren gewählt, deren Mitte im Rahmen liegt. Sind Menschen dabei, fallen Tiere heraus (ein Rahmen über eine gemischte Gruppe meint den Stamm) | Rand 1,5 px, α 0,85 | `ZeigeRahmen()`, `ImRahmen()` |
 | Gesperrte Flächen | Klicks auf Leiste, Stammesbanner, Minikarte und das Auswahlfenster wählen nichts | `Gesperrt[]` | `UeberHud()` |
-| Abwählen | Escape oder Klick ins Leere | | |
+| Abwählen | Escape oder Klick ins Leere (Boden, Wasser, Gras, Kiesel, Schilf, Seerosen und Bodenplatten zählen als Leere); das Fenster verschwindet | `SchmuckNamen` | `Schmuck()` |
+| Objektumriss | der Zeiger muss in einer Ellipse im Schirm-Rechteck des Objekts liegen, die leeren Ecken des Rechtecks zählen nicht | `ex² + ey² ≤ 1,15` | `ObjektUnter()` |
+| Schnellauswahl | Taste **1** ganzer Stamm, **2** Männer (männlich, ≥ 18), **3** Frauen (weiblich, ≥ 18), **4** Kinder und Jugendliche (< 18) | | `WaehleGruppe()` |
 | Markierung | gelber flacher Ring am Boden (Kreisring 0,30–0,38 m, 40 Segmente, unbeleuchtet), keine gefüllte Scheibe; bei Tieren Ring × `clamp(Höhe · 1,4; 0,8–4)`, bei Objekten × `clamp(Breite · 1,6; 0,8–12)` | | `RingMesh()` |
-| Fenster | links, vertikal mittig, 200 px breit, dunkel (α 0,9): Porträt 225 px hoch im Holzrahmen, Name (18 fett), Alter, Gruppe, Verfassung mit Balken (grün ≥ 0,8, gelb ≥ 0,5, sonst rot), Tätigkeit (kursiv), Hinweiszeile | | `AuswahlBauer.Baue()` |
+| Fenster | links, vertikal mittig, 200 px breit, dunkel (α 0,9): Porträt 225 px hoch im Holzrahmen, Name (18 fett), Alter, Gruppe, Verfassung mit Balken (grün ≥ 0,8, gelb ≥ 0,5, sonst rot), Tätigkeit (kursiv), darunter die **Angebotszeile** (10 pt, beige): bei Menschen „Selbstständig: Beeren sammeln“ oder „Befohlen: …“ bzw. „Handwerker am Feuer“, bei Objekten und Tieren, was sie bieten, schützen, heilen oder speichern | | `AuswahlBauer.Baue()`, `Ziel.Angebot` |
 | Porträt | eigene Kamera (FOV 28, ohne Nachbearbeitung, Hintergrund dunkelgrün) in eine 256 × 320-`RenderTexture`, nur eingeschaltet, solange etwas gewählt ist; Menschen von schräg vorn auf Kopf und Oberkörper (Abstand 1,5 · Höhe), Tiere von der Seite (2,6 · Höhe), Objekte von schräg oben, ganz im Bild (1,7 · größte Kante + 0,6 m) | | `Folge()` |
 | Mehrfachauswahl | Porträt und Angaben der ersten Figur, darunter „n gewählt“ und ein Raster kleiner Porträtkacheln (3 je Reihe, 56 × 66 px, Holzrahmen, Name 8 pt darunter). Eine zweite Kamera (`Kachel-Kamera`, FOV 28, 96 × 112-Textur je Kachel) rendert reihum eine Kachel je Frame; die erste Kachel ist hell, die übrigen leicht gedimmt. Klick auf eine Kachel macht dieses Mitglied zum Hauptporträt | | `NeueKachel()`, `Folge()` |
 | Namensschilder | liegen auf der Ebene „Namensschilder“ (vom Szenenbauer in den Projekteinstellungen angelegt, sonst „Ignore Raycast“); Porträt-, Kachel- und Minikartenkamera lassen diese Ebene weg, nur die Spielkamera zeigt die Namen | | `Person.Schildebene`, `AuswahlBauer.Schildebene()` |
+
+Angebotszeile je Objekt (`Befehle.Beschreibung()`):
+
+| Objekt | Zeile |
+|---|---|
+| Beerenstrauch, Pilze | Bietet: Beeren (2 je Gang) / Pilze (1 je Gang) |
+| Kraut, Farn | Bietet: Kräuter (1 je Gang); Heilkraft: 1 Kraut heilt 0,2 Verletzung bei der Erholung am Feuer |
+| Laubbaum | Bietet: Holz (3 je Gang, mit Faustkeil), Nüsse (2 je Gang) |
+| Nadelbaum, Mammutbaum, Totbaum | Bietet: Holz (3 je Gang, mit Faustkeil) |
+| Totholz, Baumstumpf | Bietet: Holz (2 je Gang, ohne Werkzeug) |
+| Fels, Stein, Feuerstein, Kiesel | Bietet: Feuerstein (1, 70 %), Ocker (1, 20 %) |
+| Lagerfeuer | Schutz vor Raubtieren (4,5 m), Heilung 5-mal schneller, verbraucht 8 Holz je Tag |
+| Fackel | Schutz vor Raubtieren (4,5 m), Licht am Abend, 1 Holz je Nacht |
+| Zelt | Schutz: Unterkunft (zählt in der Leiste); Schlafplatz am Feuer |
+| Holzstapel, Trockengestell, Vorratsgrube | Speichert: Holz / Fleisch, Fisch, Felle / Beeren, Pilze, Nüsse, Honig, Wasser |
+| Totem, Steinkreis, Opferstein, Monolith | Heiliger Ort, ohne Wirkung |
+| Beutetier | Bietet: Fleisch (2), Fell (1, 50 %), Knochen (1, 60 %) je Jagd, mit Speer |
+| Raubtier | Gefahr: Jagdweite und Biss; meidet brennendes Feuer |
+| Fisch | Bietet: Fisch (1, 80 %, mit Harpune) |
 
 Was das Fenster zeigt:
 
@@ -87,11 +108,40 @@ Was das Fenster zeigt:
 | Tier | Art aus dem Modellnamen (Mammutkalb erkannt) | „Tier“ | Raubtier, Beutetier oder Tier | immer Gut | Flieht, Jagt, Greift an, Zieht sich zurück, Folgt der Gruppe, Zieht umher |
 | Objekt | Art aus dem Modellnamen (Beerenstrauch, Laubbaum, Fels, Zelt …) | Jahreszeiten-Gestalt (Frühling/Sommer/Herbst/Winter) oder Ganzjährig | Höhe und Breite in m | „Unversehrt“, kein Balken | „Sammelziel: Beeren (2 dabei)“, wenn Sammler das Objekt als Ziel haben (Ertrag aus `Sammler.Ertraege`, Zahl der gerade dorthin Unterwegsen); Feuer: „Brennt, wärmt und schützt“ bzw. „Fackel, brennt“; sonst „Teil der Landschaft“ |
 
-## Keine weitere Steuerung
+## Befehle mit der rechten Maustaste (`Befehle.cs`)
 
-Es gibt keine Befehle an Figuren, keine Tasten für Jahreszeit oder Wetter und keine Klicks auf die Minikarte (`raycastTarget = false`). Die Statusleiste reagiert nur auf die Mausposition ([[Statusleiste]]).
+Ein Rechtsklick (ohne Mausbewegung; mit Bewegung ist es der Kameraschwenk der [[Steuerung|Spielkamera]]) gibt allen gewählten Stammesmitgliedern mit `Sammler` einen Befehl. Handwerker nehmen keine Befehle an. Was der Befehl bedeutet, entscheidet das Getroffene:
+
+| Rechtsklick auf | Befehl | Aufgabe (Clip, Dauer, Ertrag je Gang, Werkzeug, in der Hand) |
+|---|---|---|
+| Boden, Strand, Mensch, Raubtier, Zelt-fremdes Objekt | **gehen**: zum Punkt laufen und dort stehen bleiben („Wartet auf Befehle“); nach 15 s ohne neuen Befehl handelt die Person wieder selbstständig; nachts schlafen | mehrere verteilen sich im Kreis (Radius 0,5 m + 0,25 je 4 Personen) um den Punkt |
+| Beerenstrauch | Beeren sammeln | Sammeln, 4 s, Beeren 2, Korb |
+| Pilze | Pilze sammeln | Sammeln, 5 s, Pilze 1, Korb |
+| Kraut, Farn | Kräuter sammeln | Sammeln, 4 s, Kräuter 1, Korb |
+| Laubbaum, Nadelbaum, Mammutbaum, Totbaum | Baum fällen | Sammeln, 6 s, Holz 3, **braucht Faustkeil** (10 % Verschleiß je Gang) |
+| Totholz, Baumstumpf | Holz sammeln | Sammeln, 4 s, Holz 2 |
+| Fels, Stein, Felsplateau, Feuerstein, Kiesel | Feuerstein suchen | Sammeln, 6 s, Feuerstein 1 (70 %), Ocker 1 (20 %) |
+| See oder Fluss (Gelände unter dem Wasserspiegel) | Wasser holen | Knien, 3 s, Wasser 4; Ziel ist eine neue Marke „Wasserstelle“ am Ufer |
+| Meer (Gelände unter dem Meeresspiegel) oder Fisch | Fische fangen | Stehen, 9 s, Fisch 1 (80 %), Harpune; Marke „Fischplatz“ am Ufer |
+| Beutetier | Tiere jagen | Jagen, 7 s, Fleisch 2, Fell 1 (50 %), Knochen 1 (60 %), **braucht Speer** (25 % Verschleiß), Speer; Marke „Jagdplatz“ dort, wo das Tier stand |
+| Zelt, Feuer, Holzstapel, Trockengestell, Vorratsgrube, Totem, Fackel | heimkehren | gehen zum Lagerfeuer |
+
+Regeln dazu:
+
+| Was | Regel | Code |
+|---|---|---|
+| Ziele | das angeklickte Objekt und bis zu fünf gleichartige (gleicher Name vor dem `_`) im Umkreis von 10 m, nächste zuerst; der Sammler zieht danach zufällig zwischen diesen Zielen | `Gleichartige()`, `Umkreis` |
+| Ufer | vom ersten Gewählten aus in Richtung Wasserpunkt bis zum letzten Landpunkt (Gelände ≥ Wasserspiegel + 0,05), in 25-cm-Schritten | `Uferstelle()` |
+| Bodenpunkt | Strahl der Kamera, in 1-m-Schritten bis 600 m gegen die Geländehöhe, dann 12 Halbierungen | `Bodenpunkt()` |
+| Übernahme | die Person gilt als befohlen (`Befohlen`) und wechselt die Aufgabe nicht mehr selbst ([[Menschen]], Selbstständiges Handeln); Ziele, Clip, Dauer, Ertrag, Werkzeugbedarf, Verschleiß und Abstand werden ersetzt; die Aufgabe steht im Fenster („Arbeitet – Beeren sammeln“). Ohne Werkzeug wartet der Mensch am Lager und versucht es alle 3 s wieder. Wer schläft oder sich am Feuer erholt, nimmt die Aufgabe erst danach auf | `Sammler.Uebernimm()` |
+| Steckteile | jeder Sammler trägt Korb (linke Hand), Harpune und Speer (rechte Hand) als Steckteile; nur das der Aufgabe ist sichtbar, beim Gehen bleibt das letzte | `Steckteile`, `ZeigeSteckteil()` |
+| Marke | gelber Ring am Zielpunkt, schrumpft in 0,8 s | `ZeigeMarke()` |
+| Grenzen | Klicks auf Leiste, Banner, Minikarte und Fenster sind keine Befehle; ein Rechtsklick mit mehr als 6 px Bewegung ist ein Kameraschwenk | `Schwenkgrenze` |
+
+Was es nicht gibt: Befehle an Handwerker, an Tiere oder an mehrere Gruppen zugleich; Wegpunkte; Angriffe auf Tiere außerhalb der Jagdaufgabe. Kräuter sind ein Posten in der Leiste, haben aber noch keine Verwendung.
 
 ## Unklar
 
+- Beim Befehl „gehen“ bleibt das letzte Steckteil in der Hand (eine Beerensammlerin trägt den Korb mit).
 - Die Minikarte wird in beiden Szenen gebaut, der Keil braucht aber eine `Spielkamera`; in der kleinen Szene (Flugkamera) bleibt `Spiel` leer und der Keil steht unbewegt in der Mitte.
 - `Sichtweite` der Minikarte (12 m Aufdeckradius) und `Person.Sichtweite` (45 m Namensschild) sind zwei verschiedene Dinge mit gleichem Namen.

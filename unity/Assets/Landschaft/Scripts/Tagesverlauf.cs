@@ -45,11 +45,35 @@ namespace Landschaft
         void OnDisable() { if (Aktiv == this) Aktiv = null; }
         static readonly int BaseColor = Shader.PropertyToID("_BaseColor"), ColorId = Shader.PropertyToID("_Color");
 
-        /// <summary>Richtung zur Sonne (Einheitsvektor) bei Tageszeit t.</summary>
+        [Tooltip("Geografische Breite des Lagers in Grad; bestimmt Sonnenhöhe und Tageslänge je Jahreszeit")] public float Breitengrad = 48f;
+        [Tooltip("Neigung der Erdachse in Grad (Deklination der Sonne im Hochsommer)")] public float Erdachse = 23.44f;
+
+        /// <summary>Deklination der Sonne in Grad nach dem Jahresverlauf: 0 zum Frühlingsanfang, +23,4 im Hochsommer, −23,4 im Hochwinter.</summary>
+        public float Deklination
+        {
+            get
+            {
+                var j = Jahresverlauf.Aktiv; float jahr = j != null ? (j.Jahreszeit + j.Fortschritt) / 4f : 0.25f;
+                return Erdachse * Mathf.Sin(jahr * Mathf.PI * 2f);
+            }
+        }
+
+        /// <summary>Richtung zur Sonne (Einheitsvektor) bei Tageszeit t, wie am Himmel über dem Breitengrad: Osten +x, Norden +z.
+        /// Stundenwinkel H = (t − 0,5) · 2π, Deklination δ, Breite φ: Höhe sin e = sin φ sin δ + cos φ cos δ cos H.
+        /// Im Winter bleibt die Sonne flach im Süden und der Tag kurz, im Sommer steht sie hoch und der Tag ist lang.</summary>
         public Vector3 Sonnenrichtung(float t)
         {
-            float th = (t - 0.25f) * Mathf.PI * 2f, n = Bahnneigung * Mathf.Deg2Rad;
-            return new Vector3(Mathf.Cos(th), Mathf.Sin(th) * Mathf.Cos(n), -Mathf.Sin(th) * Mathf.Sin(n)).normalized;
+            float H = (t - 0.5f) * Mathf.PI * 2f, d = Deklination * Mathf.Deg2Rad, f = Breitengrad * Mathf.Deg2Rad;
+            float ost = -Mathf.Cos(d) * Mathf.Sin(H);
+            float nord = Mathf.Sin(d) * Mathf.Cos(f) - Mathf.Cos(d) * Mathf.Cos(H) * Mathf.Sin(f);
+            float hoch = Mathf.Sin(d) * Mathf.Sin(f) + Mathf.Cos(d) * Mathf.Cos(H) * Mathf.Cos(f);
+            return new Vector3(ost, hoch, nord).normalized;
+        }
+
+        /// <summary>Tageslänge in Stunden bei der aktuellen Deklination (Sonne über dem Horizont).</summary>
+        public float Tageslaenge
+        {
+            get { float d = Deklination * Mathf.Deg2Rad, f = Breitengrad * Mathf.Deg2Rad; float c = Mathf.Clamp(-Mathf.Tan(f) * Mathf.Tan(d), -1f, 1f); return 24f * Mathf.Acos(c) / Mathf.PI; }
         }
 
         void Update()
@@ -83,7 +107,11 @@ namespace Landschaft
                     Licht.color = Color.Lerp(SonneTief, SonneHoch, hoch);
                     Licht.intensity = Mathf.Lerp(0.15f, Sonnenstaerke, Mathf.Clamp01(Mathf.InverseLerp(-0.04f, 0.3f, sonne.y))) * daempf;
                 }
-                else { Licht.color = Mondlicht; Licht.intensity = 0.22f * Mathf.Clamp01(mond.y / 0.3f + 0.2f) * daempf; }
+                else
+                {   // Mondlicht: schwach, mit der Phase (Vollmond am hellsten, Neumond fast nichts); bei Bewölkung weiter gedämpft
+                    float voll = (1f - Mathf.Cos(Mondphase * Mathf.PI * 2f)) * 0.5f;
+                    Licht.color = Mondlicht; Licht.intensity = Mathf.Lerp(0.01f, 0.09f, voll) * Mathf.Clamp01(mond.y / 0.3f + 0.2f) * daempf;
+                }
                 if (Blitz > 0f) { Licht.intensity += 3f * Blitz; Licht.color = Color.Lerp(Licht.color, new Color(0.85f, 0.9f, 1f), Blitz); }
             }
             if (SonneScheibe != null) { SonneScheibe.localPosition = sonne * 205f; SonneScheibe.rotation = Quaternion.LookRotation(sonne); SonneScheibe.gameObject.SetActive(sonne.y > -0.1f); }
@@ -131,9 +159,13 @@ namespace Landschaft
                     block.Clear(); block.SetColor(BaseColor, c); block.SetColor(ColorId, c); MondSchattenRenderer.SetPropertyBlock(block);
                 }
             }
-            RenderSettings.ambientSkyColor = Color.Lerp(Color.Lerp(new Color(0.08f, 0.10f, 0.18f), AmbientHimmel, tag), grauZ * 1.2f, Truebung) + Color.white * Blitz * 0.5f;
-            RenderSettings.ambientEquatorColor = Color.Lerp(Color.Lerp(new Color(0.10f, 0.11f, 0.15f), AmbientAequator, tag) + glut * 0.3f, grauH * 0.9f, Truebung);
-            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.05f, 0.06f, 0.07f), AmbientBoden, tag) * (1f - 0.4f * Truebung);
+            // Nachts ist es ohne eigenes Licht sehr dunkel: nur Mond und Sterne, bei Wolken noch weniger; das Lagerfeuer bleibt die einzige Lichtquelle
+            float mondschein = (1f - Mathf.Cos(Mondphase * Mathf.PI * 2f)) * 0.5f * Mathf.Clamp01(mond.y / 0.3f + 0.2f);
+            Color nachtZ = new Color(0.012f, 0.016f, 0.034f) * (0.6f + 0.8f * mondschein), nachtH = new Color(0.014f, 0.016f, 0.026f) * (0.6f + 0.8f * mondschein), nachtB = new Color(0.006f, 0.007f, 0.009f);
+            float truebNacht = Truebung * Mathf.Lerp(0.3f, 1f, tag);                                   // Wolken hellen die Nacht nicht auf
+            RenderSettings.ambientSkyColor = Color.Lerp(Color.Lerp(nachtZ, AmbientHimmel, tag), grauZ * 1.2f, truebNacht) * Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(tag + 1f - Truebung)) + Color.white * Blitz * 0.5f;
+            RenderSettings.ambientEquatorColor = Color.Lerp(Color.Lerp(nachtH, AmbientAequator, tag) + glut * 0.3f, grauH * 0.9f, truebNacht) * Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(tag + 1f - Truebung));
+            RenderSettings.ambientGroundColor = Color.Lerp(nachtB, AmbientBoden, tag) * (1f - 0.4f * Truebung);
             // Nebel bei Bewölkung und Regen: Ferne verschwimmt in der Horizontfarbe
             // immer ein leichter Dunst (Luftperspektive), bei Wolken und Regen dichter; die Kuppel bleibt dank eigenem Shader nebelfrei
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = horizont;

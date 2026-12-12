@@ -54,9 +54,9 @@ Ein Spieltag ist `Tagesverlauf.TagDauer = 480` s (Fallback `Wirtschaft.TagDauer 
 | Trinken | `WasserErwachsene = 3`, `WasserKinder = 1,5` je Tag; `Nimm("Wasser", 1)` | | 31,5 Wasser je Tag; die Wasserträgerin bringt 4 je Gang |
 | Durst | Entnahme schlägt fehl → `Stamm.Durst = true` | | Wasser rot, Hinweis „Durst: das Wasser ist aufgebraucht.“ |
 | Lagerfeuer | `FeuerHolzJeTag = 8` | | 1 Holz etwa alle 60 s |
-| Fackeln | nachts `Fackeln.Length · FackelHolzJeNacht (1) · 2` je Tagesanteil (die Nacht ist knapp die Hälfte des Tages, daher ×2) | | 3 Fackeln ≈ 3 Holz je Nacht |
+| Fackeln | in der Dämmerung und nachts (`Nacht` oder `Tageslicht < 0,5`) `Fackeln.Length · FackelHolzJeNacht (1) · 2` je Tagesanteil (die Nacht ist knapp die Hälfte des Tages, daher ×2) | | 3 Fackeln ≈ 3 Holz je Nacht |
 | Brennstoff | `brennt = Holz > 0`; jede fällige Holzeinheit wird mit `Nimm("Holz", 1)` abgebucht; `Lagerfeuer.Brennstoff` und alle `Fackeln[].Brennstoff` werden auf 1 (Holz da) oder 0 gesetzt | | ohne Holz sinken Feuer und Fackeln zu Glut ([[Wetter-und-Zeit]]), der Feuerschutz vor Wölfen fällt ([[Tiere]]) |
-| Nacht | `Wirtschaft.Nacht` = `Tagesverlauf.Aktiv.Tageslicht < 0,12` | statische Eigenschaft | steuert Schlafen der Menschen und Fackelverbrauch |
+| Nacht | `Wirtschaft.Nacht` = `Tagesverlauf.Aktiv.Tageslicht < 0,12` | statische Eigenschaft | steuert Schlafen der Menschen; die Fackeln brennen schon ab `Tageslicht < 0,5` |
 
 Es gibt keine Folge von Hunger oder Durst außer der Anzeige: niemand verliert Leben oder stirbt.
 

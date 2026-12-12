@@ -15,6 +15,18 @@ namespace Landschaft
         public float Hoehe = 0.85f;
         [Tooltip("Alter in Jahren")] public int Alter = 25;
         [Tooltip("Modellname, z. B. Frau_01, Kind_M")] public string Modell = "";
+        [Range(0f, 1f), Tooltip("Verletzung 0 … 1 durch Raubtierangriffe; heilt mit der Zeit, am Feuer schneller")] public float Verletzung;
+        [Tooltip("Heilung je Sekunde fern vom Feuer")] public float Heilung = 0.004f;
+        [Tooltip("Heilung je Sekunde im Umkreis eines brennenden Feuers (Feuerschutz 4,5 m)")] public float HeilungAmFeuer = 0.02f;
+        [Tooltip("Sekunden seit dem letzten Angriff; davor keine Heilung")] public float SeitAngriff = 999f;
+        public static int Angriffe;   // Zähler aller Raubtierangriffe (Statusleiste, Wiki-Test)
+
+        /// <summary>Ein Raubtier hat zugebissen: Verletzung steigt, Heilung setzt 10 s aus.</summary>
+        public void Verletze(float schaden, string angreifer)
+        {
+            Verletzung = Mathf.Clamp01(Verletzung + schaden); SeitAngriff = 0f; Angriffe++;
+            Stamm.Aktiv?.Melde(Name + " wurde von " + angreifer + " angegriffen");
+        }
         public float Sichtweite = 45f;
         public Color Farbe = Color.white;
 
@@ -26,12 +38,14 @@ namespace Landschaft
         /// <summary>Verfassung 0 … 1 aus Hunger, Durst und Alter des Stammes-Zustands.</summary>
         public float Verfassung()
         {
-            float v = 1f; var st = Stamm.Aktiv;
+            float v = 1f - Verletzung; var st = Stamm.Aktiv;
             if (st != null) { if (st.Hunger) v -= 0.4f; if (st.Durst) v -= 0.3f; }
             if (Alter >= 55) v -= 0.1f; else if (Alter <= 4) v -= 0.05f;
             return Mathf.Clamp01(v);
         }
-        public string VerfassungText() { float v = Verfassung(); return v >= 0.8f ? "Gut" : v >= 0.5f ? "Angeschlagen" : "Schlecht"; }
+        public string VerfassungText() { float v = Verfassung(); return (v >= 0.8f ? "Gut" : v >= 0.5f ? "Angeschlagen" : "Schlecht") + (Verletzung >= 0.3f ? ", verletzt" : ""); }
+        /// <summary>Verletzt genug, um die Arbeit liegen zu lassen und sich am Feuer zu erholen.</summary>
+        public bool Schwerverletzt => Verletzung >= 0.5f;
         public string Altersklasse => Alter <= 4 ? "Kleinkind" : Alter <= 11 ? "Kind" : Alter <= 17 ? "Jugendlich" : Alter < 55 ? "Erwachsen" : "Alt";
         /// <summary>Was die Person gerade tut (Sammler-Zustand oder Handwerker-Rezept).</summary>
         public string Taetigkeit()
@@ -39,11 +53,15 @@ namespace Landschaft
             var h = GetComponent<Handwerker>(); if (h != null && !string.IsNullOrEmpty(h.Aktuell)) return "Stellt her: " + h.Aktuell;
             var s = GetComponent<Sammler>();
             if (s != null)
+            {
+                string aufgabe = string.IsNullOrEmpty(s.Aufgabe) ? "" : " – " + s.Aufgabe;
                 switch (s.Tut)
                 {
-                    case "Hin": return "Unterwegs zur Arbeit"; case "Arbeiten": return "Arbeitet"; case "Zurueck": return "Bringt die Beute heim";
-                    case "Abladen": return "Lädt ab"; case "Warten": return "Rastet"; case "ZumSchlafplatz": return "Geht schlafen"; case "Schlafen": return "Schläft";
+                    case "Hin": return "Unterwegs zur Arbeit" + aufgabe; case "Arbeiten": return "Arbeitet" + aufgabe; case "Zurueck": return "Bringt die Beute heim" + aufgabe;
+                    case "Abladen": return "Lädt ab"; case "Warten": return "Rastet" + aufgabe; case "ZumSchlafplatz": return "Geht schlafen"; case "Schlafen": return "Schläft";
+                    case "Erholen": return "Erholt sich am Feuer"; case "Gehen": return "Geht zum befohlenen Ort"; case "Steht": return "Wartet auf Befehle";
                 }
+            }
             return "Hält sich im Lager auf";
         }
         /// <summary>Ebene der Namensschilder: Porträt- und Minikartenkameras lassen sie weg. Ebene „Namensschilder“, sonst „Ignore Raycast“.</summary>
@@ -72,6 +90,13 @@ namespace Landschaft
 
         void LateUpdate()
         {
+            SeitAngriff += Time.deltaTime;
+            if (Verletzung > 0f && SeitAngriff > 10f)
+            {
+                bool amFeuer = false;
+                foreach (var f in Feuer.Alle) if (f != null && f.Brennt && (f.transform.position - transform.position).sqrMagnitude < 4.5f * 4.5f) { amFeuer = true; break; }
+                Verletzung = Mathf.Max(0f, Verletzung - (amFeuer ? HeilungAmFeuer : Heilung) * Time.deltaTime);
+            }
             if (schildT == null) return;
             var cam = Camera.main; if (cam == null) return;
             float d = Vector3.Distance(cam.transform.position, schildT.position);

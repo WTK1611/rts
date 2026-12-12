@@ -736,6 +736,35 @@ Im Play-Modus arbeiten die Laufzeitskripte in `Assets/Landschaft/Scripts` zusamm
   der Nachbearbeitung, aus der Tiefe rekonstruierte Weltlage, 5×5-Kasten bis 5 Texel) alles Unbekannte bei
   gleichen Farben und gleicher Helligkeit; die Minikarte zeigt dieselbe Textur schwarz. Tiere sind nur im
   gerade Sichtbaren zu sehen.
+- **Befehle** (`Befehle.cs`): Rechtsklick ohne Mausbewegung befiehlt den gewählten Sammlern. Boden heißt
+  gehen (dort stehen bleiben bis zum nächsten Befehl), Beerenstrauch/Pilze/Kraut heißt sammeln (Korb), Baum
+  fällen (Faustkeil), Totholz Holz sammeln, Fels Feuerstein suchen, See oder Fluss Wasser holen, Meer oder Fisch
+  fischen (Harpune), Beutetier jagen (Speer), Lagerobjekt heimkehren. Das Objekt und bis zu fünf gleichartige im
+  Umkreis von 10 m werden Ziele. Jeder Sammler trägt Korb, Harpune und Speer als Steckteile, nur das der
+  Aufgabe ist sichtbar. Ein gelber Ring markiert den Zielpunkt. Neuer Posten „Kräuter“ (noch ohne Verwendung).
+  Tasten 1–4 wählen Stamm, Männer, Frauen, Kinder. Klick ins Leere (Boden, Wasser, Gras, Kiesel …) schließt das
+  Auswahlfenster; der Hinweistext darin ist weg.
+- **Angebotszeile im Auswahlfenster:** unter der Tätigkeit steht, was das Gewählte bietet (Holz, Feuerstein,
+  Fleisch und Fell …), schützt (Feuer, Fackel, Zelt), heilt (Feuer, Kräuter) oder speichert (Holzstapel,
+  Trockengestell, Vorratsgrube); bei Menschen „Selbstständig: …“ oder „Befohlen: …“. Kräuter haben jetzt eine
+  Wirkung: 1 Kraut heilt 0,2 Verletzung, wenn ein Schwerverletzter sich ans Feuer setzt.
+- **Selbstständiges Handeln:** Ohne Befehl wählt jeder Sammler vor dem Gang die Aufgabe, die den knappsten
+  Vorrat (Wert/Obergrenze, +0,15 je Mitglied mit derselben Aufgabe) auffüllt, mit Zielen in Reichweite des
+  Stammeszentrums (Schwerpunkt aller Mitglieder, Feuer und Zelte, jede Sekunde neu): tags 22 m · √S, ab der
+  Abenddämmerung nur die Sichtweite. Kinder ohne Werkzeugaufgaben und Jagd. Befohlene behalten ihre Aufgabe.
+- **Oberfläche im Wiki:** neue Seite `Oberflaeche.md` erklärt alle Flächen (Leiste, Banner, Minikarte,
+  Auswahlfenster, Welt) und was sie können.
+- **Licht:** Fackeln sind Abendlicht (Stärke 0,35, Reichweite 5, etwa ein Viertel des Lagerfeuers) und brennen
+  von der Abend- bis zur Morgendämmerung (`Tageslicht < 0,5`). Die Nacht ist sehr dunkel (Umgebungslicht um
+  0,01–0,03, Mondlicht 0,01–0,09 je Mondphase, Wolken hellen nicht auf). Die Sonne läuft wie über 48° Breite:
+  Deklination aus dem Jahresverlauf, Mittagshöhe 19° im Hochwinter bis 65° im Hochsommer, Tageslänge 8 bis 16 h.
+- **Raubtiere und Verletzung:** Neben den Wölfen jagen jetzt Höhlenbär (Einzelgänger am Felsplateau, beide
+  Welten), Höhlenlöwe (Paar im Westen) und Säbelzahnkatze (Lauerjäger im Osten) in der großen Welt. Jede Art
+  hat eigene Jagdwerte (`SammeltestSzene.Raubtiere`: Jagdweite, Jagdtempo, Schaden, Pause, Jagddauer). Ein
+  Angriff beißt nach 1 s Anlauf und erhöht `Person.Verletzung` (Wolf 0,20 … Höhlenbär 0,45); Verletzung senkt
+  die Verfassung, heilt 10 s nach dem Angriff mit 0,004/s, am brennenden Feuer mit 0,02/s. Ab 0,5 lässt ein
+  Sammler die Arbeit liegen und erholt sich am Feuer, bis die Verletzung unter 0,2 liegt. Meldungen in
+  `Stamm.Meldungen` und der Konsole. Niemand stirbt.
 - **Auswahl** (`Auswahl.cs`, `Editor/AuswahlBauer.cs`): Linksklick wählt die nächste Person oder das
   nächste sichtbare Tier (36 px Trefferradius), sonst das entdeckte Weltobjekt unter dem Zeiger (Umriss der
   Renderer-Bounds, kleinstes gewinnt). Rahmen ziehen (ab 6 px, weißer Rand ohne Füllung) wählt alle Figuren

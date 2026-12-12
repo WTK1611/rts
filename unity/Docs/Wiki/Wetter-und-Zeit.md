@@ -10,16 +10,18 @@ Vier Laufzeitskripte in `unity/Assets/Landschaft/Scripts/` bilden Zeit und Wette
 | Regel | Werte | Code | Folge |
 |---|---|---|---|
 | Tageslänge | `TagDauer = 480` s; `Zeit` läuft von 0 (Mitternacht) über 0,25 (Sonnenaufgang), 0,5 (Mittag), 0,75 (Sonnenuntergang) nach 1; Start bei `Zeit = 0,4` | `Update()` | 8 Minuten je Tag |
-| Sonnenbahn | `Sonnenrichtung(t)`: Kreis mit Winkel `(t − 0,25) · 2π`, um `Bahnneigung = 25°` gegen die Senkrechte geneigt; der Mond steht genau gegenüber (`mond = −sonne`) | `Sonnenrichtung()` | Sonne im Osten auf, Westen unter |
+| Sonnenbahn | `Sonnenrichtung(t)` wie am Himmel über `Breitengrad = 48°` (Mitteleuropa): Stundenwinkel `H = (t − 0,5) · 2π`, Deklination `δ = Erdachse (23,44°) · sin(2π · Jahresanteil)` mit Jahresanteil `(Jahreszeit + Fortschritt) / 4` (0 Frühlingsanfang, ¼ Hochsommer, ½ Herbstanfang, ¾ Hochwinter); Höhe `sin e = sin φ sin δ + cos φ cos δ cos H`, Osten +x, Norden +z; der Mond steht genau gegenüber (`mond = −sonne`) | `Sonnenrichtung()`, `Deklination`, `Tageslaenge` | Sonne geht im Osten auf, steht mittags im Süden, geht im Westen unter |
+| Jahreszeiten am Himmel | Mittagshöhe `90° − φ + δ`: Frühlings- und Herbstanfang 42°, Hochsommer 65°, Hochwinter 19°; Tageslänge `24 · arccos(−tan φ tan δ) / π`: 12 h, 15,9 h, 8,1 h. Sonnenaufgang im Sommer gegen 4:00, im Winter gegen 8:00 (Uhrzeit = `Zeit · 24`) | `Tageslaenge` | im Winter lange Nächte, flaches Licht und lange Schatten; im Sommer kurze, helle Nächte am Rand (Dämmerung bis spät) |
 | Tageslicht | `Tageslicht = SmoothStep(InverseLerp(−0,12; 0,25; sonne.y))`, 0 Nacht … 1 Tag | `Anwenden()` | steuert Nacht (`< 0,12`), Feuerhelligkeit, Sterne |
 | **Nacht** | `Wirtschaft.Nacht` ⇔ `Tageslicht < 0,12` | `Wirtschaft.cs` | Menschen schlafen, Fackeln verbrauchen Holz |
 | Uhrzeit und Tagesphase | Banner: `Zeit · 24` als „hh:mm“; Phase nach `Zeit`: < 0,2 Nacht, < 0,3 Morgen, < 0,45 Vormittag, < 0,55 Mittag, < 0,7 Nachmittag, < 0,8 Abend, sonst Nacht; Gestirn-Punkt gelb bei `Tageslicht > 0,3`, sonst blass | `Spielstatus.Banner()` | nur Anzeige, keine Spielwirkung |
-| Licht | Richtungslicht folgt der Sonne, solange `sonne.y > −0,04`, sonst dem Mond; Sonne: Farbe von `SonneTief` (1; 0,62; 0,35) nach `SonneHoch` (1; 0,96; 0,88), Stärke 0,15–1,4; Mond: `Mondlicht` (0,55; 0,65; 0,90), Stärke bis 0,22; beides × (1 − 0,65 · Trübung) | `Anwenden()` | |
+| Licht | Richtungslicht folgt der Sonne, solange `sonne.y > −0,04`, sonst dem Mond; Sonne: Farbe von `SonneTief` (1; 0,62; 0,35) nach `SonneHoch` (1; 0,96; 0,88), Stärke 0,15–1,4; Mond: `Mondlicht` (0,55; 0,65; 0,90), Stärke 0,01 (Neumond) … 0,09 (Vollmond) × Mondhöhe; beides × (1 − 0,65 · Trübung) | `Anwenden()` | |
 | Dämmerungsglut | `rot = exp(−|sonne.y| / 0,14) · (1 − 0,8 · Trübung)`; Farbe (0,55; 0,22; 0,02) · rot wird dem Horizont und den unteren Bändern beigemischt | | Morgen- und Abendrot, bei Wolken kaum |
 | Himmelskuppel | 9 Bänder, je zwei Schattierungen; Farbe `Lerp(Horizont, Zenit, t^0,8)` zwischen Tag (`Zenit` 0,30/0,52/0,88, `Horizont` 0,80/0,87/0,95) und Nacht (`NachtZenit` 0,03/0,04/0,10, `NachtHorizont` 0,10/0,13/0,24), bei Trübung ins Graue (Tag 0,42/0,45/0,50 bis 0,62/0,64/0,68) | `MaterialPropertyBlock` je Submesh | |
 | Sonnen-/Mondscheibe | auf Abstand 205 in Blickrichtung, sichtbar ab `y > −0,1`, ausgeblendet bei `Trübung ≥ 0,7` | | |
 | Sterne | sichtbar, wenn `Tageslicht < 0,35` und `Trübung < 0,5` | | |
 | Umgebungslicht | `ambientSky`, `Equator`, `Ground` zwischen Nacht- und Tagwerten, bei Trübung grau; `Blitz` hellt zusätzlich auf | `RenderSettings` | |
+| Nacht | sehr dunkel: Himmel (0,012; 0,016; 0,034), Horizont (0,014; 0,016; 0,026), Boden (0,006; 0,007; 0,009), jeweils × (0,6 + 0,8 · Mondschein) mit Mondschein = beleuchteter Anteil × Mondhöhe; Wolken hellen die Nacht nicht auf (Trübung nachts nur zu 30 % grau, dazu × 0,5 bei voller Bewölkung) | `Anwenden()` | ohne Feuer und Fackeln sieht man nachts fast nichts; bei Neumond und Wolken ist es stockdunkel |
 | Nebel | immer linear, Farbe = Horizont; Start 35 → 8, Ende 240 → 60 mit Trübung | `RenderSettings.fog` | Ferne verschwimmt bei Wolken; die Kuppel bleibt dank Shader `Landschaft/Himmel` nebelfrei |
 | Kamerahintergrund | = Horizontfarbe | `Kamera.backgroundColor` | |
 
@@ -111,6 +113,21 @@ Nicht in der Sammel-Testszene eingebaut: die Komponente `WetterEffekte` (`Create
 ## Tiefenschärfe (`Schaerfe.cs`)
 
 Autofokus für das URP-Volume der Testszene (Bokeh f/4,5, 55 mm, 6 Blätter; Bloom 0,35; Vignette 0,28; ACES): tastet den Blickstrahl in 0,5-Schritten bis `MaxAbstand = 60` am Gelände (und Wasserspiegel) ab und zieht `focusDistance` mit `Tempo = 2` weich dorthin, mindestens `MinAbstand = 2`.
+
+## Tagesverläufe je Jahreszeit (gemessen in der großen Welt)
+
+Aufnahmen des Lagers bei klarem Himmel und Vollmond, neun Uhrzeiten je Jahreszeit (0:00, 4:05, 6:00, 7:55, 12:00, 16:05, 18:00, 19:55, 21:36). Die Jahreszeit beginnt jeweils am Anfang (Frühling und Herbst: Tagundnachtgleiche, Sommer und Winter: Sonnenwende).
+
+![Tagesverläufe in vier Jahreszeiten](../Modelle/Tagesverlauf_Jahreszeiten.jpg)
+
+| Jahreszeit | Deklination | Tageslänge | Sonnenaufgang | Mittagshöhe (`sonne.y`) | Sonnenuntergang | Nacht (`Tageslicht = 0`) |
+|---|---|---|---|---|---|---|
+| Frühling (Anfang) | 0° | 12,0 h | 6:00 | 0,67 (42°) | 18:00 | ab etwa 18:40 bis 5:20 |
+| Sommer (Anfang) | +23,4° | 15,8 h | 4:05 | 0,91 (65°) | 19:55 | ab etwa 20:40 bis 3:20; um 21:36 steht die Sonne erst 12° unter dem Horizont, der Himmel ist noch dunkelblau |
+| Herbst (Anfang) | 0° | 12,0 h | 6:00 | 0,67 (42°) | 18:00 | wie Frühling, Boden in Ockertönen |
+| Winter (Anfang) | −23,4° | 8,1 h | 7:55 | 0,32 (19°) | 16:05 | ab etwa 16:40 bis 7:20; der Schnee gibt dem Mondlicht einen blauen Schimmer |
+
+Gemessene Helligkeit des Umgebungslichts (Grauwert von `ambientEquatorColor`): Nacht 0,023–0,034, Sonnenauf- und -untergang 0,22, Tag 0,49. Am Lager ist nachts nur der Feuerschein zu sehen, die Zelte und die nächsten Figuren; in der Dämmerung (`Tageslicht` 0,25) wird das Gelände grau sichtbar, mit Morgen- und Abendrot am Horizont.
 
 ## Unklar
 
