@@ -113,31 +113,32 @@ Aststummel und überlappt den Stamm. Ein Polster ist ein 7-zackiger Rand, ein Ba
 `Nadeln_Spitze`: Frühling hellgrüne Maitriebe, Sommer Kranzfarbe, Herbst olive, Winter Schnee.
 Rinde und Nadeln wechseln dazu leicht (Herbst stumpfer, Winter dunkel-blaugrün und kühlere Rinde).
 
-## Busch_01 und Beerenstrauch_01 (vier Jahreszeiten)
+## Busch_01, Beerenstrauch_01 (rot) und Beerenstrauch_02 (blau), vier Jahreszeiten
 
-![Busch und Beerenstrauch Jahreszeiten](Busch_01_Jahreszeiten.png)
+![Büsche Jahreszeiten](Busch_01_Jahreszeiten.png)
 
-*Hinten der einfache Busch, vorn der Beerenstrauch: Frühling mit Blüten, Sommer mit roten und blauen Beeren, Herbst mit Hagebutten, Winter kahl mit Schnee (am Beerenstrauch bleiben ein paar Hagebutten hängen).*
+*Vorn der rote Beerenstrauch (Himbeere, hoch und aufrecht), Mitte der blaue (Heidelbeere, niedrig und breit), hinten der einfache Busch. Frühling mit Blüten, Sommer mit Beeren, Herbst mit Hagebutten bzw. dunkelblauen Beeren, Winter kahl mit Schnee; am roten Strauch bleiben ein paar Hagebutten hängen. Jeder Strauch trägt nur eine Beerensorte.*
 
 | | |
 |---|---|
-| Dateien | `Assets/Landschaft/Pflanzen/Busch_01_{Fruehling,Sommer,Herbst,Winter}.*` und `Beerenstrauch_01_…` je als `.fbx`, `.obj`/`.mtl`, `.farben.json`; `*_Winter.blend` enthält alle vier |
-| Skript | `Tools/Blender/busch.py` (`python3 busch.py --render`, erzeugt beide Modelle) |
-| Maße | Busch Höhe 0,63, Ø 0,93; Beerenstrauch Höhe 0,66, Ø 0,85 (hüfthoch am Menschen); Winter 0,49 bzw. 0,41 hoch |
-| Geometrie | Busch 271 Vertices, 210 Flächen; Beerenstrauch 442 Vertices, 511 Flächen (16 Beeren als Ikosaeder zu je 20 Flächen); Winter: Zweige, Schneehauben, Schneehaufen am Fuß, am Beerenstrauch 5 Hagebutten |
-| Materialien | je Jahreszeit mit Suffix: `Zweig`, `Laub_Dunkel`, `Laub_Hell`, `Laub_Unterseite`, `Laub_Akzent`, `Beere`, `Beere_Dunkel`, `Schnee` (nur die im Mesh verwendeten) |
+| Dateien | `Assets/Landschaft/Pflanzen/{Busch_01,Beerenstrauch_01,Beerenstrauch_02}_{Fruehling,Sommer,Herbst,Winter}.*` je als `.fbx`, `.obj`/`.mtl`, `.farben.json`; `*_Winter.blend` enthält alle vier |
+| Skript | `Tools/Blender/busch.py` (`python3 busch.py --render`, erzeugt alle drei Modelle) |
+| Maße | Busch Höhe 0,60, Ø 0,87; rot Höhe 0,71, Ø 0,81; blau Höhe 0,51, Ø 1,00 (knie- bis hüfthoch am Menschen) |
+| Geometrie | Busch 268 Vertices, 208 Flächen; rot 492/573 (18 Beeren); blau 536/650 (22 kleinere Beeren); Winter: Zweige, Schneehauben, Schneehaufen am Fuß, rot dazu 5 Hagebutten |
+| Materialien | je Jahreszeit mit Suffix: `Zweig`, `Laub_Dunkel`, `Laub_Hell`, `Laub_Unterseite`, `Laub_Akzent`, `Schnee`, `Beere_Rot` bzw. `Beere_Blau` (nur die im Mesh verwendeten) |
 | Entspricht | `PropKind.Bush`, Palette `BushLeaf`, `BushLeaf2`, `Berry`, `BerryDark` |
 
-Aufbau: 7 Zweige mit je einem Seitenzweig vom Boden schräg nach außen; darauf das Laub aus
-einer Hauptkugel und fünf Seitenkugeln (Ikosaeder, eine Unterteilung), per Boolean vereinigt und
-nach Flächenneigung gefärbt wie beim Laubbaum. Beeren sitzen auf zufälligen, nach oben
-zeigenden Laubflächen. Gleicher Seed = gleiche Zweige für Busch und Beerenstrauch (nicht
-dieselben, die beiden Modelle haben eigene Zufallsreihen).
+Aufbau: Zweige mit je einem Seitenzweig vom Boden schräg nach außen; darauf das Laub aus einer
+Hauptkugel und Seitenkugeln (Ikosaeder, eine Unterteilung), per Boolean vereinigt und nach
+Flächenneigung gefärbt wie beim Laubbaum. Beeren sitzen als kleine Ikosaeder auf zufälligen,
+nach oben zeigenden Laubflächen. Die Form je Modell steht in `SHAPE`: der rote Strauch hat
+9 lange Ruten und eine hohe, schmale Krone, der blaue 6 kurze Zweige und eine flache, breite
+Krone aus mehr Kugeln, der Busch liegt dazwischen.
 
 **Jahreszeiten:** Frühling–Herbst gleiche Geometrie, nur Farben: hellgrün mit rosa
-Blüten-Facetten und weißen „Beeren“ (Blüten), Sommergrün mit roten Himbeeren und blauen
-Heidelbeeren, Herbst orange-braun mit dunkelroten Hagebutten. Winter ist ein zweites Mesh
-(Zweige und Schnee), wie beim Laubbaum.
+Blüten-Facetten und weißen „Beeren“ (Blüten), Sommergrün mit roten Himbeeren bzw. blauen
+Heidelbeeren, Herbst orange-braun mit dunkelroten Hagebutten bzw. dunkelblauen Beeren. Winter ist
+ein zweites Mesh (Zweige und Schnee), wie beim Laubbaum.
 
 Gemeinsamer Code für alle Modelle liegt in `Tools/Blender/lowpoly.py` (Materialien, Export mit
 sRGB-Farben, Vertex-Farben, Vorschau-Render mit Cycles).

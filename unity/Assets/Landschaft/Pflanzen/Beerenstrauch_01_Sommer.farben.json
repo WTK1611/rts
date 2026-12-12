@@ -39,20 +39,12 @@
     ],
     "hex": "#78B842"
   },
-  "Beere_Sommer": {
+  "Beere_Rot_Sommer": {
     "srgb": [
       0.84,
       0.16,
       0.22
     ],
     "hex": "#D62938"
-  },
-  "Beere_Dunkel_Sommer": {
-    "srgb": [
-      0.24,
-      0.26,
-      0.56
-    ],
-    "hex": "#3D428F"
   }
 }

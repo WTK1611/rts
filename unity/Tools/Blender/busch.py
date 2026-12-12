@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Büsche (Low Poly) für Unity – erzeugt mit Blender als Python-Modul (bpy).
 
-Zwei Modelle aus einem Skript:
+Drei Modelle aus einem Skript (ein Strauch trägt nur eine Beerensorte):
   Busch_01          einfacher Strauch (Laub, im Frühling einzelne Blüten-Facetten)
-  Beerenstrauch_01  Strauch mit Beeren: Frühling Blüten, Sommer rote und dunkelblaue Beeren,
-                    Herbst dunkelrote Hagebutten, Winter kahle Zweige mit Schnee und
-                    ein paar Hagebutten.
+  Beerenstrauch_01  rote Beeren: Frühling Blüten, Sommer Himbeeren, Herbst dunkelrote
+                    Hagebutten, Winter kahle Zweige mit Schnee und ein paar Hagebutten.
+  Beerenstrauch_02  blaue Beeren (Heidelbeere): Frühling Blüten, Sommer blau, Herbst
+                    dunkelblau, Winter kahl mit Schnee.
 
 Nur Farben, keine Texturen. Das Laub ist eine Vereinigung facettierter Ikosaeder-Kugeln,
 nach Flächenneigung gefärbt (oben hell, unten dunkel). Beeren sind kleine Ikosaeder.
@@ -22,10 +23,7 @@ from mathutils import Vector
 import lowpoly as lp
 
 # ----------------------------------------------------------------- Maße
-R = 0.44            # Grundradius des Laubs (Ø ≈ 0,9)
 H = 0.60            # Gesamthöhe
-BERRY_R = 0.032     # Beerenradius
-BERRIES = 16        # Beeren je Strauch
 
 # ----------------------------------------------------------------- Farben (sRGB) je Jahreszeit
 SEASONS = {
@@ -35,8 +33,6 @@ SEASONS = {
         "Laub_Hell":      (0.52, 0.78, 0.30),
         "Laub_Unterseite":(0.26, 0.48, 0.19),
         "Laub_Akzent":    (0.95, 0.76, 0.84),   # Blüten-Facetten (rosa)
-        "Beere":          (0.97, 0.95, 0.92),   # Blüten statt Beeren
-        "Beere_Dunkel":   (0.95, 0.72, 0.80),
         "Schnee":         (0.93, 0.96, 0.98),
     },
     "Sommer": {
@@ -45,8 +41,6 @@ SEASONS = {
         "Laub_Hell":      (0.40, 0.66, 0.25),
         "Laub_Unterseite":(0.17, 0.36, 0.15),
         "Laub_Akzent":    (0.47, 0.72, 0.26),
-        "Beere":          (0.84, 0.16, 0.22),   # Himbeere / Johannisbeere
-        "Beere_Dunkel":   (0.24, 0.26, 0.56),   # Heidelbeere
         "Schnee":         (0.93, 0.96, 0.98),
     },
     "Herbst": {
@@ -55,8 +49,6 @@ SEASONS = {
         "Laub_Hell":      (0.80, 0.50, 0.20),
         "Laub_Unterseite":(0.48, 0.26, 0.12),
         "Laub_Akzent":    (0.84, 0.26, 0.12),
-        "Beere":          (0.62, 0.10, 0.14),   # Hagebutte
-        "Beere_Dunkel":   (0.44, 0.08, 0.16),
         "Schnee":         (0.93, 0.96, 0.98),
     },
     "Winter": {
@@ -65,17 +57,28 @@ SEASONS = {
         "Laub_Hell":      (0.40, 0.66, 0.25),
         "Laub_Unterseite":(0.17, 0.36, 0.15),
         "Laub_Akzent":    (0.47, 0.72, 0.26),
-        "Beere":          (0.62, 0.10, 0.14),   # übrig gebliebene Hagebutten
-        "Beere_Dunkel":   (0.44, 0.08, 0.16),
         "Schnee":         (0.93, 0.96, 0.98),
     },
+}
+# Beerenfarbe je Sorte und Jahreszeit (Frühling: Blüten statt Beeren)
+BERRY = {
+    "rot":  {"Fruehling": (0.97, 0.95, 0.92), "Sommer": (0.84, 0.16, 0.22), "Herbst": (0.62, 0.10, 0.14), "Winter": (0.62, 0.10, 0.14)},
+    "blau": {"Fruehling": (0.98, 0.92, 0.95), "Sommer": (0.26, 0.30, 0.60), "Herbst": (0.18, 0.20, 0.46), "Winter": (0.18, 0.20, 0.46)},
+}
+KINDS = {"Busch_01": None, "Beerenstrauch_01": "rot", "Beerenstrauch_02": "blau"}
+# Form je Modell: der rote Strauch (Himbeere) wächst hoch und aufrecht aus langen Ruten,
+# der blaue (Heidelbeere) bleibt niedrig, breit und dicht; der Busch liegt dazwischen.
+SHAPE = {
+    "Busch_01":         dict(r=0.44, z0=0.34, squash=0.88, side=5, twigs=7, twig_len=1.0, berries=0,  berry_r=0.032),
+    "Beerenstrauch_01": dict(r=0.40, z0=0.42, squash=1.00, side=4, twigs=9, twig_len=1.15, berries=18, berry_r=0.034),
+    "Beerenstrauch_02": dict(r=0.50, z0=0.24, squash=0.62, side=6, twigs=6, twig_len=0.8,  berries=22, berry_r=0.026),
 }
 GROUND = {"Fruehling": (0.62, 0.78, 0.40), "Sommer": (0.70, 0.78, 0.46), "Herbst": (0.72, 0.64, 0.32), "Winter": (0.93, 0.95, 0.97)}
 ORDER = ["Fruehling", "Sommer", "Herbst", "Winter"]
 
 
 def mat(name):
-    return lp.make_material(name, SEASONS["Sommer"][name])
+    return lp.make_material(name, SEASONS["Sommer"].get(name, BERRY["rot" if name == "Beere_Rot" else "blau"]["Sommer"]))
 
 
 def cone(name, r1, r2, depth, segs, loc, rot):
@@ -84,13 +87,14 @@ def cone(name, r1, r2, depth, segs, loc, rot):
     return o
 
 
-def twigs(rng, n=7):
+def twigs(rng, sh):
+    n, lf = sh["twigs"], sh["twig_len"]
     """Zweige vom Boden schräg nach außen/oben; liefert Objekt und Spitzen für Schnee."""
     objs, tips = [], []
     for k in range(n):
         a = k * 2 * math.pi / n + rng.uniform(-0.3, 0.3)
         tilt = rng.uniform(0.35, 0.75)
-        L = rng.uniform(0.34, 0.50)
+        L = rng.uniform(0.34, 0.50) * lf
         base = Vector((rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), 0.0))
         d = Vector((math.cos(a) * math.sin(tilt), math.sin(a) * math.sin(tilt), math.cos(tilt)))
         mid = base + d * (L / 2)
@@ -119,13 +123,14 @@ def blob(r, loc, rng, squash):
     return o
 
 
-def foliage(rng, accent):
+def foliage(rng, accent, sh):
+    R, z0, sq, side = sh["r"], sh["z0"], sh["squash"], sh["side"]
     """Laub: Hauptkugel plus 5 Seitenkugeln, vereinigt und nach Neigung gefärbt."""
-    blobs = [blob(R * 0.74, (0, 0, 0.34), rng, 0.88)]
-    for k in range(5):
-        a = k * 2 * math.pi / 5 + rng.uniform(-0.3, 0.3)
+    blobs = [blob(R * 0.74, (0, 0, z0), rng, sq)]
+    for k in range(side):
+        a = k * 2 * math.pi / side + rng.uniform(-0.3, 0.3)
         d = R * rng.uniform(0.42, 0.55)
-        blobs.append(blob(R * rng.uniform(0.42, 0.52), (math.cos(a) * d, math.sin(a) * d, rng.uniform(0.20, 0.32)), rng, 0.85))
+        blobs.append(blob(R * rng.uniform(0.42, 0.52), (math.cos(a) * d, math.sin(a) * d, z0 * rng.uniform(0.6, 0.95)), rng, sq * 0.95))
     c = lp.boolean_union(blobs[0], blobs[1:])
     c.data.materials.clear()
     for n in ("Laub_Dunkel", "Laub_Hell", "Laub_Unterseite", "Laub_Akzent"):
@@ -139,18 +144,18 @@ def foliage(rng, accent):
     return c
 
 
-def berries(rng, crown_ob, n, dark_share):
-    """Beeren als Ikosaeder auf nach oben/außen zeigenden Laubflächen."""
+def berries(rng, crown_ob, n, br, mname):
+    """Beeren als Ikosaeder auf nach oben/außen zeigenden Laubflächen (eine Sorte je Strauch)."""
     cands = [p for p in crown_ob.data.polygons if p.normal.z > -0.05]
     rng.shuffle(cands)
     objs = []
     for p in cands[:n]:
-        pos = crown_ob.matrix_world @ (p.center + p.normal * BERRY_R * 0.55)
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=BERRY_R * rng.uniform(0.85, 1.15), location=pos)
+        pos = crown_ob.matrix_world @ (p.center + p.normal * br * 0.55)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=br * rng.uniform(0.85, 1.15), location=pos)
         o = bpy.context.object; o.name = "Beere"
         o.rotation_euler = (rng.uniform(0, 3), rng.uniform(0, 3), 0)
         bpy.ops.object.transform_apply(rotation=True)
-        o.data.materials.append(mat("Beere_Dunkel" if rng.random() < dark_share else "Beere"))
+        o.data.materials.append(mat(mname))
         objs.append(o)
     return lp.join(objs) if objs else None
 
@@ -172,37 +177,38 @@ def snow(rng, tips):
 def winter_berries(rng, tips, n=5):
     objs = []
     for t in rng.sample(tips, min(n, len(tips))):
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=BERRY_R * 0.9, location=t + Vector((rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), -0.04)))
-        o = bpy.context.object; o.data.materials.append(mat("Beere")); objs.append(o)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=0, radius=0.03, location=t + Vector((rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), -0.04)))
+        o = bpy.context.object; o.data.materials.append(mat("Beere_Rot")); objs.append(o)
     return lp.join(objs)
 
 
-def build(kind, seed, season):
-    """kind: 'Busch' oder 'Beerenstrauch'. Gleicher Seed = gleiche Zweige."""
-    rng = random.Random(seed * 10 + (1 if kind == "Busch" else 2))
-    tw, tips = twigs(rng)
+def build(name, seed, season):
+    """name: Busch_01, Beerenstrauch_01 (rot) oder Beerenstrauch_02 (blau). Gleicher Seed = gleiche Zweige."""
+    sorte, sh = KINDS[name], SHAPE[name]
+    rng = random.Random(seed * 10 + list(KINDS).index(name))
+    tw, tips = twigs(rng, sh)
     parts = [tw]
     if season == "Winter":
         parts.append(snow(rng, tips))
-        if kind == "Beerenstrauch":
+        if sorte == "rot":
             parts.append(winter_berries(rng, tips))
     else:
         accent = 0.14 if season == "Fruehling" else 0.10
-        fo = foliage(rng, accent)
+        fo = foliage(rng, accent, sh)
         parts.append(fo)
-        if kind == "Beerenstrauch":
-            dark = 0.0 if season == "Herbst" else (0.35 if season == "Fruehling" else 0.45)
-            b = berries(rng, fo, BERRIES, dark)
+        if sorte:
+            b = berries(rng, fo, sh["berries"], sh["berry_r"], "Beere_Rot" if sorte == "rot" else "Beere_Blau")
             if b: parts.append(b)
     ob = lp.join(parts)
-    ob.name = "%s_%02d_%s" % (kind, seed, season)
+    ob.name = "%s_%s" % (name, season)
     ob.data.name = ob.name
     ob.data.shade_flat()
     colors = {}
     for i, m in enumerate(ob.data.materials):
         base = m.name.split(".")[0]
-        colors[f"{base}_{season}"] = SEASONS[season][base]
-        ob.data.materials[i] = lp.make_material(f"{base}_{season}", SEASONS[season][base])
+        rgb = BERRY[sorte][season] if base.startswith("Beere") else SEASONS[season][base]
+        colors[f"{base}_{season}"] = rgb
+        ob.data.materials[i] = lp.make_material(f"{base}_{season}", rgb)
     lp.paint_vertex_colors(ob, colors)
     return ob, colors
 
@@ -211,20 +217,22 @@ def main():
     a = lp.default_args(argparse.ArgumentParser(), "Pflanzen").parse_args()
     lp.new_scene()
     rows = []
-    for kind in ("Busch", "Beerenstrauch"):
+    for name in KINDS:
         objs = []
         for k, season in enumerate(ORDER):
-            ob, colors = build(kind, a.seed, season)
+            ob, colors = build(name, a.seed, season)
             lp.export(ob, a.out, ob.name, colors, save_blend=(k == len(ORDER) - 1))
             print(lp.stats(ob))
             objs.append(ob)
         rows.append(objs)
     if a.render:
-        # beide Modelle in einem Bild: Reihe 1 Busch (hinten), Reihe 2 Beerenstrauch (vorn)
-        for ob in rows[0]:
-            ob.location.y += 1.1
-        lp.render_row(rows[0] + rows[1], a.render_dir, "Busch_%02d_Jahreszeiten" % a.seed, H,
-                      [GROUND[s] for s in ORDER] * 2, ORDER * 2, gap=1.2, dist_scale=0.9, row2=True)
+        # drei Reihen in einem Bild: vorn Beerenstrauch rot, Mitte blau, hinten Busch
+        order = [rows[1], rows[2], rows[0]]
+        for i, r in enumerate(order):
+            for ob in r:
+                ob.location.y += 1.5 * i
+        lp.render_row(sum(order, []), a.render_dir, "Busch_01_Jahreszeiten", H,
+                      [GROUND[s] for s in ORDER] * 3, ORDER * 3, gap=1.3, dist_scale=1.0, rows=3, row_gap=1.5)
 
 
 if __name__ == "__main__":

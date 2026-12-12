@@ -146,12 +146,13 @@ def render(ob, out, name, height, samples=48):
     sc.render.filepath = os.path.join(out, name + "_vorschau.png")
     bpy.ops.render.render(write_still=True)
 
-def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, samples=48, dist_scale=1.0, row2=False):
+def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, samples=48, dist_scale=1.0, rows=1, row_gap=1.1):
     """Mehrere Varianten nebeneinander (z. B. Jahreszeiten), je Variante ein Bodenstreifen.
-    row2=True: die erste Hälfte der Objekte steht in einer zweiten Reihe dahinter (y bereits versetzt)."""
+    rows>1: die Objekte stehen in mehreren Reihen hintereinander (y bereits versetzt, Reihe 1 = vorn)."""
     sc = bpy.context.scene
-    n = len(objs) // 2 if row2 else len(objs)
-    depth = 1.1 if row2 else 3.0
+    row2 = rows > 1
+    n = len(objs) // rows
+    depth = row_gap if row2 else 3.0
     for i, ob in enumerate(objs):
         col = i % n
         x = (col - (n - 1) / 2) * gap
@@ -171,8 +172,8 @@ def render_row(objs, out, name, height, ground_colors, labels=None, gap=1.7, sam
     bpy.context.object.data.materials.append(bpy.data.materials["Mensch"])
     width = n * gap + 2
     dist = width * 1.15 * dist_scale
-    cy = 0.55 if row2 else 0.0
-    bpy.ops.object.camera_add(location=(0.4 * dist, cy - dist, height * 1.1 + 0.6 + (dist * 0.25 if row2 else 0)))
+    cy = (rows - 1) * row_gap / 2 if row2 else 0.0
+    bpy.ops.object.camera_add(location=(0.4 * dist, cy - dist, height * 1.1 + 0.6 + (dist * 0.28 if row2 else 0)))
     cam = bpy.context.object; cam.data.lens = 50; sc.camera = cam
     target = bpy.data.objects.new("Ziel", None); sc.collection.objects.link(target); target.location = (0, cy, height * 0.5)
     c = cam.constraints.new("TRACK_TO"); c.target = target; c.track_axis = "TRACK_NEGATIVE_Z"; c.up_axis = "UP_Y"
