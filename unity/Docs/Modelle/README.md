@@ -90,6 +90,11 @@ sRGB-Farben, Vertex-Farben, Vorschau-Render mit Cycles).
 
 ## In Unity verwenden
 
+Liegt das Unity-Projekt woanders (z. B. `/Volumes/Dock/unity/staemme3d/My project (1)/Assets`
+auf dem Mac), kopiert `unity/Tools/sync-landschaft.sh [Ziel-Assets-Ordner]` die FBX-Dateien
+samt Farblisten nach `<Assets>/Landschaft/`; ohne Argument nimmt es diesen Mac-Pfad. Vorher
+`git lfs pull`, damit die FBX keine LFS-Zeiger sind.
+
 1. Unity importiert die FBX aus `Assets/Landschaft/Baeume/` selbst; die
    Materialien entstehen beim Import (unter URP mit `Universal Render Pipeline/Lit`).
 2. Das Modell als Prefab in die Szene ziehen, Skalierung 1 lassen.
