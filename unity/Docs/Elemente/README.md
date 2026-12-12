@@ -1,6 +1,6 @@
 # Bilder der Spielelemente
 
-72 Low-Poly-Illustrationen im Format 1:1 (1024 × 1024 px), farbenfroh und mit warmem Sonnenlicht.
+74 Low-Poly-Illustrationen, farbenfroh und mit warmem Sonnenlicht; Szenen im Format 1:1 (1024 × 1024 px), die beiden Modellblätter in 16:9.
 Sie dienen als Stilvorlage für Modelle, Karten, Ladebildschirme und Menüs von „Jäger und Sammler“.
 
 Die Bilder liegen in nummerierten Kategorie-Ordnern; `katalog.json` enthält dieselben Angaben maschinenlesbar.
@@ -12,7 +12,7 @@ Die Bilder liegen in nummerierten Kategorie-Ordnern; `katalog.json` enthält die
 - [Tiere der Steinzeit](#03-tiere) – `03-tiere/`, 8 Bilder
 - [Landschaften](#04-landschaften) – `04-landschaften/`, 8 Bilder
 - [Gesammelte Nahrung](#05-sammeln) – `05-sammeln/`, 8 Bilder
-- [Menschen der Steinzeit bei der Arbeit](#06-menschen) – `06-menschen/`, 8 Bilder
+- [Menschen der Steinzeit bei der Arbeit](#06-menschen) – `06-menschen/`, 10 Bilder
 - [Jagd in der Steinzeit](#07-jagd) – `07-jagd/`, 8 Bilder
 - [Werkzeuge und Waffen der Steinzeit](#08-werkzeuge) – `08-werkzeuge/`, 8 Bilder
 - [Unterkünfte der Steinzeit](#09-unterkuenfte) – `09-unterkuenfte/`, 8 Bilder
@@ -444,11 +444,29 @@ Eine Familie stellt ein Stangenzelt auf: ein Mann bindet die Stangen zusammen, e
 
 `06-menschen/08-hoehlenmalerei.png`
 
-**09-mann-von-allen-seiten.png**: Modellblatt des erwachsenen Mannes, stehend in Ruhepose von vorn, links, hinten und rechts, leere Hände, ohne Gegenstände. Bart, schulterlanges Haar mit Lederstirnband, Felltunika mit Gürtel, Fußwickel. Vorlage für die 3D-Figur `Mann_01`.
-
 In einer Höhle malt ein Mann im Fackellicht ein rotes Mammut und Pferde an die Felswand. Handabdrücke in Rot und Gelb bedecken die Wand, Farbe steht in Muschelschalen bereit, Zuschauer sitzen daneben.
 
 **Im Spiel:** Totem / Kultur (neu)
+
+### Mann von allen Seiten
+
+![Mann von allen Seiten](06-menschen/09-mann-von-allen-seiten.png)
+
+`06-menschen/09-mann-von-allen-seiten.png`
+
+Modellblatt des erwachsenen Mannes, stehend in Ruhepose von vorn, links, hinten und rechts, leere Hände, ohne Gegenstände. Bart, schulterlanges Haar mit Lederstirnband, Felltunika mit Gürtel, Fußwickel.
+
+**Im Spiel:** Vorlage für die 3D-Figur `Mann_01`
+
+### Frau von allen Seiten
+
+![Frau von allen Seiten](06-menschen/10-frau-von-allen-seiten.png)
+
+`06-menschen/10-frau-von-allen-seiten.png`
+
+Modellblatt der erwachsenen Frau (16:9, 1280 × 720 px), stehend in Ruhepose von vorn, links, hinten und rechts, leere Hände, ohne Gegenstände. Langes dunkles Haar mit Lederstirnband und Zopf, ärmelloses knielanges Fellkleid mit hellem Fellkragen und Zackensaum, Gürtel mit Muschel, Halskette aus Muscheln und Zähnen, Armband und Handgelenkwickel, Sandalen.
+
+**Im Spiel:** Vorlage für die 3D-Figur `Frau_01`
 
 <a id="07-jagd"></a>
 ## Jagd in der Steinzeit

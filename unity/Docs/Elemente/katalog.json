@@ -584,6 +584,13 @@
       "titel": "Mann von allen Seiten",
       "beschreibung": "Modellblatt: erwachsener Steinzeit-Mann stehend in Ruhepose, viermal nebeneinander (vorn, links, hinten, rechts), leere Hände, ohne Gegenstände. Bart, schulterlanges Haar mit Lederstirnband, Felltunika mit Gürtel, Fußwickel. Vorlage für die 3D-Figur Mann_01.",
       "spiel": "Mann_01 (Assets/Landschaft/Menschen)"
+    },
+    {
+      "datei": "06-menschen/10-frau-von-allen-seiten.png",
+      "kategorie": "Menschen",
+      "titel": "Frau von allen Seiten",
+      "beschreibung": "Modellblatt: erwachsene Steinzeit-Frau stehend in Ruhepose, viermal nebeneinander (vorn, links, hinten, rechts), leere Hände, ohne Gegenstände. Langes dunkles Haar mit Lederstirnband und Zopf, ärmelloses knielanges Fellkleid mit hellem Fellkragen und Zackensaum, Gürtel mit Muschel, Halskette aus Muscheln und Zähnen, Armband, Handgelenkwickel, Sandalen. Vorlage für die 3D-Figur Frau_01.",
+      "spiel": "Frau_01 (Assets/Landschaft/Menschen)"
     }
   ]
 }

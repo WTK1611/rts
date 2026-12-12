@@ -295,6 +295,7 @@ Dächern, Stangen und Totems.
 ## Menschen: Mann und Frau in sieben Altersklassen, mit Skelett und elf Animationsclips
 
 ![Mann von vier Seiten](Mann_01_vier_seiten.png)
+![Frau von vier Seiten](Frau_01_vier_seiten.png)
 ![Altersklassen](Menschen_Alter.png)
 ![Posen](Menschen_Posen.png)
 ![Steckteile](Menschen_Steckteile.png)
@@ -309,6 +310,14 @@ der linken Schulter, Halskette mit Zähnen, Armband links, Handgelenkwickel, San
 nackte Arme und Beine. Kopf: Vollbart und Schnurrbart als Strip vorn, schulterlanges Haar hinten und seitlich mit
 Zackenkante, Brauen, Stirnband in Spielerfarbe. Frauen und Kinder nutzen dieselben Ringstapel mit ihrer bisherigen
 Kleidung (Kleid bis zum Knie, Zöpfe, Knoten). Skelett und Clips sind unverändert.
+
+**Frau nach dem Modellblatt** `Docs/Elemente/06-menschen/10-frau-von-allen-seiten.png` (Frau_01, Frau_02, Alt_W, Teen_W):
+ärmelloses Fellkleid mit Taille, hellem Fellkragen mit Zackenkante (`strip` mit `jag`) und leicht ausgestelltem Rock
+bis über das Knie mit Zackensaum, Gürtel in Spielerfarbe in der Taille mit Muschelanhänger, Halskette mit Muscheln
+und Zähnen, nackte Arme mit Armband links und Handgelenkwickel rechts, Sandalen mit Knöchelriemen, Haar bis über
+die Schultern; Frau_01 und Teen_W tragen dazu einen Zopf, der von hinter dem Ohr nach vorn über die Schulter fällt,
+Frau_02 und Alt_W weiter den Haarknoten. Frau_01 hat rund 880 Vertices und 550 Flächen. Modellblatt der Figur:
+`Frau_01_vier_seiten.png` (Skript `vier_seiten.py <Figur>`, läuft wie `menschen.py` über `blender_run.py`).
 
 **Figuren** (je `.fbx` mit Skelett und Clips, `.obj` in Ruhepose, `.blend`, `farben.json`):
 
