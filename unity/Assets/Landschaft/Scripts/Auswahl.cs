@@ -1,0 +1,342 @@
+using UnityEngine;
+using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace Landschaft
+{
+    /// <summary>
+    /// Auswahl eines Stammesmitglieds oder Tieres mit der linken Maustaste: der Klick trifft die Figur, deren Bild
+    /// auf dem Schirm dem Mauszeiger am nächsten ist (ohne Collider; Figuren sind klein, deshalb ein großzügiger
+    /// Radius). Tiere sind nur wählbar, wo der Stamm gerade hinsieht. Trifft der Klick keine Figur, wird das
+    /// Weltobjekt gewählt, dessen Umriss unter dem Zeiger liegt (Strauch, Baum, Fels, Zelt …), sofern es entdeckt ist;
+    /// das Fenster zeigt dann Art, Jahreszeit, Größe und was Sammler dort holen.
+    /// Mit gedrückter linker Maustaste wird ein Rahmen aufgezogen, der alle Mitglieder darin auswählt.
+    /// Links erscheint ein Fenster mit einem vergrößerten Porträt (eigene Kamera, die der Person folgt), Name,
+    /// Alter, Altersklasse, Verfassung mit Balken und Tätigkeit; bei mehreren das Porträt der ersten und eine Liste
+    /// aller Gewählten als kleine Porträtkacheln (eine zweite Kamera rendert reihum eine Kachel je Frame); ein Klick
+    /// auf eine Kachel macht dieses Mitglied zum Hauptporträt. Ringe am Boden markieren die Personen. Klick ins Leere
+    /// oder Escape hebt die Auswahl auf.
+    /// </summary>
+    public sealed class Auswahl : MonoBehaviour
+    {
+        public Camera Portraetkamera;
+        public RawImage Portraet;
+        public RectTransform Fenster;
+        public Text NameText, AlterText, GruppeText, VerfassungText, TaetigkeitText, ListeText;
+        public RectTransform Rahmen;   // Auswahlrahmen beim Aufziehen
+        public RectTransform Kacheln;  // Raster der kleinen Porträts bei Mehrfachauswahl
+        public Camera Kachelkamera;    // rendert reihum je Frame eine Kachel (manuell, Kamera aus)
+        public Font Schrift;
+        [Tooltip("Größe einer Porträtkachel in Pixeln")] public Vector2 Kachelgroesse = new Vector2(56f, 66f);
+        readonly System.Collections.Generic.List<(GameObject go, RawImage bild, Text name, RenderTexture rt)> kacheln = new System.Collections.Generic.List<(GameObject, RawImage, Text, RenderTexture)>();
+        public Image VerfassungBalken;
+        public RectTransform[] Gesperrt;   // HUD-Flächen, in denen ein Klick nichts auswählt (Leiste, Banner, Minikarte, Fenster)
+        [Tooltip("Wurzel der Weltobjekte (Bäume, Sträucher, Felsen, Lager …), die per Klick wählbar sind")] public Transform Welt;
+        [Tooltip("Trefferradius auf dem Schirm in Pixeln")] public float Trefferradius = 36f;
+        public Color Gut = new Color(0.45f, 0.78f, 0.35f), Mittel = new Color(0.9f, 0.8f, 0.3f), Schlecht = new Color(0.9f, 0.3f, 0.25f);
+
+        /// <summary>Wählbares Wesen: Person oder Tier (Streuner), mit einheitlichen Angaben fürs Fenster.</summary>
+        public sealed class Ziel
+        {
+            public Transform T; public Person P; public Streuner S; public float Hoehe; public Bounds Umriss; public bool Objekt;
+            public static Ziel VonObjekt(Transform t, Bounds b) { return new Ziel { T = t, Objekt = true, Umriss = b, Hoehe = Mathf.Max(0.3f, b.size.y) }; }
+            public static Ziel Von(Person p) { return new Ziel { T = p.transform, P = p, Hoehe = p.Hoehe }; }
+            public static Ziel Von(Streuner s)
+            {
+                float top = 0f; foreach (var r in s.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, r.bounds.max.y - s.transform.position.y);
+                return new Ziel { T = s.transform, S = s, Hoehe = Mathf.Max(0.3f, top) };
+            }
+            public string Name => P != null ? P.Name : Objekt ? Art(T.name) : Tierart(S.name);
+            public string Alter => P != null ? P.Alter + " Jahre" : Objekt ? Jahreszeit(T.name) : "Tier";
+            public string Gruppe => P != null ? P.Altersklasse + ", " + (P.Maennlich ? "männlich" : "weiblich") : Objekt ? Umriss.size.y.ToString("F1") + " m hoch, " + Mathf.Max(Umriss.size.x, Umriss.size.z).ToString("F1") + " m breit" : S.Art == Streuner.Wesen.Raubtier ? "Raubtier" : S.Art == Streuner.Wesen.Beute ? "Beutetier" : "Tier";
+            public float Verfassung => P != null ? P.Verfassung() : 1f;
+            public string VerfassungText => P != null ? P.VerfassungText() : Objekt ? "Unversehrt" : "Gut";
+            public string Taetigkeit
+            {
+                get
+                {
+                    if (P != null) return P.Taetigkeit();
+                    if (Objekt)
+                    {   // was Sammler hier holen, und wie viele gerade unterwegs sind
+                        string ertrag = null; int unterwegs = 0;
+                        foreach (var sm in FindObjectsByType<Sammler>(FindObjectsSortMode.None))
+                        {
+                            if (sm.Ziele == null || System.Array.IndexOf(sm.Ziele, T) < 0) continue;
+                            if (ertrag == null && sm.Ertraege != null && sm.Ertraege.Length > 0) ertrag = string.Join(", ", System.Array.ConvertAll(sm.Ertraege, e => e.Schluessel));
+                            if (sm.ZielObjekt == T) unterwegs++;
+                        }
+                        if (ertrag != null) return "Sammelziel: " + ertrag + (unterwegs > 0 ? " (" + unterwegs + " dabei)" : "");
+                        var f = T.GetComponentInChildren<Feuer>(); if (f != null) return f.Staerke > 0.5f ? "Brennt, wärmt und schützt" : "Fackel, brennt";
+                        return "Teil der Landschaft";
+                    }
+                    switch (S.Tut) { case "Flucht": return "Flieht"; case "Jagd": return "Jagt"; case "Angriff": return "Greift an"; case "Rueckzug": return "Zieht sich zurück"; }
+                    return S.Leittier != null ? "Folgt der Gruppe" : "Zieht umher";
+                }
+            }
+            static string Tierart(string n) { int i = n.IndexOf('_'); var a = i > 0 ? n.Substring(0, i) : n; if (n.Contains("Kalb")) a += "kalb"; return a; }
+            static string Art(string n) { int i = n.IndexOf('_'); var a = i > 0 ? n.Substring(0, i) : n; return a.Replace("Bodenplatte", "Boden"); }
+            static string Jahreszeit(string n)
+            {
+                foreach (var j in new[] { "Fruehling", "Sommer", "Herbst", "Winter" }) if (n.Contains("_" + j)) return j.Replace("Fruehling", "Frühling") + "-Gestalt";
+                return "Ganzjährig";
+            }
+        }
+
+        public Ziel Gewaehlt => Gewaehlte.Count > 0 ? Gewaehlte[0] : null;
+        public readonly System.Collections.Generic.List<Ziel> Gewaehlte = new System.Collections.Generic.List<Ziel>();
+        RenderTexture rt; Canvas leinwand; Material ringMaterial; Mesh ringMesh;
+        readonly System.Collections.Generic.List<GameObject> ringe = new System.Collections.Generic.List<GameObject>();
+        bool zieht; Vector2 start;
+
+        void Start()
+        {
+            leinwand = GetComponentInParent<Canvas>();
+            rt = new RenderTexture(256, 320, 16) { name = "Portraet" };
+            if (Portraetkamera != null) { Portraetkamera.targetTexture = rt; Portraetkamera.enabled = false; }
+            if (Portraet != null) Portraet.texture = rt;
+            if (Fenster != null) Fenster.gameObject.SetActive(false);
+            var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+            ringMaterial = new Material(sh) { color = new Color(1f, 0.9f, 0.3f, 1f) }; ringMaterial.SetColor("_BaseColor", new Color(1f, 0.9f, 0.3f, 1f));
+            if (Rahmen != null) Rahmen.gameObject.SetActive(false);
+            ringMesh = RingMesh(0.30f, 0.38f, 40);
+        }
+
+        /// <summary>Flacher Ring (Kreisring) in der xz-Ebene.</summary>
+        static Mesh RingMesh(float innen, float aussen, int n)
+        {
+            var v = new Vector3[n * 2]; var t = new int[n * 6];
+            for (int i = 0; i < n; i++)
+            {
+                float w = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(w), 0f, Mathf.Sin(w));
+                v[i * 2] = d * innen; v[i * 2 + 1] = d * aussen;
+                int a = i * 2, b = ((i + 1) % n) * 2;
+                t[i * 6] = a; t[i * 6 + 1] = a + 1; t[i * 6 + 2] = b; t[i * 6 + 3] = b; t[i * 6 + 4] = a + 1; t[i * 6 + 5] = b + 1;
+            }
+            var m = new Mesh { name = "Auswahlring" }; m.vertices = v; m.triangles = t; m.RecalculateNormals(); m.RecalculateBounds();
+            return m;
+        }
+
+        void OnDestroy() { if (rt != null) rt.Release(); foreach (var k in kacheln) if (k.rt != null) k.rt.Release(); }
+
+        void Update()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var maus = Mouse.current; var tastatur = Keyboard.current;
+            if (tastatur != null && tastatur.escapeKey.wasPressedThisFrame) Waehle(null);
+            if (maus != null)
+            {
+                Vector2 pos = maus.position.ReadValue();
+                if (maus.leftButton.wasPressedThisFrame && !UeberHud(pos)) { zieht = true; start = pos; }
+                if (zieht && maus.leftButton.isPressed)
+                {   // Rahmen aufziehen, sobald sich die Maus merklich bewegt
+                    bool rahmen = (pos - start).magnitude > 6f;
+                    if (Rahmen != null)
+                    {
+                        Rahmen.gameObject.SetActive(rahmen);
+                        if (rahmen) ZeigeRahmen(start, pos);
+                    }
+                }
+                if (zieht && maus.leftButton.wasReleasedThisFrame)
+                {
+                    zieht = false;
+                    if (Rahmen != null) Rahmen.gameObject.SetActive(false);
+                    if ((pos - start).magnitude > 6f) WaehleAlle(ImRahmen(start, pos));
+                    else { var z = Naechste(pos); WaehleAlle(z != null ? new System.Collections.Generic.List<Ziel> { z } : new System.Collections.Generic.List<Ziel>()); }
+                }
+            }
+#endif
+            if (Gewaehlt != null) Folge();
+        }
+
+        bool UeberHud(Vector2 schirm)
+        {
+            if (Gesperrt == null) return false;
+            var cam = leinwand != null && leinwand.renderMode != RenderMode.ScreenSpaceOverlay ? leinwand.worldCamera : null;
+            foreach (var r in Gesperrt) if (r != null && r.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(r, schirm, cam)) return true;
+            return false;
+        }
+
+        /// <summary>Alle wählbaren Wesen: Personen und gerade sichtbare Tiere.</summary>
+        System.Collections.Generic.IEnumerable<Ziel> Kandidaten()
+        {
+            foreach (var p in Person.Alle) if (p != null) yield return Ziel.Von(p);
+            var sf = Sichtfeld.Aktiv;
+            foreach (var s in FindObjectsByType<Streuner>(FindObjectsSortMode.None))
+                if (s != null && s.GetComponent<Person>() == null && (sf == null || sf.Sichtbar(s.transform.position) > 0.25f)) yield return Ziel.Von(s);
+        }
+
+        Ziel Naechste(Vector2 schirm)
+        {
+            var cam = Camera.main; if (cam == null) return null;
+            Ziel beste = null; float bester = Trefferradius * Trefferradius;
+            foreach (var z in Kandidaten())
+            {
+                var s = cam.WorldToScreenPoint(z.T.position + Vector3.up * z.Hoehe * 0.5f);
+                if (s.z <= 0f) continue;
+                float d = ((Vector2)s - schirm).sqrMagnitude;
+                if (d < bester) { bester = d; beste = z; }
+            }
+            return beste ?? ObjektUnter(schirm, cam);
+        }
+
+        /// <summary>Weltobjekt, dessen Schirm-Umriss den Zeiger enthält; bei mehreren das kleinste (das genaueste).</summary>
+        Ziel ObjektUnter(Vector2 schirm, Camera cam)
+        {
+            if (Welt == null) return null;
+            var sf = Sichtfeld.Aktiv; Ziel beste = null; float kleinste = float.MaxValue;
+            var ecken = new Vector3[8];
+            foreach (Transform t in Welt)
+            {
+                if (t.childCount == 0 && t.GetComponent<Renderer>() == null) continue;
+                if (t.name == "Gelaende" || t.name == "Wasser" || t.name == "Meer" || t.name == "Zielmarken" || t.name == "Himmel" || t.name == "Wolken") continue;
+                var r = t.GetComponentsInChildren<Renderer>(); if (r.Length == 0) continue;
+                var b = r[0].bounds; for (int i = 1; i < r.Length; i++) b.Encapsulate(r[i].bounds);
+                if (b.size.x > 40f || b.size.z > 40f) continue;                              // Himmel, Meer, Schleier
+                if (sf != null && sf.Entdeckt(b.center) < 0.25f) continue;
+                float lx = float.MaxValue, ly = float.MaxValue, hx = float.MinValue, hy = float.MinValue; bool hinten = false;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                    var p = cam.WorldToScreenPoint(c); if (p.z <= 0f) { hinten = true; break; }
+                    lx = Mathf.Min(lx, p.x); ly = Mathf.Min(ly, p.y); hx = Mathf.Max(hx, p.x); hy = Mathf.Max(hy, p.y);
+                }
+                if (hinten || schirm.x < lx - 4f || schirm.x > hx + 4f || schirm.y < ly - 4f || schirm.y > hy + 4f) continue;
+                float flaeche = (hx - lx) * (hy - ly);
+                if (flaeche < kleinste) { kleinste = flaeche; beste = Ziel.VonObjekt(t, b); }
+            }
+            return beste;
+        }
+
+        public void Waehle(Person p) => WaehleAlle(p != null ? new System.Collections.Generic.List<Ziel> { Ziel.Von(p) } : new System.Collections.Generic.List<Ziel>());
+
+        public void WaehleAlle(System.Collections.Generic.List<Ziel> ziele)
+        {
+            Gewaehlte.Clear(); Gewaehlte.AddRange(ziele);
+            bool an = Gewaehlte.Count > 0;
+            if (Fenster != null) Fenster.gameObject.SetActive(an);
+            if (Portraetkamera != null) Portraetkamera.enabled = an;
+            while (ringe.Count < Gewaehlte.Count)
+            {   // nur ein Ring am Boden, keine gefüllte Scheibe
+                var ring = new GameObject("Auswahlring"); ring.AddComponent<MeshFilter>().sharedMesh = ringMesh;
+                var mr = ring.AddComponent<MeshRenderer>(); mr.sharedMaterial = ringMaterial;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
+                ringe.Add(ring);
+            }
+            for (int i = 0; i < ringe.Count; i++) ringe[i].SetActive(i < Gewaehlte.Count);
+            if (an) Folge();
+        }
+
+        void NeueKachel()
+        {
+            int index = kacheln.Count;
+            var go = new GameObject("Kachel" + index, typeof(RectTransform));
+            go.transform.SetParent(Kacheln, false);
+            var rahmen = go.AddComponent<Image>(); rahmen.color = new Color(0.62f, 0.45f, 0.24f); rahmen.raycastTarget = true;
+            var rt = new RenderTexture(96, 112, 16) { name = "Kachel" + index };
+            var bildGo = new GameObject("Bild", typeof(RectTransform)); bildGo.transform.SetParent(go.transform, false);
+            var bild = bildGo.AddComponent<RawImage>(); bild.texture = rt; bild.raycastTarget = false;
+            var brt = bild.rectTransform; brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one; brt.offsetMin = new Vector2(2f, 12f); brt.offsetMax = new Vector2(-2f, -2f);
+            var nameGo = new GameObject("Name", typeof(RectTransform)); nameGo.transform.SetParent(go.transform, false);
+            var name = nameGo.AddComponent<Text>(); name.font = Schrift; name.fontSize = 8; name.color = new Color(0.95f, 0.92f, 0.85f); name.alignment = TextAnchor.MiddleCenter;
+            name.horizontalOverflow = HorizontalWrapMode.Overflow; name.raycastTarget = false;
+            var nrt = name.rectTransform; nrt.anchorMin = Vector2.zero; nrt.anchorMax = new Vector2(1f, 0f); nrt.offsetMin = new Vector2(0f, 0f); nrt.offsetMax = new Vector2(0f, 12f);
+            var knopf = go.AddComponent<Button>(); knopf.targetGraphic = rahmen;
+            knopf.onClick.AddListener(() => { if (index < Gewaehlte.Count) { var z = Gewaehlte[index]; Gewaehlte.RemoveAt(index); Gewaehlte.Insert(0, z); } });
+            kacheln.Add((go, bild, name, rt));
+        }
+
+        void ZeigeRahmen(Vector2 a, Vector2 b)
+        {
+            float skala = leinwand != null ? leinwand.scaleFactor : 1f;
+            var min = Vector2.Min(a, b) / skala; var max = Vector2.Max(a, b) / skala;
+            Rahmen.anchorMin = Rahmen.anchorMax = Vector2.zero; Rahmen.pivot = Vector2.zero;
+            Rahmen.anchoredPosition = min; Rahmen.sizeDelta = max - min;
+        }
+
+        System.Collections.Generic.List<Ziel> ImRahmen(Vector2 a, Vector2 b)
+        {
+            var liste = new System.Collections.Generic.List<Ziel>();
+            var cam = Camera.main; if (cam == null) return liste;
+            var min = Vector2.Min(a, b); var max = Vector2.Max(a, b);
+            foreach (var z in Kandidaten())
+            {
+                var s = cam.WorldToScreenPoint(z.T.position + Vector3.up * z.Hoehe * 0.5f);
+                if (s.z > 0f && s.x >= min.x && s.x <= max.x && s.y >= min.y && s.y <= max.y) liste.Add(z);
+            }
+            // Menschen vor Tieren: wer den Rahmen über eine gemischte Gruppe zieht, meint meist den Stamm
+            if (liste.Exists(z => z.P != null)) liste.RemoveAll(z => z.P == null);
+            return liste;
+        }
+
+        /// <summary>Stellt eine Kamera vor das Ziel: Menschen von schräg vorn auf Kopf und Oberkörper, Tiere von der Seite, Objekte ganz im Bild.</summary>
+        static void Stelle(Camera cam, Ziel p)
+        {
+            var t = p.T; float h = p.Hoehe; bool tier = p.S != null;
+            if (p.Objekt)
+            {
+                float groesse = Mathf.Max(p.Umriss.size.x, p.Umriss.size.y, p.Umriss.size.z);
+                var blick = p.Umriss.center;
+                cam.transform.position = blick + new Vector3(0.6f, 0.45f, -0.75f).normalized * (groesse * 1.7f + 0.6f); cam.transform.LookAt(blick);
+            }
+            else
+            {
+                var blick = t.position + Vector3.up * (h * (tier ? 0.5f : 0.62f));
+                cam.transform.position = blick + (t.forward * 1.0f + t.right * (tier ? 0.9f : 0.35f)).normalized * (h * (tier ? 2.6f : 1.5f)) + Vector3.up * (h * 0.12f);
+                cam.transform.LookAt(blick);
+            }
+        }
+
+        void Folge()
+        {
+            var p = Gewaehlt; if (p == null || p.T == null) { WaehleAlle(new System.Collections.Generic.List<Ziel>()); return; }
+            var t = p.T;
+            if (Portraetkamera != null) Stelle(Portraetkamera, p);
+            if (Gewaehlte.Count > 1 && Kachelkamera != null && kacheln.Count >= Gewaehlte.Count)
+            {   // reihum eine Kachel je Frame rendern
+                int i = Time.frameCount % Gewaehlte.Count; var z = Gewaehlte[i];
+                if (z != null && z.T != null) { Stelle(Kachelkamera, z); Kachelkamera.targetTexture = kacheln[i].rt; Kachelkamera.Render(); }
+            }
+            for (int i = 0; i < Gewaehlte.Count && i < ringe.Count; i++)
+                if (Gewaehlte[i] != null && Gewaehlte[i].T != null)
+                {
+                    var g = Gewaehlte[i];
+                    ringe[i].transform.position = (g.Objekt ? new Vector3(g.Umriss.center.x, g.Umriss.min.y, g.Umriss.center.z) : g.T.position) + Vector3.up * 0.03f;
+                    ringe[i].transform.localScale = Vector3.one * (g.Objekt ? Mathf.Clamp(Mathf.Max(g.Umriss.size.x, g.Umriss.size.z) * 1.6f, 0.8f, 12f) : g.S != null ? Mathf.Clamp(g.Hoehe * 1.4f, 0.8f, 4f) : 1f);
+                }
+            if (NameText != null) NameText.text = p.Name;
+            if (AlterText != null) AlterText.text = p.Alter;
+            if (GruppeText != null) GruppeText.text = p.Gruppe;
+            float v = p.Verfassung;
+            if (VerfassungText != null) VerfassungText.text = "Verfassung: " + p.VerfassungText;
+            if (VerfassungBalken != null)
+            {
+                VerfassungBalken.transform.parent.gameObject.SetActive(!p.Objekt);
+                var rt2 = VerfassungBalken.rectTransform; rt2.anchorMin = Vector2.zero; rt2.anchorMax = new Vector2(v, 1f); rt2.offsetMin = rt2.offsetMax = Vector2.zero;
+                VerfassungBalken.color = v >= 0.8f ? Gut : v >= 0.5f ? Mittel : Schlecht;
+            }
+            if (TaetigkeitText != null) TaetigkeitText.text = p.Taetigkeit;
+            if (ListeText != null)
+            {
+                if (Gewaehlte.Count > 1) { ListeText.text = "<b>" + Gewaehlte.Count + " gewählt</b>"; ListeText.gameObject.SetActive(true); }
+                else ListeText.gameObject.SetActive(false);
+            }
+            if (Kacheln != null)
+            {
+                bool mehrere = Gewaehlte.Count > 1;
+                if (Kacheln.gameObject.activeSelf != mehrere) Kacheln.gameObject.SetActive(mehrere);
+                if (mehrere)
+                {
+                    while (kacheln.Count < Gewaehlte.Count) NeueKachel();
+                    for (int i = 0; i < kacheln.Count; i++)
+                    {
+                        bool an = i < Gewaehlte.Count;
+                        if (kacheln[i].go.activeSelf != an) kacheln[i].go.SetActive(an);
+                        if (an) { var g = Gewaehlte[i]; kacheln[i].name.text = g != null && g.T != null ? g.Name : ""; kacheln[i].bild.color = i == 0 ? Color.white : new Color(0.85f, 0.85f, 0.85f); }
+                    }
+                }
+            }
+        }
+    }
+}

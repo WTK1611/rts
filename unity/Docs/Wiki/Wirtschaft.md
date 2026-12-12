@@ -1,0 +1,119 @@
+# Wirtschaft (Unity-Sammel-Testszene)
+
+Die Wirtschaft der Unity-Szene besteht aus Zählern je Schlüssel im `Stamm` (`Stamm.cs`), dem Verbrauch in `Wirtschaft.cs`, der Erzeugung durch die `Sammler`-Komponenten der Menschen ([[Menschen]]) und der Herstellung durch den `Handwerker` nach `Rezepte.Alle` (`Wirtschaft.cs`). Die Statusleiste zeigt alles an ([[Statusleiste]]). Jeder Vorrat hat eine Obergrenze (`Stamm.Grenzen`), siehe [[Statusleiste]].
+
+## Der Stamm als Zähler (`Stamm.cs`)
+
+| Regel | Werte | Code | Folge |
+|---|---|---|---|
+| Bestände | `Dictionary<string,int>`, beim `Awake` aus `Anfang` (Liste Schlüssel/Menge) gefüllt; `Stamm.Aktiv` ist die aktive Instanz | `Stamm.Awake()` | ein Stamm je Szene |
+| Menschen zählen | `ZaehleMenschen()` beim `Start` nach Modellnamen → `Maenner`, `Frauen`, `Kinder` | `Stamm.Start()` | 4 / 5 / 3 in der Testszene |
+| `Fuege(schluessel, menge)` | erhöht oder senkt (nie unter 0), **kappt an der Obergrenze** `Obergrenze(schluessel)` (Überschuss verfällt) und merkt (Zeit, Schlüssel, Menge) als Ereignis; löst `Geaendert` aus | `Stamm.Fuege()` | Sammler liefern damit ab; bei vollem Lager bringt der Gang nichts |
+| `Obergrenze(schluessel)` | aus `Grenzen`: `Fest`, falls > 0, sonst `JePerson · max(1; Erwachsene + Kinder)`; 0 = keine Grenze | `Stamm.Obergrenze()` | Tabelle in [[Statusleiste]]; mit 12 Menschen z. B. Holz 120, Wasser 48 |
+| `Name` | Name des Stammes für das Banner („der Mammuts“) | `Stamm.Name` | Banner zeigt „Stamm der Mammuts“ |
+| `Nimm(schluessel, menge)` | nur wenn genug da ist; sonst false, nichts passiert | `Stamm.Nimm()` | Essen, Trinken, Holz, Zutaten, Verschleiß |
+| `Bilanz(schluessel)` | Summe aller Ereignisse der letzten `Fenster = 60` s; ältere werden verworfen | `Stamm.Bilanz()` | „letzte Minute“ in der Leiste |
+| `Hunger`, `Durst` | bool, von der Wirtschaft gesetzt | | Anzeige rot |
+
+## Ressourcen-Schlüssel
+
+Schlüssel sind die Strings, die `Sammler.Ertraege`, `Rezepte`, `Stamm` und `SpielstatusBauer.Zeilen` gemeinsam benutzen.
+
+| Gruppe | Schlüssel | Anfang | Quelle (je Gang) | Verbrauch |
+|---|---|---|---|---|
+| Stamm | `Maenner`, `Frauen`, `Kinder` | aus der Szene gezählt | – | bestimmen Essen und Trinken |
+| Lebensmittel | `Fleisch` | 6 | Jäger: 2 (100 %) | Speisefolge Platz 1 |
+| | `Fisch` | 3 | Fischer: 1 (80 %) | Platz 2 |
+| | `Pilze` | 5 | Pilzsammlerin: 1 (100 %) | Platz 3 |
+| | `Beeren` | 0 | zwei Beerensammlerinnen: je 2 (100 %) | Platz 4 |
+| | `Nuesse` | 9 | Kind: 2 (100 %) | Platz 5 |
+| | `Honig` | 1 | keine Quelle in der Szene | Platz 6 |
+| | `Wasser` | 12 | Wasserträgerin: 4 (100 %) | Trinken |
+| Rohstoffe | `Holz` | 24 | Holzsammler: 3 (100 %), braucht Faustkeil | Lagerfeuer 8/Tag, Fackeln 1/Nacht je Fackel, Rezepte Speer, Korb, Zelt |
+| | `Feuerstein` | 7 | Teen_W an den Felsen: 1 (70 %) | Rezepte Klinge, Faustkeil |
+| | `Fell` | 4 | Jäger: 1 (50 %) | Rezept Zelt |
+| | `Knochen` | 5 | Jäger: 1 (60 %) | kein Verbrauch |
+| | `Ocker` | 2 | Teen_W an den Felsen: 1 (20 %) | kein Verbrauch |
+| Hergestellt | `Klingen` | 3 | Handwerker | Rezept Speer |
+| | `Speere` | 4 | Handwerker | Jäger braucht 1, 25 % Verschleiß je Jagd |
+| | `Faustkeile` | 2 | Handwerker | Holzsammler braucht 1, 10 % Verschleiß je Gang |
+| | `Koerbe` | 3 (Parameter `koerbe: 3` des Bauers) | Handwerker | kein Verbrauch |
+| | `Zelte` | 3 (Parameter `zelte: 3`, die drei Zelte der Szene) | Handwerker | kein Verbrauch; es entsteht kein Zeltmodell |
+
+Anfangsbestände stehen in `SpielstatusBauer.Zeilen` (Feld `Anfang`); `Zelte` und `Koerbe` kommen aus den Parametern von `SpielstatusBauer.Baue(...)`.
+
+## Verbrauch je Spieltag (`Wirtschaft.cs`)
+
+Ein Spieltag ist `Tagesverlauf.TagDauer = 480` s (Fallback `Wirtschaft.TagDauer = 480`). `Update()` rechnet jeden Frame den Tagesanteil `dt = Time.deltaTime / tag` und sammelt Bruchteile, bis eine ganze Einheit fällig ist.
+
+| Regel | Werte | Code | Folge |
+|---|---|---|---|
+| Essen | Erwachsene `NahrungErwachsene = 3`, Kinder `NahrungKinder = 1,5` Mahlzeiten je Tag; je fällige Mahlzeit `Esse()` | `Wirtschaft.Update()` | Testszene: 9 · 3 + 3 · 1,5 = 31,5 Mahlzeiten je 480 s (etwa alle 15 s eine) |
+| Speisefolge | `Speisefolge = { Fleisch, Fisch, Pilze, Beeren, Nuesse, Honig }`; die erste Sorte, von der etwas da ist, wird genommen | `Esse()` | Fleisch wird zuerst aufgebraucht, Honig zuletzt |
+| Hunger | gelingt keine Entnahme → `Stamm.Hunger = true`; beim nächsten gelungenen Essen wieder false | | Zahlen der Lebensmittel rot, Hinweis „Hunger: es gibt nichts mehr zu essen.“ |
+| Trinken | `WasserErwachsene = 3`, `WasserKinder = 1,5` je Tag; `Nimm("Wasser", 1)` | | 31,5 Wasser je Tag; die Wasserträgerin bringt 4 je Gang |
+| Durst | Entnahme schlägt fehl → `Stamm.Durst = true` | | Wasser rot, Hinweis „Durst: das Wasser ist aufgebraucht.“ |
+| Lagerfeuer | `FeuerHolzJeTag = 8` | | 1 Holz etwa alle 60 s |
+| Fackeln | nachts `Fackeln.Length · FackelHolzJeNacht (1) · 2` je Tagesanteil (die Nacht ist knapp die Hälfte des Tages, daher ×2) | | 3 Fackeln ≈ 3 Holz je Nacht |
+| Brennstoff | `brennt = Holz > 0`; jede fällige Holzeinheit wird mit `Nimm("Holz", 1)` abgebucht; `Lagerfeuer.Brennstoff` und alle `Fackeln[].Brennstoff` werden auf 1 (Holz da) oder 0 gesetzt | | ohne Holz sinken Feuer und Fackeln zu Glut ([[Wetter-und-Zeit]]), der Feuerschutz vor Wölfen fällt ([[Tiere]]) |
+| Nacht | `Wirtschaft.Nacht` = `Tagesverlauf.Aktiv.Tageslicht < 0,12` | statische Eigenschaft | steuert Schlafen der Menschen und Fackelverbrauch |
+
+Es gibt keine Folge von Hunger oder Durst außer der Anzeige: niemand verliert Leben oder stirbt.
+
+## Erzeugung (Überblick, Details in [[Menschen]])
+
+Jeder Gang eines Sammlers dauert Hinweg + `SammelDauer` + Rückweg + `Pause`; die Erträge werden erst beim Abladen gutgeschrieben, je Posten mit eigener Wahrscheinlichkeit (`Sammler.Abliefern()`).
+
+| Holer | Weg | Arbeit | Ertrag |
+|---|---|---|---|
+| 2 Beerensammlerinnen | Beerenfeld 1 bzw. 2 (etwa 9 Einheiten vom Lager), Tempo 0,5 | 4 s | 2 Beeren |
+| Pilzsammlerin | Pilze der Beerenfelder, Tempo 0,4 | 5 s | 1 Pilz |
+| Kind | nächste Laubbäume, Tempo 0,42 | 4 s | 2 Nüsse |
+| Feuersteinsucherin | drei Felsen (bis 23 Einheiten entfernt), Tempo 0,48 | 6 s | 1 Feuerstein (70 %), 1 Ocker (20 %) |
+| Wasserträgerin | Flussufer, Tempo 0,5 | 3 s (Knien) | 4 Wasser |
+| Holzsammler | 8 nächste Bäume beim Holzstapel, Tempo 0,55 | 5 s | 3 Holz; Faustkeil zu 10 % kaputt |
+| Fischer | Seeufer, Tempo 0,5 | 9 s (Stehen, Harpune) | 1 Fisch (80 %) |
+| Jäger | drei Jagdplätze, Tempo 0,6 | 7 s (Jagen) | 2 Fleisch, 1 Fell (50 %), 1 Knochen (60 %); Speer zu 25 % zerbrochen |
+
+## Rezepte (`Rezepte.Alle` in `Wirtschaft.cs`)
+
+Ein `Rezept` hat Name, Ergebnis-Schlüssel, Menge, Zutaten (Schlüssel, Menge), Dauer in Sekunden und Soll (Vorrat, bis zu dem der Handwerker nachlegt). `Rezepte.Fuer(ergebnis)` findet das Rezept zu einem Posten (für die Hinweise der Statusleiste).
+
+| Rezept (`Name`) | Zutaten | Ergebnis (`Ergebnis`, `Menge`) | Dauer | Soll | Hinweistext in der Leiste |
+|---|---|---|---|---|---|
+| Klinge | 1 Feuerstein | 2 Klingen | 24 s | 6 | „1 Feuerstein → 2 Klinge, etwa 24 s. Vorrat bis 6.“ |
+| Faustkeil | 1 Feuerstein | 1 Faustkeile | 30 s | 4 | „1 Feuerstein → 1 Faustkeil, etwa 30 s. Vorrat bis 4.“ |
+| Speer | 1 Holz + 1 Klingen | 1 Speere | 36 s | 6 | „1 Holz + 1 Klingen → 1 Speer, etwa 36 s. Vorrat bis 6.“ |
+| Korb | 2 Holz | 1 Koerbe | 40 s | 8 | „2 Holz → 1 Korb, etwa 40 s. Vorrat bis 8.“ |
+| Zelt | 4 Holz + 3 Fell | 1 Zelte | 80 s | 5 | „4 Holz + 3 Fell → 1 Zelt, etwa 80 s. Vorrat bis 5.“ |
+
+Die tatsächliche Dauer streut: `Dauer · (0,85 + 0,3 · Zufall)`, also 85–115 %.
+
+## Handwerker-Logik (`Handwerker.cs`)
+
+Zustandsfolge: **Warten (Stehen, `Pause = 2` s) → Rezept wählen → Arbeiten (Knien, Zutaten sofort entnommen) → Ergebnis einlegen → Warten …**; nachts **Schlafen**, sobald kein Stück in Arbeit ist.
+
+| Regel | Werte | Folge |
+|---|---|---|
+| Not eines Rezepts | `not = 1 − clamp01(Bestand(Ergebnis) / max(1, Soll))`; 1 = nichts da, 0 = Soll erreicht | |
+| Auswahl | nur Rezepte mit `Machbar()` (alle Zutaten vorhanden) und `not > 0`; das mit der größten Not gewinnt | mit den Anfangsbeständen: Körbe 3/8 (Not 0,625) zuerst, dann Klingen 3/6 und Faustkeile 2/4 (0,5), Zelte 3/5 (0,4), Speere 4/6 (0,33) |
+| Nichts machbar | 3 s warten, dann erneut | fehlt z. B. Feuerstein, bleibt er stehen |
+| Zutaten | werden beim Beginn mit `Stamm.Nimm` entnommen, nicht erst am Ende | Bilanz zeigt den Abgang sofort |
+| Ergebnis | `Stamm.Fuege(Ergebnis, Menge)` nach Ablauf | Klinge liefert 2 Stück |
+| Anzeige | `Aktuell` = Rezeptname während der Arbeit, sonst leer | Hinweis „Alt_M stellt gerade her: Speer“ im Mouse-over des Postens |
+
+Es gibt genau einen Handwerker (Alt_M). Rezepte erzeugen nur Zählerstände; Körbe und Zelte werden nie verbraucht und nie als Modell in die Welt gesetzt.
+
+## Hunger und Durst – die Kette im Spiel
+
+1. Essen und Trinken laufen stetig (31,5 Mahlzeiten und 31,5 Wasser je 480-s-Tag in der Standardszene).
+2. Die Zufuhr hängt von den Wegen der Holer ab; nachts schläft jeder, es kommt nichts herein, der Verbrauch läuft aber weiter.
+3. Ist ein Lebensmittel leer, springt `Esse()` zur nächsten Sorte; erst wenn **alle sechs** leer sind, gilt Hunger. Wasser hat keine Alternative.
+4. Hunger/Durst färben die Zahlen rot und ergänzen den Mouse-over-Hinweis; sonst passiert nichts.
+5. Ohne Holz (`Holz == 0`) wird die Holzzahl rot („Kein Holz: das Feuer sinkt zu Glut zusammen.“), Feuer und Fackeln sinken über etwa 30 s zu Glut, und Wölfe können bis ins Lager jagen.
+
+## Unklar
+
+- Die Statusleiste schreibt zu Knochen „1 bei den meisten Jagden“; im Code sind es 60 %.
+- Die Modelle-Doku nennt für die Fackeln „nachts jede Fackel 1“; der Code verbrennt `1 · 2` je Tagesanteil während der Nacht, was nur dann genau 1 je Nacht ist, wenn die Nacht die halbe Tageslänge dauert (`Tageslicht < 0,12` ist etwas kürzer).
+- `Knochen`, `Ocker`, `Koerbe`, `Zelte` und `Honig` haben keinen Verbrauch bzw. keine Quelle; sie sind reine Zähler.

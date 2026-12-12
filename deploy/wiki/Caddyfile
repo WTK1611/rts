@@ -1,0 +1,9 @@
+# Nur im Docker-Netz erreichbar; HTTPS macht der gemeinsame Caddy des Servers (reverse_proxy rts-wiki:80).
+:80 {
+	root * /srv
+	encode zstd gzip
+	file_server
+	@bilder path /bilder/*
+	header @bilder Cache-Control "public, max-age=604800"
+	header /*.html Cache-Control "no-cache"
+}

@@ -26,10 +26,14 @@ namespace Landschaft
         public MeshRenderer Himmel, Sterne;
         public Camera Kamera;
         public int Baender = 9;
-        public Color Zenit = new Color(0.30f, 0.52f, 0.88f), Horizont = new Color(0.80f, 0.87f, 0.95f);
+        public Color Zenit = new Color(0.24f, 0.48f, 0.88f), Horizont = new Color(0.70f, 0.84f, 0.96f);
         public Color NachtZenit = new Color(0.03f, 0.04f, 0.10f), NachtHorizont = new Color(0.10f, 0.13f, 0.24f);
-        public Color SonneHoch = new Color(1f, 0.96f, 0.88f), SonneTief = new Color(1f, 0.62f, 0.35f), Mondlicht = new Color(0.55f, 0.65f, 0.90f);
+        public Color SonneHoch = new Color(1f, 0.95f, 0.84f), SonneTief = new Color(1f, 0.62f, 0.35f), Mondlicht = new Color(0.55f, 0.65f, 0.90f);
         [Header("Vom Wetter gesetzt")]
+        [Tooltip("Sonnenlicht am Mittag (verspielte Palette: kräftig, mit klaren Facettenschatten)")] public float Sonnenstaerke = 1.9f;
+        [Tooltip("Umgebungslicht am Tag: Himmel, Horizont, Boden. Bewusst gedämpft, damit die Facetten Schattierung zeigen")]
+        public Color AmbientHimmel = new Color(0.46f, 0.60f, 0.80f), AmbientAequator = new Color(0.48f, 0.50f, 0.42f), AmbientBoden = new Color(0.24f, 0.28f, 0.17f);
+        [Tooltip("Dunst bei klarem Himmel: Beginn und Ende in Metern")] public float NebelNah = 70f, NebelFern = 420f;
         [Range(0f, 1f), Tooltip("Bewölkung: Himmel grau, Licht gedämpft, Nebel")] public float Truebung = 0f;
         [Range(0f, 1f), Tooltip("Blitz: kurzes Aufhellen")] public float Blitz = 0f;
 
@@ -77,7 +81,7 @@ namespace Landschaft
                 {
                     float hoch = Mathf.Clamp01(sonne.y / 0.5f);
                     Licht.color = Color.Lerp(SonneTief, SonneHoch, hoch);
-                    Licht.intensity = Mathf.Lerp(0.15f, 1.4f, Mathf.Clamp01(Mathf.InverseLerp(-0.04f, 0.3f, sonne.y))) * daempf;
+                    Licht.intensity = Mathf.Lerp(0.15f, Sonnenstaerke, Mathf.Clamp01(Mathf.InverseLerp(-0.04f, 0.3f, sonne.y))) * daempf;
                 }
                 else { Licht.color = Mondlicht; Licht.intensity = 0.22f * Mathf.Clamp01(mond.y / 0.3f + 0.2f) * daempf; }
                 if (Blitz > 0f) { Licht.intensity += 3f * Blitz; Licht.color = Color.Lerp(Licht.color, new Color(0.85f, 0.9f, 1f), Blitz); }
@@ -127,13 +131,13 @@ namespace Landschaft
                     block.Clear(); block.SetColor(BaseColor, c); block.SetColor(ColorId, c); MondSchattenRenderer.SetPropertyBlock(block);
                 }
             }
-            RenderSettings.ambientSkyColor = Color.Lerp(Color.Lerp(new Color(0.08f, 0.10f, 0.18f), new Color(0.55f, 0.70f, 0.90f), tag), grauZ * 1.2f, Truebung) + Color.white * Blitz * 0.5f;
-            RenderSettings.ambientEquatorColor = Color.Lerp(Color.Lerp(new Color(0.10f, 0.11f, 0.15f), new Color(0.55f, 0.58f, 0.50f), tag) + glut * 0.3f, grauH * 0.9f, Truebung);
-            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.05f, 0.06f, 0.07f), new Color(0.30f, 0.35f, 0.22f), tag) * (1f - 0.4f * Truebung);
+            RenderSettings.ambientSkyColor = Color.Lerp(Color.Lerp(new Color(0.08f, 0.10f, 0.18f), AmbientHimmel, tag), grauZ * 1.2f, Truebung) + Color.white * Blitz * 0.5f;
+            RenderSettings.ambientEquatorColor = Color.Lerp(Color.Lerp(new Color(0.10f, 0.11f, 0.15f), AmbientAequator, tag) + glut * 0.3f, grauH * 0.9f, Truebung);
+            RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.05f, 0.06f, 0.07f), AmbientBoden, tag) * (1f - 0.4f * Truebung);
             // Nebel bei Bewölkung und Regen: Ferne verschwimmt in der Horizontfarbe
             // immer ein leichter Dunst (Luftperspektive), bei Wolken und Regen dichter; die Kuppel bleibt dank eigenem Shader nebelfrei
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = horizont;
-            RenderSettings.fogStartDistance = Mathf.Lerp(35f, 8f, Truebung); RenderSettings.fogEndDistance = Mathf.Lerp(240f, 60f, Truebung);
+            RenderSettings.fogStartDistance = Mathf.Lerp(NebelNah, 8f, Truebung); RenderSettings.fogEndDistance = Mathf.Lerp(NebelFern, 60f, Truebung);
             if (Kamera != null) Kamera.backgroundColor = horizont;
         }
     }

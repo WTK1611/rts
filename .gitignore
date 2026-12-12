@@ -7,3 +7,6 @@ dist
 data/
 tsconfig.tsbuildinfo
 .tmp-*
+
+# Gebaute Wiki-Landing-Page (scripts/wiki-bauen.py)
+public/wiki/

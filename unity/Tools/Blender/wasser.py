@@ -274,20 +274,25 @@ def build_fountain(seed=5):
 def main():
     ap = lp.default_args(argparse.ArgumentParser(), "Wasser")
     ap.add_argument("--render-only", action="store_true")
+    ap.add_argument("--only", default="", help="nur Modelle, deren Name das enthält (z. B. Fisch)")
     a = ap.parse_args()
+    nur = lambda n: not a.only or a.only in n
     if a.render_only: a.render = True
     import json
     os.makedirs(a.out, exist_ok=True)
     for season in ([] if a.render_only else ORDER):
         for name, n in (("Wasserflaeche_01", 1), ("Wasserflaeche_04", 4)):
+            if not nur(name): continue
             lp.new_scene(); ob, cols = build_water(name, n, season, seed=1 if n == 1 else 2)
             lp.export(ob, a.out, "%s_%s" % (name, season), cols, save_blend=season == "Winter"); print(lp.stats(ob))
+        if not nur("Wasserfall_01"): continue
         lp.new_scene(); ob, cols = build_waterfall(season)
         lp.export(ob, a.out, "Wasserfall_01_%s" % season, cols, save_blend=season == "Winter"); print(lp.stats(ob))
     for name, f in ({} if a.render_only else FISH).items():
+        if not nur(name): continue
         lp.new_scene(); ob, rig, cols = build_fish(name, f)
         lp.export(ob, a.out, name, cols, save_blend=True, rig=rig); print(lp.stats(ob), "(%s) | Clips: Schwimmen, Springen" % f["name"])
-    if not a.render_only:
+    if not a.render_only and not a.only:
         lp.new_scene(); ob, cols = build_icicles(); lp.export(ob, a.out, "Eiszapfen_01", cols, save_blend=False); print(lp.stats(ob))
         lp.new_scene(); ob, cols = build_geyser(); lp.export(ob, a.out, "Geysir_01", cols, save_blend=True); print(lp.stats(ob))
         lp.new_scene(); ob, cols = build_fountain(); lp.export(ob, a.out, "Geysir_Fontaene_01", cols, save_blend=False); print(lp.stats(ob))

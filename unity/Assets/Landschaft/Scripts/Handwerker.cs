@@ -1,0 +1,62 @@
+using UnityEngine;
+
+namespace Landschaft
+{
+    /// <summary>
+    /// Mensch, der am Lager Gegenstände herstellt: sucht unter den Rezepten das, dessen Ergebnis am knappsten ist
+    /// (Bestand gegen Sollmenge) und dessen Zutaten vorhanden sind, nimmt die Zutaten aus dem Vorrat, arbeitet die
+    /// Dauer lang (Clip Knien) und legt das Ergebnis hinein. Fehlen Zutaten, wartet er stehend; nachts schläft er.
+    /// </summary>
+    public sealed class Handwerker : MonoBehaviour
+    {
+        public string Arbeiten = "Knien", Warten = "Stehen", Schlafen = "Schlafen";
+        [Tooltip("Pause zwischen zwei Stücken")] public float Pause = 2f;
+        public int Seed;
+
+        /// <summary>Name des Rezepts, an dem gerade gearbeitet wird (leer = wartet).</summary>
+        public string Aktuell { get; private set; } = "";
+
+        ClipSpieler clips; Rezept rezept; float rest; bool schlaeft; System.Random rng;
+
+        void Start()
+        {
+            clips = GetComponent<ClipSpieler>();
+            rng = new System.Random(Seed * 131 + 7);
+            transform.position = Gelaende.AufBoden(transform.position);
+            rest = Pause * (float)rng.NextDouble();
+        }
+
+        void Update()
+        {
+            var s = Stamm.Aktiv; if (s == null) return;
+            if (Wirtschaft.Nacht)
+            {
+                if (rezept == null && !schlaeft) { schlaeft = true; clips?.Spiele(Schlafen); Aktuell = ""; }
+                if (rezept == null) return;
+            }
+            else if (schlaeft) { schlaeft = false; clips?.Spiele(Warten); rest = Pause; }
+
+            rest -= Time.deltaTime;
+            if (rest > 0f) return;
+            if (rezept != null)
+            {   // fertig: Ergebnis einlegen
+                s.Fuege(rezept.Ergebnis, rezept.Menge);
+                rezept = null; Aktuell = ""; rest = Pause; clips?.Spiele(Warten);
+                return;
+            }
+            // nächstes Stück: knappstes machbares Rezept
+            Rezept bestes = null; float bestNot = 0f;
+            foreach (var r in Rezepte.Alle)
+            {
+                if (!r.Machbar(s)) continue;
+                float not = 1f - Mathf.Clamp01(s.Wert(r.Ergebnis) / (float)Mathf.Max(1, r.Soll));   // 1 = nichts da, 0 = Soll erreicht
+                if (not <= 0f) continue;
+                if (bestes == null || not > bestNot) { bestes = r; bestNot = not; }
+            }
+            if (bestes == null) { rest = 3f; return; }
+            foreach (var z in bestes.Zutaten) s.Nimm(z.schluessel, z.menge);
+            rezept = bestes; Aktuell = bestes.Name; rest = bestes.Dauer * (0.85f + 0.3f * (float)rng.NextDouble());
+            clips?.Spiele(Arbeiten);
+        }
+    }
+}

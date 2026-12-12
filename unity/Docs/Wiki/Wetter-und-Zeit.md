@@ -1,0 +1,118 @@
+# Wetter und Zeit (Unity-Sammel-Testszene)
+
+Vier Laufzeitskripte in `unity/Assets/Landschaft/Scripts/` bilden Zeit und Wetter: `Tagesverlauf.cs` (Sonne, Mond, Sterne, Himmelsfarben, Nebel), `Jahresverlauf.cs` (Jahreszeiten, Gelände- und Wasserfarben), `Wetter.cs` (Klar, Wolkig, Regen, Wind, Sturm) und `Regenbogen.cs`; dazu `Feuer.cs` für Lagerfeuer und Fackeln. Diese Seite beschreibt die **Regeln** (Dauern, Schwellen, Wahrscheinlichkeiten); die Darstellung jedes Effekts (Partikelwerte, Farben, Licht, Nachbearbeitung) steht gesammelt in [[Effekte]]. Das Stammesbanner zeigt Uhrzeit, Tagesphase, Jahreszeit und Wetter an ([[Statusleiste]]).
+
+![Nadelbaum in vier Jahreszeiten](../Modelle/Nadelbaum_01_Jahreszeiten.png)
+![Wasser in vier Jahreszeiten](../Modelle/Wasser_Jahreszeiten.png)
+
+## Tagesverlauf (`Tagesverlauf.cs`)
+
+| Regel | Werte | Code | Folge |
+|---|---|---|---|
+| Tageslänge | `TagDauer = 480` s; `Zeit` läuft von 0 (Mitternacht) über 0,25 (Sonnenaufgang), 0,5 (Mittag), 0,75 (Sonnenuntergang) nach 1; Start bei `Zeit = 0,4` | `Update()` | 8 Minuten je Tag |
+| Sonnenbahn | `Sonnenrichtung(t)`: Kreis mit Winkel `(t − 0,25) · 2π`, um `Bahnneigung = 25°` gegen die Senkrechte geneigt; der Mond steht genau gegenüber (`mond = −sonne`) | `Sonnenrichtung()` | Sonne im Osten auf, Westen unter |
+| Tageslicht | `Tageslicht = SmoothStep(InverseLerp(−0,12; 0,25; sonne.y))`, 0 Nacht … 1 Tag | `Anwenden()` | steuert Nacht (`< 0,12`), Feuerhelligkeit, Sterne |
+| **Nacht** | `Wirtschaft.Nacht` ⇔ `Tageslicht < 0,12` | `Wirtschaft.cs` | Menschen schlafen, Fackeln verbrauchen Holz |
+| Uhrzeit und Tagesphase | Banner: `Zeit · 24` als „hh:mm“; Phase nach `Zeit`: < 0,2 Nacht, < 0,3 Morgen, < 0,45 Vormittag, < 0,55 Mittag, < 0,7 Nachmittag, < 0,8 Abend, sonst Nacht; Gestirn-Punkt gelb bei `Tageslicht > 0,3`, sonst blass | `Spielstatus.Banner()` | nur Anzeige, keine Spielwirkung |
+| Licht | Richtungslicht folgt der Sonne, solange `sonne.y > −0,04`, sonst dem Mond; Sonne: Farbe von `SonneTief` (1; 0,62; 0,35) nach `SonneHoch` (1; 0,96; 0,88), Stärke 0,15–1,4; Mond: `Mondlicht` (0,55; 0,65; 0,90), Stärke bis 0,22; beides × (1 − 0,65 · Trübung) | `Anwenden()` | |
+| Dämmerungsglut | `rot = exp(−|sonne.y| / 0,14) · (1 − 0,8 · Trübung)`; Farbe (0,55; 0,22; 0,02) · rot wird dem Horizont und den unteren Bändern beigemischt | | Morgen- und Abendrot, bei Wolken kaum |
+| Himmelskuppel | 9 Bänder, je zwei Schattierungen; Farbe `Lerp(Horizont, Zenit, t^0,8)` zwischen Tag (`Zenit` 0,30/0,52/0,88, `Horizont` 0,80/0,87/0,95) und Nacht (`NachtZenit` 0,03/0,04/0,10, `NachtHorizont` 0,10/0,13/0,24), bei Trübung ins Graue (Tag 0,42/0,45/0,50 bis 0,62/0,64/0,68) | `MaterialPropertyBlock` je Submesh | |
+| Sonnen-/Mondscheibe | auf Abstand 205 in Blickrichtung, sichtbar ab `y > −0,1`, ausgeblendet bei `Trübung ≥ 0,7` | | |
+| Sterne | sichtbar, wenn `Tageslicht < 0,35` und `Trübung < 0,5` | | |
+| Umgebungslicht | `ambientSky`, `Equator`, `Ground` zwischen Nacht- und Tagwerten, bei Trübung grau; `Blitz` hellt zusätzlich auf | `RenderSettings` | |
+| Nebel | immer linear, Farbe = Horizont; Start 35 → 8, Ende 240 → 60 mit Trübung | `RenderSettings.fog` | Ferne verschwimmt bei Wolken; die Kuppel bleibt dank Shader `Landschaft/Himmel` nebelfrei |
+| Kamerahintergrund | = Horizontfarbe | `Kamera.backgroundColor` | |
+
+### Mondphasen
+
+| Regel | Werte | Code |
+|---|---|---|
+| Phase | `Mondphase` 0 Neumond, 0,25 zunehmender Halbmond, 0,5 Vollmond, 0,75 abnehmend; Start 0,3 | Feld |
+| Fortschritt | jeden Tageswechsel (`Zeit ≥ 1`) um `1 / Mondmonat` (`Mondmonat = 29,5` Tage) | `Update()` |
+| Darstellung | dunkle Schattenscheibe (Radius 7,3, Himmelsfarbe des Bands, in dem der Mond steht) seitlich vor dem Mond versetzt: `x = ±2 · MondRadius (7) · f`, `f = (1 − cos(Phase · 2π)) / 2`; links bei zunehmendem Mond; bei `f ≥ 0,985` (Vollmond) ausgeblendet | `Anwenden()` |
+
+## Jahresverlauf (`Jahresverlauf.cs`)
+
+| Regel | Werte | Code | Folge |
+|---|---|---|---|
+| Dauer | `JahreszeitDauer = 240` s je Jahreszeit; Reihenfolge 0 Fruehling, 1 Sommer, 2 Herbst, 3 Winter; Start Sommer | `Update()`, `Setze()` | ein Jahr = 16 min = 2 Tage |
+| Modelle | jeder `Satz` hat vier Varianten; nur die der aktuellen Jahreszeit ist aktiv | `Anwenden()`, `Objekte` | Bäume, Sträucher, Totholz, Steine, Lager, Heilige Orte wechseln die Farbe/Form |
+| Geländefarben | je Jahreszeit für Gras, GrasDunkel, GrasHell, Sand, Fels (Erde bleibt); Winter weiß (Gras 0,91/0,93/0,96) | `Gras[]`, `Sand[]` … | Schnee ohne Partikel auf dem Boden |
+| Wasser | See (`Submesh 0`): `WasserFarbe[Jz]`, Deckkraft `WasserDeckkraft = 0,72`, im Winter mindestens 0,94 (Eis, undurchsichtig, Farbe 0,80/0,90/0,97) | | **der See friert zu** |
+| Fluss | `Submesh 1`: `FlussFarbe[Jz]`, im Winter dunkel (0,30/0,44/0,60) mit Deckkraft 0,86 | | der Fluss bleibt offen |
+| Meer | `MeerFarbe[Jz]`, Deckkraft immer 0,92 | | bleibt offen |
+| Menschen und Tiere | keine Jahreszeiten-Halter | `Instanz()` | Winterfell/Umhang werden nicht geschaltet |
+
+## Wetter (`Wetter.cs`)
+
+Zustände `enum Art { Klar, Wolkig, Regen, Wind, Sturm }`. Zustandsfolge: **Zustand würfeln → Zielwerte anfahren (Übergang) → Dauer abwarten → neu würfeln (nicht derselbe, bis zu 4 Versuche) → neue Windrichtung …**
+
+| Regel | Werte | Code | Folge |
+|---|---|---|---|
+| Dauer | `DauerMin = 90` … `DauerMax = 240` s je Wetter | `Dauer()` | |
+| Übergang | `Uebergang = 15` s; Lerp-Faktor `clamp01(dt / Uebergang · 3)` für Wind, Trübung, Niederschlag (also etwa dreimal schneller als 15 s), Windrichtung halb so schnell per Slerp | `Update()` | weiche Übergänge; beim Start sofort auf Zielwerte |
+| Zielwerte | Klar (Wind 0,08; Trübung 0; Niederschlag 0), Wolkig (0,2; 0,45; 0), Regen (0,3; 0,75; 0,6), Wind (0,65; 0,3; 0), Sturm (1; 0,95; 1) | `Ziel` | |
+| Windrichtung | bei jedem Wechsel zufällig um die Hochachse | | Wolken und Regen drehen |
+| Schnee | `Schnee = (Jahreszeit == 3)`; dann fällt der Niederschlag als Schnee statt Regen | | im Winter nie Regen |
+| Böen | `wind = Windstärke · (0,75 + 0,25 · sin(0,9 t) · sin(0,37 t + 1) + Sturm: 0,3 · Perlin)` | | |
+| Bäume wiegen | `Wiege(Baeume, …, 5°, 1,6)`: Kippen vom Wind weg um die Achse ⟂ Windrichtung, bis 5° · wind plus 0,4° Grundrauschen | `Wiege()` | Stammfuß ist Drehpunkt |
+| Gras wiegt | `Wiege(Pflanzen, …, 16°, 2,6)` | | |
+| Regen | Partikelsystem (Stretch, Länge 7, 3000 Teilchen, Fall −8,5 … −10, Box 40 × 0,5 × 40) 12 über dem Punkt 9 vor der Kamera; Rate `Niederschlag · 420`; seitlich `Wind · 7` | `Niederschlagssystem(false)` | |
+| Schnee | Würfel 0,035–0,07, 2500 Teilchen, Fall −1,1 … −1,6, Box 44, Höhe 8; Rate `Niederschlag · 260`; seitlich `Wind · 4` | `Niederschlagssystem(true)` | |
+| Trübung | `Tag.Truebung = Truebung` jeden Frame | | Himmel grau, Licht gedämpft, Nebel dichter, Sterne/Sonne weg |
+| Blitze | nur `Sturm` und `Niederschlag > 0,6`: `Tag.Blitz = 1` alle 4–18 s, klingt mit 6/s ab; Licht +3 · Blitz und bläulich, Himmel zu 70 % weiß | | |
+| Wolken | `WolkenTempo = 1 + 5 · Windstärke` (siehe `Wolke.cs` in [[Welt]]) | | im Sturm sechsfaches Tempo |
+| Meer | `Wellen.cs`: Hub × (1 + 1,5 · Windstärke) | | |
+| Feuer | Flammen, Funken, Rauch werden umgelegt (siehe unten) | `Feuer.Update()` | |
+
+### Wetterwahrscheinlichkeiten je Jahreszeit (`Wuerfle()`, Gewichte)
+
+| Jahreszeit | Klar | Wolkig | Regen | Wind | Sturm | Charakter laut Code |
+|---|---|---|---|---|---|---|
+| Frühling | 3 | 3 | 3 | 2 | 0,7 | wechselhaft |
+| Sommer | 6 | 2 | 1,2 | 1 | 0,6 | meist klar, seltene Gewitter |
+| Herbst | 2 | 3 | 2,5 | 3 | 1,5 | Wind und Sturm |
+| Winter | 2,5 | 3 | 3 | 1,5 | 1 | Schnee |
+
+Gewichte sind relativ (Sommer: Klar mit 6 von 10,8 ≈ 56 %). `Seed = 3` in der Testszene; `Automatisch = false` friert den Zustand ein.
+
+## Regenbogen (`Regenbogen.cs`)
+
+| Regel | Werte | Code | Folge |
+|---|---|---|---|
+| Geometrie | sieben Ringbänder (Submeshes) um den Sonnengegenpunkt, äußerer roter Rand bei `Winkel = 42,4°`, `Bandbreite = 0,3°` je Band, `Segmente = 64`, nur der obere Bogen (−15° … 195°); Mesh bei Abstand 1, skaliert mit `Abstand = 110`; Shader `Landschaft/Regenbogen` (weiche Kanten, kein Nebel) | `Baue()`, `Start()` | wie ein echter Regenbogen, Mittelpunkt unter dem Horizont |
+| Farben | Rot (1; 0,25; 0,2), Orange, Gelb, Grün, Hellblau, Blau, Violett; `Deckkraft = 0,55` | `Farben` | |
+| Bedingungen | Ziel = `clamp01((Niederschlag − 0,05) / 0,3)` **·** `clamp01(1,15 − Trübung)` **·** `clamp01((42,4 − Sonnenhöhe) / 12)` **·** `clamp01(Tageslicht · 2)`; nur wenn `!Schnee` und `sonne.y > 0,02` | `Update()` | es muss regnen, die Sonne muss durchkommen (bei Sturm mit Trübung 0,95 nur 20 %), tief genug stehen (voll ab 30,4°) und Tag sein |
+| Einblenden | `Staerke` bewegt sich mit 0,35 je s auf das Ziel zu (voll in rund 3 s) | | |
+| Lage | Position = Kamera + Gegenrichtung der Sonne · 110, Blick in diese Richtung | | folgt der Kamera, steht immer der Sonne gegenüber |
+
+## Feuer (`Feuer.cs`)
+
+Jedes Lagerfeuer und jede Fackel hat eine `Feuer`-Komponente (`Staerke` 1 bzw. 0,1 in der Testszene) und meldet sich in `Feuer.Alle` an.
+
+| Regel | Werte | Code | Folge |
+|---|---|---|---|
+| Flammenmesh | die Renderer des Modell-Flammenkegels werden ausgeschaltet (nachts ein dunkler Kegel) | `Start()` | nur Partikelflammen |
+| Licht | Punktlicht 0,5 über dem Boden, Farbe (1; 0,62; 0,25), `Reichweite = 7 · √Stärke`, Stärke `Helligkeit (2,2) · Stärke · Flackern · Nacht · 1,6 · Lerp(0,12; 1; Glut)`; nachts Faktor 1, tags 0,35 | `Update()` | das Feuer wirkt nachts heller |
+| Flackern | `0,82 + 0,12 sin(11 t) + 0,06 sin(27 t + 1) + 0,08 Perlin(4 t)` | | |
+| Glut | `glut` bewegt sich auf `Brennstoff` zu: beim Sinken in 30 s, beim Aufflammen in 8 s; `Brennt = glut > 0,3` | `Update()` | ohne Holz sinkt das Feuer über eine halbe Minute zu Glut, mit Holz flammt es in 8 s wieder auf; `Brennt` ist der Feuerschutz der Tiere ([[Tiere]]) |
+| Flammen | Billboards mit Flammentextur, Verlauf Weißgelb → Gelb → Orange → Rot, 34 · Stärke je s, Lebensdauer 0,45–0,8 s, Kegel 8°; Rate × Lerp(0,04; 1; Glut) | `Flammensystem()` | |
+| Funken | 9 · Stärke je s plus Schwärme (2–5 Stück alle 1,1 s), leuchtend (Farbe × 1,8 für Bloom), nur solange `Glut > 0,3` | `Funkensystem()` | |
+| Glut am Boden | 3 je s, 0,25–0,45 große Flecken, pulsierend | `Glutsystem()` | |
+| Rauch | `Partikel.Rauch(…)`, Rate × Lerp(0,35; 1; Glut), steigt mit 0,5 (windstill) bis 0,25 (Sturm) | | |
+| Wind | Flammen seitlich `Wind · 1,2`, Funken `Wind · 2,5`, Rauch `Wind · 2,2` (plus 0,1 Grunddrift) in Windrichtung | `Feuer.Update()` | das Feuer legt sich im Wind um |
+
+Der Holzverbrauch, der `Brennstoff` setzt, steht in [[Wirtschaft]].
+
+## Jahreszeiten-Partikel (`WetterEffekte.cs`)
+
+Nicht in der Sammel-Testszene eingebaut: die Komponente `WetterEffekte` (`Create(parent, jahreszeit, fokus)`) streut um einen Kamerafokus Partikel: Winter Schnee (260/s, Würfel 0,03–0,06), Herbst Laub (40/s, rot-gold, 0,08–0,14, taumelnd), Frühling Blütenblätter (18/s, rosa-weiß), Sommer nichts; Radius 22, Höhe 14 über dem Fokus. Jahreszeit und Fokus kommen als zwei Funktionen herein. Die Datei liefert außerdem die Partikelhelfer (`Partikel`) für Feuer und Rauch ([[Effekte]]).
+
+## Tiefenschärfe (`Schaerfe.cs`)
+
+Autofokus für das URP-Volume der Testszene (Bokeh f/4,5, 55 mm, 6 Blätter; Bloom 0,35; Vignette 0,28; ACES): tastet den Blickstrahl in 0,5-Schritten bis `MaxAbstand = 60` am Gelände (und Wasserspiegel) ab und zieht `focusDistance` mit `Tempo = 2` weich dorthin, mindestens `MinAbstand = 2`.
+
+## Unklar
+
+- `Uebergang = 15` s ist als „Sekunden“ beschriftet, der Lerp-Faktor `dt / Uebergang · 3` erreicht die Zielwerte aber deutlich schneller als in 15 s (exponentielle Annäherung mit Zeitkonstante 5 s).
+- Die Modelle-Doku sagt, der Regenbogen erscheine, „wenn die Sonne unter 42° steht“; im Code beginnt die Einblendung bei 42,4° und ist erst 12° darunter (≈ 30°) voll.

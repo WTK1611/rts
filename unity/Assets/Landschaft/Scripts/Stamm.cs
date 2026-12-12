@@ -6,8 +6,9 @@ namespace Landschaft
 {
     /// <summary>
     /// Spielstand des Stammes: Menschen (Männer, Frauen, Kinder), Lebensmittel, Rohstoffe und hergestellte
-    /// Gegenstände als Zähler je Schlüssel. Die Menschen werden beim Start aus der Szene gezählt (nach Modellnamen),
-    /// Sammler tragen Beeren ein; alles andere stammt aus den Anfangswerten des Szenenbauers.
+    /// Gegenstände als Zähler je Schlüssel. Die Menschen werden beim Start aus der Szene gezählt (nach Modellnamen).
+    /// Jede Änderung wird mit Zeitstempel gemerkt, damit die Anzeige die Bilanz der letzten Minute zeigen kann
+    /// (Zuwachs durch Sammler, Jäger, Fischer, Handwerker; Verbrauch durch Essen, Trinken, Feuer, Verschleiß).
     /// </summary>
     public sealed class Stamm : MonoBehaviour
     {
@@ -15,9 +16,23 @@ namespace Landschaft
 
         [Serializable] public struct Posten { public string Schluessel; public int Menge; }
         [Tooltip("Anfangsbestand je Schlüssel")] public List<Posten> Anfang = new List<Posten>();
+        [Serializable] public struct Grenze { public string Schluessel; public int JePerson, Fest; }
+        [Tooltip("Obergrenze je Schlüssel: JePerson × Stammesgröße, oder Fest")] public List<Grenze> Grenzen = new List<Grenze>();
+        [Tooltip("Name des Stammes für das Banner")] public string Name = "Stamm am Fluss";
+        /// <summary>Obergrenze des Vorrats (0 = keine): wie im Webspiel je Person, bei Hergestelltem fest.</summary>
+        public int Obergrenze(string schluessel)
+        {
+            foreach (var g in Grenzen) if (g.Schluessel == schluessel) return g.Fest > 0 ? g.Fest : g.JePerson * Mathf.Max(1, Erwachsene + Kinder);
+            return 0;
+        }
         [Tooltip("Elternobjekt der Menschen; die Kinder werden nach Namen gezählt")] public Transform Menschen;
+        [Tooltip("Zeitfenster der Bilanz in Sekunden")] public float Fenster = 60f;
+
+        /// <summary>Von der Wirtschaft gesetzt: es gibt nichts mehr zu essen bzw. zu trinken.</summary>
+        public bool Hunger, Durst;
 
         readonly Dictionary<string, int> werte = new Dictionary<string, int>();
+        readonly List<(float zeit, string schluessel, int menge)> ereignisse = new List<(float, string, int)>();
         /// <summary>Wird nach jeder Änderung aufgerufen (für die Anzeige).</summary>
         public event Action Geaendert;
 
@@ -34,7 +49,35 @@ namespace Landschaft
 
         public void Setze(string schluessel, int menge) { werte[schluessel] = menge; Geaendert?.Invoke(); }
 
-        public void Fuege(string schluessel, int menge) { werte[schluessel] = Wert(schluessel) + menge; Geaendert?.Invoke(); }
+        /// <summary>Erhöht (oder bei negativer Menge senkt) einen Bestand und merkt sich die Änderung für die Bilanz.</summary>
+        public void Fuege(string schluessel, int menge)
+        {
+            if (menge == 0) return;
+            int alt = Wert(schluessel), neu = Mathf.Max(0, alt + menge);
+            int grenze = Obergrenze(schluessel); if (grenze > 0 && neu > grenze) neu = grenze;   // voller Vorrat: Überschuss verfällt
+            if (neu == alt) return;
+            werte[schluessel] = neu;
+            ereignisse.Add((Time.time, schluessel, neu - alt));
+            Geaendert?.Invoke();
+        }
+
+        /// <summary>Entnimmt die Menge, wenn sie vorhanden ist; sonst false und nichts passiert.</summary>
+        public bool Nimm(string schluessel, int menge)
+        {
+            if (Wert(schluessel) < menge) return false;
+            Fuege(schluessel, -menge);
+            return true;
+        }
+
+        /// <summary>Summe aller Änderungen eines Schlüssels im Zeitfenster (positiv = Zuwachs).</summary>
+        public int Bilanz(string schluessel)
+        {
+            float ab = Time.time - Fenster;
+            while (ereignisse.Count > 0 && ereignisse[0].zeit < ab) ereignisse.RemoveAt(0);
+            int summe = 0;
+            foreach (var e in ereignisse) if (e.schluessel == schluessel) summe += e.menge;
+            return summe;
+        }
 
         /// <summary>Zählt Männer, Frauen und Kinder nach den Modellnamen (Mann_, Frau_, Alt_M, Teen_W, Kind_, Kleinkind_, Baby).</summary>
         public void ZaehleMenschen()
@@ -51,5 +94,8 @@ namespace Landschaft
             werte["Maenner"] = m; werte["Frauen"] = f; werte["Kinder"] = k;
             Geaendert?.Invoke();
         }
+
+        public int Erwachsene => Wert("Maenner") + Wert("Frauen");
+        public int Kinder => Wert("Kinder");
     }
 }

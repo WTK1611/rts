@@ -366,6 +366,8 @@ Jahreszeit (Winter heller, dichter), im Winter kommt das Steckteil Umhang dazu.
 ## Tiere: 18 Vierbeiner und 3 Vögel mit Skelett und Clips
 
 ![Übersicht](Tiere_Uebersicht.png)
+![Hirsch von vier Seiten](Hirsch_vier_seiten.png)
+![Mammut von vier Seiten](Mammut_vier_seiten.png)
 ![Posen Rentier](Tiere_Posen_Rentier.png)
 ![Posen Mammut](Tiere_Posen_Mammut.png)
 ![Posen Wolf](Tiere_Posen_Wolf.png)
@@ -396,6 +398,10 @@ Wildpferd, Hirsch, Mammut und Höhlenbär; alle anderen bleiben gleich.
 UpperLeg, LowerLeg, Foot (Left/RightFront, Left/RightBack). **Clips**: Stehen, Laufen (Diagonalgang),
 Rennen (Galopp), Fressen, Liegen, Angriff (Pflanzenfresser: Kopf-runter-Sturm, Raubtiere: Sprung).
 **Vögel**: Root, Body, Head, Tail, L/RWing, L/RLeg; Clips Stehen, Laufen, Fliegen.
+
+Modellblätter: `Hirsch_vier_seiten.png` und `Mammut_vier_seiten.png` (Skript `vier_seiten.py <Tier>`, Blender-Render des Spielmodells).
+Zum Vergleich `Hirsch_vier_seiten_elevenlabs.png`: dieselbe Vorgabe als KI-Bild (ElevenLabs, gpt-image-2.5),
+ein glatterer Low-Poly-Hirsch mit runderem Körper, als Anregung für eine spätere Überarbeitung des Modells.
 
 ## Wasser: Flächen, Wasserfall, Fische, Eis, Geysir
 
@@ -630,8 +636,32 @@ Im Play-Modus arbeiten die Laufzeitskripte in `Assets/Landschaft/Scripts` zusamm
 - **Streuner** lässt Tiere umherziehen: ruhen mit zufälligem Ruheclip, drehen, laufen, um Hindernisse herum.
   `Lebensraum` Land/Wasser/Beides: Enten und Fische bleiben im Wasser (Fische getaucht), Biber und Otter
   dürfen beides, Landtiere bleiben vor dem Ufer stehen; Vögel mit Flughöhe fliegen dauernd.
-- **Sammler** geht zu einem Beerenstrauch, sammelt, trägt den Korb zum Lager, lädt ab (`Stamm.Fuege("Beeren", 3)`)
-  und beginnt von vorn; der Ablageplatz liegt nie im Feuer oder Zelt.
+- **Streuner, Beute und Raubtiere:** jede Herde hat eine `Art`. Beute (alle Huftiere, Hasen, Gänse) scheut
+  Menschen: kommt einer näher als `Scheu` (4 m, Mammuts 2,5 m), rennt das Tier mit Clip Rennen davon, bis
+  der Abstand doppelt so groß ist, und kehrt dann in sein Revier zurück. Raubtiere (Wölfe) jagen Menschen
+  in `Jagdweite` (9 m) mit Rennen, greifen mit Clip Angriff an und ziehen sich danach für `Angriffspause`
+  (15 s) ins Revier zurück; sie brechen ab, sobald der Mensch näher als `Feuerschutz` (4,5 m) an einem
+  brennenden Lagerfeuer oder einer Fackel steht (`Feuer.Alle`, `Feuer.Brennt`). Der Hund ist gleichgültig.
+  **Gruppen:** das erste Tier jeder Herde ist das `Leittier`, die anderen suchen ihre Ziele im `Folgeabstand`
+  (1,5–3 m) um es herum, brechen ihre Ruhe ab, wenn es weiterzieht, und richten ein laufendes Ziel neu aus.
+  Alle Tiere einer Herde teilen die Liste `Gruppe`: flieht eines, fliehen alle vor demselben Menschen;
+  jagt ein Wolf, jagt das Rudel mit.
+- **Sammler** ist das gemeinsame Verhalten aller Holer: zu einem der `Ziele` laufen, dort mit dem Clip
+  `Arbeiten` arbeiten, mit `Zurueck` (Tragen) zum `Lager` gehen, die `Ertraege` (je Posten Menge und
+  Wahrscheinlichkeit) beim Stamm abliefern, kurz stehen, von vorn. `Braucht` nennt ein Werkzeug, ohne das
+  der Mensch am Lager wartet (Jäger: Speer, Holzsammler: Faustkeil); mit `Verschleiss` geht es je Gang
+  kaputt. Das Steckteil in `Getragen` (Korb, Harpune, Speer) bleibt beim Armschwung aufrecht. Nachts
+  (`Wirtschaft.Nacht`, Tageslicht unter 0,12) geht jeder an seinen `Nachtplatz` am Feuer und schläft, morgens
+  geht es weiter. Ablage- und Schlafplätze liegen nie im Feuer oder Zelt.
+- **Wirtschaft** rechnet den Verbrauch: Erwachsene essen 3 Mahlzeiten und trinken 3 Wasser je Spieltag,
+  Kinder je 1,5; gegessen wird in der `Speisefolge` Fleisch, Fisch, Pilze, Beeren, Nüsse, Honig. Das
+  Lagerfeuer verbrennt 8 Holz je Tag, nachts jede Fackel 1. Ist kein Holz mehr da, sinken Feuer und
+  Fackeln über eine halbe Minute zu Glut zusammen (`Feuer.Brennstoff`), bis der Holzsammler nachlegt. Gibt es
+  nichts mehr zu essen oder zu trinken, setzt der Stamm `Hunger` bzw. `Durst` (Anzeige rot).
+- **Handwerker** sitzt am Feuer (Knien) und stellt nach den `Rezepte.Alle` her, immer das, dessen Vorrat
+  gegenüber dem Soll am knappsten ist und dessen Zutaten da sind: Klinge (1 Feuerstein → 2 Klingen),
+  Faustkeil (1 Feuerstein), Speer (1 Holz + 1 Klinge), Korb (2 Holz), Zelt (4 Holz + 3 Fell). Die Zutaten
+  werden beim Beginn entnommen, das Ergebnis nach der Dauer eingelegt; ohne Zutaten wartet er, nachts schläft er.
 - **Tagesverlauf** dreht Sonne und Mond auf einer geneigten Bahn (`TagDauer` 480 s), färbt Himmelskuppel,
   Licht und Nebel, blendet Sterne ein; Mondphasen über eine Schattenscheibe (`Mondmonat` 29,5 Tage).
 - **Jahresverlauf** schaltet alle Vierer-Sätze (`Satz`) auf die Jahreszeit um (`JahreszeitDauer` 240 s) und
@@ -641,15 +671,96 @@ Im Play-Modus arbeiten die Laufzeitskripte in `Assets/Landschaft/Scripts` zusamm
 - **Feuer** macht aus Lagerfeuer und Fackeln Flammenzungen (Textur mit Verlauf Weißgelb → Orange → Rot),
   glühende Funken mit Schwärmen, Glut am Boden, weichen Rauch im Wind und ein flackerndes Punktlicht,
   das nachts heller wirkt.
-- **Flugkamera**: WASD/Pfeile, Q/E oder Strg/Leertaste hoch und runter, Umschalt schneller, Mausrad Tempo,
-  rechte Maustaste zum Umsehen (neues Input System). **Schaerfe** stellt die Tiefenschärfe des URP-Volumes
+- **Flugkamera** (kleine Szene): WASD/Pfeile, Q/E oder Strg/Leertaste hoch und runter, Umschalt schneller,
+  Mausrad Tempo, rechte Maustaste zum Umsehen (neues Input System).
+- **Spielkamera** (große Szene): blickt von oben schräg auf einen Zielpunkt am Boden. WASD/Pfeile schieben den
+  Punkt über die Karte (in Blickrichtung, innerhalb `Grenze`), Umschalt schneller; Q und E drehen in 90°-Schritten
+  weich um den Punkt; Mausrad ändert den Abstand zum Boden (6–90 m, die Neigung bleibt dabei 50°); mit gedrückter
+  rechter Maustaste ändert die Maus Neigung (hoch/runter, 15–85°) und Drehung (links/rechts, rastet beim
+  Loslassen auf 90° ein). Der Zielpunkt folgt der Geländehöhe, und die Kamera bleibt immer mindestens
+  `MinHoehe` über Gelände und Wasser; der Szenenbauer setzt sie auf den höchsten Baum plus 20 %.
+- **Regenbogen**: sieben durchsichtige Farbbänder (Shader `Landschaft/Regenbogen`, weiche Kanten, kein Nebel)
+  als Kreisbogen 42° um den Sonnengegenpunkt, von der Kamera aus gesehen, wie ein echter Regenbogen. Er
+  erscheint bei Regen (nicht Schnee), wenn die Sonne unter 42° steht und nicht ganz hinter Wolken liegt,
+  und blendet über ein paar Sekunden ein und aus. **Schaerfe** stellt die Tiefenschärfe des URP-Volumes
   (Bokeh, Bloom, Vignette, ACES) auf das Gelände unter der Bildmitte scharf.
 - **Stamm** und **Spielstatus**: Zähler je Schlüssel (Männer, Frauen, Kinder aus den Figurennamen; Fleisch,
   Beeren, Pilze, Fisch, Nüsse, Honig, Wasser; Holz, Feuerstein, Fell, Knochen, Ocker; Klingen, Speere,
-  Faustkeile, Körbe, Zelte) und das uGUI-Feld oben links, das sie anzeigt. Die Symbole rendert der Editor
-  (`SymbolBilder.cs`) beim Szenenbau aus den Modellen: zweimal vor Schwarz und Weiß aufgenommen und daraus
-  freigestellt, Figuren in Ruhepose, nach `Assets/Landschaft/UI/Icons/`. Tropfen und Knochen sind Drehkörper.
+  Faustkeile, Körbe, Zelte). Jede Änderung wird mit Zeit gemerkt, `Bilanz()` summiert die letzte Minute.
+  Die Statusleiste (`SpielstatusBauer.cs`) ist eine Zeile am oberen Bildschirmrand, vier Gruppen mit
+  Trennstrichen, je Posten Symbol, Zahl und darunter die Bilanz in Grün oder Rot (Leinwand auf 1600 Breite,
+  immer auf die Bildschirmbreite gestreckt, damit die Zeile hineinpasst). Fährt die Maus über einen Posten
+  (Abfrage über `Mouse.current`, ohne EventSystem), zeigt ein Hinweisfeld Titel, Bestand, Bilanz, Erklärung,
+  Quelle, das Rezept aus `Rezepte.Alle` („1 Holz + 1 Klingen → 1 Speer, etwa 36 s“), wofür ein Rohstoff
+  gebraucht wird, Hunger-, Durst- und Holzwarnungen und woran der Handwerker gerade arbeitet. Die Symbole
+  rendert der Editor (`SymbolBilder.cs`) beim Szenenbau aus den Modellen: zweimal vor Schwarz und Weiß
+  aufgenommen und daraus freigestellt, Figuren in Ruhepose, nach `Assets/Landschaft/UI/Icons/`. Tropfen und
+  Knochen sind Drehkörper.
+- **Statusleiste im Stil des Webspiels:** je Posten steht die Beschriftung über dem Symbol, darunter ein
+  dünner Füllbalken (grün unter 40 %, gelb bis 75 %, orange bis 100 %, rot voll); rechts daneben der Bestand
+  fett und die Obergrenze gedämpft („27/40“), darunter die Bilanz. Die Obergrenzen kommen aus
+  `Stamm.Grenzen` (`Obergrenze()`): je Person wie im Webspiel (Holz 10, Wasser 4, Beeren 5, Pilze 4,
+  Fleisch 8, Fisch 4, Nüsse 4, Honig 2, Feuerstein 5, Fell 3, Knochen 3, Ocker 2 × Stammesgröße) oder fest
+  für Hergestelltes (Klingen 12, Speere 8, Faustkeile 6, Körbe 10, Zelte 6). `Fuege()` kappt an der Grenze,
+  Überschuss verfällt, der Hinweis sagt „Vorrat voll“. Für Holz, Wasser, Beeren, Pilze, Fleisch, Fisch,
+  Feuerstein und Fell werden die gemalten Symbole des Webspiels aus `public/image` verwendet
+  (`Assets/Landschaft/UI/Webicons`), der Rest wird weiter aus den Modellen gerendert. Die Leinwand passt
+  ihre Referenzbreite beim ersten Frame an den Platzbedarf an (`Spielstatus.Anpassen`), damit alle Gruppen in
+  eine Zeile passen und kein Gruppentitel überdeckt wird.
+- **Stammesbanner** unten mittig (`SpielstatusBauer.Banner`): Punkt, „Stamm der Mammuts“ (Name aus den
+  Stammesnamen des Webspiels), Chip mit der Zahl der Menschen, Jahreszeit-Chip („Sommer 2/4“, Punkt in der
+  Farbe der Jahreszeit), Uhr-Chip mit Tagesphase (Nacht, Morgen, Vormittag, Mittag, Nachmittag, Abend; Sonne
+  gelb oder Mond blass), Wetter-Chip (Klar, Wolkig, Wind, Regen, Schnee, Sturm, Schneesturm mit Windstärke in
+  Prozent). Der grüne Streifen am unteren Rand ist der **Tagesfortschritt**: leer um Mitternacht, halb am
+  Mittag, voll vor der nächsten Mitternacht.
+- **Namen:** `Namen.cs` enthält die Namenspools des Webspiels (`shared/names.ts`, zwölf Sprachen, je 25
+  Männer- und 25 Frauennamen, dazu die Stammesnamen); erzeugt durch das Python-Stück im Szenenbauer-Commit,
+  nicht von Hand ändern. Jede Figur bekommt beim Szenenbau eine `Person` (Name ohne Wiederholung aus dem
+  deutschen Pool, Geschlecht, Gruppe Männer/Frauen/Kinder) und ein Namensschild über dem Kopf (TextMesh mit
+  dunklem Schatten, dreht sich zur Kamera, wächst mit der Entfernung, ab 45 m ausgeblendet). Das Hinweisfeld
+  der Posten Männer, Frauen, Kinder zählt die Namen auf, der Handwerker-Hinweis nennt die Person.
+- **Minikarte** unten rechts (`Minikarte.cs`, `MinikarteBauer.cs`, Konzept in
+  `Docs/Modelle/Minikarte_konzept_elevenlabs.png`): eine orthografische Kamera unter den Wolken schaut
+  senkrecht nach unten (Norden oben) und rendert alle 6 s einen Frame in eine 512er Textur (Nebel dabei aus,
+  keine Nachbearbeitung). Darüber liegt die Nebeltextur des Sichtfelds (siehe unten). Runde Maske, Holzring mit Seilkanten, vier Plaketten N, O, S, W, oranger Lagerpunkt, weiße
+  Punkte für die Menschen, ein heller Keil für Zielpunkt und Blickrichtung der Spielkamera (wächst mit dem
+  Abstand). Die Formen werden einmal als Sprites nach `UI/Icons` gezeichnet (`SpielstatusBauer.Form`).
+- **Inselrand:** `Rand(winkel)` mischt jetzt zwei Rauschlagen (große Buchten und Landzungen, 21–31 m je
+  Richtung), damit die Insel aus der Ferne nicht mehr wie eine Scheibe wirkt. Wolken liegen auf 30–40 m,
+  damit die Spielkamera nicht hindurchfliegt.
+- **Sichtfeld und Nebel des Krieges** (`Sichtfeld.cs`, `Shader/NebelSchleier.shader`,
+  `Editor/NebelSchleierBauer.cs`): ein 128er Raster über ±34·S m hält je Zelle *entdeckt* (bleibt) und
+  *sichtbar* (jeden 0,4 s aus allen Personen mit Sichtweite 12·√S und dem Lager mit 20·√S neu berechnet). Die
+  Textur (Alpha 1 unbekannt, 0,55 entdeckt ohne Sicht, 0 sichtbar) liegt als globale Shader-Textur `_Nebel`
+  vor. In der Szene verwischt ein URP-Vollbild-Pass (Full Screen Pass Renderer Feature am PC-Renderer, vor
+  der Nachbearbeitung, aus der Tiefe rekonstruierte Weltlage, 5×5-Kasten bis 5 Texel) alles Unbekannte bei
+  gleichen Farben und gleicher Helligkeit; die Minikarte zeigt dieselbe Textur schwarz. Tiere sind nur im
+  gerade Sichtbaren zu sehen.
+- **Auswahl** (`Auswahl.cs`, `Editor/AuswahlBauer.cs`): Linksklick wählt die nächste Person oder das
+  nächste sichtbare Tier (36 px Trefferradius), sonst das entdeckte Weltobjekt unter dem Zeiger (Umriss der
+  Renderer-Bounds, kleinstes gewinnt). Rahmen ziehen (ab 6 px, weißer Rand ohne Füllung) wählt alle Figuren
+  darin, Menschen vor Tieren. Fenster links mit Porträt (eigene Kamera, 256×320), Name, Alter (nach
+  Modell vergeben), Altersklasse und Geschlecht, Verfassung (Hunger −0,4, Durst −0,3, Alter −0,1) mit
+  Balken, Tätigkeit; Objekte zeigen Art, Jahreszeiten-Gestalt, Maße und „Sammelziel: …“. Bei mehreren
+  Gewählten ein Raster kleiner Porträtkacheln (eine Kachel je Frame gerendert), Klick auf eine Kachel
+  macht sie zum Hauptporträt. Gelber Bodenring (kein gefüllter Kreis) markiert Gewählte. Namensschilder
+  liegen auf der Ebene „Namensschilder“, die Porträt- und Kartenkameras weglassen. Escape oder Klick ins
+  Leere hebt die Auswahl auf.
 
-Herden: Rentiere, Wildpferde, Hirsche, Wildschweine, Mammut mit Kalb, Wölfe, Hasen, Gänse, Enten,
-ein Hund und ein kreisender Steinadler. Fünf Sammler (Frauen, Mann, Mädchen, Junge), eine kniende
-Frau, ein alter Mann, ein Kleinkind und zwei Umherstreifende. Die Kamera „Kamera“ blickt schräg auf das Lager.
+Tiere (49): fünf Rentiere, drei Wildpferde, zwei Hirsche, zwei Wildschweine, Mammut mit Kalb, zwei Wölfe,
+vier Hasen, drei Gänse, ein Hund, sieben Enten, dreizehn Fische, zwei Biber, zwei Otter und ein kreisender
+Steinadler. Menschen (12) mit Rollen: zwei Beerensammlerinnen mit Korb (Frau_01), Pilzsammlerin (Alt_W),
+Nüsse sammelndes Kind (Kind_M), Feuerstein- und Ockersucherin an den Felsen (Teen_W), Wasserträgerin vom
+Fluss (Frau_02, Knien am Ufer), Holzsammler mit Faustkeil (Mann_01, zu den nächsten Bäumen beim Holzstapel),
+Fischer mit Harpune am See (Teen_M), Jäger mit Speer zu den Herden (Mann_02, Clip Jagen; Fleisch, Fell,
+Knochen), Handwerker am Feuer (Alt_M), ein spielendes Kind und ein Kleinkind. Die Kamera „Kamera“ blickt
+schräg auf das Lager.
+
+**Große Welt (4×):** **Landschaft → Sammel-Testszene groß (4×) erzeugen (neu)** baut `Sammeltest_Gross.unity`
+mit `Build(2f)`: doppelte Kantenlänge (160 m × 160 m, Raster 321 × 321, rund 207 000 Dreiecke), vierfache
+Fläche. Der Faktor `S` streckt Inselrand, See (mit S^0,75), Fluss, Hügel, Wälder, Herdenplätze, Felsen,
+Strand, Wolkenfeld, Meer und Himmelskuppel; `Anz()` vervierfacht die Mengen, `Flaeche()` streckt die
+Streuflächen. Lager und Beerenfelder bleiben beim Feuer, Holz wird an den nächsten Bäumen geholt, Jagd-,
+Wasser- und Fischplätze rücken mit. Dazu kommen vier Außenhügel, ein Süd- und ein Westwald sowie weitere
+Herden (Rentiere, Hirsche, Wildpferde, Wildschweine, Mammuts, ein zweites Wolfsrudel, Hasen, Gänse): 3280
+Weltobjekte, 83 Tiere. Die Wege der Holer sind entsprechend länger.

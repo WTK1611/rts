@@ -13,9 +13,18 @@ namespace Landschaft
         public Transform Flammenmesh;
         public Color Lichtfarbe = new Color(1f, 0.62f, 0.25f);
         public float Reichweite = 7f, Helligkeit = 2.2f;
+        [Range(0f, 1f), Tooltip("1 = Holz da, 0 = ausgegangen; das Feuer sinkt dann langsam zu Glut zusammen")] public float Brennstoff = 1f;
+
+        /// <summary>Alle aktiven Feuer der Szene (Lagerfeuer und Fackeln), für Tiere, die das Feuer scheuen.</summary>
+        public static readonly System.Collections.Generic.List<Feuer> Alle = new System.Collections.Generic.List<Feuer>();
+        /// <summary>Brennt sichtbar (nicht zu Glut zusammengesunken).</summary>
+        public bool Brennt => glut > 0.3f;
+
+        void OnEnable() { Alle.Add(this); }
+        void OnDisable() { Alle.Remove(this); }
 
         Light licht; ParticleSystem flammen, funken, rauch; Vector3 meshGrund;
-        float phase;
+        float phase, glut = 1f, flammenRate, rauchRate;
 
         void Start()
         {
@@ -30,6 +39,7 @@ namespace Landschaft
             licht.shadows = LightShadows.None;
             flammen = Flammensystem(); funken = Funkensystem(); Glutsystem();
             rauch = Partikel.Rauch(transform, Vector3.up * (0.45f * Mathf.Sqrt(Staerke)), Staerke);
+            flammenRate = flammen.emission.rateOverTime.constant; rauchRate = rauch.emission.rateOverTime.constant;
         }
 
         void Update()
@@ -39,7 +49,15 @@ namespace Landschaft
             // Nachts wirkt das Feuer heller, tags geht es im Sonnenlicht fast unter
             float nacht = 1f;
             var tag = Tagesverlauf.Aktiv; if (tag != null) nacht = Mathf.Lerp(0.35f, 1f, 1f - tag.Tageslicht);
-            if (licht != null) licht.intensity = Helligkeit * Staerke * flacker * nacht * 1.6f;
+            // Ohne Holz sinkt das Feuer über eine halbe Minute zu Glut zusammen, mit Holz flammt es wieder auf
+            glut = Mathf.MoveTowards(glut, Brennstoff, Time.deltaTime / (Brennstoff > glut ? 8f : 30f));
+            if (licht != null) licht.intensity = Helligkeit * Staerke * flacker * nacht * 1.6f * Mathf.Lerp(0.12f, 1f, glut);
+            if (flammen != null)
+            {
+                var fe = flammen.emission; fe.rateOverTime = flammenRate * Mathf.Lerp(0.04f, 1f, glut);
+                var re = rauch.emission; re.rateOverTime = rauchRate * Mathf.Lerp(0.35f, 1f, glut);
+                var ke = funken.emission; ke.enabled = glut > 0.3f;
+            }
             var w = Wetter.Aktiv;
             if (w != null && flammen != null)
             {   // Wind legt die Flammen und Funken um

@@ -1,0 +1,76 @@
+# Werkzeuge (Blender-Skripte, Sync, Unity-Menü)
+
+Alle Modelle entstehen aus Python-Skripten in `unity/Tools/Blender/` mit Blender als Python-Modul (`bpy`, Blender 5.3) oder in der Blender-App über `blender_run.py`. Die Ergebnisse (FBX, OBJ/MTL, `.blend`, `.farben.json`) liegen unter `unity/Assets/Landschaft/<Gruppe>/`, Vorschaubilder unter `unity/Docs/Modelle/`. Das Unity-Projekt ist `unity/` selbst; Editor-Skripte unter `unity/Assets/Landschaft/Editor/` bauen daraus Katalog und Szenen. Quelle: `unity/Docs/Modelle/README.md` und die Skriptköpfe.
+
+## Blender-Skripte
+
+Gemeinsame Bausteine in `lowpoly.py`: Materialien aus sRGB-Farbe (`make_material`, Roughness 0,9), Export mit sRGB-Farben und Vertex-Farben, Vorschau-Render mit Cycles, `default_args()` mit den Standardoptionen `--out <Assets/Landschaft/<Gruppe>>`, `--seed N` (Standard 1), `--render`, `--render-dir <Docs/Modelle>`.
+
+| Skript | Erzeugt | Ziel-Ordner | Besonderheiten |
+|---|---|---|---|
+| `nadelbaum.py` | Nadelbaum_01 (vier Jahreszeiten) | `Baeume/` | `--seed 2` / `3` → Nadelbaum_02 / _03 |
+| `laubbaum.py` | Laubbaum_01 | `Baeume/` | Winter als zweites Mesh; Seeds 2, 3 für Varianten |
+| `mammutbaum.py` | Mammutbaum_01 | `Baeume/` | |
+| `busch.py` | Busch_01, Beerenstrauch_01, Beerenstrauch_02 | `Pflanzen/` | ein Lauf erzeugt alle drei (`SHAPE` je Modell) |
+| `kleinpflanzen.py` | Pilze_01–03, Gras_01–02, Kraut_01 | `Pflanzen/` | ein Lauf erzeugt alle sechs; Pilze ohne Jahreszeit |
+| `pflanzen2.py` | Trockengras_01, Schilf_01, Kaktus_01/02, Farn_01, Seerosen_01 | `Pflanzen/` | Kakteen ohne Jahreszeiten |
+| `totholz.py` | Baumstumpf_01/02, Totholz_01/02, Totbaum_01 | `Totholz/` | Winter zweites Mesh |
+| `steine.py` | Kiesel_01, Stein_01–03, Feuerstein_01, Fels_01/02, Felsplateau_01, Vulkan_01 | `Steine/` | |
+| `wasser.py` | Wasserflaeche_01/04, Wasserfall_01, Fisch_01–03 (mit Skelett), Eiszapfen_01, Geysir_01, Geysir_Fontaene_01 | `Wasser/` | |
+| `lager.py` | Flammen, Lagerfeuer, Totem_01–03, Zelt, Windschirm, Holzstapel, Trockengestell, Kochgrube, Vorratsgrube, Einbaum, Mammutknochenhütte, Grubenhaus, Langhaus, Höhleneingang, Abri | `Lager/` | Material `Spielerfarbe` zum Ersetzen pro Spieler |
+| `gegenstaende.py` | Werkzeuge, Waffen, Rohstoffe (20 Modelle) | `Gegenstaende/` | ohne Jahreszeiten |
+| `heilig.py` | Steinkreis, Monolith, Stonehenge, Opferstein, Heiliges Feuer, Höhlenmalerei, Hünengrab, Menhirreihe | `Heilig/` | |
+| `bodenplatten.py` | Boden_<Art>_<Jahreszeit> für Gras, Erde, Sand, Stein, Kies, Wasser, Moos | `Boden/` | Aufruf: `Blender -b --python blender_run.py -- bodenplatten.py [--out DIR] [--seed N] [--render]` |
+| `menschen.py` | 13 Figuren (`FIGURES`: Kleinkind_M/W, Kind_M/W, Teen_M/W, Mann_01, Frau_01, Mann_02, Frau_02, Alt_M, Alt_W, dazu Baby_01) mit Skelett und 11 Clips, Steckteile, `Menschen_Jahreszeiten.farben.json` | `Menschen/` | `--only <Figur>`, `--render`, `--render-only` |
+| `tiere.py` | 18 Vierbeiner (`QUADS`) und 3 Vögel (`BIRDS`) mit Skelett und Clips, `Tiere_Jahreszeiten.farben.json` (Winterfell) | `Tiere/` | `--only <Tier>`, `--render`, `--render-only` |
+| `szene_vorschau.py` | Vorschau der Schauszene ohne Unity: importiert alle FBX, stellt sie wie `LandschaftSzene.cs` auf, rendert `Szene_Landschaft.png` und `Szene_Landschaft_<Gruppe>.png` | `Docs/Modelle/` | `--gruppe Baeume`, `--samples 32` |
+| `vier_seiten.py` | Modellblatt einer Figur oder eines Tieres: viermal nebeneinander (vorn, links, hinten, rechts), Ruhepose „Stehen“, leere Hände → `Docs/Modelle/<Name>_vier_seiten.png` | `Docs/Modelle/` | `python3 vier_seiten.py Frau_01 [--samples 64] [--out-dir …]`, `python3 vier_seiten.py Hirsch`; Menschen aus `menschen.FIGURES`, Tiere aus `tiere.QUADS`/`BIRDS`; Winkel 0°, −90°, 180°, 90° |
+| `blender_run.py` | Starter für alle Skripte in der Blender-App, wenn `bpy` nicht als Modul installiert ist: `Blender -b --python blender_run.py -- menschen.py --only Frau_01`; alles nach `--` wird `sys.argv` des Skripts | – | |
+
+Vorhandene Modellblätter: `Mann_01_vier_seiten.png`, `Frau_01_vier_seiten.png`, `Hirsch_vier_seiten.png`, `Mammut_vier_seiten.png`; zum Vergleich `Hirsch_vier_seiten_elevenlabs.png` (KI-Bild derselben Vorgabe, keine Spielgrafik).
+
+![Mann_01 Vorschau](../Modelle/Mann_01_vorschau.png)
+
+Für die Arbeit direkt in Blender mit Viewport-Bildern beschreibt `unity/Docs/Modelle/BLENDER-MCP.md` die Blender-MCP-Anbindung; der Plan aller Modelle (fertig und offen) steht in `unity/Docs/Modelle/PLAN.md`.
+
+## Sync ins Unity-Projekt
+
+| Weg | Was passiert | Werte | Code |
+|---|---|---|---|
+| Projekt im Repo öffnen | `unity/` ist ein vollständiges Unity-Projekt (ProjectSettings, Packages, Assets); in Unity Hub `~/rts/unity` öffnen, alle Modelle liegen an Ort und Stelle | – | `Modelle/README.md` |
+| `LandschaftGitSync.cs` (automatisch) | sobald Unity den Fokus bekommt, frühestens alle 45 s (`MinAbstandSek = 45`): `git fetch`, `git merge --ff-only`, `git lfs pull` im Repo, dann Import | Repo-Suche: nach oben bis `.git`; sonst EditorPrefs-Pfad; sonst `~/rts`, `/Volumes/dock/code/rts`, `~/code/rts` | `LandschaftGitSync.Holen()` |
+| Projekt außerhalb des Repos (z. B. `/Volumes/Dock/unity/staemme3d/My project (1)`) | das Skript zieht im Repo und kopiert danach `unity/Assets/Landschaft` ins Projekt; veraltete Skripte werden entfernt | `git` läuft über eine Login-Shell (Homebrew-Pfade enthalten) | |
+| `unity/Tools/sync-landschaft.sh [Ziel-Assets-Ordner]` | kopiert FBX, Farblisten und Editor-Skripte nach `<Assets>/Landschaft/`; ohne Argument Standardziel `/Volumes/Dock/unity/staemme3d/My project (1)/Assets`; bricht ab, wenn die FBX noch LFS-Zeiger sind | nur für den allerersten Abgleich oder ohne das Skript; vorher `git lfs pull` | `sync-landschaft.sh` |
+
+## Menü „Landschaft → …“ in Unity
+
+| Menüpunkt | Priorität | Wirkung | Code |
+|---|---|---|---|
+| Schauszene erzeugen (neu) | 1 | baut `Assets/Landschaft/Szenen/Landschaft.unity` aus allen FBX neu (Reihen je Modell mit vier Jahreszeiten, Raster, Probelandschaft 16 × 16); läuft auch automatisch beim ersten Öffnen, bei geänderter Modellliste und nach jedem FBX-Import (`AssetPostprocessor`) | `LandschaftSzene.cs` |
+| Schauszene öffnen | 2 | öffnet die Schauszene | `LandschaftSzene.cs` |
+| Sammel-Testszene erzeugen (neu) | 3 | baut `Sammeltest.unity` (`Build(1f)`), siehe [[Welt]] | `SammeltestSzene.cs` |
+| Sammel-Testszene öffnen | 4 | öffnet sie (baut sie, falls sie fehlt) | |
+| Sammel-Testszene groß (4×) erzeugen (neu) | 5 | baut `Sammeltest_Gross.unity` (`Build(2f)`) | |
+| Sammel-Testszene groß (4×) öffnen | 6 | öffnet sie | |
+| Modellkatalog für das Spiel erzeugen | 10 | schreibt `Assets/Landschaft/Resources/LandschaftModelle.asset` aus allen FBX (je Name vier Jahreszeiten-Prefabs oder Einzelmodell); läuft auch mit der Schauszene mit | `LandschaftModelleBauer.cs`, `LandschaftModelle.cs` |
+| Git: jetzt holen | 50 | sofort `fetch`, `merge --ff-only`, `lfs pull`, Import | `LandschaftGitSync.cs` |
+| Git: automatisch beim Fokus | 51 | Schalter (Häkchen) für das automatische Holen | |
+| Git: Repo-Pfad setzen… | 52 | Ordnerdialog; der Ordner muss `.git` enthalten, sonst Meldung „Kein Git-Repo“ | |
+
+Nach dem Bau der Schauszene steht in der Konsole, wie viele Modelle je Gruppe gefunden wurden (`[Landschaft] Schauszene erzeugt: … (33 Modelle: Baeume 3, Totholz 5, Pflanzen 9 …)`); fehlt eine Gruppe, fehlen ihre FBX (`git pull && git lfs pull`, dann `sync-landschaft.sh`). Nach dem Bau der Testszene: `[Landschaft] Sammel-Testszene erzeugt (Größe S×): … (n Weltobjekte, n Tiere, n Menschen). Play drücken.`
+
+## Technik: Unity-Editor mit der großen Welt
+
+![Unity-Editor mit der Sammel-Testszene](../Modelle/Unity_Editor_Sammeltest.jpg)
+
+So sieht die Arbeit am Spiel aus: Unity 6 (6000.6.12f1, Metal) mit der Universal Render Pipeline. Oben links die Szene von oben, oben rechts von vorn, unten links von der Seite, rechts die Spielansicht mit Statusleiste, Auswahlfenster, Stammesbanner und Minikarte. Die Hierarchie zeigt die Wurzel `Sammeltest` (alle Laufzeitskripte wie `Sichtfeld`, `Jahresverlauf`, `Wirtschaft`, `Tagesverlauf` hängen daran), die Minikarten-, Porträt- und Spielkamera sowie die HUD-Leinwand `Auswahlrahmen`. Der Inspector rechts zeigt die Werte der Skripte, die in diesem Wiki stehen. Die Szene selbst wird nicht von Hand gebaut, sondern vom Editor-Skript `SammeltestSzene.cs` über das Menü „Landschaft“ erzeugt; die Modelle kommen als FBX aus den Blender-Skripten.
+
+## Symbole der Statusleiste
+
+`unity/Assets/Landschaft/Editor/SymbolBilder.cs` rendert beim Szenenbau Sprites aus den Modellen nach `Assets/Landschaft/UI/Icons/` (zweimal vor Schwarz und Weiß aufgenommen, freigestellt; nur neu, wenn sie fehlen); Tropfen und Knochen sind Drehkörper. Details in [[Statusleiste]].
+
+## Eigenständigkeit des Ordners
+
+`Assets/Landschaft` kompiliert auch in einem leeren Unity-Projekt, in das nur dieser Ordner kopiert wurde: Katalog, Schauszene, Testszene, Statusleiste, Minikarte und Wetterpartikel brauchen keine weiteren Skripte.
+
+Übernommen aus dem alten Webspiel, ohne dessen Regeln: die Namenspools in `Namen.cs` (erzeugt von `unity/Tools/namen_aus_webspiel.py`) und die acht gemalten Symbole unter `Assets/Landschaft/UI/Webicons/` (holz, wasser, beeren, piltze, fleisch, fische, steine, felle), siehe [[Menschen]] und [[Statusleiste]].

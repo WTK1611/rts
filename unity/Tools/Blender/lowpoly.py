@@ -72,9 +72,15 @@ def join(objs):
     bpy.ops.object.join()
     return objs[0]
 
-def export(ob, out, name, colors, save_blend=True, rig=None):
-    """FBX und OBJ. Unity liest Materialfarben als sRGB, Blender rechnet linear: für den Export
-    werden die Farben vorübergehend als sRGB-Zahlen eingetragen, damit sie in Unity stimmen."""
+def export(ob, out, name, colors, save_blend=True, rig=None, unity_linear=True):
+    """FBX und OBJ. Blender rechnet linear, die Zahlen in den Farbtabellen sind sRGB.
+
+    Unitys FBX-Import liest die Materialfarbe als linearen Wert und zeigt ihn in sRGB. Deshalb
+    bleiben beim Export die linearen Werte im Material (unity_linear=True, Standard für alle
+    Modelle): in Unity erscheint dann genau die sRGB-Zahl der Tabelle, so wie im Blender-Render.
+    unity_linear=False schreibt die sRGB-Zahlen roh ins Material; Unity hellt sie dann auf
+    (0.62 -> 0.81). Das war bis Dezember 2026 der Weg für alle Modelle und ist nur noch zum
+    Vergleich da. farben.json enthält in beiden Fällen die sRGB-Zahlen."""
     os.makedirs(out, exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
     ob.select_set(True); bpy.context.view_layer.objects.active = ob
@@ -84,7 +90,7 @@ def export(ob, out, name, colors, save_blend=True, rig=None):
     for m in ob.data.materials:
         bsdf = m.node_tree.nodes.get("Principled BSDF")
         saved[m.name] = (tuple(bsdf.inputs["Base Color"].default_value), tuple(m.diffuse_color))
-        rgb = colors[m.name]
+        rgb = srgb_to_linear(colors[m.name]) if unity_linear else colors[m.name]
         bsdf.inputs["Base Color"].default_value = (*rgb, 1.0); m.diffuse_color = (*rgb, 1.0)
     try:
         if rig is not None:

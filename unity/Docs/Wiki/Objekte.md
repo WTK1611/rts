@@ -1,0 +1,190 @@
+# Objekte (Modellfamilien)
+
+Alle Weltobjekte der Unity-Szenen sind Low-Poly-FBX-Modelle, die Blender-Skripte in `unity/Tools/Blender/` aus Code erzeugen (siehe [[Werkzeuge]]). Grundsätze (`unity/Docs/Modelle/README.md`): nur Farben, keine Texturen; Flat Shading; Ursprung am Fuß, +Y oben, Vorderseite −Z; Farben als sRGB auch in `<Modell>.farben.json`. Modelle mit Jahreszeiten liegen als vier Dateien `<Name>_{Fruehling,Sommer,Herbst,Winter}` vor; in der Sammel-Testszene schaltet `Jahresverlauf.cs` zwischen ihnen um ([[Wetter-und-Zeit]]).
+
+**Rolle in der Testszene** meint die Unity-Sammel-Testszene (`SammeltestSzene.cs`); „nur Schauszene“ heißt, das Modell existiert, steht aber nicht auf der Insel. Menschen und Tiere haben eigene Seiten: [[Menschen]], [[Tiere]].
+
+## Bäume (`Assets/Landschaft/Baeume/`, vier Jahreszeiten)
+
+![Nadelbaum](../Modelle/Nadelbaum_01_Jahreszeiten.png)
+![Laubbaum](../Modelle/Laubbaum_01_Jahreszeiten.png)
+![Mammutbaum](../Modelle/Mammutbaum_01_Jahreszeiten.png)
+
+| Name | Datei | Maße | Jahreszeiten | Rolle in der Testszene |
+|---|---|---|---|---|
+| Nadelbaum_01 | `Nadelbaum_01_<Jz>.fbx`, Skript `nadelbaum.py` | Höhe 2,68, Ø 1,29, Stamm Ø 0,17 | nur Farben: Zone `Nadeln_Spitze` Frühling hellgrün, Herbst olive, Winter Schnee; `*_Oben` im Winter weiß | Wald im Norden und Osten (40 + 22), 3 einzeln auf der Wiese; Ziel des Holzsammlers; Hindernis `Width · 0,11`; wiegt sich im Wind |
+| Nadelbaum_02 / _03 | `--seed 2` / `--seed 3` | 2,48 breit bzw. 2,73 schlank | wie _01 | `Modell("Baeume", "Nadelbaum")` wählt zufällig unter allen Nadelbaum_* |
+| Laubbaum_01 | `Laubbaum_01_<Jz>.fbx`, Skript `laubbaum.py` | Höhe 2,44, Krone Ø 1,77; Winter kahl 1,71 | Frühling Blüten (rosa Facetten), Sommer grün, Herbst orange/gold/rot; Winter eigenes Mesh ohne Krone mit Schneehauben | Wald (26 + 16), 5 einzeln; die 5 lagernächsten Laubbäume sind Nussziele des Kindes |
+| Laubbaum_02 / _03 | Seeds 2, 3 | andere Astverteilung | wie _01 | wie _01 |
+| Mammutbaum_01 | `Mammutbaum_01_<Jz>.fbx`, Skript `mammutbaum.py` | Höhe 5,40, Krone Ø 2,44, Stamm Ø 0,80 | nur Farben; Polsterkuppen und Spitze als `Nadeln_Spitze` | 2 Stück auf dem Nordosthügel bei (15, 15) und (18, 10) |
+
+## Pflanzen (`Assets/Landschaft/Pflanzen/`)
+
+![Büsche](../Modelle/Busch_01_Jahreszeiten.png)
+![Pilze](../Modelle/Pilze_Uebersicht.png)
+![Gras und Kraut](../Modelle/Gras_Kraut_Jahreszeiten.png)
+![Pflanzen 2](../Modelle/Pflanzen2_Jahreszeiten.png)
+
+*Konzept:* ![Beeren](../Elemente/05-sammeln/01-beeren.png) ![Pilze](../Elemente/05-sammeln/02-pilze.png) ![Nüsse](../Elemente/05-sammeln/03-nuesse.png)
+
+| Name | Datei | Maße | Jahreszeiten | Rolle in der Testszene |
+|---|---|---|---|---|
+| Busch_01 | `Busch_01_<Jz>.*`, Skript `busch.py` | Höhe 0,60, Ø 0,87 | Frühling Blüten, Sommer grün, Herbst orange-braun; Winter zweites Mesh (Zweige + Schnee) | 2 je Beerenfeld als Deko; Hindernis `Width · 0,42` |
+| Beerenstrauch_01 (rot, Himbeere) | `Beerenstrauch_01_<Jz>.*` | Höhe 0,71, Ø 0,81, 18 Beeren | Sommer rote Beeren, Herbst Hagebutten, Winter 5 Hagebutten bleiben | 5 je Beerenfeld (3 Felder); **Ziele der zwei Beerensammlerinnen**: 2 Beeren je Gang |
+| Beerenstrauch_02 (blau, Heidelbeere) | `Beerenstrauch_02_<Jz>.*` | Höhe 0,51, Ø 1,00, 22 Beeren | Sommer blaue Beeren, Herbst dunkelblau | wie _01 (zufällige Wahl) |
+| Pilze_01 (Steinpilze) | `Pilze_01.*`, Skript `kleinpflanzen.py` | 0,25 hoch, Ø 0,52 | keine (ein Mesh) | 8 im Nordwald, 2 je Beerenfeld; **Ziele der Pilzsammlerin**: 1 Pilz je Gang |
+| Pilze_02 (Pfifferlinge) | `Pilze_02.*` | 0,13 hoch, Ø 0,35 | keine | wie _01 |
+| Pilze_03 (Fliegenpilze) | `Pilze_03.*` | 0,32 hoch, Ø 0,51 | keine | wie _01 |
+| Gras_01 (Büschel) | `Gras_01_<Jz>.*` | 0,34 hoch, Ø 0,53 | Farben: Frühling hellgrün, Sommer grün, Herbst gelb, Winter beige mit Schnee | 480 überall; kein Hindernis; wiegt sich im Wind (`Wetter.Pflanzen`) |
+| Gras_02 (Blumenwiese) | `Gras_02_<Jz>.*` | 0,34 hoch, 4 Blüten | wie Gras_01, Sommer rote Blüten | wie Gras_01 |
+| Kraut_01 | `Kraut_01_<Jz>.*` | 0,45 hoch, Ø 0,50 | Sommer lila Dolden | 3 je Beerenfeld, 30 überall; nicht sammelbar |
+| Trockengras_01 | `Trockengras_01_<Jz>.*`, Skript `pflanzen2.py` | Ø 0,7, 0,45 hoch | Winter Schneefleck am Fuß | 70 überall; wiegt sich im Wind |
+| Schilf_01 | `Schilf_01_<Jz>.*` | Ø 0,6, 1,0 hoch | Winter fahl und gebrochen | 18 am Seeufer, 16 an den Flussufern (`Ufer()`); Hindernis `Width · 0,3`; wiegt sich im Wind |
+| Kaktus_01 / _02 | `Kaktus_01.*`, `Kaktus_02.*` | 0,86 / 0,7 hoch | keine | nicht in der Testszene gesetzt (nur Schauszene) |
+| Farn_01 | `Farn_01_<Jz>.*` | Ø 0,9, 0,45 hoch | Winter braun hängend | 10 im Nordwald (große Welt zusätzlich 24); wiegt sich im Wind |
+| Seerosen_01 | `Seerosen_01_<Jz>.*` | Ø 1,0, flach | Frühling Knospen, Sommer Blüten, Herbst braun, Winter unter Eis | 3 im tiefen See auf Höhe `Wasser + 0,01`; das eigene Wassermaterial wird durch `Unsichtbar()` ersetzt |
+
+## Totholz (`Assets/Landschaft/Totholz/`, vier Jahreszeiten)
+
+![Totholz](../Modelle/Totholz_Jahreszeiten.png)
+
+| Name | Datei | Maße | Jahreszeiten | Rolle in der Testszene |
+|---|---|---|---|---|
+| Baumstumpf_01 (klein) | `Baumstumpf_01_<Jz>.*`, Skript `totholz.py` | 0,30 hoch, Ø 0,8 | Moos wechselt; Winter zweites Mesh mit Schneehaube auf der Schnittfläche | 6 im Nordwald, 2 auf der Wiese; Hindernis `Width · 0,45` |
+| Baumstumpf_02 (groß) | `Baumstumpf_02_<Jz>.*` | 0,54 hoch, Ø 1,35 | wie oben | wie oben (zufällige Wahl) |
+| Totholz_01 (umgefallener Stamm) | `Totholz_01_<Jz>.*` | 2,0 lang, Ø 0,3 | Winter Schneedecke auf der Oberseite | 5 im Nordwald; Treibholz am Strand |
+| Totholz_02 (abgebrochener Stamm) | `Totholz_02_<Jz>.*` | 1,4 lang, Ø 0,24 | wie oben | wie oben |
+| Totbaum_01 | `Totbaum_01_<Jz>.*` | 2,35 hoch | Winter Schneehauben auf Ästen | 2 am Nordwaldrand (−22, 11, 44, 4) |
+
+Totholz ist in der Testszene reine Deko; Holz liefert nur der Holzsammler an lebenden Bäumen ([[Wirtschaft]]).
+
+## Steine (`Assets/Landschaft/Steine/`, vier Jahreszeiten)
+
+![Steine](../Modelle/Steine_Jahreszeiten.png)
+![Vulkan](../Modelle/Vulkan_Jahreszeiten.png)
+
+| Name | Datei | Maße | Jahreszeiten | Rolle in der Testszene |
+|---|---|---|---|---|
+| Kiesel_01 | `Kiesel_01_<Jz>.*`, Skript `steine.py` | Ø 0,4 (Gruppe aus 11) | `Decke` Moos → Winter Schnee | 16 überall, Strandkiesel |
+| Stein_01 / _02 / _03 | `Stein_0x_<Jz>.*` | Ø 0,46 / 0,72 / 1,35; 0,22 / 0,33 / 0,48 hoch | wie oben | 12 überall, Strand; Hindernis |
+| Feuerstein_01 (Abbaustelle) | `Feuerstein_01_<Jz>.*` | Ø 1,3, 0,5 hoch | wie oben | 1 bei (−11,5, −13,8); **nicht** Ziel der Feuersteinsucherin (sie geht zu den drei `Fels`-Objekten) |
+| Fels_01 / _02 | `Fels_0x_<Jz>.*` | Ø 1,7 / 2,2; 1,0 / 1,34 hoch | wie oben | 3 Felsen bei (−16, −8,5), (−14, −17), (14, −14,5); **Ziele der Feuerstein- und Ockersucherin** (1 Feuerstein mit 70 %, 1 Ocker mit 20 % je Gang) |
+| Felsplateau_01 | `Felsplateau_01_<Jz>.*` | Ø 2,8, 0,74 hoch | wie oben | 1 auf dem Südwesthügel (−13, −12) |
+| Vulkan_01 | `Vulkan_01_<Jz>.*` | Ø 6,2, 3,26 hoch | `Asche` → Schnee, Lava bleibt | nicht in der Testszene (nur Schauszene) |
+
+## Wasser (`Assets/Landschaft/Wasser/`)
+
+![Wasser](../Modelle/Wasser_Jahreszeiten.png)
+![Fische](../Modelle/Wasser_Fische.png)
+![Geysir](../Modelle/Wasser_Geysir.png)
+
+*Konzept:* ![See](../Elemente/02-wasser/02-see.png) ![Wasserfall](../Elemente/02-wasser/03-wasserfall.png)
+
+| Name | Datei | Maße | Jahreszeiten | Rolle in der Testszene |
+|---|---|---|---|---|
+| Wasserflaeche_01 / _04 | `Wasserflaeche_01_<Jz>`, `_04_<Jz>`, Skript `wasser.py` | 1 × 1 bzw. 4 × 4 Kachel | Winter Eisblau | nicht gesetzt; die Testszene hat ein eigenes Wassermesh ([[Welt]]) |
+| Wasserfall_01 | `Wasserfall_01_<Jz>` | 1,6 breit, 1 hoch | Winter Eisvorhang | nur Schauszene |
+| Fisch_01 / _02 / _03 (Forelle, Lachs, Hecht) | `Fisch_0x.fbx` mit Skelett Root/Body/Tail, Clips Schwimmen, Springen | 0,22 / 0,32 / 0,40 lang | keine | 13 Fische als `Streuner` im See und Fluss (siehe [[Tiere]]); 2 weitere als starre Deko im See |
+| Eiszapfen_01 | `Eiszapfen_01` | 0,4 | Winterdeko | nur Schauszene |
+| Geysir_01, Geysir_Fontaene_01 | `Geysir_01`, `Geysir_Fontaene_01` | Ø 2,2, 0,45 hoch; Fontäne 1,6 | keine (warm) | nur Schauszene |
+
+## Lager und Bauten (`Assets/Landschaft/Lager/`, vier Jahreszeiten)
+
+![Lager](../Modelle/Lager_Jahreszeiten.png)
+![Bauten](../Modelle/Bauten_Jahreszeiten.png)
+
+*Konzept:* ![Fellzelt](../Elemente/09-unterkuenfte/03-fellzelt.png) ![Herdstelle](../Elemente/09-unterkuenfte/04-herdstelle.png) ![Sommerlager](../Elemente/09-unterkuenfte/07-sommerlager.png)
+
+| Name | Datei | Maße | Jahreszeiten | Rolle in der Testszene |
+|---|---|---|---|---|
+| Lagerfeuer_01 | `Lagerfeuer_01_<Jz>`, Skript `lager.py` | Ø 1,0, 0,38 hoch | Winter Schnee | Mitte (0, 0); darauf das Objekt „Feuer“ mit `Feuer.cs` (Stärke 1) – Lichtquelle, Partikel, Feuerschutz vor Wölfen, verbrennt 8 Holz je Tag |
+| Flamme_Klein / _Mittel / _Gross | `Flamme_*.fbx` ohne Jahreszeit | drei Größen Doppelkegel | keine | `Flamme_Mittel` sitzt auf dem Feuer; `Feuer.cs` **schaltet die Renderer des Flammenmeshes aus** und ersetzt sie durch Partikelflammen |
+| Totem_01 / _02 / _03 | `Totem_0x_<Jz>` | 1,0 × 2,5 (Totem_03 1,5 breit) | Winter Schneehaube | Totem_02 bei (−4,7, −3,6); `Spielerfarbe`-Material (Bänder) |
+| Zelt_01 | `Zelt_01_<Jz>` | Ø 1,6, 1,5 hoch | Winter Schnee | 3 Zelte im Radius 3,3 um das Feuer; Posten „Zelte“ startet mit 3; Hindernis |
+| Windschirm | `Windschirm_<Jz>` | 1,4 breit | | nur Schauszene |
+| Holzstapel | `Holzstapel_<Jz>` | 1,1 × 0,56 × 0,9 | | bei (2,7, −1,9); **Ablageplatz des Holzsammlers**; Symbol für „Holz“ |
+| Trockengestell | `Trockengestell_<Jz>` | 1,4 × 1,2 | | bei (−3,1, 2,3), Deko |
+| Kochgrube | `Kochgrube_<Jz>` | Ø 0,8 | | nur Schauszene |
+| Vorratsgrube | `Vorratsgrube_<Jz>` | Ø 0,8 | | bei (3,1, 1,6), Deko |
+| Einbaum | `Einbaum_<Jz>` | 2,2 × 0,5 | | am Seestrand Richtung Lager; Hindernis `Width · 0,4` |
+| Mammutknochenhuette, Grubenhaus, Langhaus, Hoehleneingang, Abri | `<Name>_<Jz>` | Ø 2,4 / 2,2 × 1,8 / 4,0 × 1,8 × 1,7 / 3,0 × 2,0 / 3,0 × 1,6 | Winter Schnee auf Dächern | nur Schauszene („spätere Stufen“) |
+
+Fackeln sind Steckteile der Menschen (`Assets/Landschaft/Menschen/Fackel`), stehen aber in der Testszene als Lagerobjekte neben jedem Zelteingang mit eigenem `Feuer` (Stärke 0,1, Reichweite 3, Helligkeit 1,4); sie zählen zum Feuerschutz und verbrauchen nachts Holz ([[Wirtschaft]]).
+
+## Gegenstände (`Assets/Landschaft/Gegenstaende/`, keine Jahreszeiten)
+
+![Gegenstände](../Modelle/Gegenstaende.png)
+
+*Konzept:* ![Faustkeil](../Elemente/08-werkzeuge/01-faustkeil.png) ![Speere](../Elemente/08-werkzeuge/02-speere.png) ![Klingen und Nadeln](../Elemente/08-werkzeuge/08-klingen-und-nadeln.png)
+
+Skript `gegenstaende.py`. Werkzeuge haben den Griff am Ursprung und liegen entlang +Z; Rohstoffe stehen am Boden.
+
+| Name | Maß | Rolle in der Testszene |
+|---|---|---|
+| Faustkeil_01 | 0,16 | Symbol für Posten „Faustkeile“; der Holzsammler braucht einen (Verschleiß 10 % je Gang) |
+| Klinge_01 | 0,21 | Symbol „Klingen“; Zutat für Speere |
+| Schaber_01 | 0,08 | nur Schauszene |
+| Steinbeil_01 | 0,36 | nur Schauszene (Jungsteinzeit) |
+| Knochennadel_01 | 0,09 | nur Schauszene |
+| Pfeil_01 | 0,50 | nur Schauszene |
+| Schleuder_01 | 0,31 | nur Schauszene |
+| Reuse_01, Angel_01 | 0,52 / 0,75 | nur Schauszene |
+| Lederbeutel_01 | 0,17 | nur Schauszene |
+| Fellbuendel_01 | 0,24 | Lagerdeko bei (−2,2, 0,2); Symbol „Fell“ |
+| Fleischstueck_01 | 0,18 | Symbol „Fleisch“ |
+| Fisch_Beute_01 | 0,40 | Symbol „Fisch“ |
+| Beerenkorb_01 | 0,26 | Lagerdeko bei (1,0, 1,1); Symbol „Beeren“ |
+| Nuesse_01 | 0,03 | Symbol „Nüsse“ |
+| Honigwabe_01 | 0,03 | Symbol „Honig“ |
+| Feuerbohrer_01, Zunder_01 | 0,33 / 0,08 | nur Schauszene |
+| Feuerstein_Knolle_01 | 0,12 | Symbol „Feuerstein“ |
+| Ocker_01 | 0,05 | Symbol „Ocker“ |
+
+Speer, Keule, Harpune, Speerschleuder, Bogen, Korb und Fackel liegen als Steckteile unter `Assets/Landschaft/Menschen/` ([[Menschen]]).
+
+## Heilige Orte (`Assets/Landschaft/Heilig/`, vier Jahreszeiten)
+
+![Heilige Orte](../Modelle/Heilig_Uebersicht.png)
+![Heilige Orte Jahreszeiten](../Modelle/Heilig_Jahreszeiten.png)
+
+*Konzept:* ![Steinkreis](../Elemente/10-heilige-orte/03-steinkreis.png) ![Opferplatz](../Elemente/10-heilige-orte/02-opferplatz.png)
+
+Skript `heilig.py`. Jahreszeiten nur über Farben (Moos, Winter Schnee). In der Testszene sind sie Deko ohne Regel.
+
+| Name | Maß | Testszene |
+|---|---|---|
+| Steinkreis_01 | Ø 3,65, 1,05 hoch, zehn Menhire, Feuerstelle | auf dem Südhügel (6, −16) |
+| Monolith_01 | 1,2 breit, 2,6 hoch | im Westen (−18, 3) |
+| Stonehenge_01 | Ø 3,6, 1,33 hoch | nur Schauszene |
+| Opferstein_01 | 2,1 × 0,8, 0,9 hoch | bei (9,5, −13) |
+| Heiliges_Feuer_01 | Ø 2,8, 1,46 hoch | nur Schauszene |
+| Hoehlenmalerei_01 | 1,6 × 0,5, 1,2 hoch | nur Schauszene |
+| Huenengrab_01 | 4,1 × 2,6, 1,16 hoch | nur Schauszene |
+| Menhirreihe_01 | 3,5 lang, 1,17 hoch | nur Schauszene |
+
+## Bodenplatten (`Assets/Landschaft/Boden/`, vier Jahreszeiten)
+
+![Bodenplatten](../Modelle/Boden_Jahreszeiten.png)
+
+Skript `bodenplatten.py`: je Bodenart eine Kachel 1 × 1 mit 12 × 12 Feldern (288 Dreiecke Grundfläche, mit Aufbauten 290–810), Ränder exakt auf 0, damit Platten nahtlos anschließen.
+
+| Art | Datei | Relief | Aufbauten | Jahreszeiten |
+|---|---|---|---|---|
+| Gras | `Boden_Gras_<Jz>.fbx` | Sinuswellen | Büschel aus beidseitigen Halmen, zwei Blüten | Frühling frisch, Sommer satt, Herbst stumpf, Winter Schnee |
+| Erde | `Boden_Erde_<Jz>.fbx` | | Klumpen und Steinchen | wie oben |
+| Sand | `Boden_Sand_<Jz>.fbx` | 2 cm | keine | wie oben |
+| Stein | `Boden_Stein_<Jz>.fbx` | 7 cm, scharfe Bruchgrate | lose Brocken, Flechten | wie oben |
+| Kies | `Boden_Kies_<Jz>.fbx` | | 26 Kiesel in zwei Tönen | wie oben |
+| Wasser | `Boden_Wasser_<Jz>.fbx` | flache Wellen | keine | Winter Eis: blasse Fläche, Wellen auf ein Viertel |
+| Moos | `Boden_Moos_<Jz>.fbx` | | Kissen und zwei Pilze | wie oben |
+
+Sie stehen als Gruppe „Boden“ in einer eigenen Reihe am Ende der Schauszene (`LandschaftSzene.FindModels()`); die Sammel-Testszene verwendet sie nicht.
+
+## Modellkatalog für das Spiel
+
+`unity/Assets/Landschaft/Scripts/LandschaftModelle.cs` ist ein ScriptableObject (`Assets/Landschaft/Resources/LandschaftModelle.asset`, Menü **Landschaft → Modellkatalog für das Spiel erzeugen**), das je Modellname die vier Jahreszeiten-Prefabs (0 Frühling … 3 Winter) oder ein Einzelmodell hält (`Get(name, jahreszeit)`). Die Sammel-Testszene liest die Modelle direkt über `LandschaftSzene.FindModels()`; der Katalog ist für spätere Spielszenen gedacht.
+
+## Unklar
+
+- Die Statusleiste erklärt „Pilze aus den Beerenfeldern und vom Waldrand“, die Pilzsammlerin bekommt aber nur die Pilze der drei Beerenfelder als Ziele (`pilze`-Liste wird nur dort gefüllt); die 8 Waldpilze sind Deko.
+- Die Feuerstein-Abbaustelle `Feuerstein_01` steht in der Szene, die Feuersteinsucherin geht jedoch zu den drei `Fels`-Objekten (`felsen`-Liste).

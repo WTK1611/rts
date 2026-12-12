@@ -64,8 +64,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,ico,webmanifest}"],
-        globIgnores: ["**/image/*.png"],
-        navigateFallbackDenylist: [/^\/ws/, /^\/api/],
+        globIgnores: ["**/image/*.png", "wiki/**"],
+        navigateFallbackDenylist: [/^\/ws/, /^\/api/, /^\/wiki/],
       },
     }),
   ],

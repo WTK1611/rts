@@ -1,0 +1,147 @@
+# Menschen
+
+Die Menschen der Unity-Szene sind FBX-Figuren aus `unity/Tools/Blender/menschen.py` (Ordner `Assets/Landschaft/Menschen/`) mit Skelett und elf Animationsclips. In der Sammel-Testszene bekommt jede Figur eine feste Rolle über die Komponenten `Sammler.cs`, `Handwerker.cs` oder `Streuner.cs`; der Spieler steuert sie nicht. Jedes Stammesmitglied hat einen Namen (`Person.cs`, `Namen.cs`), der als Schild über dem Kopf steht.
+
+![Mann von vier Seiten](../Modelle/Mann_01_vier_seiten.png)
+![Frau von vier Seiten](../Modelle/Frau_01_vier_seiten.png)
+![Altersklassen](../Modelle/Menschen_Alter.png)
+![Posen](../Modelle/Menschen_Posen.png)
+![Steckteile](../Modelle/Menschen_Steckteile.png)
+
+*Modellblätter (Vorlagen):* ![Mann](../Elemente/06-menschen/09-mann-von-allen-seiten.png) ![Frau](../Elemente/06-menschen/10-frau-von-allen-seiten.png)
+*Konzept Tätigkeiten:* ![Sammeln](../Elemente/06-menschen/04-sammeln.png) ![Pirsch](../Elemente/06-menschen/03-pirsch.png) ![Fischen](../Elemente/06-menschen/05-fischen.png) ![Feuerstein schlagen](../Elemente/06-menschen/02-feuerstein-schlagen.png)
+
+## Altersklassen und Figuren
+
+Je Figur `.fbx` (Skelett + Clips), `.obj` (Ruhepose), `.blend`, `.farben.json`. 116–152 Flächen (erste Fassung); Mann_01 rund 500, Frau_01 rund 550 Flächen in der zweiten Fassung nach Modellblatt.
+
+| Datei | Altersklasse | Höhe | Besonderheit | Zählung im `Stamm` |
+|---|---|---|---|---|
+| `Baby_01` | Baby | 0,22 | wird getragen; kleines Skelett (Root, Hips, Head), Clips Stehen, Liegen, Schlafen | Kinder |
+| `Kleinkind_M` / `_W` | Kleinkind | 0,33 | Kopf ⅓ der Höhe | Kinder |
+| `Kind_M` / `_W` | Kind | 0,46 | schlank, Zöpfe bei W | Kinder |
+| `Teen_M` / `_W` | Teen | 0,61 | lang und schmal, kein Bart | Männer / Frauen |
+| `Mann_01` / `Frau_01` | Erwachsen | 0,69 | Grundfigur | Männer / Frauen |
+| `Mann_02` / `Frau_02` | Mittleres Alter | 0,68 | breiter, Bauch, graue Strähnen (`Haar_Grau`) | Männer / Frauen |
+| `Alt_M` / `_W` | Alt | 0,67 (gebeugt 22°) | weißes Haar, langer Bart, Fellumhang | Männer / Frauen |
+
+**Zählregel** (`Stamm.ZaehleMenschen()`, `Stamm.cs`): Beim Start werden die Kinder des Objekts `Menschen` nach Namensanfang gezählt: `Kind`, `Kleinkind`, `Baby` → Kinder; `Mann`, `Alt_M`, `Teen_M` → Männer; `Frau`, `Alt_W`, `Teen_W` → Frauen. Folge: Teens essen und trinken wie Erwachsene (3 je Tag), siehe [[Wirtschaft]].
+
+Materialien: Haut, Haut_Dunkel, Haar, Haar_Grau, Auge, Fell, Fell_Hell, Fell_Dunkel, Leder, Spielerfarbe (Gürtel, Stirnband), dazu Holz, Stein, Knochen, Feder, Flamme, Schnur, Korb für die Steckteile. Jahreszeiten nur über Kleidung: `Menschen_Jahreszeiten.farben.json` (Winter heller, dichter), im Winter das Steckteil Umhang. In der Testszene wird dieser Kleidungswechsel **nicht** angewendet (Menschen sind Einzelmodelle ohne Jahreszeiten-Halter).
+
+## Skelett
+
+20 Knochen, starre Zuordnung je Körperteil: Root, Hips, Spine, Chest, Neck, Head, L/RShoulder, L/RUpperArm, L/RLowerArm, L/RHand, L/RUpperLeg, L/RLowerLeg, L/RFoot. Blickrichtung in Blender −Y, in Unity +Z. Steckteile werden an `RightHand`/`LeftHand` (bzw. `Head`/`Chest`) gehängt (`SammeltestSzene.Steckteil()` sucht den Knochen nach Namen).
+
+## Clips
+
+In der FBX als `<Figur>_Rig|<Clip>`, 24 fps. `ClipSpieler.cs` spielt sie über die Playables-API, blendet in 0,25 s über und schleift selbst (Clips sind aus Blender nicht als Loop markiert); `Spiele("Laufen")` findet `Frau_01_Rig|Laufen`.
+
+| Clip | Frames | Inhalt | Verwendung in der Testszene |
+|---|---|---|---|
+| Stehen | 48 | leichtes Atmen | Abladen, Warten, Kleinkind, Fischer bei der Arbeit |
+| Laufen | 24 | Gehschritt | Hinweg (`Sammler.Hin`), zum Schlafplatz, Streuner-Gehen |
+| Rennen | 16 | weiter Schritt, Flugphase | – (nur Tiere) |
+| Knien | 48 | Kniestand, Hände am Boden | Handwerker arbeitet; Wasserträgerin am Ufer |
+| Liegen | 48 | Rückenlage | – |
+| Schlafen | 72 | Seitenlage, Atmen | nachts am Nachtplatz (Sammler und Handwerker) |
+| Jagen | 36 | geduckte Pirsch, am Ende Wurf | Jäger am Jagdplatz |
+| Springen | 30 | Absprung, Flug, Landung | spielendes Kind (Ruheclip) |
+| Tragen | 30 | Gehschritt mit beiden Händen vorn | Rückweg aller Sammler (`Zurueck`) |
+| Sammeln | 48 | Bücken, greifen, in Korb legen | Beeren, Pilze, Nüsse, Feuerstein, Holz |
+| Kaempfen | 28 | Ausfallschritt, Keulenschlag | – |
+
+## Steckteile
+
+Ohne Skelett, Griff am Ursprung, Länge entlang +Z: Korb, Speer, Bogen, Speerschleuder, Harpune, Keule, Federband (Häuptling), Maske und Stab (Schamane), Stock (Alt), Fackel, Tragetuch (mit Baby), Umhang (Winter). In der Testszene verwendet: **Korb** (LeftHand, Beeren- und Pilzsammlerinnen), **Harpune** (RightHand, Fischer), **Speer** (RightHand, Jäger), **Fackel** (als Lagerobjekt neben den Zelten, siehe [[Objekte]]). `Sammler.LateUpdate()` hält das Steckteil in `Getragen` aufrecht (nur die Y-Drehung der Figur), damit es beim Armschwung nicht kippt.
+
+## Namen und Namensschilder (`Person.cs`, `Namen.cs`)
+
+| Regel | Werte | Code | Folge |
+|---|---|---|---|
+| Namenspool | `Namen.Sprachen`: zwölf Sprachen (de, es, fr, it, en, pt, sv, el, ru, pl, us, br), je 25 Männer- und 25 Frauennamen sowie 12 Stammesnamen; die Listen wurden aus dem alten Webspiel übernommen und per Skript erzeugt (`unity/Tools/namen_aus_webspiel.py`, „nicht von Hand ändern“) | `Namen.cs` | deutsche Namen wie Hans, Karl, Ingrid, Helga |
+| Ziehung | `Namen.Ziehung("de", seed 7)` zieht ohne Wiederholung aus dem deutschen Pool; ist der Pool leer, heißt die Figur „Mann 123“/„Frau 456“ | `SammeltestSzene.Figur()`, `Namen.Ziehung.Naechster()` | 12 verschiedene Namen, bei jedem Szenenbau dieselben (fester Seed) |
+| Person | jede Figur der Gruppe „Menschen“ bekommt eine `Person` mit `Name`, `Maennlich` (Mann*, Alt_M, Teen_M, Kind_M, Kleinkind_M) und `Gruppe` (Kind*/Kleinkind* → Kinder, sonst Männer/Frauen) | `SammeltestSzene.Figur()` | `Person.Alle` zählt alle Stammesmitglieder (Minikarte, Hinweise) |
+| Namensschild | `TextMesh` (Schrift 64, Zeichengröße 0,016, fett, weiß) 0,12 über der Kopfoberkante (aus den Renderer-Grenzen), dahinter ein zweiter Text in Schwarz (α 0,85, Versatz 0,02/−0,02) als Schatten; keine Schatten im Licht | `Person.Start()` | Name lesbar auch vor hellem Gras |
+| Ausrichtung | dreht sich jeden Frame zur Hauptkamera; Größe `clamp(Abstand / 10; 1–4)`, also fern bis viermal größer | `Person.LateUpdate()` | bleibt in jeder Entfernung lesbar |
+| Sichtweite | `Sichtweite = 45`: weiter entfernt wird das Schild ausgeblendet | `Person.LateUpdate()` | aus der Flugkamera von weit oben keine Namen |
+| Anzeige | Mouse-over auf Männer, Frauen, Kinder in der Statusleiste zählt die Namen der Gruppe alphabetisch auf; der Handwerker-Hinweis nennt die Person („Hans stellt gerade her: Speer“) | `Spielstatus.Hinweistext()`, `Person.NameVon()` | siehe [[Statusleiste]] |
+| Stammesname | `Stamm.Name = "der " + Namen.Stammesname("de", 3)` → „Stamm der Mammuts“ im Banner | `SammeltestSzene.Build()` | siehe [[Statusleiste]] |
+
+Namen haben keine Spielwirkung: Rollen, Verbrauch und Zählung hängen weiterhin am Modellnamen (`Stamm.ZaehleMenschen()`).
+
+## Rollen in der Sammel-Testszene
+
+12 Menschen stehen anfangs im Ring mit Radius 1,9 um das Feuer (Winkel aus der Tabelle). Aufgesetzt werden sie von `SammeltestSzene.Build()` (`Holt(...)`, `Steht(...)`, `Streift(...)`). Jeder Sammler bekommt `SammelDauer = dauer · (0,85–1,15)` und `Pause = 1–2 s` zufällig.
+
+| Figur | Rolle | Komponente | Ziele (`Ziele`) | Clip bei der Arbeit | Dauer | Tempo (Einh./s) | Ertrag je Gang (`Ertraege`: Menge, Chance) | Ablage (`Lager`) | Werkzeug (`Braucht`, `Verschleiss`) | Steckteil |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Frau_01 (20°) | Beerensammlerin | `Sammler` | 5 Beerensträucher des Feldes 1 (7,5, −6) | Sammeln | 4 s | 0,5 | Beeren 2, 100 % | Ablage (1,3, 1,0) | – | Korb (LeftHand) |
+| Frau_01 (80°) | Beerensammlerin | `Sammler` | 5 Beerensträucher des Feldes 2 (−8, −4,5) | Sammeln | 4 s | 0,5 | Beeren 2, 100 % | Ablage | – | Korb |
+| Alt_W (140°) | Pilzsammlerin | `Sammler` | alle Pilze der drei Beerenfelder (bis 6) | Sammeln | 5 s | 0,4 | Pilze 1, 100 % | Ablage | – | Korb |
+| Kind_M (200°) | Nüsse sammelndes Kind | `Sammler` | die 5 lagernächsten Laubbäume | Sammeln | 4 s | 0,42 | Nuesse 2, 100 % | Ablage | – | – |
+| Teen_W (260°) | Feuerstein- und Ockersucherin | `Sammler` | die 3 Felsen (`Fels`) | Sammeln | 6 s | 0,48 | Feuerstein 1, 70 %; Ocker 1, 20 % | Ablage | – | – |
+| Frau_02 (320°) | Wasserträgerin | `Sammler`, `Abstand = 0,7` | 3 Wasserstellen am Flussufer | Knien | 3 s | 0,5 | Wasser 4, 100 % | Ablage | – | – |
+| Mann_01 (50°) | Holzsammler | `Sammler` | die 8 nächsten Bäume zum Holzstapel, die mehr als 5 entfernt sind | Sammeln | 5 s | 0,55 | Holz 3, 100 % | Holzstapel (2,7, −1,9) | `Faustkeile`, 10 % | – |
+| Teen_M (110°) | Fischer | `Sammler`, `Abstand = 0,6` | 3 Fischplätze am Seeufer | Stehen | 9 s | 0,5 | Fisch 1, 80 % | Ablage | – | Harpune (RightHand) |
+| Mann_02 (170°) | Jäger | `Sammler` | 3 Jagdplätze (Rentiere, Wildpferde, Wildschweine) | Jagen | 7 s | 0,6 | Fleisch 2, 100 %; Fell 1, 50 %; Knochen 1, 60 % | Ablage | `Speere`, 25 % | Speer (RightHand) |
+| Alt_M | Handwerker | `Handwerker` | – (sitzt bei (−1,3, 0,9), Blick zum Feuer) | Knien | je Rezept | – | Rezepte, siehe [[Wirtschaft]] | – | – | – |
+| Kleinkind_W | steht am Feuer | nur `ClipSpieler` | – (bei (1,5, −0,7)) | Stehen | – | – | – | – | – | – |
+| Kind_W | spielendes Kind | `Streuner` | Kreis Radius 2,2 um (−2,6, −1,6) | Ruhe: Stehen, Springen (1–3 s) | – | 0,45 | – | – | – | – |
+
+Stammeszählung daraus: 4 Männer (Mann_01, Mann_02, Alt_M, Teen_M), 5 Frauen (2× Frau_01, Frau_02, Alt_W, Teen_W), 3 Kinder (Kind_M, Kind_W, Kleinkind_W).
+
+## Verhalten: Sammler (`Sammler.cs`)
+
+Zustandsfolge (`enum Zustand`): **Hin → Arbeiten → Zurueck → Abladen → (Warten) → Hin …**; nachts **ZumSchlafplatz → Schlafen → Warten → Hin**. `Tut` liefert den Zustand als Text für Anzeigen.
+
+| Schritt | Was passiert | Auslöser / Werte | Code |
+|---|---|---|---|
+| Start | Figur wird auf Bodenhöhe gesetzt; ohne `Nachtplatz` gilt `Lager`; `Los()` | `Start()` | `Sammler.Start()` |
+| Los | Ist Nacht → `ZumSchlafplatz()`. Fehlt das Werkzeug (`Braucht` gesetzt und `Stamm.Wert(Braucht) < 1`) → Zustand **Warten** 3 s mit Clip Stehen, dann erneut prüfen. Sonst zufälliges Ziel aus `Ziele`; Standpunkt = Ziel + Richtung zum Lager · `Abstand` (0,5; Wasser 0,7; Fisch 0,6) ± 0,2 seitlich; Clip Laufen | `Los()` | `Sammler.Los()` |
+| Hin | `Geh(ziel)`: dreht mit `Drehen = 300°/s` zur Richtung aus `Hindernisse.Lenke()`, geht erst los, wenn der Winkel unter 50° ist, mit `Tempo` je Sekunde; Position wird mit `Hindernisse.Schiebe()` aus Kreisen gedrückt und auf Bodenhöhe gesetzt. Erreicht bei Abstand < 0,05 **oder** wenn der Abstand 5 s lang nicht kleiner wird (Stau vor Felsen zählt als angekommen) | `Geh()` | `Sammler.Geh()` |
+| Arbeiten | schaut zum Ziel, spielt `Arbeiten`-Clip für `SammelDauer` | `rest = SammelDauer` | `Update()`, Fall Hin → Arbeiten |
+| Zurueck | Ablageplatz = `Lager` + Ring 0,6–1,2 zufällig, mit `Schiebe(…, Koerper + 0,2)` aus Feuer und Zelten gedrückt; Clip `Zurueck` (Tragen) | `rest <= 0` | Fall Arbeiten |
+| Abladen | `Abliefern()`: je `Ertrag` mit Wahrscheinlichkeit `Chance` `Stamm.Fuege(Schluessel, Menge)`; danach bei `Braucht` mit Wahrscheinlichkeit `Verschleiss` `Stamm.Nimm(Braucht, 1)` (Speer zerbrochen, Faustkeil kaputt); schaut zum Lager, Clip Stehen, wartet `Pause` | Ankunft | `Abliefern()` |
+| Warten | zählt `rest` herunter, dann `Los()` | | |
+| ZumSchlafplatz | Ziel = `Nachtplatz` + Ring 0,2–0,7, aus Hindernissen gedrückt (`Koerper + 0,3`); Laufen | `Wirtschaft.Nacht` beim `Los()` | `ZumSchlafplatz()` |
+| Schlafen | schaut zum Lager, Clip Schlafen; sobald es Tag ist → Warten 1–3 s, dann `Los()` | `!Wirtschaft.Nacht` | Fall Schlafen |
+
+Wichtig: Die Nacht wird nur beim `Los()` geprüft. Wer bei Einbruch der Nacht unterwegs ist, beendet seinen Gang (Hin, Arbeiten, Zurück, Abladen) und geht erst danach schlafen. Nacht heißt `Tagesverlauf.Tageslicht < 0,12` ([[Wetter-und-Zeit]]).
+
+**Nachtplätze:** `Nachtplatz()` im Szenenbauer vergibt Plätze im Ring 1,7 um das Feuer bei 35° + n · 33° in der Reihenfolge der Sammler. Der Handwerker schläft, wo er sitzt.
+
+**Ausweichen:** `Koerper = 0,2` (Halbbreite). `Hindernisse.Lenke()` sieht 1,6 Einheiten voraus, wählt die Seite, auf der das Ziel liegt, merkt sich die Seite gegen Flattern und läuft tangential um den Kreis (+0,12 rad Spiel); Wasser zählt für Menschen als Hindernis (`land = true`: Probe 0,9 voraus, Kreis 0,7 + Körper). Ein Hindernis, in dem das Ziel selbst liegt (der Strauch), wird nicht umgangen.
+
+## Verhalten: Handwerker (`Handwerker.cs`)
+
+Zustandsfolge: **Warten (Stehen) → Arbeiten (Knien, Zutaten entnommen) → Ergebnis einlegen → Pause → Warten …**; nachts **Schlafen**, sobald kein Stück in Arbeit ist.
+
+| Schritt | Werte | Code |
+|---|---|---|
+| Rezeptwahl | unter `Rezepte.Alle` das machbare Rezept (alle Zutaten vorhanden) mit größter Not `1 − Bestand/Soll`; Not ≤ 0 (Soll erreicht) wird übersprungen; nichts machbar → 3 s warten | `Handwerker.Update()` |
+| Beginn | Zutaten werden sofort entnommen (`Stamm.Nimm`), `Aktuell` = Rezeptname, Dauer = `Dauer · (0,85–1,15)`, Clip Knien | |
+| Ende | `Stamm.Fuege(Ergebnis, Menge)`, Clip Stehen, `Pause = 2 s` | |
+| Nacht | läuft ein Rezept, wird es zu Ende gearbeitet; dann Clip Schlafen, bis es Tag wird; morgens Stehen und `Pause` | `Wirtschaft.Nacht` |
+
+Rezepte, Soll-Mengen und Zutaten stehen in [[Wirtschaft]]. Die Statusleiste zeigt „<Name> stellt gerade her: <Rezept>“ über `Handwerker.Aktuell` ([[Statusleiste]]).
+
+## Werkzeugbedarf und Verschleiß
+
+| Rolle | Braucht | Verschleiß je Gang | Folge |
+|---|---|---|---|
+| Holzsammler (Mann_01) | `Faustkeile` ≥ 1 | 10 % | Ohne Faustkeil wartet er am Lager (3-s-Takt); geht der letzte kaputt, steht die Holzversorgung, das Feuer sinkt bei Holz 0 zu Glut |
+| Jäger (Mann_02) | `Speere` ≥ 1 | 25 % | Ohne Speer wartet er am Lager; der Handwerker muss Speere nachmachen (1 Holz + 1 Klinge) |
+| alle anderen | – | – | Körbe werden hergestellt (Soll 8), aber von niemandem gebraucht (`Braucht` leer) |
+
+Der Verschleiß wird erst beim Abliefern gewürfelt; der Gang bringt also noch seinen Ertrag, auch wenn das Werkzeug dabei zerbricht. Startbestände: Faustkeile 2, Speere 4 ([[Statusleiste]]).
+
+## Menschen und Tiere
+
+Menschen sind für `Streuner` **Beute-Scheucher und Raubtier-Opfer**: `Streuner.Menschen` zeigt auf das Elternobjekt „Menschen“; Beutetiere fliehen, wenn ein Mensch näher als `Scheu` kommt, Wölfe jagen Menschen in `Jagdweite = 9`, brechen aber ab, wenn der Mensch näher als `Feuerschutz = 4,5` an einem brennenden Feuer steht. Der Angriff hat **keine Folge** für den Menschen (keine HP, kein Tod in der Unity-Szene). Einzelheiten in [[Tiere]].
+
+## Unklar
+
+- Die Modelle-Doku nennt den Menschen „0,68 hoch“, die Figurentabelle Mann_01/Frau_01 mit 0,69.
+- Der Statusleisten-Text sagt „Kinder: sammeln Nüsse, suchen Feuerstein“, die Feuersteinsucherin ist aber `Teen_W` und zählt als Frau.
+- Der Jäger „jagt“ an festen Jagdplätzen; die Herden dort fliehen vor ihm, aber kein Tier wird getötet oder entfernt. Fleisch, Fell und Knochen entstehen allein aus den `Ertraege`-Wahrscheinlichkeiten.

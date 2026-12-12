@@ -44,7 +44,8 @@ LOOK = {
     "Wisent":          dict(Fell=(0.40, 0.27, 0.16), Fell_Hell=(0.52, 0.36, 0.22), Fell_Dunkel=(0.25, 0.17, 0.10), Bauch=(0.36, 0.25, 0.15)),
     "Auerochse":       dict(Fell=(0.18, 0.14, 0.11), Fell_Hell=(0.62, 0.52, 0.38), Fell_Dunkel=(0.12, 0.10, 0.08), Bauch=(0.22, 0.17, 0.13)),
     "Rentier":         dict(Fell=(0.55, 0.47, 0.37), Fell_Hell=(0.86, 0.82, 0.74), Fell_Dunkel=(0.40, 0.33, 0.25), Bauch=(0.78, 0.74, 0.66)),
-    "Hirsch":          dict(Fell=(0.62, 0.40, 0.22), Fell_Hell=(0.80, 0.62, 0.40), Fell_Dunkel=(0.45, 0.28, 0.15), Bauch=(0.82, 0.70, 0.52)),
+    "Hirsch":          dict(Fell=(0.63, 0.40, 0.22), Fell_Hell=(0.80, 0.62, 0.42), Fell_Dunkel=(0.42, 0.26, 0.15), Bauch=(0.87, 0.77, 0.58),
+                            Geweih=(0.88, 0.80, 0.64), Huf=(0.30, 0.26, 0.24), Nase=(0.25, 0.20, 0.18)),
     "Riesenhirsch":    dict(Fell=(0.58, 0.40, 0.24), Fell_Hell=(0.78, 0.64, 0.44), Fell_Dunkel=(0.42, 0.28, 0.16), Bauch=(0.80, 0.70, 0.54)),
     "Wildpferd":       dict(Fell=(0.70, 0.56, 0.36), Fell_Hell=(0.84, 0.74, 0.56), Fell_Dunkel=(0.30, 0.22, 0.14), Bauch=(0.82, 0.74, 0.58)),
     "Wildschwein":     dict(Fell=(0.30, 0.22, 0.15), Fell_Hell=(0.46, 0.36, 0.26), Fell_Dunkel=(0.18, 0.13, 0.09), Bauch=(0.40, 0.32, 0.24)),
@@ -78,7 +79,9 @@ def Q(**k):
                 head=(0.28, 0.18, 0.18), snout=(0.12, 0.10, 0.09), ears=(0.06, 0.04, 0.10), ear_out=0.0,
                 tail=(0.25, -0.6), tail_r=0.03, leg_r=0.07, leg_split=0.5, hoof=True, horns=None, antlers=None,
                 tusks=None, trunk=False, mane=False, beard=False, stripe=False, back_hell=False, fur_shag=False,
-                sabers=False, flat_tail=False, sit=False, paws=False, ear_mat="Fell", nose=True)
+                sabers=False, flat_tail=False, sit=False, paws=False, ear_mat="Fell", nose=True,
+                neck_segs=1, chest=0.0, spiegel=False,   # Hals aus 1 oder 2 Stücken, Brustblock (Anteil der Rumpfhöhe), heller Spiegel am Hinterteil
+                lofted=False, hock=0.0, leg_dark=False)  # facettierter Rumpf/Hals/Kopf aus Achteckringen, Sprunggelenk hinten (y-Versatz), dunkle Läufe
     base.update(k); return base
 
 QUADS = {
@@ -100,9 +103,9 @@ QUADS = {
     "Rentier":         Q(L=0.90, Hs=0.62, W=0.30, belly=0.55, hump=0.06, rump=0.92, neck_len=0.28, neck_up=0.45, neck_r=0.65,
                          head=(0.28, 0.16, 0.16), snout=(0.10, 0.12, 0.10), ears=(0.04, 0.04, 0.10), tail=(0.08, 0.3),
                          leg_r=0.05, antlers=("rentier", 0.34), back_hell=False, beard=True),
-    "Hirsch":          Q(L=0.90, Hs=0.68, W=0.28, belly=0.55, hump=0.02, rump=0.92, neck_len=0.32, neck_up=0.7, neck_r=0.55,
-                         head=(0.26, 0.14, 0.15), snout=(0.10, 0.10, 0.09), ears=(0.04, 0.05, 0.12), tail=(0.08, 0.5),
-                         leg_r=0.045, antlers=("hirsch", 0.36)),
+    "Hirsch":          Q(L=0.90, Hs=0.68, W=0.28, belly=0.55, hump=0.04, rump=0.90, neck_len=0.40, neck_up=0.7, neck_r=0.8,
+                         head=(0.27, 0.13, 0.14), snout=(0.10, 0.08, 0.08), ears=(0.04, 0.05, 0.11), ear_out=0.25, tail=(0.09, 0.5), tail_r=0.025,
+                         leg_r=0.042, leg_split=0.56, antlers=("hirsch", 0.46), lofted=True, hock=0.045, leg_dark=True),
     "Riesenhirsch":    Q(L=1.20, Hs=0.95, W=0.38, belly=0.52, hump=0.10, rump=0.9, neck_len=0.40, neck_up=0.6, neck_r=0.65,
                          head=(0.34, 0.18, 0.19), snout=(0.12, 0.13, 0.11), ears=(0.05, 0.06, 0.14), tail=(0.10, 0.4),
                          leg_r=0.06, antlers=("schaufel", 0.75)),
@@ -178,6 +181,30 @@ def horn(b, x, y, z, length, r, dx, dy, dz, mat="Horn", segs=3, curl=0.0):
         p = q
 
 
+def ring_y(b, y, zc, w, h, n=8):
+    """Achteck in der XZ-Ebene bei y: Querschnitt von Rumpf oder Kopf, Breite w, Höhe h, Mitte zc."""
+    return [b.v(w / 2 * math.cos(2 * math.pi * (i + 0.5) / n), y, zc + h / 2 * math.sin(2 * math.pi * (i + 0.5) / n)) for i in range(n)]
+
+
+def ring_perp(b, c, d, w, h, n=8):
+    """Achteck senkrecht zur Richtung d um den Punkt c (Hals): seitlich w, in Richtung „oben“ h."""
+    d = Vector(d).normalized(); u = Vector((0, 0, 1)).cross(d).normalized(); v = d.cross(u).normalized()
+    c = Vector(c)
+    return [b.v(*(c + u * (w / 2 * math.cos(2 * math.pi * (i + 0.5) / n)) + v * (h / 2 * math.sin(2 * math.pi * (i + 0.5) / n)))) for i in range(n)]
+
+
+def loft(b, rings, mat, unten=None, grenze=-0.35):
+    """Flächen zwischen aufeinanderfolgenden Ringen (von hinten nach vorn bzw. vom Ansatz zur Spitze).
+    Flächen, deren Mitte nach unten zeigt (sin < grenze), bekommen das Material `unten` (heller Bauch)."""
+    n = len(rings[0])
+    for k in range(len(rings) - 1):
+        a, t = rings[k], rings[k + 1]
+        for i in range(n):
+            ang = 2 * math.pi * (i + 1.0) / n
+            m = unten if (unten and math.sin(ang) < grenze) else mat
+            b.face((a[i], a[(i + 1) % n], t[(i + 1) % n], t[i]), m)
+
+
 def ring_dir(b, c, d, r, n=5):
     """Fünfeck senkrecht zur Richtung d um den Punkt c."""
     up = Vector((0, 0, 1)) if abs(d.z) < 0.9 else Vector((0, 1, 0))
@@ -198,10 +225,15 @@ def antlers(b, kind, size, hx, hy, hz, hw):
             horn(b, x0, hy, hz, size * 0.6, 0.02, sx * 0.5, 0.55, 1.0, "Geweih", 3, curl=0.4)
             horn(b, x0, hy, hz + 0.02, size * 0.35, 0.014, sx * 0.3, -0.9, 0.5, "Geweih", 2)
             horn(b, x0 + sx * size * 0.25, hy + size * 0.3, hz + size * 0.5, size * 0.3, 0.012, sx * 0.4, -0.3, 1.0, "Geweih", 2)
-        else:                    # Hirsch: Stange mit zwei Sprossen
-            horn(b, x0, hy, hz, size * 0.7, 0.018, sx * 0.45, 0.35, 1.0, "Geweih", 3, curl=0.2)
-            horn(b, x0 + sx * size * 0.15, hy + size * 0.12, hz + size * 0.3, size * 0.3, 0.012, sx * 0.3, -0.6, 0.8, "Geweih", 2)
-            horn(b, x0 + sx * size * 0.28, hy + size * 0.22, hz + size * 0.55, size * 0.25, 0.010, sx * 0.6, 0.2, 0.9, "Geweih", 2)
+        else:                    # Hirsch: Stange nach hinten-oben-außen, Aug-, Eis- und Mittelsprosse nach vorn, Krone aus drei Enden
+            horn(b, x0, hy, hz, size * 0.78, 0.024, sx * 0.35, 0.45, 1.0, "Geweih", 3, curl=0.25)
+            horn(b, x0 + sx * size * 0.04, hy + size * 0.02, hz + size * 0.08, size * 0.26, 0.011, sx * 0.25, -0.85, 0.55, "Geweih", 2)   # Augsprosse
+            horn(b, x0 + sx * size * 0.11, hy + size * 0.10, hz + size * 0.26, size * 0.22, 0.010, sx * 0.45, -0.65, 0.65, "Geweih", 2)  # Eissprosse
+            horn(b, x0 + sx * size * 0.20, hy + size * 0.22, hz + size * 0.46, size * 0.24, 0.010, sx * 0.4, -0.5, 0.85, "Geweih", 2)   # Mittelsprosse
+            kx, ky, kz = x0 + sx * size * 0.30, hy + size * 0.36, hz + size * 0.66                                                 # Krone
+            horn(b, kx, ky, kz, size * 0.22, 0.009, sx * 0.15, 0.45, 1.0, "Geweih", 2)
+            horn(b, kx, ky, kz, size * 0.20, 0.009, sx * 0.9, 0.0, 0.75, "Geweih", 2)
+            horn(b, kx, ky, kz, size * 0.18, 0.009, -sx * 0.35, 0.25, 0.95, "Geweih", 2)
 
 
 def build_quad(name, s, x=0.0):
@@ -215,11 +247,30 @@ def build_quad(name, s, x=0.0):
     fur = "Fell"
     # --- Rumpf hinten (Hips) und vorn (Spine)
     b.part("Hips")
-    box(b, 0, L * 0.25, belly_z, top_r, W * 0.92, L * 0.5, W * 0.85, L * 0.5, fur)
+    if s["lofted"]:
+        # Facettierter Rumpf: Achteckringe von der Keule bis zur Brust; Brust tiefer als die Flanke, Bauch hinten hochgezogen,
+        # Unterseite und Hinterteil hell (Bauch, Spiegel)
+        hr, hf = top_r - belly_z, top_f - belly_z
+        rings = [ring_y(b, yr + 0.02, belly_z + hr * 0.5, W * 0.5, hr * 0.55),
+                 ring_y(b, yr - L * 0.10, belly_z + 0.03 + (hr - 0.03) * 0.5, W * 0.98, hr - 0.03),
+                 ring_y(b, yr - L * 0.30, belly_z + 0.02 + (hr - 0.02) * 0.5, W * 0.94, hr - 0.02)]
+        b.fan(rings[0], b.v(0, yr + 0.035, belly_z + hr * 0.5), "Bauch", flip=True)          # Spiegel: heller Rumpfabschluss
+        b.part("Spine")
+        rings += [ring_y(b, 0.0, belly_z - 0.01 + (hr + 0.02) * 0.5, W * 1.0, hr + 0.02),
+                  ring_y(b, yf + L * 0.18, belly_z - 0.05 + (hf + 0.05) * 0.5, W * 1.0, hf + 0.05),
+                  ring_y(b, yf - 0.01, belly_z - 0.03 + (hf - 0.01) * 0.5, W * 0.82, hf + 0.02),
+                  ring_y(b, yf - 0.07, belly_z + hf * 0.42, W * 0.5, hf * 0.5)]
+        loft(b, rings[:1] + rings[1:2], fur, "Bauch", grenze=0.2)                              # Keule rund um den Spiegel hell
+        loft(b, rings[1:], fur, "Bauch")
+        b.fan(rings[-1], b.v(0, yf - 0.09, belly_z + hf * 0.4), "Bauch")                       # Brust
+    else:
+        box(b, 0, L * 0.25, belly_z, top_r, W * 0.92, L * 0.5, W * 0.85, L * 0.5, fur)
     if s["back_hell"] or s["stripe"]:
         box(b, 0, L * 0.25, top_r, top_r + 0.012, W * 0.25, L * 0.5, W * 0.2, L * 0.5, "Fell_Hell")
-    b.part("Spine")
-    if s["hump"] > 0.12:   # Buckel: Vorderrumpf verjüngt sich nach oben, dunkler Kamm
+    if not s["lofted"]: b.part("Spine")
+    if s["lofted"]:
+        pass
+    elif s["hump"] > 0.12:   # Buckel: Vorderrumpf verjüngt sich nach oben, dunkler Kamm
         box(b, 0, -L * 0.25, belly_z, top_f, W, L * 0.5, W * 0.62, L * 0.40, fur)
         box(b, 0, -L * 0.27, top_f - 0.01, top_f + 0.02, W * 0.55, L * 0.34, W * 0.35, L * 0.22, "Fell_Dunkel")
     else:
@@ -227,7 +278,7 @@ def build_quad(name, s, x=0.0):
     if s["stripe"]:
         box(b, 0, -L * 0.25, top_f, top_f + 0.012, W * 0.25, L * 0.5, W * 0.2, L * 0.5, "Fell_Hell")
     # Bauch heller
-    box(b, 0, 0, belly_z - 0.01, belly_z + 0.02, W * 0.7, L * 0.8, W * 0.75, L * 0.8, "Bauch")
+    if not s["lofted"]: box(b, 0, 0, belly_z - 0.01, belly_z + 0.02, W * 0.7, L * 0.8, W * 0.75, L * 0.8, "Bauch")
     if s["fur_shag"]:
         shagged(b, 0, 0, belly_z, W, L * 0.9, "Fell_Dunkel", 6)
     if s["mane"]:
@@ -239,12 +290,35 @@ def build_quad(name, s, x=0.0):
     ny0 = yf + 0.02
     ny1 = ny0 - nl * (1 - abs(s["neck_up"]) * 0.5)
     nz1 = nz0 + nl * s["neck_up"] * 0.9
-    box(b, 0, ny0, nz0 - nr * 0.35, nz0 + nr * 0.35, nr, nr * 0.9, nr * 0.85, nr * 0.8, fur, yoff1=0.0)
-    # Hals als Zwischenstück: Ring am Rumpf, Ring am Kopf
-    a = b.ring(6, nr * 0.5, 0.0, 0, 0); t = b.ring(6, nr * 0.42, 0.0, 0, 0)
-    for v in a: v.co = Vector((v.co.x, ny0 + 0.0, nz0 + (v.co.y)))
-    for v in t: v.co = Vector((v.co.x, ny1, nz1 + (v.co.y)))
-    b.tube(a, t, fur)
+    if s["lofted"]:
+        # Hals: kräftig an der Brust, schlank am Kopf, Ringe senkrecht zur Halsrichtung; Kehle hell
+        p0 = Vector((0, ny0 + 0.03, nz0 - 0.02)); p1 = Vector((0, ny1, nz1)); d = p1 - p0
+        pts = [p0 + d * t for t in (0.0, 0.33, 0.66, 1.0)]
+        hf = top_f - belly_z
+        nrings = [ring_perp(b, pts[0], d, W * 0.78, hf * 0.72), ring_perp(b, pts[1], d, W * 0.66, hf * 0.56),
+                  ring_perp(b, pts[2], d, W * 0.56, hf * 0.46), ring_perp(b, pts[3], d, W * 0.48, hf * 0.40)]
+        loft(b, nrings, fur, "Bauch", grenze=-0.6)
+        b.fan(nrings[0], b.v(*(pts[0] - d.normalized() * 0.03)), fur, flip=True)
+        b.fan(nrings[-1], b.v(*(pts[3] + d.normalized() * 0.02)), fur)
+    else:
+        box(b, 0, ny0, nz0 - nr * 0.35, nz0 + nr * 0.35, nr, nr * 0.9, nr * 0.85, nr * 0.8, fur, yoff1=0.0)
+    if s["lofted"]:
+        pass
+    elif s["chest"] > 0:   # Brust: Block vor dem Rumpf, der den Hals anbindet (Hirsch, Pferd)
+        box(b, 0, yf - nl * 0.08, belly_z + 0.01, belly_z + (top_f - belly_z) * s["chest"] + nr * 0.2, W * 0.8, nl * 0.3, nr * 1.05, nl * 0.22, fur)
+    # Hals als Zwischenstück: Ring am Rumpf, Ring am Kopf; bei zwei Stücken ein Knick dazwischen (erst flach, dann steil)
+    if not s["lofted"]:
+        a = b.ring(6, nr * 0.5, 0.0, 0, 0); t = b.ring(6, nr * 0.42, 0.0, 0, 0)
+        for v in a: v.co = Vector((v.co.x, ny0 + 0.0, nz0 + (v.co.y)))
+        for v in t: v.co = Vector((v.co.x, ny1, nz1 + (v.co.y)))
+    if s["lofted"]:
+        pass   # Hals ist schon geloftet
+    elif s["neck_segs"] > 1:
+        m = b.ring(6, nr * 0.47, 0.0, 0, 0)
+        for v in m: v.co = Vector((v.co.x, ny0 - nl * 0.42, nz0 + (nz1 - nz0) * 0.32 + (v.co.y)))
+        b.tube(a, m, fur); b.tube(m, t, fur)
+    else:
+        b.tube(a, t, fur)
     if s["mane"]:
         quad(b, (0, ny0, nz0 + nr * 0.45), (0, ny1, nz1 + nr * 0.4), (0, ny1 + 0.02, nz1 + nr * 0.4 + Hs * 0.1), (0, ny0 + 0.02, nz0 + nr * 0.45 + Hs * 0.1), "Fell_Dunkel")
         quad(b, (0, ny0 + 0.02, nz0 + nr * 0.45 + Hs * 0.1), (0, ny1 + 0.02, nz1 + nr * 0.4 + Hs * 0.1), (0, ny1, nz1 + nr * 0.4), (0, ny0, nz0 + nr * 0.45), "Fell_Dunkel")
@@ -252,8 +326,22 @@ def build_quad(name, s, x=0.0):
     b.part("Head")
     hl, hw, hh = s["head"]
     hy = ny1 - hl * 0.5; hz = nz1
-    box(b, 0, hy, hz - hh * 0.5, hz + hh * 0.5, hw * 0.9, hl, hw, hl * 0.9, fur)
     sl, sw, sh = s["snout"]
+    if s["lofted"]:
+        # Keilkopf: breit an den Augen, schmal an der Nase; Unterseite der Schnauze hell, Nasenspiegel dunkel
+        krings = [ring_y(b, hy + hl * 0.5, hz - hh * 0.05, hw * 0.75, hh * 0.8),
+                  ring_y(b, hy + hl * 0.12, hz, hw * 1.0, hh * 1.0),
+                  ring_y(b, hy - hl * 0.30, hz - hh * 0.12, hw * 0.78, hh * 0.72),
+                  ring_y(b, hy - hl * 0.5 - sl * 0.75, hz - hh * 0.30, sw * 0.8, sh * 0.9),
+                  ring_y(b, hy - hl * 0.5 - sl * 1.05, hz - hh * 0.28, sw * 0.6, sh * 0.7)]
+        b.fan(krings[0], b.v(0, hy + hl * 0.55, hz - hh * 0.05), fur, flip=True)
+        loft(b, krings[:3], fur)
+        loft(b, krings[2:4], fur, "Fell_Hell", grenze=-0.2)
+        loft(b, krings[3:], "Fell_Hell")
+        b.fan(krings[-1], b.v(0, hy - hl * 0.5 - sl * 1.1, hz - hh * 0.28), "Nase")
+        sl = 0   # Schnauze ist Teil des Keils
+    else:
+        box(b, 0, hy, hz - hh * 0.5, hz + hh * 0.5, hw * 0.9, hl, hw, hl * 0.9, fur)
     if sl > 0:
         sy = hy - hl * 0.5 - sl * 0.5
         box(b, 0, sy, hz - hh * 0.42, hz - hh * 0.42 + sh, sw, sl, sw * 0.9, sl, "Fell_Hell" if not s["sabers"] else fur)
@@ -310,6 +398,8 @@ def build_quad(name, s, x=0.0):
             b.tube(a, t, fur)
             if i == 2: b.fan(t, b.v(0, y1, z1 - 0.01), "Fell_Dunkel")
         trunk_pts = pts
+    if s["spiegel"] and not s["lofted"]:   # heller Spiegel am Hinterteil (Hirsch, Reh)
+        box(b, 0, yr + 0.004, belly_z + (top_r - belly_z) * 0.2, top_r - 0.04, W * 0.55, 0.012, W * 0.45, 0.01, "Bauch")
     # --- Schwanz (Tail)
     b.part("Tail")
     tlen, tup = s["tail"]; tr = s["tail_r"]
@@ -322,7 +412,7 @@ def build_quad(name, s, x=0.0):
         ty1 = ty0 + tlen * (1 - abs(tup) * 0.4); tz1 = tz0 + tlen * tup
         for v in t: v.co = Vector((v.co.x, ty1, tz1 + v.co.y))
         b.tube(a, t, fur if not s["paws"] else "Fell_Dunkel")
-        b.fan(t, b.v(0, ty1, tz1), "Fell_Dunkel")
+        b.fan(t, b.v(0, ty1, tz1), "Bauch" if s["lofted"] else "Fell_Dunkel")
         if tup < -0.5 and not s["trunk"]:   # Quaste (Pferd, Rind)
             box(b, 0, ty1, tz1 - tlen * 0.3, tz1 + 0.01, tr * 2.5, tr * 2.5, tr * 1.5, tr * 1.5, "Fell_Dunkel")
     # --- Beine
@@ -337,10 +427,18 @@ def build_quad(name, s, x=0.0):
             if s["sit"] and pos == "Back":   # Hase: Hinterläufe angewinkelt neben dem Rumpf
                 box(b, lx, py - lr * 0.5, foot_h + lo_len * 0.3, belly_z + Hs * 0.3, lr * 2.2, lr * 3.0, lr * 1.6, lr * 2.0, "Fell")
             else:
-                box(b, lx, py, belly_z - up_len, belly_z + 0.02, lr * 1.8, lr * 1.8, lr * 2.3, lr * 2.4, "Fell_Dunkel" if s["stripe"] else fur)
+                hk = s["hock"] if pos == "Back" else 0.0
+                if s["lofted"]:   # Keule breit und in den Rumpf eingebettet, Vorderbein schlank; Knie bei hk nach hinten
+                    if pos == "Back": box(b, lx, py + hk, belly_z - up_len, belly_z + 0.06, lr * 1.5, lr * 1.8, lr * 2.4, lr * 3.6, fur, yoff1=-hk - lr * 0.6)
+                    else: box(b, lx, py + hk, belly_z - up_len, belly_z + 0.05, lr * 1.4, lr * 1.5, lr * 1.9, lr * 2.4, fur, yoff1=-hk)
+                else:
+                    box(b, lx, py + hk, belly_z - up_len, belly_z + 0.02, lr * 1.8, lr * 1.8, lr * 2.3, lr * 2.4, "Fell_Dunkel" if s["stripe"] else fur, yoff1=-hk)
             b.part(side + pos + "LowerLeg")
             kz = belly_z - up_len if not (s["sit"] and pos == "Back") else foot_h + lo_len * 0.3
-            box(b, lx, py, foot_h, kz, lr * 1.3, lr * 1.3, lr * 1.6, lr * 1.6, "Fell_Dunkel" if (s["stripe"] or s["paws"]) else "Fell_Hell" if s["hoof"] else fur)
+            hk = s["hock"] if (pos == "Back" and not s["sit"]) else 0.0
+            lmat = "Fell_Dunkel" if (s["stripe"] or s["paws"] or s["leg_dark"]) else "Fell_Hell" if s["hoof"] else fur
+            if s["lofted"]: box(b, lx, py, foot_h, kz, lr * 1.1, lr * 1.1, lr * 1.4, lr * 1.6, lmat, yoff1=hk)
+            else: box(b, lx, py, foot_h, kz, lr * 1.3, lr * 1.3, lr * 1.6, lr * 1.6, lmat, yoff1=hk)
             b.part(side + pos + "Foot")
             if s["hoof"]:
                 box(b, lx, py - lr * 0.1, 0.0, foot_h, lr * 1.7, lr * 1.9, lr * 1.5, lr * 1.6, "Huf")
@@ -353,7 +451,7 @@ def build_quad(name, s, x=0.0):
     assert i == len(ob.data.vertices)
     rig = quad_armature(name + "_Rig", s, dict(belly_z=belly_z, top_f=top_f, top_r=top_r, yf=yf, yr=yr, ny0=ny0, nz0=nz0, ny1=ny1, nz1=nz1,
                                              hy=hy, hz=hz, hl=hl, up_len=up_len, foot_h=foot_h, lr=lr, W=W, trunk=trunk_pts,
-                                             tail=(ty0, tz0, tlen, tup), sit=s["sit"], lo_len=lo_len))
+                                             tail=(ty0, tz0, tlen, tup), sit=s["sit"], lo_len=lo_len, hock=s["hock"]))
     ob.parent = rig; mod = ob.modifiers.new("Skelett", "ARMATURE"); mod.object = rig
     rig.location = (x, 0, 0)
     return ob, rig, cols, dict(s, belly_z=belly_z, top=top_f, up_len=up_len, lo_len=lo_len, lr=lr)
@@ -386,8 +484,9 @@ def quad_armature(name, s, g):
         for side, sx in (("Left", 1), ("Right", -1)):
             lx = sx * (g["W"] * 0.5 - lr * 0.75)
             kz = g["belly_z"] - g["up_len"] if not (g["sit"] and pos == "Back") else g["foot_h"] + g["lo_len"] * 0.3
-            bone(side + pos + "UpperLeg", (lx, py, g["belly_z"]), (lx, py, kz), parent)
-            bone(side + pos + "LowerLeg", (lx, py, kz), (lx, py, g["foot_h"]), side + pos + "UpperLeg", True)
+            hk = g.get("hock", 0.0) if (pos == "Back" and not g["sit"]) else 0.0   # Sprunggelenk nach hinten versetzt
+            bone(side + pos + "UpperLeg", (lx, py, g["belly_z"]), (lx, py + hk, kz), parent)
+            bone(side + pos + "LowerLeg", (lx, py + hk, kz), (lx, py, g["foot_h"]), side + pos + "UpperLeg", True)
             bone(side + pos + "Foot", (lx, py, g["foot_h"]), (lx, py - lr * 1.2, 0.0), side + pos + "LowerLeg", True)
     bpy.ops.object.mode_set(mode="OBJECT")
     for pb in rig.pose.bones: pb.rotation_mode = "QUATERNION"
