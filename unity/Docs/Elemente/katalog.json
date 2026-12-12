@@ -577,6 +577,13 @@
       "titel": "Höhlenheiligtum",
       "beschreibung": "Eine tiefe Höhlenkammer im Licht von Steinlampen. An der Wand rote Wisente, Pferde und Handabdrücke. Auf einem flachen Altarstein stehen eine kleine Löwenmensch-Figur aus Elfenbein und eine Knochenflöte, auf einem Sims liegt ein Höhlenbärenschädel.",
       "im_spiel": "Altsteinzeit, ab ca. 40.000 Jahren; Kultur (neu)"
+    },
+    {
+      "datei": "06-menschen/09-mann-von-allen-seiten.png",
+      "kategorie": "Menschen",
+      "titel": "Mann von allen Seiten",
+      "beschreibung": "Modellblatt: erwachsener Steinzeit-Mann stehend in Ruhepose, viermal nebeneinander (vorn, links, hinten, rechts), leere Hände, ohne Gegenstände. Bart, schulterlanges Haar mit Lederstirnband, Felltunika mit Gürtel, Fußwickel. Vorlage für die 3D-Figur Mann_01.",
+      "spiel": "Mann_01 (Assets/Landschaft/Menschen)"
     }
   ]
 }

@@ -444,6 +444,8 @@ Eine Familie stellt ein Stangenzelt auf: ein Mann bindet die Stangen zusammen, e
 
 `06-menschen/08-hoehlenmalerei.png`
 
+**09-mann-von-allen-seiten.png**: Modellblatt des erwachsenen Mannes, stehend in Ruhepose von vorn, links, hinten und rechts, leere Hände, ohne Gegenstände. Bart, schulterlanges Haar mit Lederstirnband, Felltunika mit Gürtel, Fußwickel. Vorlage für die 3D-Figur `Mann_01`.
+
 In einer Höhle malt ein Mann im Fackellicht ein rotes Mammut und Pferde an die Felswand. Handabdrücke in Rot und Gelb bedecken die Wand, Farbe steht in Muschelschalen bereit, Zuschauer sitzen daneben.
 
 **Im Spiel:** Totem / Kultur (neu)
