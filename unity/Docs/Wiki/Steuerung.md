@@ -93,7 +93,7 @@ Angebotszeile je Objekt (`Befehle.Beschreibung()`):
 | Fels, Stein, Feuerstein, Kiesel | Bietet: Feuerstein (1, 70 %), Ocker (1, 20 %) |
 | Lagerfeuer | Schutz vor Raubtieren (4,5 m), Heilung 5-mal schneller, verbraucht 8 Holz je Tag |
 | Fackel | Schutz vor Raubtieren (4,5 m), Licht am Abend, 1 Holz je Nacht |
-| Zelt | Schutz: Unterkunft (zählt in der Leiste); Schlafplatz am Feuer |
+| Zelt | Schutz: Schlafplatz für 4, nachts sicher vor Raubtieren; Erholung: Verletzte heilen im Schlaf wie am Feuer |
 | Holzstapel, Trockengestell, Vorratsgrube | Speichert: Holz / Fleisch, Fisch, Felle / Beeren, Pilze, Nüsse, Honig, Wasser |
 | Totem, Steinkreis, Opferstein, Monolith | Heiliger Ort, ohne Wirkung |
 | Beutetier | Bietet: Fleisch (2), Fell (1, 50 %), Knochen (1, 60 %) je Jagd, mit Speer |

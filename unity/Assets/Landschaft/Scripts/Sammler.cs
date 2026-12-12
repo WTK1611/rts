@@ -19,7 +19,9 @@ namespace Landschaft
         /// <summary>Das Ziel des laufenden Gangs (für die Auswahl).</summary>
         public Transform ZielObjekt => zielObjekt;
         public Vector3 Lager;
-        [Tooltip("Schlafplatz am Feuer")] public Vector3 Nachtplatz;
+        [Tooltip("Schlafplatz am Feuer, wenn kein Zelt zugeteilt ist")] public Vector3 Nachtplatz;
+        [Tooltip("Zelt zum Schlafen: sicher vor Raubtieren, heilt wie am Feuer (bis 4 je Zelt)")] public Transform Zelt;
+        Vector3 vorZelt;   // Platz vor dem Eingang, von dem aus ins Zelt gegangen wird
         [Tooltip("Einheiten je Sekunde")] public float Tempo = 0.5f;
         public float SammelDauer = 4f;
         public float Pause = 1.5f;
@@ -156,10 +158,34 @@ namespace Landschaft
 
         void ZumSchlafplatz()
         {
+            if (Zelt != null)
+            {   // zum Eingang (Zeltvorderseite zeigt zum Feuer), dann hinein
+                var ein = Zelt.position + Zelt.forward * 1.4f; ein.y = transform.position.y;
+                vorZelt = ein; ziel = Hindernisse.Schiebe(ein, Koerper + 0.2f);
+                zustand = Zustand.ZumSchlafplatz; Neu(); clips?.Spiele("Laufen"); return;
+            }
             double a = rng.NextDouble() * Mathf.PI * 2.0; float r = 0.2f + (float)rng.NextDouble() * 0.5f;
             ziel = Nachtplatz + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r); ziel.y = transform.position.y;
             ziel = Hindernisse.Schiebe(ziel, Koerper + 0.3f);
             zustand = Zustand.ZumSchlafplatz; Neu(); clips?.Spiele("Laufen");
+        }
+
+        /// <summary>Ins Zelt legen (versetzt, damit mehrere Platz haben) bzw. morgens vor den Eingang treten.</summary>
+        void InsZelt(bool hinein)
+        {
+            if (person == null) person = GetComponent<Person>();
+            if (hinein)
+            {
+                int platz = Mathf.Abs(name.GetHashCode()) % 4;
+                var p = Zelt.position + Zelt.right * ((platz % 2) * 0.5f - 0.25f) + Zelt.forward * ((platz / 2) * 0.5f - 0.45f);
+                transform.position = Gelaende.AufBoden(p); Schau(Zelt.position + Zelt.forward * 3f);
+                if (person != null) person.ImZelt = true;
+            }
+            else
+            {
+                transform.position = Gelaende.AufBoden(vorZelt == Vector3.zero ? Zelt.position + Zelt.forward * 1.4f : vorZelt);
+                if (person != null) person.ImZelt = false;
+            }
         }
 
         Person person; bool erholtAngekommen;
@@ -215,7 +241,7 @@ namespace Landschaft
                     if (rest <= 0f) Los();
                     break;
                 case Zustand.ZumSchlafplatz:
-                    if (Geh(ziel)) { zustand = Zustand.Schlafen; Schau(Lager); clips?.Spiele("Schlafen"); }
+                    if (Geh(ziel)) { zustand = Zustand.Schlafen; if (Zelt != null) InsZelt(true); else Schau(Lager); clips?.Spiele("Schlafen"); }
                     break;
                 case Zustand.Erholen:
                     if (!erholtAngekommen)
@@ -227,7 +253,7 @@ namespace Landschaft
                     if (rest <= 0f) { rest = 2f; if (person == null || person.Verletzung < 0.2f || Wirtschaft.Nacht) Los(); }
                     break;
                 case Zustand.Schlafen:
-                    if (!Wirtschaft.Nacht) { zustand = Zustand.Warten; rest = 1f + 2f * (float)rng.NextDouble(); clips?.Spiele("Stehen"); }
+                    if (!Wirtschaft.Nacht) { if (Zelt != null) InsZelt(false); zustand = Zustand.Warten; rest = 1f + 2f * (float)rng.NextDouble(); clips?.Spiele("Stehen"); }
                     break;
                 case Zustand.Gehen:
                     if (Wirtschaft.Nacht) { ZumSchlafplatz(); break; }

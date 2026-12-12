@@ -100,7 +100,7 @@ namespace Landschaft
             if (Ist("Fels", "Stein", "Feuerstein", "Kiesel")) return "Bietet: Feuerstein (1 je Gang, 70 %), Ocker (1 je Gang, 20 %)";
             if (Ist("Lagerfeuer", "Feuer")) return "Schutz: hält Raubtiere im Umkreis von 4,5 m fern, solange es brennt\nHeilung: Verletzte erholen sich hier 5-mal schneller\nVerbraucht: 8 Holz je Tag";
             if (Ist("Fackel")) return "Schutz: hält Raubtiere im Umkreis von 4,5 m fern, Licht am Abend\nVerbraucht: 1 Holz je Nacht";
-            if (Ist("Zelt")) return "Schutz: Unterkunft des Stammes (zählt in der Leiste)\nErholung: Schlafplatz liegt am Feuer";
+            if (Ist("Zelt")) return "Schutz: Schlafplatz für 4, nachts sicher vor Raubtieren\nErholung: Verletzte heilen im Schlaf wie am Feuer";
             if (Ist("Holzstapel")) return "Speichert: Holz (Ablage der Holzsammler)";
             if (Ist("Trockengestell")) return "Speichert: Fleisch, Fisch und Felle zum Trocknen";
             if (Ist("Vorratsgrube")) return "Speichert: Beeren, Pilze, Nüsse, Honig und Wasser";

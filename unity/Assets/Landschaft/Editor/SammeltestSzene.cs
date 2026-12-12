@@ -395,7 +395,13 @@ namespace Landschaft.EditorTools
             if ((sk = Holt("Teen_M", 110f, 0.5f, fischZiele.ToArray(), ablage, "Stehen", 9f, ("Fisch", 1, 0.8f))) != null) { sk.Abstand = 0.6f; sk.Getragen = Steckteil(sk.gameObject, "Harpune", "RightHand"); }
             if ((sk = Holt("Mann_02", 170f, 0.6f, jagdZiele, ablage, "Jagen", 7f, ("Fleisch", 2, 1f), ("Fell", 1, 0.5f), ("Knochen", 1, 0.6f))) != null)
             { sk.Braucht = "Speere"; sk.Verschleiss = 0.25f; sk.Getragen = Steckteil(sk.gameObject, "Speer", "RightHand"); }
-            foreach (var sm in UnityEngine.Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None)) { Ausruesten(sm); sm.Welt = welt; sm.Zielmarken = marken; }   // Korb, Harpune, Speer; eigene Zielsuche
+            var zelte = new List<Transform>(); foreach (Transform o in welt) if (o.name.StartsWith("Zelt")) zelte.Add(o);
+            int zeltIndex = 0;
+            foreach (var sm in UnityEngine.Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None).OrderBy(x => x.name))
+            {
+                Ausruesten(sm); sm.Welt = welt; sm.Zielmarken = marken;                                   // Korb, Harpune, Speer; eigene Zielsuche
+                if (zelte.Count > 0 && zeltIndex < zelte.Count * 4) { sm.Zelt = zelte[zeltIndex % zelte.Count]; zeltIndex++; }   // Schlafplatz im Zelt, bis 4 je Zelt
+            }
             // Handwerker am Feuer
             {
                 var hp = new Vector3(-1.3f, 0, 0.9f); var d = feuer - hp;

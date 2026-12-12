@@ -113,6 +113,17 @@ Wichtig: Die Nacht wird nur beim `Los()` geprüft. Wer bei Einbruch der Nacht un
 
 **Ausweichen:** `Koerper = 0,2` (Halbbreite). `Hindernisse.Lenke()` sieht 1,6 Einheiten voraus, wählt die Seite, auf der das Ziel liegt, merkt sich die Seite gegen Flattern und läuft tangential um den Kreis (+0,12 rad Spiel); Wasser zählt für Menschen als Hindernis (`land = true`: Probe 0,9 voraus, Kreis 0,7 + Körper). Ein Hindernis, in dem das Ziel selbst liegt (der Strauch), wird nicht umgangen.
 
+## Schlafen im Zelt (`Sammler.Zelt`, `Person.ImZelt`)
+
+| Was | Regel | Werte | Code |
+|---|---|---|---|
+| Zuteilung | der Szenenbauer gibt den Sammlern (nach Namen sortiert) reihum ein Zelt, höchstens 4 je Zelt; wer keins bekommt, schläft wie bisher am Feuer (`Nachtplatz`) | 3 Zelte = 12 Plätze | `SammeltestSzene` |
+| Nachts | der Sammler geht zum Eingang (1,4 m vor dem Zelt, Vorderseite zeigt zum Feuer) und legt sich dann versetzt ins Zelt (4 Plätze im Raster 0,5 m) | | `ZumSchlafplatz()`, `InsZelt(true)` |
+| Sicherheit | im Zelt ist `Person.ImZelt` gesetzt; Raubtiere übergehen Schlafende im Zelt ([[Tiere]]) | | `Streuner.NaechsterMensch()` |
+| Erholung | Verletzte heilen im Zelt mit `HeilungAmFeuer = 0,02`/s, wie am Feuer | | `Person.LateUpdate()` |
+| Morgens | tritt die Person vor den Eingang, wartet 1–3 s und nimmt die Arbeit auf | | `InsZelt(false)` |
+| Handwerker | schlafen weiterhin an ihrem Platz am Feuer | | |
+
 ## Selbstständiges Handeln (`Sammler.WaehleSelbst()`, `Stamm.Zentrum`)
 
 Wer keinen Befehl hat, handelt selbst: vor jedem Gang wählt der Sammler die Aufgabe, die den knappsten Vorrat des Stammes auffüllt, mit dem, was er in Reichweite des Stammeszentrums vorfindet.

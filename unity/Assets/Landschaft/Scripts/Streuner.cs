@@ -128,6 +128,7 @@ namespace Landschaft
             Transform best = null; float bestD = weite * weite; var p = transform.position;
             foreach (Transform m in Menschen)
             {
+                var person = m.GetComponent<Person>(); if (person != null && person.ImZelt) continue;   // im Zelt in Sicherheit
                 var d = m.position - p; d.y = 0f; float q = d.sqrMagnitude;
                 if (q < bestD) { bestD = q; best = m; }
             }

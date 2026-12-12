@@ -17,28 +17,28 @@ Zum Vergleich ein KI-Bild derselben Vorgabe (ElevenLabs, gpt-image-2.5), laut Do
 
 ## Modelle: 18 Vierbeiner und 3 Vögel
 
-| Modell | Schulterhöhe | Besonderheit | In der Testszene |
+| Modell | Schulterhöhe real (Einheiten) | Besonderheit | In der Testszene |
 |---|---|---|---|
-| Mammut, Mammut_Kalb | 1,45 / 0,8 | Buckel, Rüssel mit drei Knochen (Trunk1–3), gebogene Stoßzähne | je 1 (große Welt +2 / +1) |
-| Wollnashorn | 1,1 | zwei Hörner, Buckel | nein |
-| Wisent, Auerochse | 1,0 / 1,0 | Buckel und Bart bzw. lange Hörner | nein |
-| Rentier | 0,8 | Geweih als Facetten | 5 (große Welt +6) |
-| Hirsch | 0,8 | Geweih | 2 (große Welt +3) |
-| Riesenhirsch | 1,2 | Geweih | nein |
-| Wildpferd | 0,9 | Stehmähne, Aalstrich | 3 (große Welt +4) |
-| Wildschwein | 0,5 | Hauer, Borstenkamm | 2 (große Welt +3) |
-| Hase | 0,2 | sitzend, lange Ohren | 4 (2 + 2; große Welt +3) |
-| Hoehlenloewe, Saebelzahnkatze | 0,7 / 0,7 | Pranken, Säbelzähne | nein |
-| Hoehlenbaer | 0,9 | Pranken, Buckel | nein |
-| Wolf | 0,5 | Pranken, Rute | 2 (große Welt +3) |
-| Hund | 0,45 | | 1 |
-| Biber, Otter | 0,2 | flacher Schwanz bzw. lang | 2 / 2 |
-| Steinadler | 0,3 | Vogelskelett | 1 (kreisend) |
-| Gans | 0,35 | Vogelskelett | 3 (große Welt +4) |
-| Ente | 0,2 | Vogelskelett | 7 (5 See, 2 Fluss) |
+| Mammut, Mammut_Kalb | 3,0 / 1,2 m (1,2 / 0,48) | Buckel, Rüssel mit drei Knochen (Trunk1–3), gebogene Stoßzähne | je 1 (große Welt +2 / +1) |
+| Wollnashorn | 1,8 m (0,72) | zwei Hörner, Buckel | nein |
+| Wisent, Auerochse | 1,8 / 1,6 m (0,72 / 0,64) | Buckel und Bart bzw. lange Hörner | nein |
+| Rentier | 1,1 m (0,44) | Geweih als Facetten | 5 (große Welt +6) |
+| Hirsch | 1,25 m (0,5) | Geweih | 2 (große Welt +3) |
+| Riesenhirsch | 1,9 m (0,76) | Geweih | nein |
+| Wildpferd | 1,35 m (0,54) | Stehmähne, Aalstrich | 3 (große Welt +4) |
+| Wildschwein | 0,85 m (0,34) | Hauer, Borstenkamm | 2 (große Welt +3) |
+| Hase | 0,30 m (0,12) | sitzend, lange Ohren | 4 (2 + 2; große Welt +3) |
+| Hoehlenloewe, Saebelzahnkatze | 1,2 / 1,0 m (0,48 / 0,4) | Pranken, Säbelzähne | nein |
+| Hoehlenbaer | 1,5 m (0,6) | Pranken, Buckel | nein |
+| Wolf | 0,8 m (0,32) | Pranken, Rute | 2 (große Welt +3) |
+| Hund | 0,5 m (0,2) | | 1 |
+| Biber, Otter | 0,30 / 0,25 m (0,12 / 0,1) | flacher Schwanz bzw. lang | 2 / 2 |
+| Steinadler | 0,75 m (0,3) | Vogelskelett | 1 (kreisend) |
+| Gans | 0,80 m (0,32) | Vogelskelett | 3 (große Welt +4) |
+| Ente | 0,38 m (0,15) | Vogelskelett | 7 (5 See, 2 Fluss) |
 | Fisch_01/02/03 (Forelle, Lachs, Hecht) | 0,22 / 0,32 / 0,40 lang | Skelett Root/Body/Tail | 13 (7 See, 3 + 3 Fluss) |
 
-Summe Testszene: 49 Tiere; große Welt: 83. Materialien tragen das Tier als Suffix (`Fell_Rentier`). `Tiere_Jahreszeiten.farben.json` enthält Winterfell für Hase (weiß), Rentier, Wolf, Wildpferd, Hirsch, Mammut, Höhlenbär; in der Testszene wird es nicht umgeschaltet (Tiere sind Einzelmodelle).
+Maßstab: 0,4 Einheiten je Meter (der Mensch ist 0,68 Einheiten für 1,70 m); `tiere.py` skaliert Mesh und Skelett nach `SCHULTER` auf die reale Schulter- bzw. Standhöhe. Summe Testszene: 49 Tiere; große Welt: 83. Materialien tragen das Tier als Suffix (`Fell_Rentier`). `Tiere_Jahreszeiten.farben.json` enthält Winterfell für Hase (weiß), Rentier, Wolf, Wildpferd, Hirsch, Mammut, Höhlenbär; in der Testszene wird es nicht umgeschaltet (Tiere sind Einzelmodelle).
 
 ### Skelette und Clips
 
@@ -137,6 +137,7 @@ Vier Arten sind Raubtiere (`Wesen.Raubtier`); ihre Jagdwerte setzt der Szenenbau
 | Angriff | bei Abstand < 0,9: Clip Angriff (sonst Rennen), 2,6 s, dreht sich zum Opfer | nach 1 s Anlauf der **Biss**: ist das Opfer noch näher als 1,3 m, steigt seine `Person.Verletzung` um `Schaden` (siehe [[Menschen]], Verletzung); höchstens ein Biss je Angriff |
 | Rückzug | Clip Gehen mit 1,4-fachem Tempo Richtung `Mitte`, bis Abstand < `Radius · 0,6`, höchstens 10 s; `pause = Angriffspause` | danach normales Streifen; so lange keine neue Jagd |
 | Gruppe | jagt ein Tier der Gruppe, jagen alle Raubtiere der Gruppe mit (Wolfsrudel, Löwenpaar) | `Gruppe`, `Bedrohung` |
+| Zeltschutz | wer im Zelt schläft (`Person.ImZelt`), wird von `NaechsterMensch()` übergangen: unerreichbar | | `Streuner.NaechsterMensch()` |
 | Feuerschutz | `AmFeuer(p)`: irgendein `Feuer` in `Feuer.Alle` mit `Brennt` (Glut > 0,3) näher als `Feuerschutz = 4,5` | Lagerfeuer und drei Fackeln schützen das Lager; ist das Holz aus und das Feuer zu Glut gesunken, fällt der Schutz weg |
 
 Die Meldung „… wurde von Höhlenbär angegriffen“ landet in `Stamm.Meldungen` (letzte 20) und in der Konsole. Modelle ohne Einsatz: Wisent, Wollnashorn, Riesenhirsch und Auerochse liegen fertig im Ordner `Tiere`, stehen aber in keiner Szene.

@@ -46,6 +46,8 @@ namespace Landschaft
         public string VerfassungText() { float v = Verfassung(); return (v >= 0.8f ? "Gut" : v >= 0.5f ? "Angeschlagen" : "Schlecht") + (Verletzung >= 0.3f ? ", verletzt" : ""); }
         /// <summary>Verletzt genug, um die Arbeit liegen zu lassen und sich am Feuer zu erholen.</summary>
         public bool Schwerverletzt => Verletzung >= 0.5f;
+        /// <summary>Schläft im Zelt: für Raubtiere unerreichbar, heilt wie am Feuer.</summary>
+        public bool ImZelt;
         public string Altersklasse => Alter <= 4 ? "Kleinkind" : Alter <= 11 ? "Kind" : Alter <= 17 ? "Jugendlich" : Alter < 55 ? "Erwachsen" : "Alt";
         /// <summary>Was die Person gerade tut (Sammler-Zustand oder Handwerker-Rezept).</summary>
         public string Taetigkeit()
@@ -95,7 +97,7 @@ namespace Landschaft
             {
                 bool amFeuer = false;
                 foreach (var f in Feuer.Alle) if (f != null && f.Brennt && (f.transform.position - transform.position).sqrMagnitude < 4.5f * 4.5f) { amFeuer = true; break; }
-                Verletzung = Mathf.Max(0f, Verletzung - (amFeuer ? HeilungAmFeuer : Heilung) * Time.deltaTime);
+                Verletzung = Mathf.Max(0f, Verletzung - (amFeuer || ImZelt ? HeilungAmFeuer : Heilung) * Time.deltaTime);
             }
             if (schildT == null) return;
             var cam = Camera.main; if (cam == null) return;

@@ -744,6 +744,11 @@ Im Play-Modus arbeiten die Laufzeitskripte in `Assets/Landschaft/Scripts` zusamm
   Aufgabe ist sichtbar. Ein gelber Ring markiert den Zielpunkt. Neuer Posten „Kräuter“ (noch ohne Verwendung).
   Tasten 1–4 wählen Stamm, Männer, Frauen, Kinder. Klick ins Leere (Boden, Wasser, Gras, Kiesel …) schließt das
   Auswahlfenster; der Hinweistext darin ist weg.
+- **Schlafen im Zelt:** Sammler bekommen reihum ein Zelt (bis 4 je Zelt) und schlafen nachts darin statt am
+  Boden neben dem Feuer: Raubtiere übergehen sie dort, Verletzte heilen wie am Feuer. Morgens treten sie vor
+  den Eingang. Ohne Zeltplatz bleibt der Nachtplatz am Feuer.
+- **Tiere in realer Größe:** `tiere.py` skaliert jedes Tier samt Skelett auf die reale Schulter- bzw. Standhöhe
+  (Mammut 3,0 m, Höhlenbär 1,5 m, Wolf 0,8 m, Hase 0,3 m; 0,4 Einheiten je Meter wie bei den Menschen).
 - **Angebotszeile im Auswahlfenster:** unter der Tätigkeit steht, was das Gewählte bietet (Holz, Feuerstein,
   Fleisch und Fell …), schützt (Feuer, Fackel, Zelt), heilt (Feuer, Kräuter) oder speichert (Holzstapel,
   Trockengestell, Vorratsgrube); bei Menschen „Selbstständig: …“ oder „Befohlen: …“. Kräuter haben jetzt eine
