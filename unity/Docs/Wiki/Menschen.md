@@ -2,7 +2,7 @@
 
 Die Menschen der Unity-Szene sind FBX-Figuren aus `unity/Tools/Blender/menschen.py` (Ordner `Assets/Landschaft/Menschen/`) mit Skelett und elf Animationsclips. In der Sammel-Testszene bekommt jede Figur eine Startrolle über die Komponenten `Sammler.cs`, `Handwerker.cs` oder `Streuner.cs`. Ab dem ersten Gang wählen Sammler ohne Befehl ihre Aufgabe selbst (Abschnitt „Selbstständiges Handeln“); der Spieler kann ihnen mit der rechten Maustaste Befehle geben ([[Steuerung]]). Jedes Stammesmitglied hat einen Namen (`Person.cs`, `Namen.cs`), der als Schild über dem Kopf steht.
 
-![Mann von vier Seiten](../Modelle/Mann_01_vier_seiten.png)
+![Mann von vier Seiten (Meshy)](../Modelle/Mann_01_meshy_vier_seiten.jpg)
 ![Frau von vier Seiten](../Modelle/Frau_01_vier_seiten.png)
 ![Altersklassen](../Modelle/Menschen_Alter.png)
 ![Posen](../Modelle/Menschen_Posen.png)
@@ -11,13 +11,42 @@ Die Menschen der Unity-Szene sind FBX-Figuren aus `unity/Tools/Blender/menschen.
 *Modellblätter (Vorlagen):* ![Mann](../Elemente/06-menschen/09-mann-von-allen-seiten.png) ![Frau](../Elemente/06-menschen/10-frau-von-allen-seiten.png)
 *Konzept Tätigkeiten:* ![Sammeln](../Elemente/06-menschen/04-sammeln.png) ![Pirsch](../Elemente/06-menschen/03-pirsch.png) ![Fischen](../Elemente/06-menschen/05-fischen.png) ![Feuerstein schlagen](../Elemente/06-menschen/02-feuerstein-schlagen.png)
 
-## Mann, dritte Fassung
+## Mann, vierte Fassung: Meshy (Dezember 2026)
+
+`Mann_01` ist jetzt ein Modell von [Meshy](https://www.meshy.ai) (Bild zu 3D aus vier Ansichten), gebunden an unser Skelett. Alle anderen Figuren sind weiter aus `menschen.py`. Die gebaute dritte Fassung liegt als Sicherung in `unity/Tools/Backup/Mann_01_blender/` (fbx, blend, obj, farben.json); zurück: diese Dateien nach `Assets/Landschaft/Menschen/` kopieren und `Mann_01_textur.png` löschen, oder `menschen.py --only Mann_01`.
+
+![Meshy-Mann im Spiel](../Modelle/Mann_01_meshy_im_Spiel.jpg)
+![Meshy-Mann, elf Posen](../Modelle/Mann_01_meshy_posen.jpg)
+
+| Schritt | Werkzeug | Ergebnis |
+|---|---|---|
+| Vorlage | Modellblatt `Elemente/06-menschen/09-mann-von-allen-seiten.png`, in vier Ansichten zu je 768 px geschnitten | `Tools/Meshy/Mann_01_{vorn,links,hinten,rechts}.png` |
+| Erzeugen | Meshy „Multi-Image to 3D“ mit Textur (30 Credits); ein Textentwurf vorher (5 Credits, ohne Textur, verworfen: `Docs/Modelle/Mann_01_meshy_entwurf1_vier_seiten.jpg`) | `Tools/Meshy/bild1/Mann_01_meshy.glb`: 8 000 Dreiecke, eine Textur, A-Pose |
+| Binden | `Tools/Blender/meshy_binden.py` (siehe [[Werkzeuge]]) | Arme aus der A-Pose an den Körper (18°), Spielskelett an die gemessenen Gelenke, automatische Gewichte, elf Clips aus `menschen.py` |
+| Unity | `Editor/MeshyTexturen.cs` (AssetPostprocessor) | Material `Mann_01_Meshy` (URP Lit, weiß, matt) bekommt `Mann_01_textur.png` (1024 px, DXT1) |
+
+Gleich geblieben: Knochennamen, die elf Clips (`Mann_01_Rig|<Clip>`), Steckteile an `RightHand`/`LeftHand`/`Chest`, Höhe 0,68. Anders: die Haut verformt sich weich (bis zu vier Knochen je Ecke statt starr je Körperteil) und das Material ist eine Textur statt Farbflächen, deshalb gilt für diesen Mann keine Spielerfarbe am Gürtel und kein Farbtausch je Jahreszeit (`Mann_01.farben.json` ist von der alten Fassung).
+
+**Leistung** (gemessen in der Sammel-Testszene, Editor):
+
+| | alt (Blender) | neu (Meshy) |
+|---|---|---|
+| Dreiecke | 2 008 | 7 971 |
+| Ecken | 1 906 | 3 819 |
+| Materialien (Teilnetze, je ein Draw Call) | 13 | 1 |
+| Textur | – | 1024², DXT1, rund 0,7 MB im Grafikspeicher |
+| Knochen je Ecke | 1 | bis 4 |
+
+Die ganze Szene hat rund 994 000 Dreiecke in 3 538 Renderern (14 358 Teilnetze); 101 Figuren mit Skelett tragen 44 000 Dreiecke bei. Der eine Meshy-Mann macht +6 000 Dreiecke (+0,6 %) und spart 12 Draw Calls. Wären alle 12 Stammesmitglieder der Testszene so gebaut: rund +72 000 Dreiecke (+7 %), aber rund 120 Draw Calls weniger und gut 8 MB Texturen; für den Rechner ist das unkritisch. Erst bei Hunderten Figuren lohnt eine Fassung mit weniger Dreiecken (Meshy-Remesh auf 2 000–3 000 oder ein LOD).
+
+## Mann, dritte Fassung (Sicherung)
 
 Vorlage: Low-Poly-Höhlenmensch mit Fell, Zahnkette, Wickeln und geschnürten Sandalen. Gilt für alle männlichen Figuren ab Teen (`Teen_M`, `Mann_01`, `Mann_02`, `Alt_M`); Bart und Strähnen nur, wo die Figur sie hat.
 
 ![Mann nah](../Modelle/Mann_01_nah.png)
 ![Mann im Spiel](../Modelle/Mann_01_im_Spiel.png)
 ![Mann vorher](../Modelle/Mann_01_vier_seiten_vorher.png)
+![Mann, dritte Fassung von vier Seiten](../Modelle/Mann_01_vier_seiten.png)
 
 | Teil | Neu |
 |---|---|
@@ -36,7 +65,7 @@ Neue Farben: `Leder_Dunkel` #613D24, `Haar_Dunkel` #422B1A, `Muschel` #F5EDDB. S
 
 ## Altersklassen und Figuren
 
-Je Figur `.fbx` (Skelett + Clips), `.obj` (Ruhepose), `.blend`, `.farben.json`. 116–152 Flächen (erste Fassung); Frau_01 rund 580 Flächen in der zweiten Fassung nach Modellblatt; Mann_01 rund 1 000 Flächen (2 008 Dreiecke) in der dritten Fassung (Abschnitt „Mann, dritte Fassung“).
+Je Figur `.fbx` (Skelett + Clips), `.obj` (Ruhepose), `.blend`, `.farben.json`. 116–152 Flächen (erste Fassung); Frau_01 rund 580 Flächen in der zweiten Fassung nach Modellblatt; Mann_01 rund 1 000 Flächen (2 008 Dreiecke) in der dritten Fassung; seit der vierten Fassung ein Meshy-Modell mit 7 971 Dreiecken und Textur (Abschnitt „Mann, vierte Fassung“).
 
 | Datei | Altersklasse | Höhe | Besonderheit | Zählung im `Stamm` |
 |---|---|---|---|---|
@@ -54,7 +83,7 @@ Materialien: Haut, Haut_Dunkel, Haar, Haar_Dunkel, Haar_Grau, Auge, Fell, Fell_H
 
 ## Skelett
 
-20 Knochen, starre Zuordnung je Körperteil: Root, Hips, Spine, Chest, Neck, Head, L/RShoulder, L/RUpperArm, L/RLowerArm, L/RHand, L/RUpperLeg, L/RLowerLeg, L/RFoot. Blickrichtung in Blender −Y, in Unity +Z. Steckteile werden an `RightHand`/`LeftHand` (bzw. `Head`/`Chest`) gehängt (`SammeltestSzene.Steckteil()` sucht den Knochen nach Namen).
+20 Knochen, starre Zuordnung je Körperteil (beim Meshy-Mann weiche Gewichte): Root, Hips, Spine, Chest, Neck, Head, L/RShoulder, L/RUpperArm, L/RLowerArm, L/RHand, L/RUpperLeg, L/RLowerLeg, L/RFoot. Blickrichtung in Blender −Y, in Unity +Z. Steckteile werden an `RightHand`/`LeftHand` (bzw. `Head`/`Chest`) gehängt (`SammeltestSzene.Steckteil()` sucht den Knochen nach Namen).
 
 ## Clips
 

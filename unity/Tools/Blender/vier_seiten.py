@@ -4,6 +4,8 @@
 
 Aufruf: python3 vier_seiten.py Frau_01 [--samples 64] [--out-dir ...]
         python3 vier_seiten.py Hirsch
+        python3 vier_seiten.py Mann_01_meshy --datei pfad/zum/modell.glb [--hoehe 0.68]
+          (fremdes Modell, z. B. von Meshy: viermal eingelesen, auf die Höhe gebracht, Füße auf den Boden)
 """
 import argparse, math, os, sys
 import bpy
@@ -42,16 +44,46 @@ def tier(name):
     return objs, hoehe, gap, 0.95, 50          # Tiere sind breit: Kamera weiter weg, kürzere Brennweite
 
 
+def datei(name, pfad, hoehe):
+    """Fremdes Modell (GLB/GLTF/FBX/OBJ) viermal einlesen, auf hoehe skalieren, Füße auf z = 0, Blick nach −Y."""
+    from mathutils import Vector
+    objs = []
+    for ang in ANGLES:
+        vorher = set(bpy.data.objects)
+        ext = os.path.splitext(pfad)[1].lower()
+        if ext in (".glb", ".gltf"): bpy.ops.import_scene.gltf(filepath=pfad)
+        elif ext == ".fbx": bpy.ops.import_scene.fbx(filepath=pfad)
+        elif ext == ".obj": bpy.ops.wm.obj_import(filepath=pfad)
+        neu = [o for o in bpy.data.objects if o not in vorher]
+        halter = bpy.data.objects.new("%s_%d" % (name, int(ang)), None); bpy.context.scene.collection.objects.link(halter)
+        for o in neu:
+            if o.parent is None: o.parent = halter
+        bpy.context.view_layer.update()
+        pts = [o.matrix_world @ Vector(c) for o in neu if o.type == "MESH" for c in o.bound_box]
+        lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+        hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+        k = hoehe / max(1e-6, hi.z - lo.z)
+        for o in neu:
+            if o.parent is halter: o.location = (o.location - Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))) * k; o.scale = o.scale * k
+        halter.rotation_euler = (0, 0, math.radians(ang))
+        objs.append(halter)
+    return objs, hoehe, 0.55, 0.75, 60
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
     ap.add_argument("--samples", type=int, default=64)
+    ap.add_argument("--datei", help="fremdes Modell statt einer Figur aus menschen.py/tiere.py")
+    ap.add_argument("--hoehe", type=float, default=0.68, help="Höhe im Spiel (Erwachsene 0,68)")
     here = os.path.dirname(os.path.abspath(__file__))
     ap.add_argument("--out-dir", default=os.path.join(here, "..", "..", "Docs", "Modelle"))
     a = ap.parse_args()
     fig = next((f for f in me.FIGURES if f[0] == a.name), None)
     lp.new_scene()
-    if fig is not None:
+    if a.datei:
+        objs, hoehe, gap, dist, lens = datei(a.name, os.path.abspath(a.datei), a.hoehe)
+    elif fig is not None:
         objs, hoehe, gap, dist, lens = mensch(a.name, fig)
     elif a.name in ti.QUADS or a.name in ti.BIRDS:
         objs, hoehe, gap, dist, lens = tier(a.name)

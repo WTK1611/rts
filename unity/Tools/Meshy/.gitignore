@@ -1,0 +1,4 @@
+# Rohdaten von Meshy: groß und aus dem GLB jederzeit neu ableitbar
+*.fbx
+*_base_color.png
+*_probe.blend*

@@ -24,10 +24,12 @@ Gemeinsame Bausteine in `lowpoly.py`: Materialien aus sRGB-Farbe (`make_material
 | `menschen.py` | 13 Figuren (`FIGURES`: Kleinkind_M/W, Kind_M/W, Teen_M/W, Mann_01, Frau_01, Mann_02, Frau_02, Alt_M, Alt_W, dazu Baby_01) mit Skelett und 11 Clips, Steckteile, `Menschen_Jahreszeiten.farben.json` | `Menschen/` | `--only <Figur>`, `--render`, `--render-only` |
 | `tiere.py` | 18 Vierbeiner (`QUADS`) und 3 Vögel (`BIRDS`) mit Skelett und Clips, `Tiere_Jahreszeiten.farben.json` (Winterfell) | `Tiere/` | `--only <Tier>`, `--render`, `--render-only` |
 | `szene_vorschau.py` | Vorschau der Schauszene ohne Unity: importiert alle FBX, stellt sie wie `LandschaftSzene.cs` auf, rendert `Szene_Landschaft.png` und `Szene_Landschaft_<Gruppe>.png` | `Docs/Modelle/` | `--gruppe Baeume`, `--samples 32` |
-| `vier_seiten.py` | Modellblatt einer Figur oder eines Tieres: viermal nebeneinander (vorn, links, hinten, rechts), Ruhepose „Stehen“, leere Hände → `Docs/Modelle/<Name>_vier_seiten.png` | `Docs/Modelle/` | `python3 vier_seiten.py Frau_01 [--samples 64] [--out-dir …]`, `python3 vier_seiten.py Hirsch`; Menschen aus `menschen.FIGURES`, Tiere aus `tiere.QUADS`/`BIRDS`; Winkel 0°, −90°, 180°, 90° |
+| `vier_seiten.py` | Modellblatt einer Figur oder eines Tieres: viermal nebeneinander (vorn, links, hinten, rechts), Ruhepose „Stehen“, leere Hände → `Docs/Modelle/<Name>_vier_seiten.png` | `Docs/Modelle/` | `python3 vier_seiten.py Frau_01 [--samples 64] [--out-dir …]`, `python3 vier_seiten.py Hirsch`; Menschen aus `menschen.FIGURES`, Tiere aus `tiere.QUADS`/`BIRDS`; Winkel 0°, −90°, 180°, 90°; fremde Modelle mit `--datei <glb/fbx/obj> [--hoehe 0.68]` (z. B. Meshy) |
+| `meshy_binden.py` | Bindet ein Meshy-Modell (GLB, eine Textur, A-Pose) an das Spielskelett: auf Spielhöhe skalieren, Nähte schließen, Arme mit einem Hilfsskelett aus der A-Pose bis 5° an den Körper drehen, Spielskelett (Namen wie `menschen.build_armature`) an die Gelenke aus `MASSE` legen, automatische Gewichte, Clips aus `menschen.add_clips`, FBX-Export; Textur auf 1024 px als `<Name>_textur.png` neben die FBX | `Menschen/` | `Blender -b --python blender_run.py -- meshy_binden.py ../Meshy/bild1/Mann_01_meshy.glb --name Mann_01 [--textur 1024] [--probe]`; Gelenke je Figur als Anteile der Höhe in `MASSE` |
+| `meshy_posen.py` | Posenblatt einer gebundenen Figur: jeder Clip bei einem kennzeichnenden Frame, mit Speer, Keule oder Korb | `Docs/Modelle/<Name>_posen.png` | `Blender -b --python blender_run.py -- meshy_posen.py Menschen/Mann_01.blend Mann_01_meshy` |
 | `blender_run.py` | Starter für alle Skripte in der Blender-App, wenn `bpy` nicht als Modul installiert ist: `Blender -b --python blender_run.py -- menschen.py --only Frau_01`; alles nach `--` wird `sys.argv` des Skripts | – | |
 
-Vorhandene Modellblätter: `Mann_01_vier_seiten.png`, `Frau_01_vier_seiten.png`, `Hirsch_vier_seiten.png`, `Mammut_vier_seiten.png`; zum Vergleich `Hirsch_vier_seiten_elevenlabs.png` (KI-Bild derselben Vorgabe, keine Spielgrafik).
+Vorhandene Modellblätter: `Mann_01_meshy_vier_seiten.jpg` (aktueller Mann), `Mann_01_vier_seiten.png` (dritte Fassung), `Frau_01_vier_seiten.png`, `Hirsch_vier_seiten.png`, `Mammut_vier_seiten.png`; zum Vergleich `Hirsch_vier_seiten_elevenlabs.png` (KI-Bild derselben Vorgabe, keine Spielgrafik).
 
 ![Mann_01 Vorschau](../Modelle/Mann_01_vorschau.png)
 
@@ -59,13 +61,19 @@ Nach dem Bau der Schauszene steht in der Konsole, wie viele Modelle je Gruppe ge
 
 ## Automatische Tests und Importregeln
 
-89 Tests in `unity/Assets/Landschaft/Editor/Tests/` prüfen Regeln, Szenenaufbau, Verhalten im Play-Modus und Darstellung; Start über *Window → General → Test Runner* (EditMode), Einzelheiten und Ergebnisse auf [[Tests]]. `Editor/LesbareModelle.cs` (AssetPostprocessor) importiert die Beerensträucher mit Read/Write, weil `Vorkommen` ihre Beeren-Dreiecke zur Laufzeit ausblendet.
+89 Tests in `unity/Assets/Landschaft/Editor/Tests/` prüfen Regeln, Szenenaufbau, Verhalten im Play-Modus und Darstellung; Start über *Window → General → Test Runner* (EditMode), Einzelheiten und Ergebnisse auf [[Tests]]. `Editor/LesbareModelle.cs` (AssetPostprocessor) importiert die Beerensträucher mit Read/Write, weil `Vorkommen` ihre Beeren-Dreiecke zur Laufzeit ausblendet. `Editor/MeshyTexturen.cs` hängt an jedes Material `<Name>_Meshy` die Textur `<Name>_textur.png` aus demselben Ordner (Grundfarbe weiß, Glätte 0,15) und begrenzt solche Texturen auf 1024 px.
 
 ## Technik: Unity-Editor mit der großen Welt
 
 ![Unity-Editor mit der Sammel-Testszene](../Modelle/Unity_Editor_Sammeltest.jpg)
 
 So sieht die Arbeit am Spiel aus (Stand 13.12.2026): Unity 6 (6000.6.12f1, Metal) mit der Universal Render Pipeline. Die Szenenansicht zeigt das Lager auf dem Hügel, drei Zelte, die Fackeln, Holzstapel und Menschen, ringsum Wald, Felsen und Beerensträucher, rechts den See. Die Hierarchie zeigt die Wurzel `Sammeltest` (alle Laufzeitskripte wie `Sichtfeld`, `Jahresverlauf`, `Wirtschaft`, `Tagesverlauf` hängen daran), die Minikarten-, Porträt- und Spielkamera sowie die HUD-Leinwand `Auswahlrahmen`. Der Inspector rechts zeigt die Werte der Skripte, die in diesem Wiki stehen, hier `Hindernisse`, `Jahresverlauf`, `Sichtfeld`, `Strategie` (Nachwuchs 300 s) und `Wirtschaft`. Die Szene selbst wird nicht von Hand gebaut, sondern vom Editor-Skript `SammeltestSzene.cs` über das Menü „Landschaft“ erzeugt; die Modelle kommen als FBX aus den Blender-Skripten.
+
+## Modelle aus Meshy
+
+Meshy (meshy.ai) macht aus Bildern texturierte 3D-Modelle. Zugriff über den Meshy-MCP-Server (`@meshy-ai/meshy-mcp-server`, Schlüssel in der Claude-Konfiguration, nie im Repo). Jeder Auftrag kostet Credits und wird nie wiederholt, ohne zu fragen. Bisher: Mann_01 (Textentwurf 5, Bild zu 3D aus vier Ansichten mit Textur 30 Credits). Ordner `unity/Tools/Meshy/`: Vorlagen, Prompt (`Mann_01_prompt.md`), Ergebnis-GLB je Versuch (`entwurf1/`, `bild1/`; FBX und einzelne Texturbilder von Meshy sind nicht eingecheckt, das GLB enthält alles). Die Download-Links von Meshy laufen nach wenigen Tagen ab.
+
+Bewährter Weg: ein sauberes Modellblatt mit vier Ansichten im Stil des Spiels → vier quadratische Ausschnitte → „Multi-Image to 3D“ mit Textur → `vier_seiten.py --datei` zur Prüfung → bei Menschen `meshy_binden.py` (unser Skelett und unsere Clips, Rigging und Animation von Meshy werden nicht gebraucht). Textentwürfe ohne Vorlage taugen nicht (zu grob, ohne Textur).
 
 ## Bilder aus ElevenLabs (Knöpfe, Rahmen)
 
