@@ -60,7 +60,7 @@ Zustände `enum Art { Klar, Wolkig, Regen, Wind, Sturm, Gewitter }`. Zustandsfol
 | Bäume wiegen | `Wiege(Baeume, …, 5°, 1,6)`: Kippen vom Wind weg um die Achse ⟂ Windrichtung, bis 5° · wind plus 0,4° Grundrauschen | `Wiege()` | Stammfuß ist Drehpunkt |
 | Gras wiegt | `Wiege(Pflanzen, …, 16°, 2,6)` | | |
 | Regen | Partikelsystem (Stretch, Länge 7, 3000 Teilchen, Fall −8,5 … −10, Box 40 × 0,5 × 40) 12 über dem Punkt 9 vor der Kamera; Rate `Niederschlag · 420`; seitlich `Wind · 7` | `Niederschlagssystem(false)` | |
-| Schnee | Würfel 0,035–0,07, 2500 Teilchen, Fall −1,1 … −1,6, Box 44, Höhe 8; Rate `Niederschlag · 260`; seitlich `Wind · 4` | `Niederschlagssystem(true)` | |
+| Schnee | sechsstrahlige Low-Poly-Flocken 0,07–0,16 (Abschnitt „Schneeflocken“), taumeln ±1,2 rad/s, 2500 Teilchen, Fall −1,1 … −1,6, Box 44, Höhe 8; Rate `Niederschlag · 260`; seitlich `Wind · 4` | `Niederschlagssystem(true)` | |
 | Trübung | `Tag.Truebung = Truebung` jeden Frame | | Himmel grau, Licht gedämpft, Nebel dichter, Sterne/Sonne weg |
 | Blitze | bei `Niederschlag > 0,6`: **Gewitter** alle 2,5–9 s, 80 % mit Strahl bis zum Boden; **Sturm** alle 4–18 s, 25 % mit Strahl, sonst Wetterleuchten (`Tag.Blitz = 0,6`). `Tag.Blitz` klingt mit 6/s ab; Licht +3 · Blitz und bläulich, Himmel zu 70 % weiß | `Gewitter.Schlag()` | siehe unten |
 | Wolken | `WolkenTempo = 1 + 5 · Windstärke` (siehe `Wolke.cs` in [[Welt]]) | | im Sturm sechsfaches Tempo |
@@ -122,7 +122,19 @@ Der Holzverbrauch, der `Brennstoff` setzt, steht in [[Wirtschaft]].
 
 ## Jahreszeiten-Partikel (`WetterEffekte.cs`)
 
-Nicht in der Sammel-Testszene eingebaut: die Komponente `WetterEffekte` (`Create(parent, jahreszeit, fokus)`) streut um einen Kamerafokus Partikel: Winter Schnee (260/s, Würfel 0,03–0,06), Herbst Laub (40/s, rot-gold, 0,08–0,14, taumelnd), Frühling Blütenblätter (18/s, rosa-weiß), Sommer nichts; Radius 22, Höhe 14 über dem Fokus. Jahreszeit und Fokus kommen als zwei Funktionen herein. Die Datei liefert außerdem die Partikelhelfer (`Partikel`) für Feuer und Rauch ([[Effekte]]).
+### Schneeflocken
+
+Statt Würfeln fallen sechsstrahlige Low-Poly-Kristalle. `Partikel.Schneeflocken()` baut drei Formen im Code (Durchmesser 1, flach in der XY-Ebene), die der Partikelrenderer zufällig mischt (`SetMeshes`, `UniformRandom`):
+
+| Form | Aufbau | Dreiecke |
+|---|---|---|
+| Stern | sechs schlanke Rautenstrahlen, kleines Sechseck in der Mitte | 60 |
+| Farn | sechs dünne Strahlen mit je zwei Seitenästen bei 60° | 156 |
+| Platte | sechs breite Strahlen auf einer Sechseckplatte | 60 |
+
+Jeder Strahl ist eine Raute mit einem Grat vorn und hinten (geschlossen, 8 Dreiecke). Die Flocke ist daher von beiden Seiten sichtbar und facettiert. Das Material (`Partikel.FlockenMaterial()`, URP Particles/Lit, GPU-Instancing) ist weiß, leicht glänzend (Glätte 0,55) und leuchtet schwach bläulich: Beim Taumeln blitzen die Grate auf, nachts bleiben die Flocken sichtbar. Bei Kameraabstand 3–12 m sind sie etwa 10–40 px groß.
+
+Nicht in der Sammel-Testszene eingebaut: die Komponente `WetterEffekte` (`Create(parent, jahreszeit, fokus)`) streut um einen Kamerafokus Partikel: Winter Schnee (260/s, dieselben Flocken 0,07–0,15), Herbst Laub (40/s, rot-gold, 0,08–0,14, taumelnd), Frühling Blütenblätter (18/s, rosa-weiß), Sommer nichts; Radius 22, Höhe 14 über dem Fokus. Jahreszeit und Fokus kommen als zwei Funktionen herein. Die Datei liefert außerdem die Partikelhelfer (`Partikel`) für Feuer und Rauch ([[Effekte]]).
 
 ## Tiefenschärfe (`Schaerfe.cs`)
 

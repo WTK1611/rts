@@ -109,22 +109,35 @@ namespace Landschaft
         /// <summary>Selbstständige Wahl: der Posten mit dem niedrigsten Füllstand (plus 0,15 je Mitglied, das ihn schon holt),
         /// für den es in Reichweite des Stammeszentrums Ziele gibt und dessen Werkzeug da ist. Kinder sammeln nur.
         /// Bleibt die laufende Aufgabe knapp genug (Füllstand unter dem besten + 0,2), wird nicht gewechselt.</summary>
-        bool WaehleSelbst()
+        bool WaehleSelbst() => WaehleSelbst(Befehle.Selbstwahl, Stamm.Aktiv != null ? Stamm.Aktiv.Radius : 0f);
+
+        /// <summary>„Alles sammeln“: dieselbe Wahl wie <see cref="WaehleSelbst()"/>, aber nur unter den Sachen von „Alle sammeln“
+        /// (mit Kräutern, ohne Jagd und Baumfällen) und im 1,5-fachen Tagesradius wie die übrigen Strategien.</summary>
+        bool WaehleSammelsache()
+        {
+            var st = Stamm.Aktiv; if (st == null) return false;
+            var wahl = new System.Collections.Generic.List<Befehle.Wahl>();
+            foreach (var r in Strategie.Ressourcen) { var w = Befehle.WahlFuer(r); if (w.aufgabe != null) wahl.Add(w); }
+            return WaehleSelbst(wahl, st.Tagesradius * 1.5f);
+        }
+
+        bool WaehleSelbst(System.Collections.Generic.IEnumerable<Befehle.Wahl> kandidaten, float radius)
         {
             var st = Stamm.Aktiv; if (st == null || (Welt == null && Zielmarken == null)) return false;
             if (person == null) person = GetComponent<Person>();
             bool kind = person != null && person.Alter < 12;
-            var zentrum = st.Zentrum; float radius = st.Radius;
+            var zentrum = st.Zentrum;
+            Befehle.Wahl laufendeWahl = default;
             var zaehler = new System.Collections.Generic.Dictionary<string, int>();
             foreach (var o in FindObjectsByType<Sammler>(FindObjectsSortMode.None)) if (o != this && o.enabled && !string.IsNullOrEmpty(o.Aufgabe)) zaehler[o.Aufgabe] = (zaehler.TryGetValue(o.Aufgabe, out var c) ? c : 0) + 1;
             Befehle.Aufgabe beste = null; Transform[] besteZiele = null; float bester = float.MaxValue, laufend = float.MaxValue;
-            foreach (var w in Befehle.Selbstwahl)
+            foreach (var w in kandidaten)
             {
                 if (kind && (!string.IsNullOrEmpty(w.aufgabe.Braucht) || w.aufgabe.Arbeiten == "Jagen")) continue;
                 if (!string.IsNullOrEmpty(w.aufgabe.Braucht) && st.Wert(w.aufgabe.Braucht) < 1) continue;
                 string key = w.aufgabe.Ertraege[0].Schluessel; int grenze = st.Obergrenze(key); if (grenze <= 0) continue;
                 float fuell = (float)st.Wert(key) / grenze + 0.15f * (zaehler.TryGetValue(w.aufgabe.Name, out var n) ? n : 0) + Neigung(person, w.aufgabe.Name);
-                if (w.aufgabe.Name == Aufgabe) laufend = fuell;
+                if (w.aufgabe.Name == Aufgabe) { laufend = fuell; laufendeWahl = w; }
                 if (fuell >= bester) continue;
                 var ziele = Befehle.ZieleIn(w, Welt, Zielmarken, zentrum, radius, transform.position);
                 if (ziele.Length == 0) continue;
@@ -133,7 +146,7 @@ namespace Landschaft
             if (beste == null) return false;
             if (beste.Name == Aufgabe || laufend <= bester + 0.2f)
             {   // laufende Aufgabe behalten, aber Ziele auf die Reichweite beschränken
-                var wahl = Befehle.FindeWahl(Aufgabe);
+                var wahl = laufendeWahl;
                 var eigene = Befehle.ZieleIn(wahl, Welt, Zielmarken, zentrum, radius, transform.position);
                 if (eigene.Length > 0) { Setze(wahl.aufgabe, eigene); return true; }   // ganz übernehmen: Ertrag und Werkzeug aus dem Szenenbau galten sonst weiter
             }
@@ -221,6 +234,7 @@ namespace Landschaft
                 case Strategie.Art.Sammeln:
                 {
                     if (Abend) return 0;
+                    if (Strategie.Ressource == Strategie.Alles) return WaehleSammelsache() ? 2 : 0;
                     var w = Befehle.WahlFuer(Strategie.Ressource); if (w.aufgabe == null) return 0;
                     if (Kind && (!string.IsNullOrEmpty(w.aufgabe.Braucht) || w.aufgabe.Arbeiten == "Jagen")) return 0;
                     var st = Stamm.Aktiv; if (st == null) return 0;

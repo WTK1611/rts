@@ -66,7 +66,7 @@ namespace Landschaft.EditorTools
                 ert.offsetMin = new Vector2(6f, -(5f + (i + 1) * zeile)); ert.offsetMax = new Vector2(-6f, -(5f + i * zeile));
                 // Symbol der Sache wie in der Statusleiste, Text rechts daneben
                 var symbol = SpielstatusBauer.Bild(e.transform, "Symbol", Color.white); symbol.preserveAspect = true; symbol.raycastTarget = false;
-                symbol.sprite = SpielstatusBauer.SymbolFuer(Strategie.RessourcenSchluessel[i]); symbol.enabled = symbol.sprite != null;
+                symbol.sprite = Strategie.Ressourcen[i] == Strategie.Alles ? Bildsprite("Sammeln") : SpielstatusBauer.SymbolFuer(Strategie.RessourcenSchluessel[i]); symbol.enabled = symbol.sprite != null;
                 var srt = symbol.rectTransform; srt.anchorMin = srt.anchorMax = new Vector2(0f, 0.5f); srt.pivot = new Vector2(0f, 0.5f);
                 srt.anchoredPosition = new Vector2(0f, 0f); srt.sizeDelta = new Vector2(20f, 20f);
                 var t = SpielstatusBauer.Schrift(e.transform, Strategie.Ressourcen[i], font, Color.white, FontStyle.Normal);

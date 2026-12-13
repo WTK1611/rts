@@ -775,10 +775,13 @@ namespace Landschaft.Tests
                 yield return e.Taste(Key.G);
                 Assert.AreEqual(Strategie.Art.Sammeln, Strategie.Laufend); Assert.IsTrue(Leiste.FeldSichtbar, "Auswahlfeld öffnet nicht");
                 string sache = Strategie.Ressource;
+                Assert.AreEqual(Strategie.Alles, sache, "G allein wählt eine bestimmte Sache statt alles");
                 List<Sammler> Sammelnde() => Beteiligte.Where(s => s.GetComponent<Person>().Alter >= 12).ToList();
-                yield return TestHilfen.Laufe(45f, () => Sammelnde().All(s => s.Aufgabe == sache));
-                var andere = Sammelnde().Where(s => s.Aufgabe != sache).Select(s => $"{s.name}: {s.Aufgabe} ({s.Tut})").ToList();
-                Assert.IsEmpty(andere, "sammeln nicht " + sache + ": " + string.Join(", ", andere));
+                yield return TestHilfen.Laufe(45f, () => Sammelnde().All(s => Strategie.SammeltGewaehltes(s.Aufgabe)));
+                var andere = Sammelnde().Where(s => !Strategie.SammeltGewaehltes(s.Aufgabe)).Select(s => $"{s.name}: {s.Aufgabe} ({s.Tut})").ToList();
+                Assert.IsEmpty(andere, "sammeln nicht: " + string.Join(", ", andere));
+                var sachen = Sammelnde().Select(s => s.Aufgabe).Distinct().ToList();
+                Assert.Greater(sachen.Count, 1, "bei „Alles sammeln“ holen alle dieselbe Sache: " + string.Join(", ", sachen));
                 // Feld nach 6 s zu: G öffnet es wieder, ohne weiterzuschalten
                 if (!Leiste.FeldSichtbar) { yield return e.Taste(Key.G); Assert.AreEqual(sache, Strategie.Ressource, "G bei geschlossenem Feld schaltet weiter"); Assert.IsTrue(Leiste.FeldSichtbar, "G öffnet das Feld nicht wieder"); }
                 // noch einmal G bei offenem Feld: nächste Sache; Klick im Feld wählt eine bestimmte
@@ -787,11 +790,13 @@ namespace Landschaft.Tests
                 TestHilfen.PruefeSchrift(Object.FindFirstObjectByType<Spielstatus>());   // eine Schriftgröße auch im offenen Auswahlfeld
                 yield return TestHilfen.EinBild();
                 foreach (var et in Leiste.EintragTexte) Assert.LessOrEqual(et.preferredWidth, et.rectTransform.rect.width + 1f, "„" + et.text + "“ ragt aus dem Auswahlfeld");
-                int beeren = System.Array.IndexOf(Strategie.Ressourcen, "Beeren sammeln");
-                var rt = Leiste.Eintraege[beeren]; var ecken = new Vector3[4]; rt.GetWorldCorners(ecken);
+                int pilze = System.Array.IndexOf(Strategie.Ressourcen, "Pilze sammeln");
+                var rt = Leiste.Eintraege[pilze]; var ecken = new Vector3[4]; rt.GetWorldCorners(ecken);
                 yield return TestHilfen.Bildschirmfoto("strategie_sammeln");
                 rt.GetWorldCorners(ecken); yield return e.Klick((ecken[0] + ecken[2]) / 2f);
-                Assert.AreEqual("Beeren sammeln", Strategie.Ressource, "Klick ins Auswahlfeld wählt nicht"); Assert.IsFalse(Leiste.FeldSichtbar, "Feld bleibt nach der Wahl offen");
+                Assert.AreEqual("Pilze sammeln", Strategie.Ressource, "Klick ins Auswahlfeld wählt nicht");
+                yield return TestHilfen.Laufe(45f, () => Sammelnde().All(s => s.Aufgabe == "Pilze sammeln" || s.Ausgenommen));
+                Assert.IsTrue(Sammelnde().All(s => s.Aufgabe == "Pilze sammeln"), "nach der Wahl im Feld sammeln nicht alle Pilze"); Assert.IsFalse(Leiste.FeldSichtbar, "Feld bleibt nach der Wahl offen");
                 // Einzelbefehl nimmt nur den Befohlenen heraus
                 var einer = Sammelnde().First(); var aufgabe = Aufgabe("Holz sammeln");
                 einer.Uebernimm(aufgabe, TestHilfen.Weltobjekte("Totholz").Take(3).ToArray());

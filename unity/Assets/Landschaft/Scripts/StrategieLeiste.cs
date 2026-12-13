@@ -80,14 +80,15 @@ namespace Landschaft
 
         void LateUpdate() => Einpassen();
 
-        /// <summary>Knopf i gedrückt (Taste oder Klick). „Alle sammeln“: beim ersten Druck öffnet das Feld, jeder weitere wählt die nächste Sache.</summary>
+        /// <summary>Knopf i gedrückt (Taste oder Klick). „Alle sammeln“: der erste Druck heißt „Alles sammeln“ und öffnet das Feld,
+        /// jeder weitere bei offenem Feld wählt die nächste Sache.</summary>
         public void Druecke(int i)
         {
             if (i < 0 || i >= Strategie.Knoepfe.Length) return;
             var a = Strategie.Knoepfe[i].Art;
             if (a == Strategie.Art.Sammeln)
             {
-                if (Strategie.Laufend == Strategie.Art.Sammeln && FeldSichtbar) Strategie.NaechsteRessource(); else Strategie.Setze(Strategie.Art.Sammeln);
+                if (Strategie.Laufend == Strategie.Art.Sammeln && FeldSichtbar) Strategie.NaechsteRessource(); else Strategie.Setze(Strategie.Art.Sammeln, Strategie.Alles);
                 feld = FeldOffen;
             }
             else { Strategie.Setze(a); feld = 0f; }

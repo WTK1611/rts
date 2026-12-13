@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Landschaft
@@ -6,7 +7,7 @@ namespace Landschaft
     /// <summary>
     /// Jahreszeiten-Partikel um den Kamerafokus (Plan Abschnitt 11): Blütenblätter im Frühling,
     /// fallendes Laub im Herbst, Schneeflocken im Winter. Keine Modelle, nur ein Partikelsystem
-    /// mit kleinen Würfeln, das der Kamera folgt. Eigenständig: Jahreszeit (0 Frühling, 1 Sommer,
+    /// mit kleinen Würfeln (im Winter sechsstrahlige Flocken aus <see cref="Partikel.Schneeflocken"/>), das der Kamera folgt. Eigenständig: Jahreszeit (0 Frühling, 1 Sommer,
     /// 2 Herbst, 3 Winter) und Kamerafokus kommen über zwei Funktionen herein.
     /// </summary>
     public sealed class WetterEffekte : MonoBehaviour
@@ -33,8 +34,9 @@ namespace Landschaft
             ps = gameObject.AddComponent<ParticleSystem>();
             psr = GetComponent<ParticleSystemRenderer>();
             psr.renderMode = ParticleSystemRenderMode.Mesh;
-            psr.mesh = Wuerfel();
-            psr.material = Partikel.Material(Color.white);
+            psr.mesh = Partikel.Wuerfel();
+            psr.material = Partikel.Fest(Color.white, false);
+            psr.enableGPUInstancing = true;
             psr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             psr.receiveShadows = false;
             var main = ps.main;
@@ -67,17 +69,21 @@ namespace Landschaft
             vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
             switch (s)
             {
-                case 3:   // Schnee: langsam, dicht
-                    em.rateOverTime = 260f; main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.06f);
+                case 3:   // Schnee: langsam, dicht, sechsstrahlige Flocken
+                    psr.SetMeshes(Partikel.Schneeflocken()); psr.meshDistribution = ParticleSystemMeshDistribution.UniformRandom;
+                    psr.material = Partikel.FlockenMaterial();
+                    em.rateOverTime = 260f; main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.15f);
                     main.startColor = new Color(0.96f, 0.98f, 1f);
                     vel.x = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f); vel.y = new ParticleSystem.MinMaxCurve(-1.6f, -1.0f); vel.z = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
                     ps.Play(); break;
                 case 2:   // Laub: rot-gold, taumelnd
+                    psr.SetMeshes(new[] { Partikel.Wuerfel() }); psr.material = Partikel.Fest(Color.white, false);
                     em.rateOverTime = 40f; main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.14f);
                     main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.95f, 0.55f, 0.15f), new Color(0.80f, 0.22f, 0.12f));
                     vel.x = new ParticleSystem.MinMaxCurve(-1.2f, 1.2f); vel.y = new ParticleSystem.MinMaxCurve(-1.4f, -0.8f); vel.z = new ParticleSystem.MinMaxCurve(-1.2f, 1.2f);
                     ps.Play(); break;
                 case 0:   // Blütenblätter: rosa-weiß, wenige
+                    psr.SetMeshes(new[] { Partikel.Wuerfel() }); psr.material = Partikel.Fest(Color.white, false);
                     em.rateOverTime = 18f; main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.07f);
                     main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.80f, 0.88f), new Color(1f, 0.95f, 0.97f));
                     vel.x = new ParticleSystem.MinMaxCurve(-0.8f, 0.8f); vel.y = new ParticleSystem.MinMaxCurve(-0.9f, -0.5f); vel.z = new ParticleSystem.MinMaxCurve(-0.8f, 0.8f);
@@ -85,16 +91,6 @@ namespace Landschaft
                 default:
                     ps.Stop(); break;
             }
-        }
-
-        static Mesh wuerfel;
-        static Mesh Wuerfel()
-        {
-            if (wuerfel != null) return wuerfel;
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            wuerfel = go.GetComponent<MeshFilter>().sharedMesh;
-            Destroy(go);
-            return wuerfel;
         }
     }
 
@@ -107,6 +103,96 @@ namespace Landschaft
             if (wuerfel != null) return wuerfel;
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube); wuerfel = go.GetComponent<MeshFilter>().sharedMesh; UnityEngine.Object.Destroy(go);
             return wuerfel;
+        }
+
+        /// <summary>Undurchsichtiges Partikelmaterial, das die Partikelfarbe (startColor) übernimmt; lit = schattiert nach Licht.</summary>
+        public static Material Fest(Color c, bool lit)
+        {
+            var sh = lit ? Shader.Find("Universal Render Pipeline/Particles/Lit") : Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (sh == null) return Material(c);
+            var m = new Material(sh) { color = c, enableInstancing = true };
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+            if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 0f);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0f);
+            return m;
+        }
+
+        static Material flockenMaterial;
+        /// <summary>Material der Schneeflocken: weiß, schattiert und leicht glänzend, damit die Grate der Strahlen beim
+        /// Taumeln aufblitzen; ein schwaches bläuliches Leuchten hält sie auch im Schatten und nachts sichtbar.</summary>
+        public static Material FlockenMaterial()
+        {
+            if (flockenMaterial != null) return flockenMaterial;
+            flockenMaterial = Fest(new Color(0.97f, 0.98f, 1f), true);
+            if (flockenMaterial.HasProperty("_Smoothness")) flockenMaterial.SetFloat("_Smoothness", 0.55f);
+            if (flockenMaterial.HasProperty("_EmissionColor"))
+            {
+                flockenMaterial.EnableKeyword("_EMISSION");
+                flockenMaterial.SetColor("_EmissionColor", new Color(0.30f, 0.34f, 0.40f));
+            }
+            return flockenMaterial;
+        }
+
+        static Mesh[] flocken;
+        /// <summary>Drei sechsstrahlige Low-Poly-Schneeflocken mit Durchmesser 1 in der XY-Ebene: Stern (schlanke Strahlen),
+        /// Farn (Strahlen mit Seitenästen) und Platte (breite Strahlen auf einer Sechseckplatte). Jeder Strahl ist eine
+        /// Raute mit erhöhtem Grat vorn und hinten (geschlossen, 8 Dreiecke), daher von beiden Seiten sichtbar und facettiert.</summary>
+        public static Mesh[] Schneeflocken()
+        {
+            if (flocken != null && flocken[0] != null) return flocken;
+            flocken = new[] { Flocke("Flocke_Stern", 0), Flocke("Flocke_Farn", 1), Flocke("Flocke_Platte", 2) };
+            return flocken;
+        }
+
+        static Mesh Flocke(string name, int art)
+        {
+            var v = new List<Vector3>(); var t = new List<int>();
+            void Dreieck(Vector3 a, Vector3 b, Vector3 c) { int i = v.Count; v.Add(a); v.Add(b); v.Add(c); t.Add(i); t.Add(i + 1); t.Add(i + 2); }
+            // Raute von p aus in Richtung winkel: breiteste Stelle bei a (halbe Breite w), Spitze bei laenge, Grat h hoch
+            void Strahl(Vector2 p, float winkel, float laenge, float a, float w, float h)
+            {
+                var d = new Vector2(Mathf.Cos(winkel), Mathf.Sin(winkel)); var q = new Vector2(-d.y, d.x);
+                Vector3 R = p, L = p + d * a + q * w, Q = p + d * a - q * w, T = p + d * laenge;
+                Vector3 M = p + d * a;
+                foreach (float z in new[] { -h, h })
+                {
+                    var m = M + Vector3.forward * z;
+                    if (z < 0) { Dreieck(R, L, m); Dreieck(L, T, m); Dreieck(T, Q, m); Dreieck(Q, R, m); }
+                    else { Dreieck(R, m, L); Dreieck(L, m, T); Dreieck(T, m, Q); Dreieck(Q, m, R); }
+                }
+            }
+            void Sechseck(float r, float h, float drehung)
+            {
+                for (int k = 0; k < 6; k++)
+                {
+                    float w0 = drehung + k * Mathf.PI / 3f, w1 = w0 + Mathf.PI / 3f;
+                    Vector3 a = new Vector2(Mathf.Cos(w0), Mathf.Sin(w0)) * r, b = new Vector2(Mathf.Cos(w1), Mathf.Sin(w1)) * r;
+                    Dreieck(a, b, Vector3.back * h); Dreieck(b, a, Vector3.forward * h);
+                }
+            }
+            for (int k = 0; k < 6; k++)
+            {
+                float w = k * Mathf.PI / 3f; var d = new Vector2(Mathf.Cos(w), Mathf.Sin(w));
+                switch (art)
+                {
+                    case 0: Strahl(Vector2.zero, w, 0.5f, 0.2f, 0.065f, 0.035f); break;
+                    case 1:
+                        Strahl(Vector2.zero, w, 0.5f, 0.14f, 0.045f, 0.03f);
+                        foreach (float s in new[] { -1f, 1f }) Strahl(d * 0.22f, w + s * Mathf.PI / 3f, 0.17f, 0.06f, 0.035f, 0.022f);
+                        break;
+                    default: Strahl(Vector2.zero, w, 0.5f, 0.3f, 0.12f, 0.03f); break;
+                }
+            }
+            switch (art)
+            {
+                case 0: Sechseck(0.12f, 0.045f, Mathf.PI / 6f); break;
+                case 1: Sechseck(0.09f, 0.04f, Mathf.PI / 6f); break;
+                default: Sechseck(0.26f, 0.04f, 0f); break;
+            }
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+            mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            return mesh;
         }
 
         public static Material Material(Color c)

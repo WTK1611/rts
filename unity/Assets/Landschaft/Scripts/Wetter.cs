@@ -200,9 +200,15 @@ namespace Landschaft
             var em = ps.emission; em.rateOverTime = 0f;
             if (schnee)
             {
-                r.renderMode = ParticleSystemRenderMode.Mesh; r.mesh = Wuerfel(); r.material = Partikel.Material(new Color(0.97f, 0.98f, 1f));
-                main.startLifetime = 7f; main.maxParticles = 2500; main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.07f);
-                main.startRotation3D = true; main.startRotationX = new ParticleSystem.MinMaxCurve(0f, 6.28f); main.startRotationZ = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+                // sechsstrahlige Low-Poly-Flocken (Stern, Farn, Platte), zufällig gemischt, taumeln langsam und blitzen dabei auf
+                r.renderMode = ParticleSystemRenderMode.Mesh; r.SetMeshes(Partikel.Schneeflocken());
+                r.meshDistribution = ParticleSystemMeshDistribution.UniformRandom;
+                r.material = Partikel.FlockenMaterial(); r.enableGPUInstancing = true;
+                main.startLifetime = 7f; main.maxParticles = 2500; main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.16f);
+                main.startRotation3D = true; main.startRotationX = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+                main.startRotationY = new ParticleSystem.MinMaxCurve(0f, 6.28f); main.startRotationZ = new ParticleSystem.MinMaxCurve(0f, 6.28f);
+                var rot = ps.rotationOverLifetime; rot.enabled = true; rot.separateAxes = true;
+                rot.x = new ParticleSystem.MinMaxCurve(-1.2f, 1.2f); rot.y = new ParticleSystem.MinMaxCurve(-1.2f, 1.2f); rot.z = new ParticleSystem.MinMaxCurve(-0.8f, 0.8f);
                 shape.scale = new Vector3(44f, 0.5f, 44f);
                 vel.x = Zwei(0f, 0.4f); vel.y = new ParticleSystem.MinMaxCurve(-1.6f, -1.1f); vel.z = Zwei(0f, 0.4f);
                 var noise = ps.noise; noise.enabled = true; noise.strength = 0.5f; noise.frequency = 0.3f; noise.scrollSpeed = 0.3f;
@@ -220,12 +226,5 @@ namespace Landschaft
             return ps;
         }
 
-        static Mesh wuerfel;
-        static Mesh Wuerfel()
-        {
-            if (wuerfel != null) return wuerfel;
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); wuerfel = go.GetComponent<MeshFilter>().sharedMesh; Destroy(go);
-            return wuerfel;
-        }
     }
 }

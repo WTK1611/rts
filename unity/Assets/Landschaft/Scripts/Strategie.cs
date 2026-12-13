@@ -20,20 +20,25 @@ namespace Landschaft
         {
             new Knopf { Art = Art.Lager,       Taste = "H", Titel = "Alle zum Lager",     Bild = "Lager",       Hinweis = "Alle gehen ans Lagerfeuer und warten dort." },
             new Knopf { Art = Art.Verteidigen, Taste = "V", Titel = "Verteidigen",        Bild = "Verteidigen", Hinweis = "Wer 16 bis 54 Jahre alt ist, läuft mit dem Speer zum Raubtier am Lager. Ab zwei Verteidigern in 3 m zieht es sich zurück (Höhlenbär: drei). Kinder und Alte gehen ans Feuer." },
-            new Knopf { Art = Art.Sammeln,     Taste = "G", Titel = "Alle sammeln",       Bild = "Sammeln",     Hinweis = "Alle holen dieselbe Sache. Noch einmal G oder ein Klick im Feld wählt die nächste." },
+            new Knopf { Art = Art.Sammeln,     Taste = "G", Titel = "Alle sammeln",       Bild = "Sammeln",     Hinweis = "Alle sammeln, jeder das, was am knappsten ist. Noch einmal G oder ein Klick im Feld wählt eine bestimmte Sache." },
             new Knopf { Art = Art.Jagen,       Taste = "J", Titel = "Alle jagen",         Bild = "Jagen",       Hinweis = "Wer 16 bis 54 ist, pirscht sich mit dem Speer an die nächste Beute heran und wirft aus 6 m. Braucht Speere." },
             new Knopf { Art = Art.Erholen,     Taste = "R", Titel = "Alle erholen",       Bild = "Erholen",     Hinweis = "Alle ruhen am Feuer; dort heilen Verletzungen fünfmal so schnell." },
             new Knopf { Art = Art.Zelte,       Taste = "Z", Titel = "In die Zelte",       Bild = "Zelte",       Hinweis = "Alle suchen Schutz in ihren Zelten; dort sind sie sicher vor Raubtieren. Wer kein Zelt hat, geht ans Feuer." },
             new Knopf { Art = Art.Selbst,      Taste = "T", Titel = "Jeder seine Arbeit", Bild = "Selbst",      Hinweis = "Jeder wählt seine Arbeit wieder selbst (Grundeinstellung)." },
         };
 
-        /// <summary>Was „Alle sammeln“ holen kann, in der Reihenfolge des Auswahlfelds.</summary>
-        public static readonly string[] Ressourcen = { "Beeren sammeln", "Pilze sammeln", "Kräuter sammeln", "Nüsse sammeln", "Holz sammeln", "Feuerstein suchen", "Wasser holen", "Fische fangen" };
+        /// <summary>„Alle sammeln“ ohne bestimmte Sache: jeder holt, was am knappsten ist (G oder Klick auf den Knopf).</summary>
+        public const string Alles = "Alles sammeln";
+        /// <summary>Was „Alle sammeln“ holen kann, in der Reihenfolge des Auswahlfelds; zuerst „Alles sammeln“.</summary>
+        public static readonly string[] Ressourcen = { Alles, "Beeren sammeln", "Pilze sammeln", "Kräuter sammeln", "Nüsse sammeln", "Holz sammeln", "Feuerstein suchen", "Wasser holen", "Fische fangen" };
         /// <summary>Lagerschlüssel zu Ressourcen[i] (für das Symbol im Auswahlfeld, dasselbe wie in der Statusleiste).</summary>
-        public static readonly string[] RessourcenSchluessel = { "Beeren", "Pilze", "Kraeuter", "Nuesse", "Holz", "Feuerstein", "Wasser", "Fisch" };
+        public static readonly string[] RessourcenSchluessel = { "Alles", "Beeren", "Pilze", "Kraeuter", "Nuesse", "Holz", "Feuerstein", "Wasser", "Fisch" };
 
         public static Art Laufend { get; private set; }
-        public static string Ressource = "Pilze sammeln";
+        public static string Ressource = Alles;
+        /// <summary>Gehört diese Aufgabe zu „Alle sammeln“ mit der gewählten Sache? Bei „Alles sammeln“ jede Sache der Liste.</summary>
+        public static bool SammeltGewaehltes(string aufgabe) =>
+            !string.IsNullOrEmpty(aufgabe) && (Ressource == Alles ? aufgabe != Alles && System.Array.IndexOf(Ressourcen, aufgabe) >= 0 : aufgabe == Ressource);
         /// <summary>Zählt jeden Wechsel; ein Sammler, der einen neuen Stand sieht, richtet sich neu aus.</summary>
         public static int Stand { get; private set; }
         /// <summary>Anteil der Beteiligten, die die Strategie schon ausführen (0 … 1), und eine Zeile dazu.</summary>
@@ -44,7 +49,7 @@ namespace Landschaft
         public const float Wurfweite = 6f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Zuruecksetzen() { Laufend = Art.Selbst; Ressource = "Pilze sammeln"; Stand = 0; Fortschritt = 1f; Meldung = ""; }
+        static void Zuruecksetzen() { Laufend = Art.Selbst; Ressource = Alles; Stand = 0; Fortschritt = 1f; Meldung = ""; }
 
         /// <summary>Strategie wählen (für Ressource: was gesammelt wird). Jeder Aufruf zählt als Wechsel, auch dieselbe Strategie.</summary>
         public static void Setze(Art a, string ressource = null)
@@ -162,7 +167,7 @@ namespace Landschaft
                 {
                     case Art.Lager: case Art.Erholen: alle++; if (amFeuer) fertig++; einheit = "am Feuer"; break;
                     case Art.Zelte: alle++; if (p.ImZelt || (s.Zelt == null && amFeuer)) fertig++; einheit = "in Sicherheit"; break;
-                    case Art.Sammeln: if (p.Alter < 12) break; alle++; if (s.Aufgabe == Ressource) fertig++; einheit = "dabei"; break;
+                    case Art.Sammeln: if (p.Alter < 12) break; alle++; if (SammeltGewaehltes(s.Aufgabe)) fertig++; einheit = "dabei"; break;
                     case Art.Jagen: if (p.Alter < 16 || p.Alter >= 55) break; alle++; if (s.Aufgabe == "Tiere jagen") fertig++; einheit = "auf der Jagd"; break;
                     case Art.Verteidigen:
                         if (p.Alter < 16 || p.Alter >= 55) break; alle++;
@@ -174,7 +179,7 @@ namespace Landschaft
             var k = KnopfVon(Laufend);
             if (Laufend == Art.Selbst) { Fortschritt = 1f; Meldung = k.Titel; return; }
             Fortschritt = alle > 0 ? (float)fertig / alle : 1f;
-            string titel = Laufend == Art.Sammeln ? "Alle: " + Ressource : k.Titel;
+            string titel = Laufend == Art.Sammeln ? (Ressource == Alles ? "Alle sammeln alles" : "Alle: " + Ressource) : k.Titel;
             if (Laufend == Art.Verteidigen) titel += gefahr != null ? " gegen " + gefahr.Anzeigename : " (keine Gefahr)";
             Meldung = titel + "  ·  " + fertig + " von " + alle + " " + einheit;
         }

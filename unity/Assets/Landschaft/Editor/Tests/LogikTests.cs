@@ -437,10 +437,14 @@ namespace Landschaft.Tests
                 Strategie.Setze(Strategie.Art.Sammeln, "Pilze sammeln");
                 Assert.AreEqual(Strategie.Art.Sammeln, Strategie.Laufend); Assert.AreEqual(stand + 1, Strategie.Stand);
                 Strategie.NaechsteRessource(); Assert.AreEqual("Kräuter sammeln", Strategie.Ressource); Assert.AreEqual(stand + 2, Strategie.Stand);
-                Strategie.Setze(Strategie.Art.Sammeln, "Fische fangen"); Strategie.NaechsteRessource(); Assert.AreEqual("Beeren sammeln", Strategie.Ressource, "Liste läuft im Kreis");
-                foreach (var r in Strategie.Ressourcen) Assert.IsNotNull(Befehle.WahlFuer(r).aufgabe, "keine Aufgabe für " + r);
+                Strategie.Setze(Strategie.Art.Sammeln, "Fische fangen"); Strategie.NaechsteRessource(); Assert.AreEqual(Strategie.Alles, Strategie.Ressource, "Liste läuft im Kreis");
+                Assert.AreEqual(Strategie.Alles, Strategie.Ressourcen[0], "„Alles sammeln“ steht nicht zuerst im Feld");
+                Assert.IsTrue(Strategie.SammeltGewaehltes("Holz sammeln") && Strategie.SammeltGewaehltes("Kräuter sammeln"), "„Alles sammeln“ zählt nicht jede Sache");
+                Assert.IsFalse(Strategie.SammeltGewaehltes("Tiere jagen") || Strategie.SammeltGewaehltes("Baum fällen"), "„Alles sammeln“ zählt Jagd oder Fällen");
+                Strategie.Setze(Strategie.Art.Sammeln, "Pilze sammeln"); Assert.IsFalse(Strategie.SammeltGewaehltes("Beeren sammeln"));
+                foreach (var r in Strategie.Ressourcen) if (r != Strategie.Alles) Assert.IsNotNull(Befehle.WahlFuer(r).aufgabe, "keine Aufgabe für " + r);
             }
-            finally { Strategie.Setze(Strategie.Art.Selbst, "Pilze sammeln"); }
+            finally { Strategie.Setze(Strategie.Art.Selbst, Strategie.Alles); }
         }
 
         [Test]
