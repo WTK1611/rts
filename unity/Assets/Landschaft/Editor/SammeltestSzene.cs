@@ -1332,7 +1332,42 @@ namespace Landschaft.EditorTools
             if (inst.GetComponent<Animator>() == null) inst.AddComponent<Animator>();
             var cs = inst.AddComponent<ClipSpieler>();
             cs.Clips = clips; cs.Start = "Stehen";
+            FigurStil(inst, cs, group, name);
             return inst;
+        }
+
+        /// <summary>Low-Poly-Fassung einer Figur, wenn es neben dem Meshy-Modell eine gibt: Tiere &lt;Art&gt;_M/_W ↔ &lt;Art&gt;,
+        /// Menschen ↔ Menschen_LowPoly/&lt;Name&gt; (Baby_M/_W ↔ Baby_01).</summary>
+        static LandschaftSzene.Model LowPolyFigur(string group, string name)
+        {
+            if (group == "Tiere" && (name.EndsWith("_M") || name.EndsWith("_W")))
+                return models.FirstOrDefault(x => x.Group == "Tiere" && x.Name == name.Substring(0, name.Length - 2));
+            if (group == "Menschen")
+            {
+                var n = name.StartsWith("Baby_") ? "Baby_01" : name;
+                return models.FirstOrDefault(x => x.Group == "Menschen_LowPoly" && x.Name == n);
+            }
+            return null;
+        }
+
+        /// <summary>Umschaltbare Figur (<see cref="Modellstil"/>): Skelett, Animator und ClipSpieler der Meshy-Figur bleiben an der
+        /// Wurzel (Steckteile hängen an ihren Händen); ihr Netz ist die Gruppe Meshy. Die Low-Poly-Figur liegt als Kind „LowPoly“
+        /// darunter, mit eigenem Animator und eigenen Clips, und spielt als <see cref="ClipSpieler.Begleiter"/> denselben Clip.</summary>
+        static void FigurStil(GameObject inst, ClipSpieler cs, string group, string name)
+        {
+            var low = LowPolyFigur(group, name);
+            var src = low == null ? null : low.Single ?? low.Variants.FirstOrDefault(v => v != null);
+            var netz = inst.GetComponentInChildren<SkinnedMeshRenderer>(true);
+            if (src == null || netz == null || netz.transform.parent != inst.transform) return;
+            var lp = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            lp.name = "LowPoly"; lp.transform.SetParent(inst.transform, false);
+            lp.transform.localPosition = Vector3.zero; lp.transform.localRotation = Quaternion.identity; lp.transform.localScale = Vector3.one;
+            foreach (var t in lp.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+            if (lp.GetComponent<Animator>() == null) lp.AddComponent<Animator>();
+            var lcs = lp.AddComponent<ClipSpieler>();
+            lcs.Clips = AssetDatabase.LoadAllAssetRepresentationsAtPath(AssetDatabase.GetAssetPath(src)).OfType<AnimationClip>().ToArray();
+            lcs.Start = cs.Start; cs.Begleiter = lcs;
+            var ms = inst.AddComponent<Modellstil>(); ms.Meshy = netz.gameObject; ms.LowPoly = lp; ms.Wende();
         }
 
         /// <summary>Raubtiere und ihre Jagdwerte: Jagdweite (m), Tempofaktor bei der Jagd, Verletzung je Biss, Pause nach dem Angriff (s), längste Jagd (s).</summary>

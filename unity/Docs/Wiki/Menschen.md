@@ -13,6 +13,8 @@ Die Menschen der Unity-Szene sind FBX-Figuren aus `unity/Tools/Blender/menschen.
 
 ## Mann, vierte Fassung: Meshy (Dezember 2026)
 
+**Low-Poly-Fassung:** Für den Schalter „Modelle“ im [[Oberflaeche|Einstellungsfenster]] baut `menschen.py --out Assets/Landschaft/Menschen_LowPoly` alle Figuren noch einmal aus dem Skript (gleiche Höhentabelle, gleiche elf Clips); im Spiel liegen sie als Kind `LowPoly` unter jeder Meshy-Figur ([[Objekte#Modellstil umschalten: Low-Poly oder Meshy (seit 13.12.2026)|Modellstil]]).
+
 `Mann_01` ist jetzt ein Modell von [Meshy](https://www.meshy.ai) (Bild zu 3D aus vier Ansichten), gebunden an unser Skelett. Alle anderen Figuren sind weiter aus `menschen.py`. Die gebaute dritte Fassung liegt als Sicherung in `unity/Tools/Backup/Mann_01_blender/` (fbx, blend, obj, farben.json); zurück: diese Dateien nach `Assets/Landschaft/Menschen/` kopieren und `Mann_01_textur.png` löschen, oder `menschen.py --only Mann_01`.
 
 ![Meshy-Mann im Spiel](../Modelle/Mann_01_meshy_im_Spiel.jpg)

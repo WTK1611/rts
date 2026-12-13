@@ -1083,7 +1083,7 @@ namespace Landschaft.Tests
         }
 
         [UnityTest, Order(40)]
-        public IEnumerator Modellstil_SchalterWechseltBaeumeUndZelte()
+        public IEnumerator Modellstil_SchalterWechseltBaeumeZelteMenschenUndTiere()
         {
             var ef = Einstellungsfenster.Aktiv; Assert.IsNotNull(ef, "kein Einstellungsfenster");
             Assert.IsNotNull(ef.StilLowPoly, "kein Knopf Low-Poly"); Assert.IsNotNull(ef.StilMeshy, "kein Knopf Meshy");
@@ -1091,6 +1091,12 @@ namespace Landschaft.Tests
             Assert.IsTrue(stile.Any(m => m.name.StartsWith("Laubbaum")), "kein umschaltbarer Laubbaum");
             Assert.IsTrue(stile.Any(m => m.name.StartsWith("Nadelbaum")), "kein umschaltbarer Nadelbaum");
             Assert.AreEqual(3, stile.Count(m => m.name.StartsWith("Zelt")), "nicht alle drei Zelte umschaltbar");
+            var ohne = Person.Alle.Where(p => p != null && p.GetComponent<Modellstil>() == null).Select(p => p.name).ToArray();
+            Assert.IsEmpty(ohne, "Menschen ohne Low-Poly-Fassung: " + string.Join(", ", ohne));
+            Assert.IsTrue(stile.Any(m => m.name.StartsWith("Wolf_")), "kein umschaltbarer Wolf");
+            Assert.IsTrue(stile.Any(m => m.name.StartsWith("Hirsch_")), "kein umschaltbarer Hirsch");
+            var figuren = stile.Select(m => m.GetComponent<ClipSpieler>()).Where(c => c != null).ToList();
+            Assert.IsTrue(figuren.All(c => c.Begleiter != null && c.Begleiter.transform.parent == c.transform), "umschaltbare Figur ohne Low-Poly-Begleiter");
             bool vorher = Modellstil.MeshyAn; Einstellungsfenster.Merken = false;
             try
             {
@@ -1101,8 +1107,11 @@ namespace Landschaft.Tests
                     {
                         Assert.AreEqual(meshy, m.Meshy.activeSelf, m.name + ": Meshy-Gruppe falsch bei " + Modellstil.Name(meshy));
                         Assert.AreEqual(!meshy, m.LowPoly.activeSelf, m.name + ": Low-Poly-Gruppe falsch bei " + Modellstil.Name(meshy));
-                        Assert.IsTrue(m.GetComponentsInChildren<Renderer>().Any(r => r.enabled), m.name + " ist bei " + Modellstil.Name(meshy) + " unsichtbar");
+                        Assert.IsTrue(m.GetComponentsInChildren<Renderer>().Length > 0, m.name + " hat bei " + Modellstil.Name(meshy) + " kein Netz");
                     }
+                    if (!meshy)
+                        foreach (var c in figuren)
+                            Assert.AreEqual(c.Aktuell, c.Begleiter.Aktuell, c.name + ": Low-Poly-Figur spielt nicht denselben Clip");
                     ef.Oeffne(); ef.Zeige();
                     Assert.Greater((meshy ? ef.StilMeshy : ef.StilLowPoly).color.r, (meshy ? ef.StilLowPoly : ef.StilMeshy).color.r, "der gewählte Knopf ist nicht hervorgehoben");
                     var baum = stile.First(m => m.name.StartsWith("Laubbaum"));

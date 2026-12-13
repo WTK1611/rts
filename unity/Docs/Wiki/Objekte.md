@@ -42,9 +42,12 @@ Im [[Oberflaeche|Einstellungsfenster]] wählt die Zeile **„Modelle“** zwisch
 
 - **Wie es gebaut ist:** Gibt es zu einem Modell eine Meshy-Fassung, legt der Szenenbau (`SammeltestSzene.Instanz` → `Paar`) unter das Objekt zwei Gruppen `LowPoly` und `Meshy`, jede mit ihren vier Jahreszeiten (beim Jahresverlauf angemeldet). Die Komponente `Modellstil` zeigt die Gruppe des geltenden Stils; Lage, Größe, Hindernis, Fällen und Wind hängen am Objekt selbst und gelten für beide.
 - **Paare:** Bäume aus `Baeume/` und `Baeume_Meshy/` mit gleichem Namen (derzeit Laubbaum_01 = Eiche und Nadelbaum_01 = Fichte, 186 von 574 Bäumen der großen Welt); die drei Meshy-Zelte mit `Zelt_01` als Low-Poly-Gegenstück. Auf- und Abbaustufen der Zelte gibt es nur in der Meshy-Fassung.
+- **Menschen und Tiere** (animierte Figuren, `SammeltestSzene.FigurStil`): Skelett, Animator und ClipSpieler der Meshy-Figur bleiben an der Wurzel, die Steckteile (Korb, Speer, Harpune) hängen an ihren Händen; ihr Netz ist die Gruppe Meshy. Die Low-Poly-Figur liegt als Kind `LowPoly` darunter, mit eigenem Animator und eigenen Clips, und spielt als `ClipSpieler.Begleiter` immer denselben Clip im selben Tempo. Paare: Menschen ↔ `Menschen_LowPoly/<Name>` (von `menschen.py --out …/Menschen_LowPoly` neu gebaut, alle 14 Figuren und Baby_01 für Baby_M/_W); Tiere `<Art>_M`/`<Art>_W` ↔ `Tiere/<Art>` aus `tiere.py`. Tiere ohne Meshy-Modell (Auerochse, Wisent, Höhlenlöwe, Mammutkalb …) sind in beiden Stilen Low-Poly.
 - **Neue Paare:** ein Meshy-Modell mit gleichem Namen in `<Gruppe>_Meshy/` ablegen; für andere Gruppen als Bäume muss `Paar()` die Gruppe kennen.
 
 ![Dieselbe Waldstelle mit Low-Poly- und Meshy-Bäumen](../Modelle/Modellstil_Vergleich.jpg)
+
+![Das Lager mit Low-Poly- und Meshy-Zelten, -Menschen und -Tieren (vorn Höhlenbär und Wildschwein)](../Modelle/Modellstil_Figuren.jpg)
 
 ## Pflanzen (`Assets/Landschaft/Pflanzen/`)
 

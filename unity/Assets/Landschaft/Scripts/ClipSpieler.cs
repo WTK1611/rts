@@ -16,6 +16,7 @@ namespace Landschaft
         public AnimationClip[] Clips;
         public string Start = "Stehen";
         [Tooltip("Abspielgeschwindigkeit aller Clips")] public float Tempo = 1f;
+        [Tooltip("Zweite Fassung der Figur (Modellstil Low-Poly), die denselben Clip spielt, solange sie sichtbar ist")] public ClipSpieler Begleiter;
 
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
@@ -32,7 +33,7 @@ namespace Landschaft
         {
             var an = GetComponent<Animator>();
             an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>()) smr.updateWhenOffscreen = true;
+            foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>(true)) smr.updateWhenOffscreen = true;
             graph = PlayableGraph.Create(name + " Clips");
             graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
             mixer = AnimationMixerPlayable.Create(graph, 2);
@@ -81,6 +82,7 @@ namespace Landschaft
 
         void Update()
         {
+            Fuehre();
             if (aktiv < 0 || !graph.IsValid()) return;
             if (blend < 1f)
             {
@@ -98,6 +100,16 @@ namespace Landschaft
                 }
             }
             if (blend >= 1f) Leeren(1 - aktiv);
+        }
+
+        /// <summary>Begleiter (Low-Poly-Fassung) auf denselben Clip und dasselbe Tempo bringen; er wird beim Umschalten aktiv
+        /// und übernimmt dann sofort den laufenden Clip.</summary>
+        void Fuehre()
+        {
+            var b = Begleiter;
+            if (b == null || !b.isActiveAndEnabled) return;
+            b.Tempo = Tempo;
+            if (aktuell != null && b.Aktuell != aktuell) b.Spiele(aktuell, b.Aktuell == null ? 0f : blendDauer, aktiv < 0 || schleife[aktiv]);
         }
 
         void Gewichte()
