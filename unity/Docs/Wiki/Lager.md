@@ -60,6 +60,10 @@ Der Hinweis jedes Rohstoffs nennt seinen Speicher („Lager: Trockengestell (Kli
 
 Gewählte Objekte bekommen einen gelben Ring **außen um ihren Umriss** (halbe größte Breite + 0,12 m, 0,1 m breit), dessen Punkte jeweils 4 cm über dem Gelände liegen, damit er am Hang nicht einsinkt (`Auswahl.Objektring()`). Früher lag der Ring unter Zelt und Gestell und zeigte zudem nach unten, war also von oben gar nicht zu sehen. Das galt auch für den Ring unter Menschen und Tieren.
 
+## Umziehen
+
+Das ganze Lager lässt sich abbauen, an einen anderen Platz tragen und dort wieder aufstellen (Strategie **Lager abbauen / Lager aufbauen**, Taste U, siehe [[Strategien]]). Alle Speicher werden dabei eingepackt und behalten ihre Bestände; am neuen Platz stehen sie im selben Abstand zum Feuer (gedreht, wenn es nicht anders passt), und die Sammler laden wieder an ihnen ab.
+
 ## Tests
 
 | Test | prüft |

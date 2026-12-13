@@ -39,7 +39,7 @@ namespace Landschaft
         {
             var sum = Vector3.zero; int n = 0;
             foreach (var p in Person.Alle) if (p != null) { sum += p.transform.position; n++; }
-            foreach (var l in Lagerplaetze) if (l != null) { sum += l.position; n++; }
+            foreach (var l in Lagerplaetze) if (l != null && l.gameObject.activeInHierarchy) { sum += l.position; n++; }
             Zentrum = n > 0 ? sum / n : Vector3.zero;
         }
         void Update() { if (Time.time - zentrumZeit >= 1f) { zentrumZeit = Time.time; RechneZentrum(); } }

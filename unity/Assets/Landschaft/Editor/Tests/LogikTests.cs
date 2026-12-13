@@ -601,6 +601,18 @@ namespace Landschaft.Tests
         }
 
         [Test]
+        public void Strategie_UmzugWerte()
+        {
+            var k = Strategie.KnopfVon(Strategie.Art.Umzug);
+            Assert.AreEqual("U", k.Taste); Assert.AreEqual("Lager abbauen", k.Titel); Assert.AreEqual("Abbauen", k.Bild);
+            Assert.AreEqual(Lagerumzug.Phase.Steht, Lagerumzug.Stand, "ohne Umzug steht das Lager");
+            Assert.AreEqual("Lager abbauen", Strategie.TitelVon(k)); Assert.AreEqual("Abbauen", Strategie.BildVon(k));
+            Assert.AreEqual(1, Strategie.Knoepfe.Count(x => x.Taste == "U"), "Taste U doppelt belegt");
+            foreach (var bild in new[] { "Abbauen", "Aufbauen" }) Assert.IsTrue(System.IO.File.Exists("Assets/Landschaft/UI/Strategien/" + bild + ".png"), "Knopfbild fehlt: " + bild);
+            StringAssert.Contains("Rechtsklick", k.Hinweis); StringAssert.Contains("Lager aufbauen", k.Hinweis);
+        }
+
+        [Test]
         public void Strategie_TastenEindeutigUndFrei()
         {
             var tasten = Strategie.Knoepfe.Select(k => k.Taste.ToUpperInvariant()).ToList();

@@ -17,6 +17,11 @@ namespace Landschaft
         public RectTransform[] Knoepfe;
         public Image[] Rahmen;
         public Image[] Balken;
+        [Tooltip("Bild je Knopf (der Umzugsknopf wechselt sein Bild)")] public Image[] Bilder;
+        public Sprite BildAbbauen, BildAufbauen;
+        [Tooltip("3D-Knöpfe: Körper (hebt sich beim Überfahren, ist bei der laufenden Strategie eingedrückt), Schlagschatten, Kantenlicht")]
+        public RectTransform[] Koerper; public Image[] Schatten, Glanz; public Sprite GlanzOben, GlanzGedrueckt;
+        float[] druck;
         public RectTransform Auswahlfeld;
         public RectTransform[] Eintraege;
         public Text[] EintragTexte;
@@ -85,12 +90,15 @@ namespace Landschaft
         public void Druecke(int i)
         {
             if (i < 0 || i >= Strategie.Knoepfe.Length) return;
+            if (druck == null || druck.Length != Strategie.Knoepfe.Length) druck = new float[Strategie.Knoepfe.Length];
+            druck[i] = 0.14f;   // kurz eingedrückt, auch wenn die Strategie danach nicht läuft
             var a = Strategie.Knoepfe[i].Art;
             if (a == Strategie.Art.Sammeln)
             {
                 if (Strategie.Laufend == Strategie.Art.Sammeln && FeldSichtbar) Strategie.NaechsteRessource(); else Strategie.Setze(Strategie.Art.Sammeln, Strategie.Alles);
                 feld = FeldOffen;
             }
+            else if (a == Strategie.Art.Umzug && Lagerumzug.Aktiv != null) { Lagerumzug.Aktiv.Druecke(); feld = 0f; }
             else { Strategie.Setze(a); feld = 0f; }
         }
 
@@ -152,11 +160,38 @@ namespace Landschaft
             Zeige();
         }
 
+        /// <summary>Lage des Knopfs i: 1 gehoben (Maus darüber), 0 ruhend, −1 eingedrückt (laufend oder eben gedrückt). Für Tests.</summary>
+        public int Lage(int i)
+        {
+            bool an = Strategie.Knoepfe[i].Art == Strategie.Laufend, gedrueckt = druck != null && i < druck.Length && druck[i] > 0f;
+            return an || gedrueckt ? -1 : i == ueber ? 1 : 0;
+        }
+
         void Zeige()
         {
+            if (druck == null || druck.Length != Strategie.Knoepfe.Length) druck = new float[Strategie.Knoepfe.Length];
+            for (int i = 0; i < druck.Length; i++) if (druck[i] > 0f) druck[i] -= Time.unscaledDeltaTime;
             for (int i = 0; i < Strategie.Knoepfe.Length; i++)
             {
+                int lage = Lage(i);
+                if (Koerper != null && i < Koerper.Length && Koerper[i] != null)
+                {
+                    var soll = new Vector2(0f, lage < 0 ? -3f : lage > 0 ? 1.5f : 0f);
+                    Koerper[i].anchoredPosition = Vector2.Lerp(Koerper[i].anchoredPosition, soll, 1f - Mathf.Exp(-25f * Time.unscaledDeltaTime));
+                    Koerper[i].localScale = Vector3.one * (lage > 0 ? 1.04f : 1f);
+                }
+                if (Schatten != null && i < Schatten.Length && Schatten[i] != null)
+                {
+                    Schatten[i].rectTransform.anchoredPosition = new Vector2(1.5f, lage < 0 ? -2f : lage > 0 ? -7f : -5f);
+                    Schatten[i].color = new Color(0f, 0f, 0f, lage < 0 ? 0.3f : lage > 0 ? 0.62f : 0.55f);
+                }
+                if (Glanz != null && i < Glanz.Length && Glanz[i] != null) { var g = lage < 0 ? GlanzGedrueckt : GlanzOben; if (g != null && Glanz[i].sprite != g) Glanz[i].sprite = g; }
+                if (Bilder != null && i < Bilder.Length && Bilder[i] != null) Bilder[i].color = lage < 0 ? new Color(0.84f, 0.84f, 0.84f) : lage > 0 ? Color.white : new Color(0.94f, 0.94f, 0.94f);
                 bool an = Strategie.Knoepfe[i].Art == Strategie.Laufend;
+                if (Strategie.Knoepfe[i].Art == Strategie.Art.Umzug && Bilder != null && i < Bilder.Length && Bilder[i] != null)
+                {   // derselbe Knopf: unterwegs „Lager aufbauen“
+                    var sp = Lagerumzug.Aufbauen ? BildAufbauen : BildAbbauen; if (sp != null && Bilder[i].sprite != sp) Bilder[i].sprite = sp;
+                }
                 if (Rahmen != null && i < Rahmen.Length && Rahmen[i] != null) Rahmen[i].color = an ? RahmenAn : RahmenAus;
                 if (Balken != null && i < Balken.Length && Balken[i] != null)
                 {
@@ -167,7 +202,7 @@ namespace Landschaft
             }
             if (MeldungText != null)
             {
-                if (ueber >= 0) { var k = Strategie.Knoepfe[ueber]; MeldungText.text = k.Titel + " (" + k.Taste + "): " + k.Hinweis; }
+                if (ueber >= 0) { var k = Strategie.Knoepfe[ueber]; MeldungText.text = Strategie.TitelVon(k) + " (" + k.Taste + "): " + Strategie.HinweisVon(k); }
                 else MeldungText.text = Strategie.Meldung;
                 if (FeldSichtbar) MeldungText.text = "";   // das offene Auswahlfeld steht an derselben Stelle: keine Schrift dahinter
                 // neben den Knopf unter der Maus, sonst neben die laufende Strategie

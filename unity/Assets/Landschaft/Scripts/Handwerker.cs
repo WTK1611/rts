@@ -20,7 +20,11 @@ namespace Landschaft
         /// <summary>Beim Fest: nimmt kein neues Stück und singt an seinem Platz mit.</summary>
         public bool Feiert { get; private set; }
 
-        ClipSpieler clips; Rezept rezept; float rest; bool schlaeft; System.Random rng;
+        /// <summary>Sein Platz im Lager; beim Umzug geht er dem Zug nach (<see cref="Lagerumzug"/> verlegt den Platz).</summary>
+        public Vector3 Werkplatz { get; set; }
+        /// <summary>Unterwegs zum Werkplatz (Umzug).</summary>
+        public bool Geht { get; private set; }
+        ClipSpieler clips; Rezept rezept; float rest; bool schlaeft; System.Random rng; Quaternion arbeitsBlick;
 
         void Start()
         {
@@ -28,6 +32,7 @@ namespace Landschaft
             rng = new System.Random(Seed * 131 + 7);
             transform.position = Gelaende.AufBoden(transform.position);
             rest = Pause * (float)rng.NextDouble();
+            Werkplatz = transform.position; arbeitsBlick = transform.rotation;
         }
 
         void Update()
@@ -39,6 +44,19 @@ namespace Landschaft
                 if (rezept == null) return;
             }
             else if (schlaeft) { schlaeft = false; clips?.Spiele(Warten); rest = Pause; }
+            if (Lagerumzug.Stand != Lagerumzug.Phase.Steht || Geht)
+            {   // Umzug: zum (verlegten) Werkplatz gehen; ohne Werkplatz wird nichts hergestellt
+                var d = Werkplatz - transform.position; d.y = 0f;
+                if (d.magnitude > 0.3f)
+                {
+                    if (!Geht) { Geht = true; clips?.Spiele("Laufen"); Aktuell = ""; }
+                    var p = transform.position + Vector3.ClampMagnitude(d, 0.9f * Time.deltaTime);
+                    transform.position = Gelaende.AufBoden(Hindernisse.Schiebe(p, 0.25f)); transform.rotation = Quaternion.LookRotation(d.normalized, Vector3.up);
+                    return;
+                }
+                if (Geht) { Geht = false; transform.rotation = Quaternion.Euler(0f, (Lagerumzug.Aktiv != null ? Lagerumzug.Aktiv.Drehung : 0f), 0f) * arbeitsBlick; clips?.Spiele(Warten); rest = Pause; }
+                if (Lagerumzug.Stand != Lagerumzug.Phase.Steht) return;
+            }
             Feiert = Strategie.Laufend == Strategie.Art.Feiern && !Wirtschaft.Nacht;
             if (Feiert && rezept == null) { Aktuell = ""; return; }   // Fest: das laufende Stück wird fertig, dann singt er an seinem Platz mit
 

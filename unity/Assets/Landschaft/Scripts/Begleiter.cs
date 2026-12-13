@@ -98,7 +98,7 @@ namespace Landschaft
             {
                 Eigene(false);
                 if (Zelt == null) Zelt = Mutter != null && Mutter.Zelt != null ? Mutter.Zelt : NaechstesZelt();
-                if (Zelt == null) { BeiMutterSchlafen(); return; }
+                if (Zelt == null || !Zelt.gameObject.activeInHierarchy) { BeiMutterSchlafen(); return; }   // Umzug: Zelt eingepackt
                 eingang = Zelt.position + Zelt.forward * 1.4f; eingang.y = transform.position.y;
                 eingang = Hindernisse.Schiebe(eingang, Koerper + 0.2f);
                 lage = Lage.ZumZelt; seite = 0; clips?.Spiele(Laufen); SucheWeg(); neuversuche = 0;

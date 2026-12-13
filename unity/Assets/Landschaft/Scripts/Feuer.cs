@@ -19,6 +19,8 @@ namespace Landschaft
         public static readonly System.Collections.Generic.List<Feuer> Alle = new System.Collections.Generic.List<Feuer>();
         /// <summary>Brennt sichtbar (nicht zu Glut zusammengesunken).</summary>
         public bool Brennt => glut > 0.3f;
+        /// <summary>Sofort aus (Lager eingepackt): keine Glut, kein Brennstoff.</summary>
+        public void Loesche() { glut = 0f; Brennstoff = 0f; }
 
         void OnEnable() { Alle.Add(this); }
         void OnDisable() { Alle.Remove(this); }

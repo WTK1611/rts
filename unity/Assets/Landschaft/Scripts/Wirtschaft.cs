@@ -109,10 +109,12 @@ namespace Landschaft
             // Feuer: brennt nur, solange Holz da ist; Fackeln nur nachts (die Nacht ist knapp die Hälfte des Tages)
             bool brennt = s.Wert("Holz") > 0;
             bool daemmerung = Nacht || (tv != null && tv.Tageslicht < 0.5f);                  // Fackeln brennen von der Abend- bis zur Morgendämmerung
-            float fackeln = daemmerung ? Fackeln.Length * FackelHolzJeNacht * 2f : 0f;
-            holz += dt * (FeuerHolzJeTag + fackeln);
+            int brennende = 0; foreach (var f in Fackeln) if (f != null && f.isActiveAndEnabled) brennende++;   // eingepackte Fackeln brennen nicht
+            float fackeln = daemmerung ? brennende * FackelHolzJeNacht * 2f : 0f;
+            bool gepackt = Lagerumzug.Gepackt;                                                   // Umzug: kein Feuer, kein Holzverbrauch
+            holz += dt * ((gepackt ? 0f : FeuerHolzJeTag) + fackeln);
             while (holz >= 1f) { holz -= 1f; brennt = s.Nimm("Holz", 1); }
-            if (Lagerfeuer != null) Lagerfeuer.Brennstoff = brennt ? 1f : 0f;
+            if (Lagerfeuer != null) Lagerfeuer.Brennstoff = brennt && !gepackt ? 1f : 0f;
             foreach (var f in Fackeln) if (f != null) f.Brennstoff = brennt && daemmerung ? 1f : 0f;
         }
 

@@ -12,7 +12,7 @@ namespace Landschaft.EditorTools
     public static class StrategieBauer
     {
         public const string Ordner = "Assets/Landschaft/UI/Strategien";
-        const float Groesse = 52f, Abstand = 6f, Rand = 16f;
+        const float Groesse = 52f, Abstand = 9f, Rand = 16f, Dicke = 4f;
         /// <summary>Kopfleiste oben und Minikarte unten (Höhe samt Rand), zwischen denen die Spalte mittig steht.</summary>
         const float Kopf = 60f, Karte = 14f + 238f;
 
@@ -24,27 +24,41 @@ namespace Landschaft.EditorTools
             lrt.anchoredPosition = new Vector2(-Rand, (Karte - Kopf) * 0.5f); lrt.sizeDelta = new Vector2(Groesse, n * Groesse + (n - 1) * Abstand);
             var sl = leinwand.gameObject.AddComponent<StrategieLeiste>(); sl.Leiste = lrt;   // Kopfleiste und Minikarte sucht die Leiste selbst (Einpassen)
             sl.Knoepfe = new RectTransform[n]; sl.Rahmen = new Image[n]; sl.Balken = new Image[n];
-            var ring = Ring();
+            sl.Bilder = new Image[n]; sl.Koerper = new RectTransform[n]; sl.Schatten = new Image[n]; sl.Glanz = new Image[n];
+            sl.BildAbbauen = Bildsprite("Abbauen"); sl.BildAufbauen = Bildsprite("Aufbauen");
+            sl.GlanzOben = Kante(false); sl.GlanzGedrueckt = Kante(true);
+            var ring = Ring(); var flaeche = Flaeche(); var weich = Weich();
             for (int i = 0; i < n; i++)
             {
                 var k = Strategie.Knoepfe[i];
                 var knopf = new GameObject("Knopf_" + k.Bild, typeof(RectTransform)); knopf.transform.SetParent(leiste.transform, false);
                 var krt = (RectTransform)knopf.transform; krt.anchorMin = krt.anchorMax = krt.pivot = new Vector2(0.5f, 1f);
                 krt.anchoredPosition = new Vector2(0f, -i * (Groesse + Abstand)); krt.sizeDelta = new Vector2(Groesse, Groesse);
-                var bild = SpielstatusBauer.Bild(knopf.transform, "Bild", Color.white); bild.sprite = Bildsprite(k.Bild); bild.preserveAspect = true;
+                // 3D: weicher Schlagschatten, Sockel (die Dicke des Knopfs), darauf der Körper mit Bild, Kantenlicht, Rahmen und Taste
+                var schatten = SpielstatusBauer.Bild(knopf.transform, "Schatten", new Color(0f, 0f, 0f, 0.55f)); schatten.sprite = weich; schatten.raycastTarget = false;
+                Fuellen(schatten.rectTransform, -5f); schatten.rectTransform.anchoredPosition = new Vector2(1.5f, -5f);
+                var sockel = SpielstatusBauer.Bild(knopf.transform, "Sockel", new Color(0.13f, 0.09f, 0.07f, 1f)); sockel.sprite = flaeche; sockel.raycastTarget = false;
+                Fuellen(sockel.rectTransform, 0f); sockel.rectTransform.anchoredPosition = new Vector2(0f, -Dicke);
+                var koerper = new GameObject("Koerper", typeof(RectTransform)); koerper.transform.SetParent(knopf.transform, false);
+                var kort = (RectTransform)koerper.transform; Fuellen(kort, 0f);
+                var bild = SpielstatusBauer.Bild(koerper.transform, "Bild", Color.white); bild.sprite = Bildsprite(k.Bild); bild.preserveAspect = true;
                 Fuellen(bild.rectTransform, 0f);
-                var rahmen = SpielstatusBauer.Bild(knopf.transform, "Rahmen", new Color(0.25f, 0.2f, 0.15f, 0.9f)); rahmen.sprite = ring;
+                var glanz = SpielstatusBauer.Bild(koerper.transform, "Kante", Color.white); glanz.sprite = sl.GlanzOben; glanz.raycastTarget = false;
+                Fuellen(glanz.rectTransform, 0f);
+                var rahmen = SpielstatusBauer.Bild(koerper.transform, "Rahmen", new Color(0.25f, 0.2f, 0.15f, 0.9f)); rahmen.sprite = ring;
                 Fuellen(rahmen.rectTransform, -2f);
-                var taste = SpielstatusBauer.SchriftFest(knopf.transform, k.Taste, font, 11, new Color(0.95f, 0.9f, 0.8f), FontStyle.Bold);
+                var taste = SpielstatusBauer.SchriftFest(koerper.transform, k.Taste, font, 11, new Color(0.95f, 0.9f, 0.8f), FontStyle.Bold);
+                taste.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.8f);
                 var trt = taste.rectTransform; trt.anchorMin = trt.anchorMax = trt.pivot = Vector2.one; trt.anchoredPosition = new Vector2(-5f, -3f); trt.sizeDelta = new Vector2(14f, 14f);
                 taste.alignment = TextAnchor.UpperRight;
-                var spur = SpielstatusBauer.Bild(knopf.transform, "Spur", new Color(0f, 0f, 0f, 0.55f));
+                var spur = SpielstatusBauer.Bild(koerper.transform, "Spur", new Color(0f, 0f, 0f, 0.55f));
                 var srt = spur.rectTransform; srt.anchorMin = new Vector2(0f, 0f); srt.anchorMax = new Vector2(1f, 0f); srt.pivot = new Vector2(0.5f, 0f);
                 srt.offsetMin = new Vector2(7f, 5f); srt.offsetMax = new Vector2(-7f, 9f);
                 var balken = SpielstatusBauer.Bild(spur.transform, "Fuellung", new Color(0.96f, 0.82f, 0.48f));
                 var brt = balken.rectTransform; brt.anchorMin = Vector2.zero; brt.anchorMax = new Vector2(0.5f, 1f); brt.offsetMin = brt.offsetMax = Vector2.zero;
                 spur.gameObject.SetActive(false);
                 sl.Knoepfe[i] = krt; sl.Rahmen[i] = rahmen; sl.Balken[i] = balken;
+                sl.Bilder[i] = bild; sl.Koerper[i] = kort; sl.Schatten[i] = schatten; sl.Glanz[i] = glanz;
             }
             // Meldungszeile links neben der Spalte, rechtsbündig; StrategieLeiste setzt sie auf die Höhe des Knopfs
             var meldung = SpielstatusBauer.Schrift(leiste.transform, "", font, new Color(0.95f, 0.9f, 0.8f), FontStyle.Bold);
@@ -87,6 +101,43 @@ namespace Landschaft.EditorTools
             { ti.textureType = UnityEditor.TextureImporterType.Sprite; ti.mipmapEnabled = false; ti.alphaIsTransparency = true; ti.SaveAndReimport(); }
             return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(pfad);
         }
+
+        /// <summary>Abstand zum Rand eines abgerundeten Quadrats (128 px, Eckhalbmesser 26), negativ innen.</summary>
+        static float Kantenabstand(int x, int y, int n, float einzug)
+        {
+            float h = n / 2f, r = 26f, b = h - 2f - einzug;
+            var p = new Vector2(Mathf.Abs(x + 0.5f - h), Mathf.Abs(y + 0.5f - h));
+            var q = new Vector2(Mathf.Max(p.x - b + r, 0f), Mathf.Max(p.y - b + r, 0f));
+            return q.magnitude + Mathf.Min(Mathf.Max(p.x - b + r, p.y - b + r), 0f) - r;
+        }
+
+        /// <summary>Gefülltes abgerundetes Quadrat (Sockel des Knopfs).</summary>
+        static Sprite Flaeche() => SpielstatusBauer.Form("Strategieflaeche", 128, (x, y, n) => new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - Kantenabstand(x, y, n, 0f))));
+
+        /// <summary>Weicher Schatten: abgerundetes Quadrat, 14 px weich auslaufend.</summary>
+        static Sprite Weich() => SpielstatusBauer.Form("Strategieschatten", 128, (x, y, n) =>
+        {
+            float d = Kantenabstand(x, y, n, 12f); float a = 1f - Mathf.Clamp01((d + 4f) / 16f);
+            return new Color(1f, 1f, 1f, a * a);
+        });
+
+        /// <summary>Kantenlicht wie bei einem gewölbten Stein: Licht von oben links auf dem Rand (10 px), Schatten unten rechts,
+        /// oben ein schwacher Glanz. Gedrückt umgekehrt: Schatten oben links (eingedrückt), kein Glanz.</summary>
+        static Sprite Kante(bool gedrueckt) => SpielstatusBauer.Form(gedrueckt ? "Strategiekante_gedrueckt" : "Strategiekante", 128, (x, y, n) =>
+        {
+            float d = Kantenabstand(x, y, n, 0f); if (d > 0.5f) return new Color(0f, 0f, 0f, 0f);
+            float innen = Mathf.Clamp01(0.5f - d);
+            var v = new Vector2(x + 0.5f - n / 2f, y + 0.5f - n / 2f).normalized;
+            float licht = Vector2.Dot(v, new Vector2(-0.7071f, 0.7071f)); if (gedrueckt) licht = -licht;   // y wächst nach oben
+            float band = 1f - Mathf.Clamp01(-d / 11f);                                                    // 1 am Rand, 0 ab 11 px innen
+            float hell = Mathf.Max(0f, licht) * band * (gedrueckt ? 0.25f : 0.55f), dunkel = Mathf.Max(0f, -licht) * band * (gedrueckt ? 0.75f : 0.6f);
+            float glanz = gedrueckt ? 0f : Mathf.Clamp01((y - n * 0.58f) / (n * 0.42f)) * 0.16f * (1f - band);
+            float a = Mathf.Clamp01(hell + glanz) ; float s = Mathf.Clamp01(dunkel);
+            // Licht weiß, Schatten schwarz: übereinander zu einer Farbe gemischt
+            float alpha = Mathf.Clamp01(a + s) * innen; if (alpha <= 0f) return new Color(0f, 0f, 0f, 0f);
+            float w = a / Mathf.Max(1e-4f, a + s);
+            return new Color(w, w, w, alpha);
+        });
 
         /// <summary>Abgerundeter Rahmenring (weiß, 4 px breit bei 128 px), wird eingefärbt: hell für die laufende Strategie.</summary>
         static Sprite Ring() => SpielstatusBauer.Form("Strategierahmen", 128, (x, y, n) =>

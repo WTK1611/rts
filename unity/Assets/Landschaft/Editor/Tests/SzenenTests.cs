@@ -311,5 +311,22 @@ namespace Landschaft.Tests
             Assert.IsTrue(vol.sharedProfile.Has<DepthOfField>(), "keine Tiefenschärfe"); Assert.IsTrue(vol.sharedProfile.Has<Bloom>(), "kein Bloom");
             Assert.IsNotNull(Eine<Schaerfe>().Volume, "Autofokus ohne Volume");
         }
+
+        [Test]
+        public void Strategie_KnoepfeSindDreidimensional()
+        {
+            var sl = Object.FindFirstObjectByType<StrategieLeiste>(); Assert.IsNotNull(sl, "Strategieleiste fehlt");
+            Assert.IsNotNull(Object.FindFirstObjectByType<Lagerumzug>(), "Lagerumzug fehlt in der Szene");
+            Assert.IsNotNull(sl.BildAbbauen); Assert.IsNotNull(sl.BildAufbauen); Assert.IsNotNull(sl.GlanzOben); Assert.IsNotNull(sl.GlanzGedrueckt);
+            for (int i = 0; i < sl.Knoepfe.Length; i++)
+            {
+                var k = sl.Knoepfe[i]; string n = Strategie.Knoepfe[i].Titel;
+                foreach (var teil in new[] { "Schatten", "Sockel", "Koerper" }) Assert.IsNotNull(k.Find(teil), n + ": " + teil + " fehlt");
+                Assert.AreEqual(0, k.Find("Schatten").GetSiblingIndex(), n + ": Schatten liegt nicht zuunterst");
+                Assert.Less(k.Find("Sockel").GetComponent<RectTransform>().anchoredPosition.y, -2f, n + ": Sockel zeigt keine Dicke");
+                foreach (var teil in new[] { "Bild", "Kante", "Rahmen" }) Assert.IsNotNull(k.Find("Koerper/" + teil), n + ": " + teil + " liegt nicht auf dem Körper");
+                Assert.AreSame(sl.Koerper[i], k.Find("Koerper")); Assert.AreSame(sl.Bilder[i].transform, k.Find("Koerper/Bild"));
+            }
+        }
     }
 }

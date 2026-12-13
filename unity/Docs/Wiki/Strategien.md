@@ -13,7 +13,7 @@ Der Stamm handelt von selbst: Jeder wählt seine Arbeit nach dem knappsten Vorra
 | Einzelbefehl | ein Rechtsklick-Befehl an Gewählte nimmt nur diese aus der Strategie (`Ausgenommen`); beim nächsten Strategiewechsel machen sie wieder mit | `Sammler.Gehe()`, `Uebernimm()` |
 | eigene Wahl | ohne Strategie (T) wählt jeder selbst | `Sammler.WaehleSelbst()` |
 
-Beim Wechsel der Strategie (`Strategie.Stand` zählt jeden Wechsel) unterbrechen die dringenden Strategien Lager, Verteidigen, Zelte und Erholen laufende Gänge sofort; Sammeln, Jagen und Feiern greifen nach dem laufenden Gang (wer gerade Beute heimträgt, lädt erst ab).
+Beim Wechsel der Strategie (`Strategie.Stand` zählt jeden Wechsel) unterbrechen die dringenden Strategien Lager, Verteidigen, Zelte und Erholen laufende Gänge sofort; Sammeln, Jagen, Feiern und Lager abbauen greifen nach dem laufenden Gang (wer gerade Beute heimträgt, lädt erst ab).
 
 ## Die Knöpfe
 
@@ -25,10 +25,29 @@ Beim Wechsel der Strategie (`Strategie.Stand` zählt jeden Wechsel) unterbrechen
 | **J** | Alle jagen | springender Hirsch, Speer | Wer 16–54 ist und das Lager mindestens einen Speer hat, pirscht sich an die **nächste Beute** an (keine Tierart wählbar; je weiterem Jäger auf dasselbe Tier gilt es 8 m weiter, so verteilen sie sich). Wurf aus 6 m; Treffer → Tier erlegt, Beute heimtragen; Fehlwurf → das Tier flieht. Nach 90 s ohne Erfolg gibt der Jäger auf. Abends nicht |
 | **R** | Alle erholen | Feuer, ruhende Figur | Alle ruhen am Feuer; dort heilen Verletzungen fünfmal so schnell (0,02 statt 0,004 je s). Kräuter werden dabei nicht verbraucht |
 | **Z** | In die Zelte | Zelt im Regen | Alle mit Zelt gehen hinein und bleiben, sicher vor Raubtieren; wer keins hat, geht ans Feuer |
+| **U** | Lager abbauen / Lager aufbauen | Zelt → Bündel bzw. Bündel → Zelt | **Derselbe Knopf in zwei Rollen.** Steht das Lager: Wer 12 oder älter ist, packt Fackeln, Speicher, Zelte, Totem und zuletzt das Feuer ein; die Vorräte bleiben. Danach heißt der Knopf **Lager aufbauen**, alle tragen Bündel, und ein **Rechtsklick auf den Boden** führt den ganzen Stamm. U stellt das Lager am Zugpunkt wieder auf, das Feuer zuerst. Siehe unten |
 | **F** | Feiern | drei tanzende Figuren Hand in Hand ums Feuer | Alle treffen sich am **Totempfahl** (ohne Totem am Lagerfeuer), tanzen im Reigen, singen und beten im Takt von 30 s. Erholt schnell (Müdigkeit −1/10 je Spielstunde), heilt wie am Feuer und stärkt den **Zusammenhalt**, kostet aber reichlich Essen: Festmahl ab 60 % Energie plus 25 % Opfergabe. Siehe unten |
 | **T** | Jeder seine Arbeit | Figur in Kreispfeilen | Strategie aufheben, jeder wählt wieder selbst (Grundeinstellung) |
 
-Die Tasten gelten nach dem **Zeichen** auf der Tastatur, nicht nach der Lage (`Keyboard.FindKeyOnCurrentKeyboardLayout`), Z ist also auch auf QWERTZ das Z. Sie überschneiden sich nicht mit WASD, Q/E, 1–4 und Esc (F war frei) (Test `Strategie_TastenEindeutigUndFrei`). Esc schließt das Auswahlfeld.
+Die Tasten gelten nach dem **Zeichen** auf der Tastatur, nicht nach der Lage (`Keyboard.FindKeyOnCurrentKeyboardLayout`), Z ist also auch auf QWERTZ das Z. Sie überschneiden sich nicht mit WASD, Q/E, 1–4 und Esc (F und U waren frei) (Test `Strategie_TastenEindeutigUndFrei`). Esc schließt das Auswahlfeld.
+
+## Lager abbauen und aufbauen
+
+Der Stamm kann mit seinem ganzen Lager weiterziehen, etwa näher an Wasser, Wild oder Beeren. Code: `Lagerumzug.cs` (Phasen, Teile, Platzsuche), `Sammler.Baue()` und Zustand `Bauen`, Knopf in `StrategieLeiste` (Bild und Titel wechseln).
+
+![Abbau: die Bauleute packen Teil für Teil, das Feuer brennt noch](../Tests/umzug_abbau.jpg)
+![Unterwegs: kein Zelt, kein Feuer, die Erwachsenen tragen Fellbündel](../Tests/umzug_unterwegs.jpg)
+![Aufgebaut: dasselbe Lager am neuen Platz](../Tests/umzug_aufgebaut.jpg)
+
+| Phase | Was geschieht | Knopf und Meldung | Code |
+|---|---|---|---|
+| **Steht** | Grundzustand. Beim Start merkt sich `Lagerumzug` alle Lagerteile im Umkreis von 7,5 m ums Feuer (oberste Ebene der Welt, nach Namen: Lagerfeuer, Flamme, Zelt, Fackel, Holzstapel, Trockengestell, Vorratsgrube, Totem, Kräutergestell, Wasserschläuche, Knochenhaufen, Werkplatz, Beeren- und Pilzkorb, Fellbündel; in der Testszene 23 Teile) mit Versatz zum Feuer, Drehung, Maßstab und Hindernisradius, dazu Ablage und Nachtplatz jedes Sammlers und den Platz des Handwerkers | „Lager abbauen“, Bild Zelt → Bündel | `Erfasse()` |
+| **Abbau** (U) | Wer 12 oder älter ist, holt sich das nächste freie Teil (`Nimm()`), geht an dessen feuerseitige Kante und arbeitet 3,5 s (Clip Sammeln). Dann schrumpft das Teil in 0,7 s und verschwindet, sein Hindernis wird ausgetragen. Wer in einem Zelt liegt, das eingepackt wird, tritt heraus. **Das Feuer kommt zuletzt**: Lagerfeuer, Flamme und Glut gehen zusammen aus (Licht, Partikel, keine Glut). Jüngere warten am Feuer | „Lager abbauen · 12 von 23 Teile verpackt“, Balken = Anteil | `Packe()`, `Fertig()` |
+| **Unterwegs** | Nichts steht mehr, nur der unsichtbare Feuerplatz bleibt als **Zugpunkt**. Jugendliche und Erwachsene tragen ein Fellbündel auf dem Rücken (Kopie des Fellbündels vom Lager am Knochen Chest). Ein **Rechtsklick auf den Boden** (nicht auf ein Objekt oder Tier) verlegt den Zugpunkt; alle gehen an den Feuerring (2–3 m), der Handwerker geht mit. Ins Wasser geht es nicht („Dorthin kann der Stamm nicht ziehen: Wasser“). Nachts schlafen alle im Freien am Zugpunkt: keine Zelte, kein Feuer, also auch **kein Feuerschutz** vor Raubtieren. Es wird kein Holz verbrannt | „Lager aufbauen“, Bild Bündel → Zelt; „Unterwegs · 7 von 9 beim Zug · Rechtsklick führt, U baut auf“ | `Ziehe()`, `Befehle.Befehl()` |
+| **Aufbau** (U) | Das Lager wird um den Zugpunkt neu gestellt: zuerst in der bisherigen Drehung, sonst in sieben weiteren (je 45°), sonst bis 6 m daneben (Ringe zu 1,5 m, je 12 Richtungen). Kein Teil darf im Wasser oder in Baum, Fels oder Busch stehen (`Hindernisse.Drin` mit 0,8 × Teilradius). Alle Punkte (Ablagen, Nachtplätze, Werkplatz) drehen mit. Passt es nirgends: „Hier ist kein Platz für das Lager: Bäume, Felsen oder Wasser im Weg“, der Stamm bleibt unterwegs. Dann stellen die Bauleute Teil für Teil auf (**das Feuer zuerst**), jedes wächst in 0,7 s auf und trägt sein Hindernis wieder ein | „Lager aufbauen · 5 von 23 Teile aufgestellt“ | `BeginneAufbau()`, `Suche()`, `Passt()`, `Stelle()` |
+| fertig | Das Lager steht, die Bündel sind weg, die Strategie springt auf „Jeder seine Arbeit“, das Feuer brennt wieder (mit Holz aus dem Vorrat) | „Das Lager steht wieder“ | `Pruefe()` |
+
+Arbeiten zwei Leute an Feuerteilen und der erste wird fertig, ist der Abbau beendet; der zweite hört dann auf, statt das Feuer wieder aufzustellen (`Offen()`). Vorräte, Werkzeuge und Speicherbestände wandern unverändert mit: Die Speicher sind beim Wiederaufbau so voll wie vorher.
 
 ## Feiern
 
@@ -48,11 +67,14 @@ Die Tasten gelten nach dem **Zeichen** auf der Tastatur, nicht nach der Lage (`K
 
 ## Leiste
 
+![Strategieknöpfe aus der Nähe: oben „Alle zum Lager“ eingedrückt, darunter ruhende Knöpfe mit Kantenlicht, Sockel und Schatten](../Tests/strategie_knoepfe_nah.jpg)
+
 | Element | Wie | Werte |
 |---|---|---|
 | Lage | Spalte am **rechten Rand**, senkrecht mittig zwischen der Unterkante der Kopfleiste und der Oberkante der Minikarte (beide jeden Frame gemessen) | Anker rechts Mitte, 16 px vom Rand |
 | Größe | wächst und schrumpft mit der Bildhöhe (`Hoehenskala.Fuer`: 1 bei 900 px, 0,45–1,6), aber höchstens so groß, dass die Spalte mit 12 px Luft oben und unten zwischen Kopfleiste und Minikarte passt (mindestens 0,25) | `StrategieLeiste.Einpassen()`, `Skala` |
-| Knopf | 52 × 52 px, 6 px Abstand; Bild, abgerundeter Rahmen (hell = laufende Strategie), Taste oben rechts | |
+| Knopf | 52 × 52 px, 9 px Abstand, als **erhabener Steinknopf**: weicher Schlagschatten (5 px nach unten), dunkler Sockel 4 px unter dem Knopf (seine Dicke), darauf der Körper mit Bild, Kantenlicht (oben links hell, unten rechts dunkel, oben ein schwacher Glanz), Rahmen (hell = laufende Strategie) und Taste oben rechts (mit Schatten). Die Formen erzeugt `StrategieBauer` (`Strategieflaeche`, `Strategieschatten`, `Strategiekante`, `Strategiekante_gedrueckt`) | `StrategieBauer.Kante()` |
+| Druckzustand | **gehoben** unter der Maus (1,5 px höher, 4 % größer, längerer Schatten, Bild voll hell); **eingedrückt** bei der laufenden Strategie und 0,14 s nach jedem Druck (3 px tiefer auf dem Sockel, kurzer schwacher Schatten, Kantenlicht umgekehrt, Bild etwas dunkler); sonst ruhend. Der Körper gleitet weich in die neue Lage | `StrategieLeiste.Lage()`, `Zeige()` |
 | Fortschritt | Balken unten im Knopf der laufenden Strategie, z. B. Anteil am Feuer, im Zelt, bei der Arbeit | `Strategie.Fortschritt` |
 | Meldungszeile | links neben der Spalte, rechtsbündig, auf Höhe des Knopfs unter der Maus (dann Titel, Taste und Hinweis) bzw. der laufenden Strategie (dann z. B. „Alle zum Lager · 7 von 9 am Feuer“) | `Strategie.Meldung` |
 | Auswahlfeld | „Alle sammeln“: neun Zeilen, zuerst „Alles sammeln“ mit dem Bild des Sammelknopfs (`Strategie.Alles`), dann je Sache das Symbol aus der Statusleiste (`Strategie.RessourcenSchluessel`) und der Name; die gewählte gold mit Punkt. Zeilenhöhe (2 × Schrift), Symbol (1,6 × Schrift) und Breite (längster Name + Ränder) richten sich nach der einen Schriftgröße, damit kein Name übersteht (`FeldAnpassen()`). Solange das Feld offen ist, schweigt die Meldungszeile (sie stünde dahinter) | `SymbolFuer()` |

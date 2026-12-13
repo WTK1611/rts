@@ -59,7 +59,7 @@ namespace Landschaft
         [Tooltip("Elternobjekt der Zielmarken (Wasserstelle, Fischplatz, Jagdplatz)")] public Transform Zielmarken;
         [Tooltip("Sekunden, die ein Befohlener nach dem Ankommen wartet, bevor er wieder selbstständig handelt")] public float Wartezeit = 15f;
 
-        enum Zustand { Hin, Arbeiten, Zurueck, Abladen, Warten, ZumSchlafplatz, Schlafen, Erholen, Gehen, Steht, ZurWache, Wache, Pirsch, Wurf, Verteidigt, Liegen, Feiern }
+        enum Zustand { Hin, Arbeiten, Zurueck, Abladen, Warten, ZumSchlafplatz, Schlafen, Erholen, Gehen, Steht, ZurWache, Wache, Pirsch, Wurf, Verteidigt, Liegen, Feiern, Bauen }
         Zustand zustand;
         Vector3 ziel;
         Transform zielObjekt;
@@ -70,6 +70,11 @@ namespace Landschaft
 
         /// <summary>Was gerade getan wird, für Anzeigen: Hin, Arbeiten, Zurueck, Abladen, Warten, Schlafen.</summary>
         public string Tut => zustand.ToString();
+        /// <summary>Lagerteil, das dieser Mensch gerade ab- oder aufbaut (<see cref="Lagerumzug"/>), sonst null.</summary>
+        public Lagerumzug.Teil BauTeil { get; private set; }
+        bool bauDa;
+        /// <summary>Das eigene Zelt, wenn es steht (beim Umzug ist es eingepackt: dann schläft man im Freien).</summary>
+        Transform ZeltDa => Zelt != null && Zelt.gameObject.activeInHierarchy ? Zelt : null;
 
         /// <summary>Alle aktiven Sammler (für Strategie und Raubtiere, ohne Suche je Frame).</summary>
         public static readonly System.Collections.Generic.List<Sammler> Alle = new System.Collections.Generic.List<Sammler>();
@@ -196,7 +201,7 @@ namespace Landschaft
         void Los()
         {
             if (person == null) person = GetComponent<Person>();
-            eilt = false; beute = null; gegner = null;
+            eilt = false; beute = null; gegner = null; BauTeil = null;
             var kp = person != null ? person.Koerper : null;
             if (kp != null && kp.Muedigkeit >= 0.85f && !Wirtschaft.Nacht && Strategie.Laufend != Strategie.Art.Verteidigen && Strategie.Laufend != Strategie.Art.Lager)
             { tagschlaf = true; ZumSchlafplatz(); return; }                   // übermüdet (z. B. nach der Nachtwache): erst schlafen
@@ -252,6 +257,12 @@ namespace Landschaft
                 case Strategie.Art.Erholen: Erholen(false); return 1;
                 case Strategie.Art.Zelte: if (Zelt != null) ZumSchlafplatz(); else ZumFeuer(); return 1;
                 case Strategie.Art.Feiern: ZumFest(); return 1;
+                case Strategie.Art.Umzug:
+                {   // ab 12 Jahren hilft jeder beim Ab- und Aufbau, sonst (und unterwegs) halten sich alle am Zugpunkt
+                    var lu = Lagerumzug.Aktiv;
+                    if (lu != null && person.Alter >= 12) { var t = lu.Nimm(this); if (t != null) { Baue(lu, t); return 1; } }
+                    ZumFeuer(); return 1;
+                }
                 case Strategie.Art.Verteidigen:
                     if (!Kampffaehig) { ZumFeuer(); return 1; }
                     zustand = Zustand.Verteidigt; rest = 0f; ZeigeSteckteil("Speer"); Neu(); clipJetzt = null; return 1;
@@ -279,6 +290,16 @@ namespace Landschaft
             }
             return 0;
         }
+
+        /// <summary>Zu einem Lagerteil gehen, um es ab- oder aufzubauen.</summary>
+        void Baue(Lagerumzug lu, Lagerumzug.Teil t)
+        {
+            BauTeil = t; bauDa = false; ZeigeSteckteil(null); zustand = Zustand.Bauen;
+            ziel = lu.Arbeitsplatz(t, Koerper); ziel.y = transform.position.y; Neu(); clipJetzt = null; clips?.Spiele("Laufen");
+        }
+
+        /// <summary>Wird das eigene Zelt eingepackt, während man drin liegt: vor den Eingang treten.</summary>
+        public void VerlasseZelt() { if (person != null && person.ImZelt && Zelt != null) InsZelt(false); }
 
         /// <summary>Zum Fest: jeder bekommt einen Platz im Reigen (gleichmäßig verteilt in der Reihenfolge der Sammler) und geht hin.</summary>
         void ZumFest()
@@ -342,6 +363,7 @@ namespace Landschaft
             switch (zustand)
             {
                 case Zustand.Liegen: return;
+                case Zustand.Bauen: if (a == Strategie.Art.Umzug && Lagerumzug.Aktiv != null && Lagerumzug.Aktiv.Offen(BauTeil)) return; break;   // weiterarbeiten
                 case Zustand.Schlafen: if (Wirtschaft.Nacht || (Kind && Abend) || tagschlaf) return; if (Zelt != null && person != null && person.ImZelt) InsZelt(false); break;
                 case Zustand.ZumSchlafplatz: if (Wirtschaft.Nacht || (Kind && Abend)) return; break;
                 case Zustand.Erholen: if (person != null && person.Schwerverletzt) return; break;
@@ -440,7 +462,7 @@ namespace Landschaft
 
         void ZumSchlafplatz()
         {
-            if (Zelt != null)
+            if (ZeltDa != null)
             {   // zum Eingang (Zeltvorderseite zeigt zum Feuer), dann hinein
                 var ein = Zelt.position + Zelt.forward * 1.4f; ein.y = transform.position.y;
                 vorZelt = ein; ziel = Hindernisse.Schiebe(ein, Koerper + 0.2f);
@@ -465,6 +487,7 @@ namespace Landschaft
             }
             else
             {
+                if (person != null && !person.ImZelt) return;   // lag gar nicht im Zelt (z. B. beim Umzug im Freien geschlafen)
                 transform.position = Gelaende.AufBoden(vorZelt == Vector3.zero ? Zelt.position + Zelt.forward * 1.4f : vorZelt);
                 if (person != null) person.ImZelt = false;
             }
@@ -477,14 +500,14 @@ namespace Landschaft
         {
             ZeigeSteckteil(null); eilt = false; zustand = Zustand.Liegen; liegtAngekommen = false;
             var feuer = Feuerplatz; var weg = transform.position - feuer; weg.y = 0f; if (weg.sqrMagnitude < 0.01f) weg = transform.forward;
-            ziel = Zelt != null ? Zelt.position + Zelt.forward * 1.4f : feuer + weg.normalized * 1.8f; ziel.y = transform.position.y;
+            ziel = ZeltDa != null ? Zelt.position + Zelt.forward * 1.4f : feuer + weg.normalized * 1.8f; ziel.y = transform.position.y;
             ziel = Hindernisse.Schiebe(ziel, Koerper + 0.2f);
             Neu(); clips?.Spiele("Laufen");
         }
         void LiegenSchritt(Koerper k)
         {
             if (liegtAngekommen) return;
-            if (Geh(ziel)) { liegtAngekommen = true; if (Zelt != null) { vorZelt = ziel; InsZelt(true); } else Schau(Feuerplatz); k.Hinlegen(true); }
+            if (Geh(ziel)) { liegtAngekommen = true; if (ZeltDa != null) { vorZelt = ziel; InsZelt(true); } else Schau(Feuerplatz); k.Hinlegen(true); }
         }
 
         /// <summary>Schwer verletzt: Arbeit liegen lassen, ans Lagerfeuer gehen und heilen, bis die Verletzung unter 0,2 liegt.</summary>
@@ -560,7 +583,7 @@ namespace Landschaft
                     if (rest <= 0f) Los();
                     break;
                 case Zustand.ZumSchlafplatz:
-                    if (Geh(ziel)) { zustand = Zustand.Schlafen; if (Zelt != null) InsZelt(true); else Schau(Lager); clips?.Spiele("Schlafen"); }
+                    if (Geh(ziel)) { zustand = Zustand.Schlafen; if (ZeltDa != null) InsZelt(true); else Schau(Lager); clips?.Spiele("Schlafen"); }
                     break;
                 case Zustand.ZurWache:
                     if (Geh(ziel)) { zustand = Zustand.Wache; Schau(transform.position + (transform.position - Feuerplatz)); ZeigeSteckteil("Speer"); clips?.Spiele("Stehen"); }
@@ -600,6 +623,19 @@ namespace Landschaft
                     if (Wirtschaft.Nacht) { if (Waechter) ZurWache(); else ZumSchlafplatz(); break; }
                     if (Geh(ziel)) { zustand = Zustand.Steht; rest = Wartezeit; clips?.Spiele("Stehen"); }
                     break;
+                case Zustand.Bauen:
+                {
+                    var lu = Lagerumzug.Aktiv;
+                    if (Wirtschaft.Nacht || lu == null || !lu.Offen(BauTeil)) { BauTeil = null; Los(); break; }   // erledigt (z. B. von einem anderen) oder Phase vorbei
+                    if (!bauDa)
+                    {
+                        if (Geh(ziel)) { bauDa = true; rest = lu.Arbeitszeit; Schau(BauTeil.T.position); clips?.Spiele("Sammeln"); }
+                        break;
+                    }
+                    rest -= Time.deltaTime;
+                    if (rest <= 0f) { var t = BauTeil; BauTeil = null; lu.Fertig(t, this); Los(); }
+                    break;
+                }
                 case Zustand.Steht:
                     if (Wirtschaft.Nacht) { if (Waechter) ZurWache(); else ZumSchlafplatz(); break; }
                     rest -= Time.deltaTime;

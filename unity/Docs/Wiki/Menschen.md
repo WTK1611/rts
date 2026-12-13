@@ -116,7 +116,7 @@ Stammeszählung daraus: 4 Männer (Mann_01, Mann_02, Alt_M, Teen_M), 5 Frauen (2
 
 ## Verhalten: Sammler (`Sammler.cs`)
 
-Zustandsfolge (`enum Zustand`): **Hin → Arbeiten → Zurueck → Abladen → (Warten) → Hin …**; nachts **ZumSchlafplatz → Schlafen → Warten → Hin**. `Tut` liefert den Zustand als Text für Anzeigen.
+Zustandsfolge (`enum Zustand`): **Hin → Arbeiten → Zurueck → Abladen → (Warten) → Hin …**; nachts **ZumSchlafplatz → Schlafen → Warten → Hin**; beim Umzug **Bauen** (zum Lagerteil gehen, 3,5 s ab- oder aufbauen, [[Strategien]]). Ist das eigene Zelt eingepackt, schläft man am Nachtplatz im Freien. `Tut` liefert den Zustand als Text für Anzeigen.
 
 | Schritt | Was passiert | Auslöser / Werte | Code |
 |---|---|---|---|

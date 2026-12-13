@@ -411,6 +411,7 @@ namespace Landschaft.EditorTools
                 StrategieBauer.Baue(hud, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), gesperrt);   // Stammesstrategien rechts zwischen Kopfleiste und Minikarte (sperrt Auswahlklicks)
                 Meldungen.Baue(hud, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), 112f);             // Ereigniszeilen über der Statusleiste, steigen auf und verblassen
                 root.AddComponent<Strategie>();
+                root.AddComponent<Lagerumzug>();   // Lager abbauen, wandern, aufbauen (Taste U)
                 var auswahl = AuswahlBauer.Baue(hud, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), gesperrt.ToArray());
                 auswahl.Gesperrt = gesperrt.Concat(new[] { auswahl.Fenster }).ToArray(); auswahl.Welt = welt;
                 var befehle = auswahl.gameObject.AddComponent<Befehle>();

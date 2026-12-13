@@ -1202,6 +1202,99 @@ namespace Landschaft.Tests
             Assert.IsTrue(Beteiligte.Any(s => s.Tut == "Hin" || s.Tut == "Arbeiten"), "nach dem Fest geht niemand wieder an die Arbeit");
         }
 
+        [UnityTest, Order(47)]
+        public IEnumerator Strategie_LagerAbbauenWandernAufbauen()
+        {
+            var lu = Lagerumzug.Aktiv; Assert.IsNotNull(lu, "Lagerumzug fehlt"); var sl = Leiste;
+            int iu = System.Array.FindIndex(Strategie.Knoepfe, x => x.Art == Strategie.Art.Umzug);
+            var feuer = Wirtschaft.Aktiv.Lagerfeuer; var start = feuer.transform.position;
+            var abstaende = lu.Teile.ToDictionary(t => t, t => TestHilfen.FlachAbstand(t.T.position, start));
+            var sm = Beteiligte.First(s => s.GetComponent<Person>().Alter >= 12); var smLager = sm.Lager - start;
+            var hw = Object.FindFirstObjectByType<Handwerker>();
+            Assert.GreaterOrEqual(lu.Teile.Count, 20, "zu wenige Lagerteile erfasst: " + string.Join(", ", lu.Teile.Select(t => t.Name)));
+            foreach (var n in new[] { "Zelt", "Fackel", "Holzstapel", "Trockengestell", "Vorratsgrube", "Totem", "Lagerfeuer" })
+                Assert.IsTrue(lu.Teile.Any(t => t.Name.StartsWith(n)), n + " gehört nicht zum Lager");
+            int holz = St.Wert("Holz"), beeren = St.Wert("Beeren");
+            try
+            {
+                // Abbau: Knopf U, die Bauleute packen Teil für Teil, das Feuer zuletzt
+                Assert.IsTrue(sl.Taste("U"), "Taste U gehört zu keinem Knopf");
+                Assert.AreEqual(Strategie.Art.Umzug, Strategie.Laufend); Assert.AreEqual(Lagerumzug.Phase.Abbau, Lagerumzug.Stand);
+                Assert.AreEqual(-1, sl.Lage(iu), "der laufende Knopf ist nicht eingedrückt");
+                yield return TestHilfen.Laufe(30f, () => lu.Verpackt >= lu.Teile.Count / 2);
+                Assert.Greater(lu.Verpackt, 0, "niemand baut ab: " + string.Join(", ", Beteiligte.Select(s => s.name + " (" + s.Tut + ")")));
+                Assert.IsTrue(Beteiligte.Any(s => s.Tut == "Bauen"), "niemand ist beim Abbauen");
+                Assert.IsTrue(lu.Teile.Where(t => t.Feuer).All(t => !t.Weg) || lu.Teile.Where(t => !t.Feuer).All(t => t.Weg), "das Feuer wurde vor den anderen Teilen eingepackt");
+                StringAssert.Contains("Teile verpackt", Strategie.Meldung);
+                StelleKamera(start, 14f, 35f); yield return TestHilfen.Laufe(0.3f); yield return TestHilfen.Bildschirmfoto("umzug_abbau");
+                yield return TestHilfen.Laufe(120f, () => Lagerumzug.Stand == Lagerumzug.Phase.Unterwegs);
+                Assert.AreEqual(Lagerumzug.Phase.Unterwegs, Lagerumzug.Stand, "Abbau wird nicht fertig: " + string.Join(", ", lu.Teile.Where(t => !t.Weg).Select(t => t.Name)));
+                yield return TestHilfen.Laufe(1f);   // die letzten Teile schrumpfen noch
+                foreach (var t in lu.Teile) if (t.T != feuer.transform) Assert.IsFalse(t.T.gameObject.activeSelf, t.Name + " steht noch");
+                Assert.IsFalse(feuer.GetComponentsInChildren<Renderer>().Any(r => r.enabled), "das Feuer ist noch zu sehen");
+                Assert.IsTrue(Lagerumzug.Gepackt);
+                Assert.AreEqual(holz, St.Wert("Holz"), 2, "Vorräte gehen beim Abbau verloren (Holz)"); Assert.AreEqual(beeren, St.Wert("Beeren"), 2, "Vorräte gehen beim Abbau verloren (Beeren)");
+                Assert.AreEqual("Lager aufbauen", Strategie.TitelVon(Strategie.Knoepfe[iu]), "der Knopf heißt unterwegs nicht „Lager aufbauen“");
+                yield return TestHilfen.Laufe(0.2f);
+                Assert.AreSame(sl.BildAufbauen, sl.Bilder[iu].sprite, "der Knopf zeigt unterwegs nicht das Aufbaubild");
+                Assert.Greater(lu.Buendelzahl, 3, "kaum jemand trägt ein Bündel");
+                Assert.IsTrue(Beteiligte.Where(s => s.GetComponent<Person>().Alter >= 12).All(s => s.Zelt == null || !s.GetComponent<Person>().ImZelt), "jemand liegt noch in einem eingepackten Zelt");
+
+                // Wandern: Rechtsklick ins Wasser geht nicht, auf freien Boden führt er den Stamm
+                Vector3 ziel = Vector3.zero; bool gefunden = false;
+                for (int r = 22; r <= 40 && !gefunden; r += 6)
+                    for (int w = 0; w < 360 && !gefunden; w += 30)
+                    {
+                        var p = Gelaende.AufBoden(start + Quaternion.Euler(0f, w, 0f) * Vector3.forward * r);
+                        if (lu.Passt(p, out _) && !Hindernisse.Drin(p, 1.5f)) { ziel = p; gefunden = true; }
+                    }
+                Assert.IsTrue(gefunden, "kein freier Platz für das Lager im Umkreis");
+                Vector3? nass = null;
+                for (int r = 10; r < 200 && nass == null; r += 5) for (int w = 0; w < 360; w += 15) { var p = start + Quaternion.Euler(0f, w, 0f) * Vector3.forward * r; if (Gelaende.HoeheBei(p) < Gelaende.Aktiv.Wasser - 0.3f) { nass = p; break; } }
+                if (nass != null) { Assert.IsFalse(lu.Ziehe(nass.Value), "der Stamm zieht ins Wasser"); StringAssert.Contains("Wasser", lu.Meldung); }
+                StelleKamera(ziel, 20f, 35f); yield return TestHilfen.Laufe(0.2f);
+                Befehle.Aktiv.Befehl(Camera.main.WorldToScreenPoint(ziel));   // Rechtsklick auf den Boden
+                if (TestHilfen.FlachAbstand(feuer.transform.position, ziel) > 1f) Assert.IsTrue(lu.Ziehe(ziel), "Ziehe verweigert einen freien Platz: " + lu.Meldung);
+                Assert.Less(TestHilfen.FlachAbstand(feuer.transform.position, ziel), 3f, "der Zugpunkt liegt nicht am Ziel");
+                Assert.Less(TestHilfen.FlachAbstand(sm.Lager - feuer.transform.position, smLager), 0.05f, "die Ablage wandert nicht mit");
+                yield return TestHilfen.Laufe(90f, () => Beteiligte.Count(s => TestHilfen.FlachAbstand(s.transform.position, ziel) < 5f) >= Beteiligte.Count * 0.85f);
+                var fehlen = Beteiligte.Where(s => TestHilfen.FlachAbstand(s.transform.position, ziel) >= 5f).Select(s => s.name + " (" + s.Tut + ")").ToList();
+                Assert.LessOrEqual(fehlen.Count, Beteiligte.Count * 0.15f, "nicht mitgezogen: " + string.Join(", ", fehlen));
+                StringAssert.Contains("beim Zug", Strategie.Meldung);
+                Assert.IsFalse(feuer.GetComponentsInChildren<Renderer>().Any(r => r.enabled) || lu.Teile.Any(t => t.T != feuer.transform && t.T.gameObject.activeSelf), "unterwegs steht wieder ein Lagerteil: " + string.Join(", ", lu.Teile.Where(t => !t.Weg).Select(t => t.Name)));
+                if (hw != null) { yield return TestHilfen.Laufe(30f, () => !hw.Geht); Assert.Less(TestHilfen.FlachAbstand(hw.transform.position, ziel), 5f, "der Handwerker geht nicht mit"); }
+                StelleKamera(ziel, 12f, 35f); yield return TestHilfen.Laufe(0.3f); yield return TestHilfen.Bildschirmfoto("umzug_unterwegs");
+
+                // Aufbau: derselbe Knopf, Feuer zuerst, alle Teile in gleichem Abstand wie vorher
+                Assert.IsTrue(sl.Taste("U")); Assert.AreEqual(Lagerumzug.Phase.Aufbau, Lagerumzug.Stand, "Aufbau beginnt nicht: " + lu.Meldung);
+                Assert.Less(TestHilfen.FlachAbstand(feuer.transform.position, ziel), 6.5f, "das Lager wird zu weit vom Zugpunkt aufgebaut");
+                yield return TestHilfen.Laufe(150f, () => Lagerumzug.Stand == Lagerumzug.Phase.Steht);
+                Assert.AreEqual(Lagerumzug.Phase.Steht, Lagerumzug.Stand, "Aufbau wird nicht fertig: " + string.Join(", ", lu.Teile.Where(t => t.Weg).Select(t => t.Name)));
+                Assert.AreEqual(Strategie.Art.Selbst, Strategie.Laufend, "nach dem Aufbau arbeitet nicht wieder jeder für sich");
+                var mitte = feuer.transform.position;
+                foreach (var t in lu.Teile)
+                {
+                    Assert.IsTrue(t.T.gameObject.activeInHierarchy, t.Name + " fehlt im neuen Lager");
+                    Assert.AreEqual(abstaende[t], TestHilfen.FlachAbstand(t.T.position, mitte), 0.05f, t.Name + " steht anders als im alten Lager");
+                }
+                Assert.IsTrue(feuer.GetComponentsInChildren<Renderer>().Any(r => r.enabled), "das Feuer ist nicht zu sehen");
+                Assert.AreEqual(0, lu.Buendelzahl, "Bündel bleiben auf dem Rücken");
+                Assert.AreEqual("Lager abbauen", Strategie.TitelVon(Strategie.Knoepfe[iu]));
+                yield return TestHilfen.Laufe(12f); Assert.IsTrue(feuer.Brennt, "das Feuer brennt im neuen Lager nicht");
+                StelleKamera(mitte, 14f, 35f); yield return TestHilfen.Laufe(0.3f); yield return TestHilfen.Bildschirmfoto("umzug_aufgebaut");
+                // 3D-Knöpfe: eine andere Strategie eindrücken, Umzug ruht wieder
+                Strategie.Setze(Strategie.Art.Lager); yield return TestHilfen.Laufe(0.5f);
+                int il = System.Array.FindIndex(Strategie.Knoepfe, x => x.Art == Strategie.Art.Lager);
+                Assert.AreEqual(-1, sl.Lage(il)); Assert.AreEqual(0, sl.Lage(iu));
+                Assert.Less(sl.Koerper[il].anchoredPosition.y, -2f, "der laufende Knopf sitzt nicht tiefer"); Assert.AreSame(sl.GlanzGedrueckt, sl.Glanz[il].sprite);
+                Assert.AreSame(sl.GlanzOben, sl.Glanz[iu].sprite);
+                yield return TestHilfen.Bildschirmfoto("strategie_knoepfe");
+            }
+            finally { lu.StelleZurueck(start); Strategie.Setze(Strategie.Art.Selbst); }
+            yield return TestHilfen.Laufe(1f);
+            Assert.Less(TestHilfen.FlachAbstand(feuer.transform.position, start), 0.01f);
+        }
+
         [UnityTest, Order(99)]
         public IEnumerator Zz_PlayModusBeenden()
         {

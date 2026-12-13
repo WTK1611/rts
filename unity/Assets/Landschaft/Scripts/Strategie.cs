@@ -12,7 +12,7 @@ namespace Landschaft
     /// </summary>
     public sealed class Strategie : MonoBehaviour
     {
-        public enum Art { Selbst, Lager, Verteidigen, Sammeln, Jagen, Erholen, Zelte, Feiern }
+        public enum Art { Selbst, Lager, Verteidigen, Sammeln, Jagen, Erholen, Zelte, Feiern, Umzug }
         public struct Knopf { public Art Art; public string Taste, Titel, Hinweis, Bild; }
 
         /// <summary>Die Knöpfe in Leistenreihenfolge, mit Taste (Zeichen auf der Tastatur, nicht Position), Titel und Hinweis.</summary>
@@ -24,6 +24,7 @@ namespace Landschaft
             new Knopf { Art = Art.Jagen,       Taste = "J", Titel = "Alle jagen",         Bild = "Jagen",       Hinweis = "Wer 16 bis 54 ist, pirscht sich mit dem Speer an die nächste Beute heran und wirft aus 6 m. Braucht Speere." },
             new Knopf { Art = Art.Erholen,     Taste = "R", Titel = "Alle erholen",       Bild = "Erholen",     Hinweis = "Alle ruhen am Feuer; dort heilen Verletzungen fünfmal so schnell." },
             new Knopf { Art = Art.Zelte,       Taste = "Z", Titel = "In die Zelte",       Bild = "Zelte",       Hinweis = "Alle suchen Schutz in ihren Zelten; dort sind sie sicher vor Raubtieren. Wer kein Zelt hat, geht ans Feuer." },
+            new Knopf { Art = Art.Umzug,       Taste = "U", Titel = "Lager abbauen",      Bild = "Abbauen",     Hinweis = "Wer 12 oder älter ist, packt Fackeln, Speicher, Zelte, Totem und zuletzt das Feuer ein; die Vorräte gehen mit. Danach führt ein Rechtsklick auf den Boden den ganzen Stamm, und derselbe Knopf heißt „Lager aufbauen“." },
             new Knopf { Art = Art.Feiern,      Taste = "F", Titel = "Feiern",             Bild = "Feiern",      Hinweis = "Alle treffen sich am Totempfahl (ohne Totem am Lagerfeuer), tanzen im Reigen, singen und beten. Erholt schnell und stärkt den Zusammenhalt, kostet aber reichlich Essen: Festmahl und Opfergabe." },
             new Knopf { Art = Art.Selbst,      Taste = "T", Titel = "Jeder seine Arbeit", Bild = "Selbst",      Hinweis = "Jeder wählt seine Arbeit wieder selbst (Grundeinstellung)." },
         };
@@ -103,6 +104,13 @@ namespace Landschaft
         }
 
         public static Knopf KnopfVon(Art a) { foreach (var k in Knoepfe) if (k.Art == a) return k; return Knoepfe[Knoepfe.Length - 1]; }
+
+        /// <summary>Titel, Hinweis und Bild eines Knopfs; der Umzugsknopf wechselt unterwegs zu „Lager aufbauen“.</summary>
+        public static string TitelVon(Knopf k) => k.Art == Art.Umzug && Lagerumzug.Aufbauen ? "Lager aufbauen" : k.Titel;
+        public static string HinweisVon(Knopf k) => k.Art == Art.Umzug && Lagerumzug.Aufbauen
+            ? "Das Lager wird um den Zugpunkt neu aufgestellt, das Feuer zuerst; passt es nicht zwischen Bäume, Felsen und Wasser, wird es gedreht. Vorher führt ein Rechtsklick auf den Boden den Stamm an einen besseren Platz."
+            : k.Hinweis;
+        public static string BildVon(Knopf k) => k.Art == Art.Umzug && Lagerumzug.Aufbauen ? "Aufbauen" : k.Bild;
 
         static Vector3 Lager => Wirtschaft.Aktiv != null && Wirtschaft.Aktiv.Lagerfeuer != null ? Wirtschaft.Aktiv.Lagerfeuer.transform.position : Vector3.zero;
 
@@ -215,6 +223,7 @@ namespace Landschaft
                     case Art.Sammeln: if (p.Alter < 12) break; alle++; if (SammeltGewaehltes(s.Aufgabe)) fertig++; einheit = "dabei"; break;
                     case Art.Jagen: if (p.Alter < 16 || p.Alter >= 55) break; alle++; if (s.Aufgabe == "Tiere jagen") fertig++; einheit = "auf der Jagd"; break;
                     case Art.Feiern: alle++; if (s.AmFest) fertig++; einheit = "feiern"; break;
+                    case Art.Umzug: alle++; if (amFeuer) fertig++; einheit = "beim Zug"; break;
                     case Art.Verteidigen:
                         if (p.Alter < 16 || p.Alter >= 55) break; alle++;
                         if (gefahr != null) { var g = s.transform.position - gefahr.transform.position; g.y = 0f; if (g.magnitude < 4f) fertig++; }
@@ -223,6 +232,17 @@ namespace Landschaft
                 }
             }
             var k = KnopfVon(Laufend);
+            var lu = Lagerumzug.Aktiv;
+            if (Laufend == Art.Umzug && lu != null && (Lagerumzug.Stand == Lagerumzug.Phase.Abbau || Lagerumzug.Stand == Lagerumzug.Phase.Aufbau))
+            {   // Ab- und Aufbau: Fortschritt in Teilen
+                string was = lu.Fortschrittstext(out int f, out int a);
+                Fortschritt = a > 0 ? (float)f / a : 1f; Meldung = TitelVon(k) + "  ·  " + f + " von " + a + " " + was; return;
+            }
+            if (Laufend == Art.Umzug && Lagerumzug.Stand == Lagerumzug.Phase.Unterwegs)
+            {
+                Fortschritt = alle > 0 ? (float)fertig / alle : 1f;
+                Meldung = "Unterwegs  ·  " + fertig + " von " + alle + " beim Zug  ·  Rechtsklick führt, U baut auf"; return;
+            }
             if (Laufend == Art.Selbst) { Fortschritt = 1f; Meldung = k.Titel; return; }
             Fortschritt = alle > 0 ? (float)fertig / alle : 1f;
             string titel = Laufend == Art.Sammeln ? (Ressource == Alles ? "Alle sammeln alles" : "Alle: " + Ressource) : k.Titel;

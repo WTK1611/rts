@@ -213,6 +213,11 @@ namespace Landschaft
             var cam = Camera.main; if (cam == null || Auswahl == null) return;
             var ziel = Auswahl.Naechste(schirm);
             Vector3? punkt = Bodenpunkt(cam.ScreenPointToRay(schirm));
+            if (Lagerumzug.Stand == Lagerumzug.Phase.Unterwegs && ziel == null && punkt != null)
+            {   // Umzug: ein Rechtsklick auf den Boden führt den ganzen Stamm
+                if (Lagerumzug.Aktiv.Ziehe(punkt.Value)) { ZeigeMarke(Gelaende.AufBoden(punkt.Value)); Letzter = "Der Stamm zieht"; } else Letzter = Lagerumzug.Aktiv.Meldung;
+                return;
+            }
             if (ziel != null) punkt = ziel.T.position;
             if (punkt == null) return;
             Fuehre(punkt.Value, ziel);

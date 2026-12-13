@@ -139,6 +139,7 @@ Regeln dazu:
 | Steckteile | jeder Sammler trägt Korb (linke Hand), Harpune und Speer (rechte Hand) als Steckteile; nur das der Aufgabe ist sichtbar, beim Gehen bleibt das letzte | `Steckteile`, `ZeigeSteckteil()` |
 | Marke | gelber Ring am Zielpunkt, schrumpft in 0,8 s | `ZeigeMarke()` |
 | Grenzen | Klicks auf Leiste, Banner, Minikarte und Fenster sind keine Befehle; ein Rechtsklick mit mehr als 6 px Bewegung ist ein Kameraschwenk | `Schwenkgrenze` |
+| Umzug | ist das Lager abgebaut (Strategie „Lager abbauen“, [[Strategien]]), führt ein Rechtsklick auf den **Boden** den ganzen Stamm dorthin, auch ohne Auswahl; der Ring markiert den Zugpunkt. Ein Rechtsklick auf ein Objekt oder Tier bleibt ein Befehl an die Gewählten; ins Wasser geht es nicht | `Lagerumzug.Ziehe()` |
 
 Was es nicht gibt: Befehle an Handwerker, an Tiere oder an mehrere Gruppen zugleich; Wegpunkte; Angriffe auf Tiere außerhalb der Jagdaufgabe. Kräuter sind ein Posten in der Leiste, haben aber noch keine Verwendung.
 

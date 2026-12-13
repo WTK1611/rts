@@ -55,7 +55,7 @@ Ein Spieltag ist `Tagesverlauf.TagDauer = 480` s (Fallback `Wirtschaft.TagDauer 
 | Durst | `Stamm.Durst = true`, solange einer kein Wasser mehr im Körper hat | | Wasser rot, Hinweis „Durst: …“ mit den Namen |
 | Lagerfeuer | `FeuerHolzJeTag = 8` | | 1 Holz etwa alle 60 s |
 | Fackeln | in der Dämmerung und nachts (`Nacht` oder `Tageslicht < 0,5`) `Fackeln.Length · FackelHolzJeNacht (1) · 2` je Tagesanteil (die Nacht ist knapp die Hälfte des Tages, daher ×2) | | 6 Fackeln ≈ 6 Holz je Nacht |
-| Brennstoff | `brennt = Holz > 0`; jede fällige Holzeinheit wird mit `Nimm("Holz", 1)` abgebucht; `Lagerfeuer.Brennstoff` und alle `Fackeln[].Brennstoff` werden auf 1 (Holz da) oder 0 gesetzt | | ohne Holz sinken Feuer und Fackeln zu Glut ([[Wetter-und-Zeit]]), der Feuerschutz vor Wölfen fällt ([[Tiere]]) |
+| Brennstoff | `brennt = Holz > 0`; jede fällige Holzeinheit wird mit `Nimm("Holz", 1)` abgebucht; `Lagerfeuer.Brennstoff` und alle `Fackeln[].Brennstoff` werden auf 1 (Holz da) oder 0 gesetzt | | ohne Holz sinken Feuer und Fackeln zu Glut ([[Wetter-und-Zeit]]), der Feuerschutz vor Wölfen fällt ([[Tiere]]). Ist das Lager zum Umzug abgebaut (`Lagerumzug.Gepackt`), brennt kein Feuer und es wird kein Holz verbraucht; eingepackte Fackeln zählen nicht ([[Strategien]]) |
 | Nacht | `Wirtschaft.Nacht` = `Tagesverlauf.Aktiv.Tageslicht < 0,12` | statische Eigenschaft | steuert Schlafen der Menschen; die Fackeln brennen schon ab `Tageslicht < 0,5` |
 
 Hunger und Durst haben Folgen: Wer hungert oder dürstet, wird erst langsamer, dann kraftlos, liegt am Ende und stirbt ([[Ernaehrung]]). Bis 13.12.2026 gab es nur die Anzeige.
