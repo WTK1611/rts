@@ -19,6 +19,7 @@ namespace Landschaft.EditorTools
             var hrt = halter.GetComponent<RectTransform>();
             hrt.anchorMin = hrt.anchorMax = new Vector2(1f, 0f); hrt.pivot = new Vector2(1f, 0f);
             hrt.anchoredPosition = new Vector2(-16f, 14f); hrt.sizeDelta = new Vector2(groesse + 2f * rand, groesse + 2f * rand);
+            halter.AddComponent<Hoehenskala>();   // wächst und schrumpft mit der Bildschirmhöhe (gebaute Größe bei 900 px)
 
             // runde Maske mit der Karte darin
             var maske = SpielstatusBauer.Bild(halter.transform, "Maske", Color.white); maske.sprite = Scheibe();
@@ -34,7 +35,8 @@ namespace Landschaft.EditorTools
             keil.rectTransform.anchorMin = keil.rectTransform.anchorMax = new Vector2(0.5f, 0.5f); keil.rectTransform.pivot = new Vector2(0.5f, 0.15f); keil.rectTransform.sizeDelta = new Vector2(22f, 22f);
 
             // Holzring mit Seil und vier Plaketten
-            var ring = SpielstatusBauer.Bild(halter.transform, "Ring", new Color(0.62f, 0.45f, 0.24f)); ring.sprite = Ring();
+            var gemalt = Kompassring();   // ElevenLabs-Bild (Tools/kompassring.py); sonst der gezeichnete Ring, holzfarben getönt
+            var ring = SpielstatusBauer.Bild(halter.transform, "Ring", gemalt != null ? Color.white : new Color(0.62f, 0.45f, 0.24f)); ring.sprite = gemalt != null ? gemalt : Ring();
             var rrt = ring.rectTransform; rrt.anchorMin = rrt.anchorMax = new Vector2(0.5f, 0.5f); rrt.sizeDelta = new Vector2(groesse + 2f * rand, groesse + 2f * rand);
             string[] namen = { "N", "O", "S", "W" }; Vector2[] richt = { Vector2.up, Vector2.right, Vector2.down, Vector2.left };
             var plaketten = new RectTransform[4];
@@ -43,7 +45,7 @@ namespace Landschaft.EditorTools
                 var pl = SpielstatusBauer.Bild(halter.transform, "Plakette_" + namen[i], new Color(0.93f, 0.86f, 0.70f)); pl.sprite = Plakette();
                 var plrt = pl.rectTransform; plrt.anchorMin = plrt.anchorMax = new Vector2(0.5f, 0.5f); plrt.sizeDelta = new Vector2(22f, 22f);
                 plrt.anchoredPosition = richt[i] * (groesse * 0.5f + rand * 0.5f); plaketten[i] = plrt;
-                var t = SpielstatusBauer.Schrift(pl.transform, namen[i], font, 13, new Color(0.25f, 0.16f, 0.08f), FontStyle.Bold);
+                var t = SpielstatusBauer.SchriftFest(pl.transform, namen[i], font, 13, new Color(0.25f, 0.16f, 0.08f), FontStyle.Bold);
                 t.alignment = TextAnchor.MiddleCenter; var trt = t.rectTransform; trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.offsetMin = trt.offsetMax = Vector2.zero;
                 Object.DestroyImmediate(t.GetComponent<Shadow>());
             }
@@ -76,6 +78,19 @@ namespace Landschaft.EditorTools
             float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(n / 2f, n / 2f));
             return new Color(1f, 1f, 1f, Mathf.Clamp01(n / 2f - d));
         });
+
+        public const string KompassringPfad = "Assets/Landschaft/UI/Minikarte/Kompassring.png";
+
+        /// <summary>Gemalter Holzring mit Lederschnur (ElevenLabs, polar auf Karte 210 px und Rand 14 px gelegt mit
+        /// unity/Tools/kompassring.py); null, wenn die Datei fehlt.</summary>
+        static Sprite Kompassring()
+        {
+            var ti = UnityEditor.AssetImporter.GetAtPath(KompassringPfad) as UnityEditor.TextureImporter;
+            if (ti == null) return null;
+            if (ti.textureType != UnityEditor.TextureImporterType.Sprite || ti.alphaIsTransparency == false)
+            { ti.textureType = UnityEditor.TextureImporterType.Sprite; ti.mipmapEnabled = true; ti.alphaIsTransparency = true; ti.SaveAndReimport(); }
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(KompassringPfad);
+        }
 
         /// <summary>Ring mit heller Holzmaserung und dunkler Seilkante innen und außen.</summary>
         static Sprite Ring() => SpielstatusBauer.Form("Ring", 256, (x, y, n) =>

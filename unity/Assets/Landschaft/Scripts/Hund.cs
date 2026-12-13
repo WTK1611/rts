@@ -75,7 +75,7 @@ namespace Landschaft
             foreach (var sm in FindObjectsByType<Sammler>(FindObjectsSortMode.None))
             {
                 if (!sm.enabled || sm.Aufgabe != "Tiere jagen") continue;
-                if (sm.Tut != "Hin" && sm.Tut != "Arbeiten") continue;
+                if (sm.Tut != "Hin" && sm.Tut != "Arbeiten" && sm.Tut != "Pirsch" && sm.Tut != "Wurf") continue;   // auch auf der Pirsch der Strategie „Alle jagen“
                 var p = sm.transform.position; if (Vector2.Distance(new Vector2(p.x, p.z), new Vector2(Lager.x, Lager.z)) > Jagdweite) continue;
                 float d = (p - transform.position).sqrMagnitude; if (d < bester) { bester = d; best = sm; }
             }

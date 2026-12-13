@@ -50,6 +50,7 @@ namespace Landschaft.Tests
         /// <summary>Mittag im Sommer, klares Wetter, genug Holz, Hund aktiv, Kamera über dem Lager.</summary>
         static void Grundzustand()
         {
+            if (Spiel != null) Spiel.Randscrollen = false;   // die Testmaus steht bei (0,0), also am Rand
             Tag.Laufen = false; Tag.Zeit = 0.45f; Tag.Anwenden();
             Jahr.Laufen = false; if (Jahr.Jahreszeit != 1) Jahr.Setze(1);
             W.Automatisch = false; W.Zustand = Wetter.Art.Klar; W.Uebergang = 1f;
@@ -57,6 +58,7 @@ namespace Landschaft.Tests
             var wi = Object.FindFirstObjectByType<Wirtschaft>(FindObjectsInactive.Include); if (wi != null) wi.enabled = true;   // abgeschaltet ist Wirtschaft.Aktiv null
             var h = DerHund; if (h != null) h.enabled = true;
             foreach (var s in Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None)) if (!s.enabled && s.GetComponent<Begleiter>() == null) s.enabled = true;
+            if (Strategie.Laufend != Strategie.Art.Selbst) Strategie.Setze(Strategie.Art.Selbst);
         }
 
         // ---------------------------------------------------------------- Hilfen
@@ -68,8 +70,8 @@ namespace Landschaft.Tests
 
         static List<Person> Kinder => Person.Alle.Where(p => p != null && p.Alter < 12).ToList();
 
-        /// <summary>Freie Landstelle im Abstand r vom Lager: kein Wasser, kein Hindernis, kein Feuer in der Nähe.</summary>
-        static Vector3 FreierPlatz(float r)
+        /// <summary>Freie Landstelle im Abstand r vom Lager: kein Wasser, kein Hindernis, kein Feuer (auch keine Fackel) näher als feuer m.</summary>
+        static Vector3 FreierPlatz(float r, float feuer = 10f)
         {
             var g = Gelaende.Aktiv;
             for (int k = 0; k < 48; k++)
@@ -78,7 +80,7 @@ namespace Landschaft.Tests
                 bool frei = true;
                 for (int i = 0; i < 12 && frei; i++) { var q = p + new Vector3(Mathf.Cos(i * 0.52f), 0f, Mathf.Sin(i * 0.52f)) * 4f; if (g.Hoehe(q.x, q.z) < g.Wasser + 0.3f) frei = false; }
                 if (!frei || g.Hoehe(p.x, p.z) < g.Wasser + 0.3f || Hindernisse.Drin(p, 1.5f)) continue;
-                if (Feuer.Alle.Any(f => f != null && TestHilfen.FlachAbstand(f.transform.position, p) < 10f)) continue;
+                if (Feuer.Alle.Any(f => f != null && TestHilfen.FlachAbstand(f.transform.position, p) < feuer)) continue;
                 return Gelaende.AufBoden(p);
             }
             Assert.Fail("keine freie Stelle im Abstand " + r + " m gefunden"); return Vector3.zero;
@@ -387,7 +389,9 @@ namespace Landschaft.Tests
                 {
                     proben++;
                     float d = Person.Alle.Where(f => f != null && !f.Maennlich && f.Alter >= 18).Min(f => TestHilfen.FlachAbstand(f.transform.position, k.transform.position));
-                    if (d < 6f) nah++;
+                    var bg = k.GetComponent<Begleiter>();   // spielt es im Lager, ist die Mutter am Feuer: dann zählt der Spielring mit
+                    float erlaubt = bg != null && bg.Spielt ? bg.Lagerweite + bg.SpielAussen : 6f;
+                    if (d < erlaubt) nah++;
                 }
             }
             Assert.GreaterOrEqual(nah, proben * 0.9f, $"Kleinkinder allein: nur {nah} von {proben} Proben bei einer Frau");
@@ -413,6 +417,20 @@ namespace Landschaft.Tests
             Jahr.Setze(1); W.Zustand = Wetter.Art.Sturm; float blitz = 0f, wolken = 0f;
             for (int i = 0; i < 300 && blitz < 0.5f; i++) { yield return TestHilfen.EinBild(); blitz = Mathf.Max(blitz, Tag.Blitz); wolken = Mathf.Max(wolken, W.WolkenTempo); }
             Assert.Greater(W.Windstaerke, 0.6f, "Sturm ohne Wind"); Assert.Greater(blitz, 0.5f, "Sturm ohne Blitze"); Assert.Greater(wolken, 3f, "Wolken ziehen im Sturm nicht schneller");
+            // Gewitter: Blitzstrahl bis zum Boden, Donner kommt um die Schalllaufzeit später
+            var gw = W.Blitzer; Assert.IsNotNull(gw, "Wetter hat kein Gewitter");
+            Assert.IsNotNull(Object.FindFirstObjectByType<AudioListener>(), "niemand hört den Donner (kein AudioListener)");
+            int sichtbare = gw.Sichtbare, donner = gw.Donner; StelleKamera(Mitte, 40f, 0f);
+            W.Zustand = Wetter.Art.Gewitter;
+            yield return TestHilfen.Laufe(40f, () => gw.Sichtbare > sichtbare && gw.Sichtbar);   // ein neuer Strahl, nicht der letzte Sturmblitz
+            Assert.Greater(gw.Sichtbare, sichtbare, "Gewitter ohne sichtbaren Blitz"); Assert.IsTrue(gw.Sichtbar, "Blitzstrahl nicht zu sehen");
+            yield return TestHilfen.Bildschirmfoto("wetter_gewitter");
+            float blitzZeit = Time.time, erwartet = gw.LetzteEntfernung / gw.Schall;
+            Assert.That(gw.LetzteEntfernung, Is.InRange(gw.NahMin - 1f, gw.FernMax + 1f), "Einschlag nicht in 40–220 m");
+            yield return TestHilfen.Laufe(3f, () => gw.Donner > donner);
+            Assert.Greater(gw.Donner, donner, "kein Donner nach dem Blitz");
+            Assert.GreaterOrEqual(Time.time - blitzZeit + 0.15f, erwartet, "Donner kommt vor der Schalllaufzeit");
+            Assert.Greater(W.Niederschlag, 0.6f, "Gewitter ohne Starkregen");
             W.Zustand = Wetter.Art.Klar; yield return TestHilfen.Laufe(5f);
             Assert.Less(W.Niederschlag, 0.1f, "Regen hört nicht auf");
         }
@@ -453,6 +471,14 @@ namespace Landschaft.Tests
             float schein = TestHilfen.Anteil(lager, c => c.r > 170 && c.g > 90 && c.b < c.r * 0.7f);
             Assert.Greater(schein, 0.0015f, "kein Feuerschein im nächtlichen Lager");
             Assert.Greater(TestHilfen.Helligkeit(lager), TestHilfen.Helligkeit(nacht), "Lager nachts nicht heller als die Umgebung");
+            // das Lagerfeuer erhellt viel mehr Raum als eine Fackel: Reichweite mindestens doppelt, Helligkeit mindestens dreifach
+            var lf = Wirtschaft.Aktiv.Lagerfeuer.GetComponentInChildren<Light>();
+            foreach (var fa in Wirtschaft.Aktiv.Fackeln)
+            {
+                var fl = fa.GetComponentInChildren<Light>(); if (fl == null) continue;
+                Assert.GreaterOrEqual(lf.range, 2f * fl.range, "Lagerfeuer reicht kaum weiter als " + fa.name);
+                Assert.GreaterOrEqual(lf.intensity, 3f * fl.intensity, "Lagerfeuer kaum heller als " + fa.name);
+            }
             yield return TestHilfen.Bildschirmfoto("lager_nacht");
         }
 
@@ -506,10 +532,10 @@ namespace Landschaft.Tests
                 Assert.AreEqual(1, aw.Gewaehlte.Count, "Klick wählt nicht genau einen aus: " + diag); Assert.AreSame(person, aw.Gewaehlt.P, "Klick wählt nicht den angeklickten Menschen");
                 StelleKamera(Mitte, 24f, 0f); yield return TestHilfen.Laufe(1.5f);
                 Assert.IsTrue(aw.Fenster.gameObject.activeSelf, "Fenster öffnet nicht");
-                // Klick ins Leere: eine Bildstelle, unter der weder Wesen noch Weltobjekt liegt (Gras und Büsche sind wählbar)
+                // Klick ins Leere: eine Bildstelle, unter der weder Wesen noch Weltobjekt noch Oberfläche liegt (Gras und Büsche sind wählbar)
                 Vector2? leer = null;
                 for (int gy = 3; gy < 9 && leer == null; gy++) for (int gx = 1; gx < 8 && leer == null; gx++)
-                { var q = new Vector2(BildB * gx / 10f, BildH * gy / 10f); if (aw.Naechste(q) == null) leer = q; }
+                { var q = new Vector2(BildB * gx / 10f, BildH * gy / 10f); if (aw.Naechste(q) == null && !aw.UeberHud(q)) leer = q; }   // nicht auf Fenster, Leiste oder Banner: dort zählt ein Klick nicht
                 Assume.That(leer.HasValue, "keine freie Bildstelle gefunden");
                 yield return e.Klick(leer.Value);
                 Assert.AreEqual(0, aw.Gewaehlte.Count, "Klick ins Leere hebt die Auswahl nicht auf"); Assert.IsFalse(aw.Fenster.gameObject.activeSelf, "Fenster bleibt offen");
@@ -587,9 +613,14 @@ namespace Landschaft.Tests
             var aw = Object.FindFirstObjectByType<Auswahl>();
             var p = Person.Alle.First(x => x != null && x.Alter >= 18 && !x.ImZelt);
             aw.Waehle(p); yield return TestHilfen.Laufe(0.5f);
-            Assert.AreEqual(p.Name, aw.NameText.text); StringAssert.Contains("Tempo", aw.GruppeText.text); StringAssert.Contains("Jahre", aw.AlterText.text);
+            Assert.AreEqual(p.Name + " (" + p.Alter + ")", aw.NameText.text, "Alter steht nicht hinter dem Namen");
+            Assert.IsTrue(aw.GeschlechtBild.gameObject.activeSelf, "Geschlechtszeichen fehlt");
+            Assert.AreSame(p.Maennlich ? aw.ZeichenMaennlich : aw.ZeichenWeiblich, aw.GeschlechtBild.sprite, "falsches Geschlechtszeichen");
+            Assert.IsFalse(aw.AlterText.gameObject.activeSelf, "eigene Alterszeile bei Menschen überflüssig");
+            Assert.AreEqual(p.Tempofaktor, aw.TempoBalken.rectTransform.anchorMax.x, 1e-3f, "Tempobalken"); Assert.AreEqual(p.Kraftfaktor, aw.KraftBalken.rectTransform.anchorMax.x, 1e-3f, "Kraftbalken");
+            StringAssert.DoesNotContain("Tempo", aw.GruppeText.text, "Tempo steht noch als Text da");
             Assert.IsTrue(aw.VerfassungBalken.transform.parent.gameObject.activeSelf, "Verfassungsbalken fehlt");
-            Assert.That(aw.AngebotText.text, Does.Contain("Selbstständig").Or.Contain("Befohlen"), "Angebotszeile sagt nicht, was der Mensch tut");
+            Assert.That(aw.AngebotText.text, Does.Contain("Selbstständig").Or.Contain("Befohlen").Or.Contain("Aufgabe:"), "Angebotszeile sagt nicht, was der Mensch tut");
             var bild = TestHilfen.Rendere(aw.Portraetkamera, 256, 320); TestHilfen.Speichere(bild, "fenster_portraet");
             Assert.Greater(TestHilfen.Streuung(bild), 0.03f, "Porträt leer");
             yield return TestHilfen.Bildschirmfoto("fenster_mensch");
@@ -599,6 +630,11 @@ namespace Landschaft.Tests
             aw.WaehleAlle(liste); yield return TestHilfen.Laufe(0.5f);
             StringAssert.Contains("Schlafplatz für 4", aw.AngebotText.text);
             if (liste.Count > 1) { StringAssert.Contains("Schläft hier", aw.AngebotText.text); Assert.IsTrue(aw.Kacheln.gameObject.activeSelf, "Bewohner des Zelts nicht als Kacheln"); }
+            // das Fenster bleibt unter 60 % der Bildhöhe (Porträt und Kacheln schrumpfen, die Schrift nicht)
+            yield return TestHilfen.Laufe(0.3f);
+            var fe = new Vector3[4]; aw.Fenster.GetWorldCorners(fe); float bildH = aw.Fenster.GetComponentInParent<Canvas>().rootCanvas.pixelRect.height;
+            Assert.LessOrEqual(fe[1].y - fe[0].y, bildH * aw.FensterHoeheMax + 2f, "Auswahlfenster höher als " + Mathf.RoundToInt(aw.FensterHoeheMax * 100f) + " % der Bildhöhe (Faktor " + aw.FensterFaktor.ToString("0.00") + ")");
+            yield return TestHilfen.Bildschirmfoto("fenster_zelt");
             // alle Zugeteilten stehen in „Schläft hier“, auch Kinder ohne Sammler (Zelt über den Begleiter)
             foreach (var z in TestHilfen.Weltobjekte("Zelt"))
             {
@@ -629,10 +665,36 @@ namespace Landschaft.Tests
             var holz = st.Eintraege.First(x => x.Schluessel == "Holz");
             StringAssert.Contains("37", holz.Zahl.text, "Leiste zeigt den Holzvorrat nicht");
             if (holz.Max != null) StringAssert.Contains(St.Obergrenze("Holz").ToString(), holz.Max.text, "Obergrenze fehlt");
+            // Zugang: Bilanz „+3“ springt groß auf und schrumpft auf ihre Größe zurück
+            St.Fuege("Holz", 3); yield return TestHilfen.EinBild();
+            Assert.IsTrue(st.Pulsiert("Holz"), "Bilanz pulsiert nach einem Zugang nicht");
+            StringAssert.StartsWith("+", holz.Bilanz.text, "Bilanz zeigt den Zugang nicht"); Assert.Greater(holz.Bilanz.rectTransform.localScale.x, 1.3f, "Bilanz springt nicht groß auf");
+            for (int i = 0; i < 400 && st.Pulsiert("Holz"); i++) yield return TestHilfen.EinBild();
+            yield return TestHilfen.EinBild(); Assert.AreEqual(1f, holz.Bilanz.rectTransform.localScale.x, 0.01f, "Bilanz schrumpft nicht auf ihre Größe");
+            // Größe: Leiste und Einstellungsknopf füllen die Bildbreite, die Leiste bleibt flach genug
+            Assert.IsNotNull(st.Einstellungen, "Einstellungsknopf fehlt");
+            var le = new Vector3[4]; st.Leiste.GetWorldCorners(le); var ke = new Vector3[4]; st.Einstellungen.GetWorldCorners(ke);
+            Assert.AreEqual(0f, le[0].x, 1f, "Leiste beginnt nicht am linken Rand"); var bild = st.Leinwand.pixelRect; Assert.AreEqual(bild.width, ke[2].x, 1f, "Einstellungsknopf sitzt nicht am rechten Rand");
+            Assert.AreEqual(le[2].x, ke[0].x, 1f, "Lücke zwischen Leiste und Knopf"); Assert.AreEqual(bild.height, ke[1].y, 1f, "Knopf nicht oben");
+            Assert.LessOrEqual(le[1].y - le[0].y, bild.height * st.HoeheMax + 1f, "Leiste höher als erlaubt");
+            var naturW = UnityEngine.UI.LayoutUtility.GetPreferredWidth(st.Leiste) * st.Skala; Assert.LessOrEqual(naturW, le[2].x - le[0].x + 1f, "Posten ragen in den Knopf");
             StringAssert.Contains("°", st.BannerTemperatur.text, "Temperatur fehlt im Banner"); StringAssert.Contains(":", st.BannerUhr.text, "Uhrzeit fehlt");
             Assert.IsFalse(string.IsNullOrEmpty(st.BannerJahreszeit.text)); Assert.IsFalse(string.IsNullOrEmpty(st.BannerWetter.text));
             Assert.IsFalse(string.IsNullOrEmpty(st.BannerName.text), "Stammesname fehlt");
-            for (int i = 0; i < 5; i++) Assert.IsFalse(string.IsNullOrEmpty((string)TestHilfen.Rufe(st, "Bannerhinweis", i)), "Banner-Hinweis " + i + " leer");
+            {   // Felsband: Gestirn steht auf der Bahn bei der Tageszeit, Füllung reicht bis dorthin, Piktogramm passt zu Tag/Nacht
+                var tag = Tagesverlauf.Aktiv; var g = (RectTransform)st.BannerSonne.transform.parent;
+                Assert.AreEqual(tag.Zeit, g.anchorMin.x, 0.02f, "Gestirn steht nicht bei der Tageszeit");
+                Assert.AreEqual(tag.Zeit, st.BannerFortschritt.rectTransform.anchorMax.x, 0.02f, "Tagesbahn nicht bis jetzt gefüllt");
+                Assert.AreEqual(tag.Tageslicht > 0.3f ? st.BildSonne : st.BildMond, st.BannerGestirn.sprite, "Uhr-Piktogramm passt nicht zur Tageszeit");
+                Assert.AreEqual(st.JahreszeitBilder[Mathf.Clamp(Jahresverlauf.Aktiv.Jahreszeit, 0, 3)], st.BannerJahreszeitPunkt.sprite, "Jahreszeit-Piktogramm falsch");
+                var be = new Vector3[4]; st.BannerName.transform.parent.parent.GetComponent<RectTransform>().GetWorldCorners(be);
+                // Mond: Abschnitt nennt die Phase; auf der Bahn steht nachts der Mond statt der Sonne
+                string zusatz; Assert.AreEqual(Spielstatus.Mondname(tag.Mondphase, out zusatz), st.BannerMond.text, "Mondphase im Banner falsch");
+                Assert.AreEqual(tag.Tageslicht <= 0.3f, st.BannerBahnMond.activeSelf, "Mond auf der Bahn passt nicht zu Tag/Nacht");
+                Assert.Greater(be[0].y, 0f, "Felsband ragt unten aus dem Bild"); Assert.Less(be[2].x - be[0].x, st.Leinwand.pixelRect.width, "Felsband breiter als das Bild");
+            }
+            for (int i = 0; i < st.BannerChips.Length; i++) Assert.IsFalse(string.IsNullOrEmpty((string)TestHilfen.Rufe(st, "Bannerhinweis", i)), "Banner-Hinweis " + i + " leer");
+            TestHilfen.PruefeSchrift(st);   // eine Schriftgröße überall
             yield return TestHilfen.Bildschirmfoto("oberflaeche_tag");
         }
 
@@ -670,6 +732,192 @@ namespace Landschaft.Tests
                 Assert.Less(p.Verletzung, vorher, "Verletzung heilt am Feuer nicht");
             }
             finally { p.Verletzung = 0f; St.Setze("Kraeuter", kraeuter); }
+        }
+
+        // ================================================================ 27–32 Stammesstrategien
+        static StrategieLeiste Leiste => Object.FindFirstObjectByType<StrategieLeiste>();
+        static List<Sammler> Beteiligte => Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None)
+            .Where(s => s.enabled && s.GetComponent<Person>() is Person p && !p.Schwerverletzt && !s.Waechter).ToList();
+
+        [UnityTest, Order(27)]
+        public IEnumerator Strategie_AlleZumLagerUndZurueck()
+        {
+            Assert.IsNotNull(Leiste, "Strategieleiste fehlt in der Szene"); Assert.AreEqual(Strategie.Knoepfe.Length, Leiste.Knoepfe.Length);
+            foreach (var r in Leiste.Rahmen) Assert.IsNotNull(r.transform.parent.Find("Bild").GetComponent<UnityEngine.UI.Image>().sprite, "Knopfbild fehlt: " + r.transform.parent.name);
+            var e = new Eingabe();
+            try
+            {
+                yield return e.Taste(Key.H);
+                Assert.AreEqual(Strategie.Art.Lager, Strategie.Laufend, "Taste H wählt „Alle zum Lager“ nicht");
+                var feuer = Mitte;
+                yield return TestHilfen.Laufe(45f, () => Beteiligte.All(s => TestHilfen.FlachAbstand(s.transform.position, feuer) < 5f));
+                var fern = Beteiligte.Where(s => TestHilfen.FlachAbstand(s.transform.position, feuer) >= 5f).Select(s => $"{s.name} {TestHilfen.FlachAbstand(s.transform.position, feuer):F1} m ({s.Tut})").ToList();
+                Assert.IsEmpty(fern, "nicht am Feuer: " + string.Join(", ", fern));
+                StringAssert.Contains("am Feuer", Strategie.Meldung); Assert.Greater(Strategie.Fortschritt, 0.99f, "Fortschrittsbalken nicht voll");
+                Assert.IsTrue(Leiste.Balken[0].transform.parent.gameObject.activeSelf, "Fortschrittsbalken am Knopf fehlt");
+                yield return TestHilfen.Bildschirmfoto("strategie_lager");
+                yield return TestHilfen.Laufe(20f);   // sie bleiben, auch nach der Wartezeit von 15 s
+                Assert.IsTrue(Beteiligte.All(s => TestHilfen.FlachAbstand(s.transform.position, feuer) < 5f), "jemand verlässt das Lager trotz Strategie");
+                yield return e.Taste(Key.T);
+                Assert.AreEqual(Strategie.Art.Selbst, Strategie.Laufend);
+                yield return TestHilfen.Laufe(20f, () => Beteiligte.Any(s => s.Tut == "Hin" || s.Tut == "Arbeiten"));
+                Assert.IsTrue(Beteiligte.Any(s => s.Tut == "Hin" || s.Tut == "Arbeiten"), "nach T geht niemand wieder an die Arbeit");
+            }
+            finally { e.Dispose(); }
+        }
+
+        [UnityTest, Order(28)]
+        public IEnumerator Strategie_AlleSammelnUndEinzelbefehl()
+        {
+            var e = new Eingabe();
+            try
+            {
+                yield return e.Taste(Key.G);
+                Assert.AreEqual(Strategie.Art.Sammeln, Strategie.Laufend); Assert.IsTrue(Leiste.FeldSichtbar, "Auswahlfeld öffnet nicht");
+                string sache = Strategie.Ressource;
+                List<Sammler> Sammelnde() => Beteiligte.Where(s => s.GetComponent<Person>().Alter >= 12).ToList();
+                yield return TestHilfen.Laufe(45f, () => Sammelnde().All(s => s.Aufgabe == sache));
+                var andere = Sammelnde().Where(s => s.Aufgabe != sache).Select(s => $"{s.name}: {s.Aufgabe} ({s.Tut})").ToList();
+                Assert.IsEmpty(andere, "sammeln nicht " + sache + ": " + string.Join(", ", andere));
+                // Feld nach 6 s zu: G öffnet es wieder, ohne weiterzuschalten
+                if (!Leiste.FeldSichtbar) { yield return e.Taste(Key.G); Assert.AreEqual(sache, Strategie.Ressource, "G bei geschlossenem Feld schaltet weiter"); Assert.IsTrue(Leiste.FeldSichtbar, "G öffnet das Feld nicht wieder"); }
+                // noch einmal G bei offenem Feld: nächste Sache; Klick im Feld wählt eine bestimmte
+                yield return e.Taste(Key.G);
+                Assert.AreEqual(Strategie.Ressourcen[(System.Array.IndexOf(Strategie.Ressourcen, sache) + 1) % Strategie.Ressourcen.Length], Strategie.Ressource, "zweites G wählt nicht die nächste Sache");
+                TestHilfen.PruefeSchrift(Object.FindFirstObjectByType<Spielstatus>());   // eine Schriftgröße auch im offenen Auswahlfeld
+                yield return TestHilfen.EinBild();
+                foreach (var et in Leiste.EintragTexte) Assert.LessOrEqual(et.preferredWidth, et.rectTransform.rect.width + 1f, "„" + et.text + "“ ragt aus dem Auswahlfeld");
+                int beeren = System.Array.IndexOf(Strategie.Ressourcen, "Beeren sammeln");
+                var rt = Leiste.Eintraege[beeren]; var ecken = new Vector3[4]; rt.GetWorldCorners(ecken);
+                yield return TestHilfen.Bildschirmfoto("strategie_sammeln");
+                rt.GetWorldCorners(ecken); yield return e.Klick((ecken[0] + ecken[2]) / 2f);
+                Assert.AreEqual("Beeren sammeln", Strategie.Ressource, "Klick ins Auswahlfeld wählt nicht"); Assert.IsFalse(Leiste.FeldSichtbar, "Feld bleibt nach der Wahl offen");
+                // Einzelbefehl nimmt nur den Befohlenen heraus
+                var einer = Sammelnde().First(); var aufgabe = Aufgabe("Holz sammeln");
+                einer.Uebernimm(aufgabe, TestHilfen.Weltobjekte("Totholz").Take(3).ToArray());
+                yield return TestHilfen.Laufe(5f);
+                Assert.IsTrue(einer.Ausgenommen, "Einzelbefehl nimmt nicht aus der Strategie"); Assert.AreEqual("Holz sammeln", einer.Aufgabe);
+                yield return e.Taste(Key.G);   // Wechsel: alle wieder dabei
+                yield return TestHilfen.Laufe(1f);
+                Assert.IsFalse(einer.Ausgenommen, "Strategiewechsel holt den Befohlenen nicht zurück");
+            }
+            finally { e.Dispose(); }
+        }
+
+        [UnityTest, Order(29)]
+        public IEnumerator Strategie_VerteidigenVertreibtRaubtier()
+        {
+            var wolf = Streuner.Alle.First(s => s.name.StartsWith("Wolf")); var altMitte = wolf.Mitte; var altR = wolf.Radius; var altWolf = wolf.transform.position;
+            DerHund.enabled = false;
+            try
+            {
+                var platz = FreierPlatz(12f, 6f); Stelle(wolf, platz); wolf.Mitte = platz; wolf.Radius = 1.5f;   // 12 m: unter 0,6 × Tagesradius (13,2), 6 m von jeder Fackel (Schutz 4,5)
+                yield return TestHilfen.Laufe(0.5f);
+                Assert.AreSame(wolf, Strategie.Gefahr(), "Wolf 12 m vor dem Lager gilt nicht als Gefahr");
+                var e = new Eingabe(); try { yield return e.Taste(Key.V); } finally { e.Dispose(); }
+                Assert.AreEqual(Strategie.Art.Verteidigen, Strategie.Laufend);
+                bool rueckzug = false; int meiste = 0;
+                yield return TestHilfen.Laufe(60f, () => { meiste = Mathf.Max(meiste, Strategie.Verteidiger(wolf.transform.position, 3f)); rueckzug |= wolf.Tut == "Rueckzug"; return rueckzug; });
+                Assert.GreaterOrEqual(meiste, 2, $"Verteidiger erreichen den Wolf nicht ({Beteiligte.Count(s => s.Verteidigt)} verteidigen)");
+                Assert.IsTrue(rueckzug, "Wolf zieht sich vor den Verteidigern nicht zurück");
+                foreach (var s in Beteiligte.Where(s => s.GetComponent<Person>().Alter < 16 || s.GetComponent<Person>().Alter >= 55))
+                    Assert.IsFalse(s.Verteidigt, s.name + " ist zu jung oder zu alt zum Verteidigen");
+                yield return TestHilfen.Bildschirmfoto("strategie_verteidigen");
+            }
+            finally { Stelle(wolf, altWolf); wolf.Mitte = altMitte; wolf.Radius = altR; DerHund.enabled = true; }
+        }
+
+        [UnityTest, Order(30)]
+        public IEnumerator Strategie_AlleJagenErlegenBeute()
+        {
+            if (St.Wert("Speere") < 4) St.Setze("Speere", 6);
+            int treffer = Sammler.Treffer, fleisch = St.Wert("Fleisch"), erlegt = Streuner.Erlegte.Count;
+            var e = new Eingabe(); try { yield return e.Taste(Key.J); } finally { e.Dispose(); }
+            Assert.AreEqual(Strategie.Art.Jagen, Strategie.Laufend);
+            yield return TestHilfen.Laufe(5f);
+            var jaeger = Beteiligte.Where(s => s.GetComponent<Person>().Alter >= 16 && s.GetComponent<Person>().Alter < 55).ToList();
+            Assert.IsTrue(jaeger.Any(s => s.Tut == "Pirsch" || s.Tut == "Wurf"), "niemand pirscht sich an: " + string.Join(", ", jaeger.Select(s => s.name + " " + s.Tut)));
+            yield return TestHilfen.Laufe(180f, () => Sammler.Treffer > treffer);
+            Assert.Greater(Sammler.Treffer, treffer, $"in 180 s kein Treffer ({Sammler.Wuerfe} Würfe)");
+            Assert.Greater(Streuner.Erlegte.Count, erlegt, "erlegtes Tier nicht vermerkt");
+            var tier = Streuner.Erlegte.Last().tier; Assert.IsFalse(tier.gameObject.activeSelf, "erlegtes Tier ist noch da");
+            yield return TestHilfen.Laufe(90f, () => St.Wert("Fleisch") > fleisch);
+            Assert.Greater(St.Wert("Fleisch"), fleisch, "Beute kommt nicht im Lager an");
+            tier.Wiederkehr(); Streuner.Erlegte.RemoveAll(x => x.tier == tier);
+            Assert.IsTrue(tier.gameObject.activeSelf, "Nachwuchs kehrt nicht zurück");
+        }
+
+        [UnityTest, Order(31)]
+        public IEnumerator Strategie_ZelteUndErholen()
+        {
+            int kraeuter = St.Wert("Kraeuter");
+            Strategie.Setze(Strategie.Art.Zelte);   // Z liegt auf QWERTZ an anderer Stelle als auf QWERTY: hier direkt
+            List<Sammler> MitZelt() => Beteiligte.Where(s => s.Zelt != null).ToList();
+            Assert.IsNotEmpty(MitZelt(), "niemand hat ein Zelt");
+            yield return TestHilfen.Laufe(45f, () => MitZelt().All(s => s.GetComponent<Person>().ImZelt));
+            var draussen = MitZelt().Where(s => !s.GetComponent<Person>().ImZelt).Select(s => s.name + " (" + s.Tut + ")").ToList();
+            Assert.IsEmpty(draussen, "nicht im Zelt: " + string.Join(", ", draussen));
+            yield return TestHilfen.Laufe(1f);
+            foreach (var s in MitZelt())
+            {   // das Schild über dem Zelt nennt jeden, der drin liegt
+                var schild = s.Zelt.GetComponent<Zeltschild>(); Assert.IsNotNull(schild, "Zelt ohne Namensschild: " + s.Zelt.name);
+                StringAssert.Contains(s.GetComponent<Person>().Name, schild.Text, "Name fehlt über " + s.Zelt.name);
+            }
+            StelleKamera(MitZelt()[0].Zelt.position, 14f, 0f); yield return TestHilfen.Laufe(1.5f);
+            yield return TestHilfen.Bildschirmfoto("zelt_namen");
+            yield return TestHilfen.Laufe(20f);
+            Assert.IsTrue(MitZelt().All(s => s.GetComponent<Person>().ImZelt), "verlässt das Zelt am Tag trotz Strategie");
+            var e = new Eingabe(); try { yield return e.Taste(Key.R); } finally { e.Dispose(); }
+            Assert.AreEqual(Strategie.Art.Erholen, Strategie.Laufend);
+            var feuer = Mitte;
+            yield return TestHilfen.Laufe(45f, () => Beteiligte.All(s => TestHilfen.FlachAbstand(s.transform.position, feuer) < 5f));
+            Assert.IsTrue(Beteiligte.All(s => !s.GetComponent<Person>().ImZelt), "jemand bleibt im Zelt");
+            Assert.IsTrue(Beteiligte.All(s => TestHilfen.FlachAbstand(s.transform.position, feuer) < 5f), "nicht alle ruhen am Feuer");
+            Assert.AreEqual(kraeuter, St.Wert("Kraeuter"), "Ausruhen verbraucht Kräuter");
+        }
+
+        [UnityTest, Order(32)]
+        public IEnumerator Strategie_NachtGehtVor()
+        {
+            Strategie.Setze(Strategie.Art.Sammeln, "Beeren sammeln");
+            yield return TestHilfen.Laufe(3f);
+            Tag.Zeit = 0.98f; Tag.Anwenden();   // tiefe Nacht
+            Assert.IsTrue(Wirtschaft.Nacht, "Testzeit ist keine Nacht");
+            string[] nachts = { "Schlafen", "ZumSchlafplatz", "ZurWache", "Wache", "Zurueck", "Abladen" };
+            yield return TestHilfen.Laufe(40f, () => Beteiligte.All(s => nachts.Contains(s.Tut)));
+            var wach = Beteiligte.Where(s => !nachts.Contains(s.Tut)).Select(s => s.name + " " + s.Tut).ToList();
+            Assert.IsEmpty(wach, "Strategie geht vor der Nachtruhe: " + string.Join(", ", wach));
+        }
+
+        // ================================================================ 40 Geräusche
+        [UnityTest, Order(40)]
+        public IEnumerator Geraeusche_JahreszeitWetterUndAuswahl()
+        {
+            var g = Geraeusche.Aktiv; Assert.IsNotNull(g, "keine Geräusche in der Szene");
+            Assert.IsNotNull(Object.FindFirstObjectByType<AudioListener>(), "kein AudioListener");
+            // Winternacht: die Winter-Nachtschleife ist zu hören, die Sommerschleifen nicht
+            float blende = g.Blende; g.Blende = 50f;   // der Test treibt die Spielzeit schneller als die Überblendung (unskalierte Zeit)
+            W.Automatisch = false; W.Zustand = Wetter.Art.Klar; Jahr.Setze(3); Tag.Zeit = 0f; Tag.Anwenden();
+            yield return TestHilfen.Laufe(4f, () => g.Lautstaerke("Umgebung_Nacht_3") > 0.3f);
+            Assert.Greater(g.Lautstaerke("Umgebung_Nacht_3"), 0.3f, "Winternacht nicht zu hören");
+            Assert.Less(g.Lautstaerke("Umgebung_Tag_1") + g.Lautstaerke("Umgebung_Nacht_1"), 0.05f, "Sommer im Winter zu hören");
+            // Regen im Sommer am Tag
+            Jahr.Setze(1); Tag.Zeit = 0.5f; Tag.Anwenden(); W.Zustand = Wetter.Art.Regen;
+            yield return TestHilfen.Laufe(10f, () => g.Lautstaerke("Regen") > 0.3f);
+            Assert.Greater(g.Lautstaerke("Regen"), 0.3f, "Regen nicht zu hören");
+            Assert.Greater(g.Lautstaerke("Umgebung_Tag_1"), 0.05f, "Sommertag nicht zu hören");
+            W.Zustand = Wetter.Art.Klar; yield return TestHilfen.Laufe(6f);
+            // Gewitter spielt einen aufgenommenen Donner
+            Assert.Greater(W.Blitzer.NahKlaenge.Length, 0, "Gewitter ohne aufgenommenen Donner");
+            // Auswahl: eine Frau wählen → Frauenlaut
+            var aw = Object.FindFirstObjectByType<Auswahl>(); int vorher = g.Gespielt;
+            var frau = Person.Alle.First(p => p != null && !p.Maennlich && p.Alter >= 18);
+            aw.Waehle(frau); yield return TestHilfen.Laufe(0.3f);
+            Assert.AreEqual("Frau", g.Letzter, "falscher Auswahllaut"); Assert.Greater(g.Gespielt, vorher, "kein Auswahllaut");
+            var hund = DerHund.GetComponent<Streuner>();
+            aw.WaehleAlle(new List<Auswahl.Ziel> { Auswahl.Ziel.Von(hund) }); yield return TestHilfen.Laufe(0.3f);
+            Assert.AreEqual("Hund", g.Letzter, "Hund bellt nicht");
+            aw.Waehle(null); g.Blende = blende;
         }
 
         [UnityTest, Order(99)]

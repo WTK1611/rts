@@ -24,7 +24,8 @@ namespace Landschaft
         Vector3 vorZelt;   // Platz vor dem Eingang, von dem aus ins Zelt gegangen wird
         [Tooltip("Einheiten je Sekunde (Erwachsener); Alter skaliert über Person.Tempofaktor)")] public float Tempo = 0.5f;
         /// <summary>Wirksames Gehtempo: Tempo × Tempofaktor des Alters.</summary>
-        public float TempoWirksam => Tempo * (person != null ? person.Tempofaktor : 1f);
+        public float TempoWirksam => Tempo * (person != null ? person.Tempofaktor : 1f) * (eilt ? 1.6f : 1f);
+        bool eilt;   // Verteidiger rennen zum Raubtier
         /// <summary>Wirksame Arbeitsdauer: SammelDauer ÷ Kraftfaktor des Alters (Kinder und Alte brauchen länger).</summary>
         public float DauerWirksam => SammelDauer / Mathf.Max(0.1f, person != null ? person.Kraftfaktor : 1f);
         public float SammelDauer = 4f;
@@ -47,7 +48,7 @@ namespace Landschaft
         [Tooltip("Elternobjekt der Zielmarken (Wasserstelle, Fischplatz, Jagdplatz)")] public Transform Zielmarken;
         [Tooltip("Sekunden, die ein Befohlener nach dem Ankommen wartet, bevor er wieder selbstständig handelt")] public float Wartezeit = 15f;
 
-        enum Zustand { Hin, Arbeiten, Zurueck, Abladen, Warten, ZumSchlafplatz, Schlafen, Erholen, Gehen, Steht, ZurWache, Wache }
+        enum Zustand { Hin, Arbeiten, Zurueck, Abladen, Warten, ZumSchlafplatz, Schlafen, Erholen, Gehen, Steht, ZurWache, Wache, Pirsch, Wurf, Verteidigt }
         Zustand zustand;
         Vector3 ziel;
         Transform zielObjekt;
@@ -58,6 +59,18 @@ namespace Landschaft
 
         /// <summary>Was gerade getan wird, für Anzeigen: Hin, Arbeiten, Zurueck, Abladen, Warten, Schlafen.</summary>
         public string Tut => zustand.ToString();
+
+        /// <summary>Alle aktiven Sammler (für Strategie und Raubtiere, ohne Suche je Frame).</summary>
+        public static readonly System.Collections.Generic.List<Sammler> Alle = new System.Collections.Generic.List<Sammler>();
+        void OnEnable() { if (!Alle.Contains(this)) Alle.Add(this); }
+        void OnDisable() { Alle.Remove(this); }
+        /// <summary>Steht für die Strategie „Verteidigen“ bereit oder am Raubtier.</summary>
+        public bool Verteidigt => zustand == Zustand.Verteidigt;
+        /// <summary>Das Tier, an das sich der Jäger gerade heranpirscht (Strategie „Alle jagen“).</summary>
+        public Streuner Beute => zustand == Zustand.Pirsch || zustand == Zustand.Wurf ? beute : null;
+        /// <summary>Durch einen Einzelbefehl aus der laufenden Strategie genommen (bis zum nächsten Wechsel oder bis der Befehl endet).</summary>
+        public bool Ausgenommen => ausgenommen;
+        bool ausgenommen; int gesehen; Streuner beute; Streuner gegner; Vector3 jagdZiel; float pirschZeit; string clipJetzt;
 
         void Start()
         {
@@ -72,7 +85,7 @@ namespace Landschaft
         public void Gehe(Vector3 punkt)
         {
             if (clips == null) clips = GetComponent<ClipSpieler>();
-            ziel = punkt; ziel.y = transform.position.y; Befohlen = true;
+            ziel = punkt; ziel.y = transform.position.y; Befohlen = true; ausgenommen = true; eilt = false;
             zustand = Zustand.Gehen; Neu(); clips?.Spiele("Laufen");
         }
 
@@ -81,7 +94,7 @@ namespace Landschaft
         {
             if (clips == null) clips = GetComponent<ClipSpieler>();
             if (rng == null) rng = new System.Random(Seed * 7919 + Mathf.Abs(name.GetHashCode()) % 100000);
-            Setze(a, ziele); Befohlen = true;
+            Setze(a, ziele); Befohlen = true; ausgenommen = true; eilt = false;
             if (zustand == Zustand.Schlafen || zustand == Zustand.ZumSchlafplatz || zustand == Zustand.Erholen) return;
             Los();
         }
@@ -110,7 +123,7 @@ namespace Landschaft
                 if (kind && (!string.IsNullOrEmpty(w.aufgabe.Braucht) || w.aufgabe.Arbeiten == "Jagen")) continue;
                 if (!string.IsNullOrEmpty(w.aufgabe.Braucht) && st.Wert(w.aufgabe.Braucht) < 1) continue;
                 string key = w.aufgabe.Ertraege[0].Schluessel; int grenze = st.Obergrenze(key); if (grenze <= 0) continue;
-                float fuell = (float)st.Wert(key) / grenze + 0.15f * (zaehler.TryGetValue(w.aufgabe.Name, out var n) ? n : 0);
+                float fuell = (float)st.Wert(key) / grenze + 0.15f * (zaehler.TryGetValue(w.aufgabe.Name, out var n) ? n : 0) + Neigung(person, w.aufgabe.Name);
                 if (w.aufgabe.Name == Aufgabe) laufend = fuell;
                 if (fuell >= bester) continue;
                 var ziele = Befehle.ZieleIn(w, Welt, Zielmarken, zentrum, radius, transform.position);
@@ -125,6 +138,16 @@ namespace Landschaft
                 if (eigene.Length > 0) { Setze(wahl.aufgabe, eigene); return true; }   // ganz übernehmen: Ertrag und Werkzeug aus dem Szenenbau galten sonst weiter
             }
             Setze(beste, besteZiele); return true;
+        }
+
+        /// <summary>Neigung statt fester Rollen: ab 16 Jahren wählen Männer Jagen und Fischen, Frauen Beeren, Pilze und Nüsse etwas lieber
+        /// (−0,15 auf den Füllstand). Fehlt etwas deutlich, gewinnt trotzdem der knappste Vorrat.</summary>
+        public static float Neigung(Person p, string aufgabe)
+        {
+            if (p == null || p.Alter < 16) return 0f;
+            bool maenner = aufgabe == "Tiere jagen" || aufgabe == "Fische fangen";
+            bool frauen = aufgabe == "Beeren sammeln" || aufgabe == "Pilze sammeln" || aufgabe == "Nüsse sammeln";
+            return (p.Maennlich ? maenner : frauen) ? -0.15f : 0f;
         }
 
         /// <summary>Nur das Steckteil mit diesem Namen in der Hand zeigen (leer: keins).</summary>
@@ -142,7 +165,11 @@ namespace Landschaft
 
         void Los()
         {
-            if (Selbststaendig && !Befohlen) WaehleSelbst();
+            if (person == null) person = GetComponent<Person>();
+            eilt = false; beute = null; gegner = null;
+            int strategie = FolgeStrategie();
+            if (strategie == 1) return;
+            if (strategie == 0 && Selbststaendig && !Befohlen) WaehleSelbst();
             if (Ziele == null || Ziele.Length == 0) { zustand = Zustand.Steht; rest = Wartezeit; clips?.Spiele("Stehen"); return; }
             if (Wirtschaft.Nacht) { if (Waechter) ZurWache(); else ZumSchlafplatz(); return; }
             if (Kind && Abend) { ZumSchlafplatz(); return; }                   // Kinder schon in der Abenddämmerung
@@ -169,6 +196,155 @@ namespace Landschaft
             ziel.y = transform.position.y;
             zustand = Zustand.Hin; Neu();
             clips?.Spiele("Laufen");
+        }
+
+        // ---------------------------------------------------------------- Stammesstrategie
+        bool Folgt(Strategie.Art a) => Strategie.Laufend == a && !ausgenommen;
+        bool Kampffaehig => person != null && person.Alter >= 16 && person.Alter < 55;
+
+        /// <summary>Die laufende Strategie anwenden: 0 = gilt nicht (Selbstwahl, Notfall, ausgenommen), 1 = hat übernommen,
+        /// 2 = Aufgabe gesetzt, weiter wie ein Gang.</summary>
+        int FolgeStrategie()
+        {
+            var a = Strategie.Laufend;
+            if (a == Strategie.Art.Selbst || ausgenommen || person == null) return 0;
+            if (Wirtschaft.Nacht) return 0;                                                  // Notfall: Nachtregeln
+            if (person.Schwerverletzt && a != Strategie.Art.Erholen) return 0;               // Notfall: erst heilen
+            switch (a)
+            {
+                case Strategie.Art.Lager: ZumFeuer(); return 1;
+                case Strategie.Art.Erholen: Erholen(false); return 1;
+                case Strategie.Art.Zelte: if (Zelt != null) ZumSchlafplatz(); else ZumFeuer(); return 1;
+                case Strategie.Art.Verteidigen:
+                    if (!Kampffaehig) { ZumFeuer(); return 1; }
+                    zustand = Zustand.Verteidigt; rest = 0f; ZeigeSteckteil("Speer"); Neu(); clipJetzt = null; return 1;
+                case Strategie.Art.Sammeln:
+                {
+                    if (Abend) return 0;
+                    var w = Befehle.WahlFuer(Strategie.Ressource); if (w.aufgabe == null) return 0;
+                    if (Kind && (!string.IsNullOrEmpty(w.aufgabe.Braucht) || w.aufgabe.Arbeiten == "Jagen")) return 0;
+                    var st = Stamm.Aktiv; if (st == null) return 0;
+                    var ziele = Befehle.ZieleIn(w, Welt, Zielmarken, st.Zentrum, st.Tagesradius * 1.5f, transform.position);
+                    if (ziele.Length == 0) return 0;
+                    Setze(w.aufgabe, ziele); return 2;
+                }
+                case Strategie.Art.Jagen:
+                {
+                    if (Abend || !Kampffaehig) return 0;
+                    if (Stamm.Aktiv == null || Stamm.Aktiv.Wert("Speere") < 1) return 0;
+                    var tier = Strategie.NaechsteBeute(transform.position, this); if (tier == null) return 0;
+                    Setze(Befehle.Jagen, new[] { tier.transform });
+                    beute = tier; jagdZiel = tier.transform.position; pirschZeit = 90f;
+                    zustand = Zustand.Pirsch; Neu(); clips?.Spiele("Laufen"); return 1;
+                }
+            }
+            return 0;
+        }
+
+        /// <summary>Ans Lagerfeuer: jeder auf seinem Platz im Ring 2–3 m ums Feuer (Platz nach Namen), dann stehen.</summary>
+        void ZumFeuer()
+        {
+            float w = (Mathf.Abs(name.GetHashCode()) % 360) * Mathf.Deg2Rad, r = 2f + (Mathf.Abs(name.GetHashCode() / 360) % 10) * 0.1f;
+            var platz = Hindernisse.Schiebe(Feuerplatz + new Vector3(Mathf.Cos(w) * r, 0f, Mathf.Sin(w) * r), Koerper + 0.2f); platz.y = transform.position.y;
+            ZeigeSteckteil(null);
+            var d = platz - transform.position; d.y = 0f;
+            if (d.magnitude < 0.3f) { zustand = Zustand.Steht; rest = 5f; Schau(Feuerplatz); clips?.Spiele("Stehen"); return; }
+            ziel = platz; zustand = Zustand.Gehen; Neu(); clips?.Spiele("Laufen");
+        }
+
+        /// <summary>Strategie gewechselt: wer gerade nichts Dringendes tut, richtet sich neu aus. Wer Last trägt oder arbeitet,
+        /// bringt den Gang zu Ende, außer bei Lager, Verteidigen, Zelte und Erholen.</summary>
+        void Wechsel()
+        {
+            ausgenommen = false;
+            var a = Strategie.Laufend;
+            bool dringend = a == Strategie.Art.Lager || a == Strategie.Art.Verteidigen || a == Strategie.Art.Zelte || a == Strategie.Art.Erholen;
+            if (a == Strategie.Art.Zelte && (zustand == Zustand.Schlafen || zustand == Zustand.ZumSchlafplatz)) return;   // liegt schon im Zelt oder ist auf dem Weg
+            switch (zustand)
+            {
+                case Zustand.Schlafen: if (Wirtschaft.Nacht || (Kind && Abend)) return; if (Zelt != null && person != null && person.ImZelt) InsZelt(false); break;
+                case Zustand.ZumSchlafplatz: if (Wirtschaft.Nacht || (Kind && Abend)) return; break;
+                case Zustand.Erholen: if (person != null && person.Schwerverletzt) return; break;
+                case Zustand.ZurWache: case Zustand.Wache: if (Abend) return; break;
+                case Zustand.Arbeiten: case Zustand.Zurueck: case Zustand.Abladen: if (!dringend) return; break;
+            }
+            Befohlen = false; ZeigeSteckteil(null); Los();
+        }
+
+        void Spiele(string clip) { if (clipJetzt == clip) return; clipJetzt = clip; clips?.Spiele(clip); }
+
+        /// <summary>Pirsch: dem Tier folgen (Ziel wird neu gesetzt, wenn es sich mehr als 1,5 m bewegt hat), aus Wurfweite werfen.</summary>
+        void Pirschen()
+        {
+            if (beute == null || !beute.isActiveAndEnabled || (pirschZeit -= Time.deltaTime) <= 0f || Abend || !Folgt(Strategie.Art.Jagen)) { beute = null; Los(); return; }
+            var bp = beute.transform.position; var d = bp - transform.position; d.y = 0f;
+            if (d.magnitude <= Strategie.Wurfweite)
+            {
+                zustand = Zustand.Wurf; rest = 1.2f; Schau(bp); clips?.Spiele(clips != null && clips.Hat("Jagen") ? "Jagen" : "Stehen"); return;
+            }
+            if ((bp - jagdZiel).sqrMagnitude > 2.25f) jagdZiel = bp;
+            if (Geh(jagdZiel)) { jagdZiel = bp; Neu(); }
+        }
+
+        void Werfen()
+        {
+            if ((rest -= Time.deltaTime) > 0f) return;
+            if (beute != null && beute.isActiveAndEnabled)
+            {
+                var d = beute.transform.position - transform.position; d.y = 0f;
+                if (d.magnitude <= Strategie.Wurfweite + 1.5f)
+                {
+                    int helfer = 0; foreach (var j in Alle) if (j != null && j != this && j.Beute == beute && (j.transform.position - beute.transform.position).sqrMagnitude < 100f) helfer++;
+                    float chance = Strategie.Trefferchance(beute, person != null ? person.Kraftfaktor : 1f, helfer);
+                    Wuerfe++;
+                    if (rng.NextDouble() < chance)
+                    {   // getroffen: Beute tragen
+                        Treffer++;
+                        mitHund = Hund.Nah(transform.position, 6f) != null;
+                        erlegt = beute.Anzeigename; Ertraege = beute.Erlege(); vorkommen = null; geerntet = -1; beute = null;
+                        HeimTragen(); return;
+                    }
+                    beute.Scheuche(transform);
+                }
+            }
+            zustand = Zustand.Pirsch; Neu(); clips?.Spiele("Laufen");
+        }
+        /// <summary>Zähler für Tests: Speerwürfe und Treffer.</summary>
+        public static int Wuerfe, Treffer;
+
+        /// <summary>Verteidigen: zum gefährlichsten Raubtier rennen und es mit dem Speer stellen; ohne Gefahr im Ring ums Feuer nach außen schauen.</summary>
+        void Verteidigen()
+        {
+            if (!Folgt(Strategie.Art.Verteidigen) || Wirtschaft.Nacht) { eilt = false; Los(); return; }
+            if ((rest -= Time.deltaTime) <= 0f) { rest = 0.5f; gegner = Strategie.Gefahr(); }
+            if (gegner == null || !gegner.isActiveAndEnabled)
+            {
+                eilt = false;
+                float w = (Mathf.Abs(name.GetHashCode()) % 360) * Mathf.Deg2Rad;
+                var platz = Hindernisse.Schiebe(Feuerplatz + new Vector3(Mathf.Cos(w), 0f, Mathf.Sin(w)) * 3f, Koerper + 0.2f); platz.y = transform.position.y;
+                var d = platz - transform.position; d.y = 0f;
+                if (d.magnitude > 0.3f) { if (Geh(platz)) Neu(); Spiele("Laufen"); }
+                else { Schau(transform.position + (transform.position - Feuerplatz)); Spiele("Stehen"); }
+                return;
+            }
+            var gp = gegner.transform.position; var zu = gp - transform.position; zu.y = 0f;
+            if (zu.magnitude > 1.8f)
+            {
+                eilt = true;
+                if ((gp - jagdZiel).sqrMagnitude > 1f) jagdZiel = gp;
+                if (Geh(jagdZiel)) { jagdZiel = gp; Neu(); }
+                Spiele(clips != null && clips.Hat("Rennen") ? "Rennen" : "Laufen");
+            }
+            else { eilt = false; Schau(gp); Spiele(clips != null && clips.Hat("Jagen") ? "Jagen" : "Stehen"); }
+        }
+
+        void HeimTragen()
+        {
+            zustand = Zustand.Zurueck;
+            double a = rng.NextDouble() * Mathf.PI * 2.0; float r = 0.6f + (float)rng.NextDouble() * 0.6f;
+            ziel = Lager + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r); ziel.y = transform.position.y;
+            ziel = Hindernisse.Schiebe(ziel, Koerper + 0.2f);                 // Ablageplatz nie im Feuer oder Zelt
+            Neu(); clips?.Spiele(Zurueck);
         }
 
         void ZumSchlafplatz()
@@ -206,10 +382,10 @@ namespace Landschaft
         Person person; bool erholtAngekommen;
 
         /// <summary>Schwer verletzt: Arbeit liegen lassen, ans Lagerfeuer gehen und heilen, bis die Verletzung unter 0,2 liegt.</summary>
-        void Erholen()
+        void Erholen(bool kraut = true)
         {
             zustand = Zustand.Erholen; rest = 2f; erholtAngekommen = false;
-            if (person != null && Stamm.Aktiv != null && Stamm.Aktiv.Nimm("Kraeuter", 1)) person.Verletzung = Mathf.Max(0f, person.Verletzung - 0.2f);   // Heilkraft der Kräuter
+            if (kraut && person != null && Stamm.Aktiv != null && Stamm.Aktiv.Nimm("Kraeuter", 1)) person.Verletzung = Mathf.Max(0f, person.Verletzung - 0.2f);   // Heilkraft der Kräuter
             var feuer = Feuerplatz;   // am Feuer, nicht am eigenen Ablageplatz (der Holzstapel liegt außerhalb der schnellen Heilung)
             var weg = transform.position - feuer; weg.y = 0f; if (weg.sqrMagnitude < 0.01f) weg = transform.forward;
             ziel = feuer + weg.normalized * 1.6f; ziel.y = transform.position.y;
@@ -220,6 +396,7 @@ namespace Landschaft
         void Update()
         {
             if (person == null) person = GetComponent<Person>();
+            if (gesehen != Strategie.Stand) { gesehen = Strategie.Stand; if (rng != null) Wechsel(); }
             if (person != null && person.Schwerverletzt && zustand != Zustand.Erholen && zustand != Zustand.Schlafen && zustand != Zustand.ZumSchlafplatz
                 && zustand != Zustand.ZurWache && zustand != Zustand.Wache) Erholen();   // Wachen stehen am Feuer und heilen dort
             if (Kind && Abend && zustand != Zustand.Schlafen && zustand != Zustand.ZumSchlafplatz && zustand != Zustand.Erholen && zustand != Zustand.Zurueck && zustand != Zustand.Abladen)
@@ -251,11 +428,7 @@ namespace Landschaft
                     if (rest <= 0f)
                     {
                         if (Aufgabe == "Baum fällen" && zielObjekt != null && zielObjekt.GetComponent<Faellung>() == null) Befehle.Faelle(zielObjekt, transform.position);   // Baum verschwindet, Stumpf bleibt
-                        zustand = Zustand.Zurueck;
-                        double a = rng.NextDouble() * Mathf.PI * 2.0; float r = 0.6f + (float)rng.NextDouble() * 0.6f;
-                        ziel = Lager + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r); ziel.y = transform.position.y;
-                        ziel = Hindernisse.Schiebe(ziel, Koerper + 0.2f);                 // Ablageplatz nie im Feuer oder Zelt
-                        Neu(); clips?.Spiele(Zurueck);
+                        HeimTragen();
                     }
                     break;
                 case Zustand.Zurueck:
@@ -286,6 +459,9 @@ namespace Landschaft
                         if (amFeuer.magnitude > 3.5f && (rest -= Time.deltaTime) <= 0f) { rest = 3f; ZurWache(); }
                     }
                     break;
+                case Zustand.Pirsch: Pirschen(); break;
+                case Zustand.Wurf: Werfen(); break;
+                case Zustand.Verteidigt: Verteidigen(); break;
                 case Zustand.Erholen:
                     if (!erholtAngekommen)
                     {
@@ -293,11 +469,11 @@ namespace Landschaft
                         break;
                     }
                     rest -= Time.deltaTime;
-                    if (rest <= 0f) { rest = 2f; if (person == null || person.Verletzung < 0.2f || Wirtschaft.Nacht) Los(); }
+                    if (rest <= 0f) { rest = 2f; if (((person == null || person.Verletzung < 0.2f) && !Folgt(Strategie.Art.Erholen)) || Wirtschaft.Nacht) Los(); }
                     break;
                 case Zustand.Schlafen:
                     if (Wirtschaft.Nacht && Waechter) { if (Zelt != null) InsZelt(false); ZurWache(); break; }   // eingeteilte Wache schläft nicht
-                    if (!Wirtschaft.Nacht && !(Kind && Abend)) { if (Zelt != null) InsZelt(false); zustand = Zustand.Warten; rest = 1f + 2f * (float)rng.NextDouble(); clips?.Spiele("Stehen"); }
+                    if (!Wirtschaft.Nacht && !(Kind && Abend) && !Folgt(Strategie.Art.Zelte)) { if (Zelt != null) InsZelt(false); zustand = Zustand.Warten; rest = 1f + 2f * (float)rng.NextDouble(); clips?.Spiele("Stehen"); }
                     break;
                 case Zustand.Gehen:
                     if (Wirtschaft.Nacht) { if (Waechter) ZurWache(); else ZumSchlafplatz(); break; }
@@ -306,23 +482,34 @@ namespace Landschaft
                 case Zustand.Steht:
                     if (Wirtschaft.Nacht) { if (Waechter) ZurWache(); else ZumSchlafplatz(); break; }
                     rest -= Time.deltaTime;
-                    if (rest <= 0f && Selbststaendig) { Befohlen = false; Los(); }   // ohne Auftrag wieder selbstständig
+                    if (rest <= 0f && Selbststaendig) { Befohlen = false; ausgenommen = false; Los(); }   // ohne Auftrag wieder selbstständig (bzw. zurück in die Strategie)
                     break;
             }
         }
 
         static bool Schwer(string schluessel) => schluessel == "Holz" || schluessel == "Fleisch" || schluessel == "Fell";
         bool mitHund;   // ein Hund war bei der Jagd dabei: ein Fleisch mehr
+        string erlegt;  // Tierart der Speerbeute, für die Meldung beim Abliefern
+        readonly System.Collections.Generic.List<(string, int)> gebracht = new System.Collections.Generic.List<(string, int)>();
 
         void Abliefern()
         {
             var s = Stamm.Aktiv; if (s == null) return;
+            gebracht.Clear();
+            void Gib(string k, int n) { s.Fuege(k, n); int i = gebracht.FindIndex(x => x.Item1 == k); if (i >= 0) gebracht[i] = (k, gebracht[i].Item2 + n); else gebracht.Add((k, n)); }
             foreach (var e in Ertraege)
             {
-                if (vorkommen != null && e.Schluessel == vorkommen.Schluessel) { if (geerntet > 0) s.Fuege(e.Schluessel, geerntet); continue; }   // nur, was der Strauch hergab
-                if (e.Menge > 0 && rng.NextDouble() < e.Chance) s.Fuege(e.Schluessel, Schwer(e.Schluessel) ? Mathf.Max(1, Mathf.RoundToInt(e.Menge * (person != null ? person.Kraftfaktor : 1f))) : e.Menge);   // schwere Lasten nach Kraft
+                if (vorkommen != null && e.Schluessel == vorkommen.Schluessel) { if (geerntet > 0) Gib(e.Schluessel, geerntet); continue; }   // nur, was der Strauch hergab
+                if (e.Menge > 0 && rng.NextDouble() < e.Chance) Gib(e.Schluessel, Schwer(e.Schluessel) ? Mathf.Max(1, Mathf.RoundToInt(e.Menge * (person != null ? person.Kraftfaktor : 1f))) : e.Menge);   // schwere Lasten nach Kraft
             }
-            if (mitHund) { s.Fuege("Fleisch", 1); mitHund = false; }   // der Hund hat die Beute gestellt
+            if (mitHund) { Gib("Fleisch", 1); mitHund = false; }   // der Hund hat die Beute gestellt
+            if (gebracht.Count > 0)
+            {   // Meldung über der Statusleiste: „Monika hat Beeren gesammelt (+3 Beeren)“
+                var teile = new System.Collections.Generic.List<string>(); foreach (var (k, n) in gebracht) teile.Add("+" + n + " " + k);
+                string wer = person != null ? person.Name : name;
+                Meldungen.Melde(wer + " " + (erlegt != null ? "hat " + erlegt + " gejagt" : Meldungen.Getan(Aufgabe)) + " (" + string.Join(", ", teile) + ")");
+            }
+            erlegt = null;
             vorkommen = null; geerntet = -1;
             if (!string.IsNullOrEmpty(Braucht) && Verschleiss > 0f && rng.NextDouble() < Verschleiss) s.Nimm(Braucht, 1);   // Speer zerbrochen
         }

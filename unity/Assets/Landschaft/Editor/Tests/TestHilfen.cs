@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -18,6 +19,21 @@ namespace Landschaft.Tests
     public static class TestHilfen
     {
         public const string Szene = "Assets/Landschaft/Szenen/Sammeltest_Gross.unity";
+        /// <summary>Eine Schriftgröße: jeder sichtbare Text der Spielstatus-Leinwand (außer Schriftfest) erscheint so groß wie die Kopfleistenschrift.</summary>
+        public static void PruefeSchrift(Spielstatus st)
+        {
+            var mass = st.GetComponent<Schriftmass>(); Assert.IsNotNull(mass, "Schriftmass fehlt an der Leinwand");
+            mass.Anwenden(); int n = 0;
+            foreach (var t in st.GetComponentsInChildren<UnityEngine.UI.Text>(false))
+            {
+                if (!t.enabled || t.GetComponent<Schriftfest>() != null) continue;
+                float s = Mathf.Abs(t.transform.parent.lossyScale.y), ist = Schriftmass.Bildschirm(t);
+                Assert.AreEqual(mass.Pixel, ist, Mathf.Max(1f, s * 0.5f + 0.01f), "Text „" + t.text + "“ (" + t.transform.parent.name + ") ist " + ist.ToString("0.0") + " px statt " + mass.Pixel.ToString("0.0"));
+                n++;
+            }
+            Assert.Greater(n, 20, "zu wenige Texte geprüft");
+        }
+
         public static string Bilderordner => Path.GetFullPath(Path.Combine(Application.dataPath, "../Captures/Tests"));
 
         // ---------------------------------------------------------------- Reflexion

@@ -1,0 +1,67 @@
+# Stammesstrategien (Unity-Sammel-Testszene)
+
+Der Stamm handelt von selbst: Jeder wählt seine Arbeit nach dem knappsten Vorrat in Reichweite, nach seinem Alter und nach seiner Neigung. Mit einer **Stammesstrategie** lenkt der Spieler alle auf einmal, per Taste oder Klick auf einen Knopf. Die Strategie gilt, bis eine andere gewählt wird. Code: `Strategie.cs` (Zustand und Regeln), `StrategieLeiste.cs` (Knöpfe, Tasten, Auswahlfeld), `StrategieBauer.cs` (Aufbau), Verhalten in `Sammler.FolgeStrategie()`.
+
+## Rangfolge
+
+**Notfall > Strategie > Einzelbefehl > eigene Wahl**
+
+| Stufe | Was gilt | Code |
+|---|---|---|
+| Notfall | Nachts schlafen alle bzw. halten Wache, Schwerverletzte erholen sich, wer angegriffen wird, flieht. Das geht jeder Strategie vor | `FolgeStrategie()` gibt 0 zurück |
+| Strategie | gilt für alle ab 12 Jahren, die nicht ausgenommen sind; Kleinkinder bleiben bei ihrer Mutter (Kinder nie allein) | `Sammler.Los()` → `FolgeStrategie()` |
+| Einzelbefehl | ein Rechtsklick-Befehl an Gewählte nimmt nur diese aus der Strategie (`Ausgenommen`); beim nächsten Strategiewechsel machen sie wieder mit | `Sammler.Gehe()`, `Uebernimm()` |
+| eigene Wahl | ohne Strategie (T) wählt jeder selbst | `Sammler.WaehleSelbst()` |
+
+Beim Wechsel der Strategie (`Strategie.Stand` zählt jeden Wechsel) unterbrechen die dringenden Strategien Lager, Verteidigen, Zelte und Erholen laufende Gänge sofort; Sammeln und Jagen greifen beim nächsten Gang.
+
+## Die Knöpfe
+
+| Taste | Knopf | Bild | Wirkung |
+|---|---|---|---|
+| **H** | Alle zum Lager | Zelt mit vier Pfeilen | Alle gehen ans Feuer (Ring 2–3 m, Platz nach Namen) und warten dort |
+| **V** | Verteidigen | gekreuzte Speere, Krallenspuren | Wer 16–54 ist, läuft zum gefährlichsten Raubtier am Lager (jagt im Tagesradius, sonst das nächste bis 0,6 × Tagesradius vom Feuer) und stellt es auf 1,8 m. Ab **zwei Verteidigern in 3 m** zieht es sich zurück (Höhlenbär: drei). Ohne Gefahr stehen sie 3 m vor dem Feuer mit Blick nach außen. Kinder und Alte gehen ans Feuer |
+| **G** | Alle sammeln | Korb mit Pilz und Beeren | Alle holen dieselbe Sache: Beeren, Pilze, Kräuter, Nüsse, Holz, Feuerstein, Wasser oder Fisch, im 1,5-fachen Tagesradius. Erster Druck öffnet links neben dem Knopf ein Auswahlfeld (6 s offen); erneutes G bei offenem Feld wählt die nächste Sache, bei geschlossenem Feld öffnet G es nur wieder (die Sache bleibt), ein Klick im Feld wählt eine bestimmte. Abends nicht |
+| **J** | Alle jagen | springender Hirsch, Speer | Wer 16–54 ist und das Lager mindestens einen Speer hat, pirscht sich an die **nächste Beute** an (keine Tierart wählbar; je weiterem Jäger auf dasselbe Tier gilt es 8 m weiter, so verteilen sie sich). Wurf aus 6 m; Treffer → Tier erlegt, Beute heimtragen; Fehlwurf → das Tier flieht. Nach 90 s ohne Erfolg gibt der Jäger auf. Abends nicht |
+| **R** | Alle erholen | Feuer, ruhende Figur | Alle ruhen am Feuer; dort heilen Verletzungen fünfmal so schnell (0,02 statt 0,004 je s). Kräuter werden dabei nicht verbraucht |
+| **Z** | In die Zelte | Zelt im Regen | Alle mit Zelt gehen hinein und bleiben, sicher vor Raubtieren; wer keins hat, geht ans Feuer |
+| **T** | Jeder seine Arbeit | Figur in Kreispfeilen | Strategie aufheben, jeder wählt wieder selbst (Grundeinstellung) |
+
+Die Tasten gelten nach dem **Zeichen** auf der Tastatur, nicht nach der Lage (`Keyboard.FindKeyOnCurrentKeyboardLayout`), Z ist also auch auf QWERTZ das Z. Sie überschneiden sich nicht mit WASD, Q/E, 1–4 und Esc (Test `Strategie_TastenEindeutigUndFrei`). Esc schließt das Auswahlfeld.
+
+## Leiste
+
+| Element | Wie | Werte |
+|---|---|---|
+| Lage | Spalte am **rechten Rand**, senkrecht mittig zwischen der Unterkante der Kopfleiste und der Oberkante der Minikarte (beide jeden Frame gemessen) | Anker rechts Mitte, 16 px vom Rand |
+| Größe | wächst und schrumpft mit der Bildhöhe (`Hoehenskala.Fuer`: 1 bei 900 px, 0,45–1,6), aber höchstens so groß, dass die Spalte mit 12 px Luft oben und unten zwischen Kopfleiste und Minikarte passt (mindestens 0,25) | `StrategieLeiste.Einpassen()`, `Skala` |
+| Knopf | 52 × 52 px, 6 px Abstand; Bild, abgerundeter Rahmen (hell = laufende Strategie), Taste oben rechts | |
+| Fortschritt | Balken unten im Knopf der laufenden Strategie, z. B. Anteil am Feuer, im Zelt, bei der Arbeit | `Strategie.Fortschritt` |
+| Meldungszeile | links neben der Spalte, rechtsbündig, auf Höhe des Knopfs unter der Maus (dann Titel, Taste und Hinweis) bzw. der laufenden Strategie (dann z. B. „Alle zum Lager · 7 von 9 am Feuer“) | `Strategie.Meldung` |
+| Auswahlfeld | „Alle sammeln“: acht Zeilen, je mit dem Symbol der Sache aus der Statusleiste (`Strategie.RessourcenSchluessel`) und dem Namen; die gewählte gold mit Punkt. Zeilenhöhe (2 × Schrift), Symbol (1,6 × Schrift) und Breite (längster Name + Ränder) richten sich nach der einen Schriftgröße, damit kein Name übersteht (`FeldAnpassen()`). Solange das Feld offen ist, schweigt die Meldungszeile (sie stünde dahinter) | `SymbolFuer()` |
+| Klicks | die Leinwand hat keinen `GraphicRaycaster`; `StrategieLeiste.Klick()` prüft die Knöpfe selbst. Leiste und Auswahlfeld sperren Auswahlklicks | `KnopfBei()`, `EintragBei()` |
+
+Die Bilder sind mit ElevenLabs erzeugt (gpt-image, Höhlenmalerei in Ocker auf dunklem Stein), Originale in `unity/Tools/Strategien/elevenlabs/*.jpg`, zugeschnitten mit `unity/Tools/strategie-kacheln.py` zu 128-px-Kacheln in `Assets/Landschaft/UI/Strategien/`. Die früheren SVG-Entwürfe (`Tools/Strategien/*.svg`, `strategie-bilder.py`) bleiben als Ersatz.
+
+## Neigung statt fester Rollen
+
+Ab 16 Jahren bekommen Männer bei „Tiere jagen“ und „Fische fangen“, Frauen bei Beeren, Pilzen und Nüssen einen Vorteil von 0,15 auf den Füllstand in der eigenen Wahl (`Sammler.Neigung()`). Es ist eine Neigung, kein Verbot: Fehlt Fleisch, jagen auch Frauen.
+
+## Jagd mit dem Speer
+
+| Regel | Wert | Code |
+|---|---|---|
+| Beute | Landtiere, die keine Raubtiere sind, im 1,5-fachen Tagesradius ums Lager | `Strategie.NaechsteBeute()` |
+| Trefferchance | (0,3 + 0,3 × Kraft + 0,1 × min(Helfer, 3)) × Größe: Mammut 0,35, Kalb, Hase, Gans 0,6, sonst 1 | `Strategie.Trefferchance()` |
+| Ertrag | Kalb 4 Fleisch, 1 Fell, 2 Knochen; Mammut 6/2/3; Hase 1 Fleisch, 1 Fell; Gans 1 Fleisch; sonst 3/1/1; mit Hund 1 Fleisch mehr | `Strategie.Beuteertrag()` |
+| Nachwuchs | ein erlegtes Tier kehrt nach 300 s in sein Revier zurück, sobald kein Mensch näher als 10 m ist | `Strategie.Update()`, `Streuner.Wiederkehr()` |
+
+## Ausblick (zweite Stufe, noch nicht gebaut)
+
+| Taste | Strategie | Idee |
+|---|---|---|
+| B | Treibjagd | alle Jäger treiben eine Herde gegen Wasser oder Fels |
+| X | Wintervorrat | Vorräte über die Obergrenze für den Winter anlegen |
+| C | Werkzeug | Handwerker und Helfer stellen Speere, Klingen, Körbe her |
+| N | Nah am Lager | Tagesradius verkleinern (sicher) bzw. ausschwärmen |
+| K | Erkunden | ein paar Erwachsene erkunden den Nebel des Krieges |

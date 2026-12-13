@@ -21,33 +21,94 @@ namespace Landschaft.EditorTools
             return 2;
         }
 
+        /// <summary>Zeile „Tempo ▬▬▬▭“: Beschriftung 40 px, darunter liegt die Spur mit der farbigen Füllung (Breite = Wert 0 … 1).</summary>
+        static Image Balkenzeile(Transform eltern, Font font, string titel, Color farbe)
+        {
+            var zeile = new GameObject(titel + "zeile", typeof(RectTransform)); zeile.transform.SetParent(eltern, false);
+            var hl = zeile.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 6f; hl.childAlignment = TextAnchor.MiddleLeft;
+            hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = false; hl.childForceExpandHeight = false;
+            var t = SpielstatusBauer.Schrift(zeile.transform, titel, font, new Color(0.8f, 0.78f, 0.72f), FontStyle.Normal);
+            t.gameObject.AddComponent<LayoutElement>().preferredWidth = 38f;
+            var spur = SpielstatusBauer.Bild(zeile.transform, "Spur", new Color(1f, 1f, 1f, 0.15f));
+            var le = spur.gameObject.AddComponent<LayoutElement>(); le.preferredHeight = 5f; le.flexibleWidth = 1f;
+            var f = SpielstatusBauer.Bild(spur.transform, "Fuellung", farbe);
+            var rt = f.rectTransform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+            return f;
+        }
+
+        /// <summary>Abstand eines Punkts zur Strecke a–b (für die Geschlechtszeichen).</summary>
+        static float Strecke(Vector2 p, Vector2 a, Vector2 b) { var ab = b - a; float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude); return Vector2.Distance(p, a + ab * t); }
+        static float Linie(float d, float breite) => Mathf.Clamp01(breite / 2f - d + 0.5f);
+
+        /// <summary>♂: Ring mit Pfeil nach rechts oben (hellblau).</summary>
+        static Sprite Maennlich() => SpielstatusBauer.Form("Zeichen_Maennlich", 64, (x, y, n) =>
+        {
+            var p = new Vector2(x + 0.5f, y + 0.5f); var c = new Vector2(26f, 26f); float w = 5f;
+            float a = Linie(Mathf.Abs(Vector2.Distance(p, c) - 14f), w);
+            a = Mathf.Max(a, Linie(Strecke(p, new Vector2(36f, 36f), new Vector2(56f, 56f)), w));
+            a = Mathf.Max(a, Linie(Strecke(p, new Vector2(56f, 56f), new Vector2(42f, 56f)), w));
+            a = Mathf.Max(a, Linie(Strecke(p, new Vector2(56f, 56f), new Vector2(56f, 42f)), w));
+            return new Color(0.55f, 0.78f, 1f, a);
+        });
+
+        /// <summary>♀: Ring mit Kreuz nach unten (rosa).</summary>
+        static Sprite Weiblich() => SpielstatusBauer.Form("Zeichen_Weiblich", 64, (x, y, n) =>
+        {
+            var p = new Vector2(x + 0.5f, y + 0.5f); var c = new Vector2(32f, 40f); float w = 5f;
+            float a = Linie(Mathf.Abs(Vector2.Distance(p, c) - 14f), w);
+            a = Mathf.Max(a, Linie(Strecke(p, new Vector2(32f, 26f), new Vector2(32f, 4f)), w));
+            a = Mathf.Max(a, Linie(Strecke(p, new Vector2(22f, 14f), new Vector2(42f, 14f)), w));
+            return new Color(1f, 0.6f, 0.75f, a);
+        });
+
+        public const string HolzrahmenPfad = "Assets/Landschaft/UI/Auswahl/Rahmen.png";
+
+        /// <summary>Rahmen aus vier gebundenen Ästen: Ecken 34 px plus eine Musterperiode je Seite (Tools/auswahlrahmen.py), Rand 34 px; die Seiten werden gekachelt. null, wenn die Datei fehlt.</summary>
+        internal static Sprite HolzrahmenSprite()
+        {
+            var ti = UnityEditor.AssetImporter.GetAtPath(HolzrahmenPfad) as UnityEditor.TextureImporter;
+            if (ti == null) return null;
+            var rand = new Vector4(34f, 34f, 34f, 34f);
+            if (ti.textureType != UnityEditor.TextureImporterType.Sprite || ti.spriteImportMode != UnityEditor.SpriteImportMode.Single || ti.spriteBorder != rand)
+            { ti.textureType = UnityEditor.TextureImporterType.Sprite; ti.spriteImportMode = UnityEditor.SpriteImportMode.Single; ti.spriteBorder = rand; ti.mipmapEnabled = false; ti.alphaIsTransparency = true; ti.SaveAndReimport(); }
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(HolzrahmenPfad);
+        }
+
         public static Auswahl Baue(Transform leinwand, Font font, RectTransform[] gesperrt)
         {
             int schildebene = Schildebene();
-            var fenster = SpielstatusBauer.Bild(leinwand, "Auswahlfenster", new Color(0.06f, 0.07f, 0.06f, 0.9f));
+            var fenster = SpielstatusBauer.Bild(leinwand, "Auswahlfenster", Gestaltung.Fenstergrund);
             var frt = fenster.rectTransform; frt.anchorMin = frt.anchorMax = new Vector2(0f, 0.5f); frt.pivot = new Vector2(0f, 0.5f);
             frt.anchoredPosition = new Vector2(14f, 0f); frt.sizeDelta = new Vector2(200f, 0f);
-            var spalte = fenster.gameObject.AddComponent<VerticalLayoutGroup>(); spalte.padding = new RectOffset(10, 10, 10, 12); spalte.spacing = 5f;
+            var spalte = fenster.gameObject.AddComponent<VerticalLayoutGroup>(); spalte.padding = new RectOffset(15, 15, 15, 16); spalte.spacing = 5f;   // Polster: Platz für den Holzrahmen
             spalte.childControlWidth = true; spalte.childControlHeight = true; spalte.childForceExpandWidth = true; spalte.childForceExpandHeight = false;
             var fit = fenster.gameObject.AddComponent<ContentSizeFitter>(); fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var rahmen = SpielstatusBauer.Bild(fenster.transform, "Rahmen", new Color(0.62f, 0.45f, 0.24f));
-            rahmen.gameObject.AddComponent<LayoutElement>().preferredHeight = 225f;
+            var rahmen = SpielstatusBauer.Bild(fenster.transform, "Rahmen", Gestaltung.Holz);
+            var bildrahmen = rahmen.gameObject.AddComponent<LayoutElement>(); bildrahmen.preferredHeight = 225f;
             var portraet = new GameObject("Portraet", typeof(RectTransform)).AddComponent<RawImage>(); portraet.transform.SetParent(rahmen.transform, false); portraet.raycastTarget = false;
             var prt = portraet.rectTransform; prt.anchorMin = Vector2.zero; prt.anchorMax = Vector2.one; prt.offsetMin = new Vector2(3f, 3f); prt.offsetMax = new Vector2(-3f, -3f);
 
-            var name = SpielstatusBauer.Schrift(fenster.transform, "Name", font, 18, Color.white, FontStyle.Bold);
-            var alter = SpielstatusBauer.Schrift(fenster.transform, "25 Jahre", font, 13, new Color(0.9f, 0.86f, 0.78f), FontStyle.Normal);
-            var gruppe = SpielstatusBauer.Schrift(fenster.transform, "Erwachsen, männlich", font, 12, new Color(0.7f, 0.68f, 0.62f), FontStyle.Normal);
-            var verf = SpielstatusBauer.Schrift(fenster.transform, "Verfassung: Gut", font, 13, Color.white, FontStyle.Bold);
+            // Kopfzeile: „Monika (29)“ und das Geschlechtszeichen
+            var kopf = new GameObject("Kopf", typeof(RectTransform)); kopf.transform.SetParent(fenster.transform, false);
+            var kl = kopf.AddComponent<HorizontalLayoutGroup>(); kl.spacing = 6f; kl.childAlignment = TextAnchor.MiddleLeft;
+            kl.childControlWidth = true; kl.childControlHeight = true; kl.childForceExpandWidth = false; kl.childForceExpandHeight = false;
+            var name = SpielstatusBauer.Schrift(kopf.transform, "Name", font, Color.white, FontStyle.Bold);
+            var geschlecht = SpielstatusBauer.Bild(kopf.transform, "Geschlecht", Color.white); geschlecht.preserveAspect = true;
+            var gle = geschlecht.gameObject.AddComponent<LayoutElement>(); gle.preferredWidth = 16f; gle.preferredHeight = 16f;
+            var alter = SpielstatusBauer.Schrift(fenster.transform, "25 Jahre", font, new Color(0.9f, 0.86f, 0.78f), FontStyle.Normal);
+            var gruppe = SpielstatusBauer.Schrift(fenster.transform, "Erwachsen", font, new Color(0.7f, 0.68f, 0.62f), FontStyle.Normal);
+            var tempo = Balkenzeile(fenster.transform, font, "Tempo", new Color(0.45f, 0.72f, 0.95f));
+            var kraft = Balkenzeile(fenster.transform, font, "Kraft", new Color(0.9f, 0.6f, 0.3f));
+            var verf = SpielstatusBauer.Schrift(fenster.transform, "Verfassung: Gut", font, Color.white, FontStyle.Bold);
             var spur = SpielstatusBauer.Bild(fenster.transform, "VerfassungSpur", new Color(1f, 1f, 1f, 0.15f));
             spur.gameObject.AddComponent<LayoutElement>().preferredHeight = 6f;
             var fuellung = SpielstatusBauer.Bild(spur.transform, "Fuellung", new Color(0.45f, 0.78f, 0.35f));
             var frt2 = fuellung.rectTransform; frt2.anchorMin = Vector2.zero; frt2.anchorMax = Vector2.one; frt2.offsetMin = frt2.offsetMax = Vector2.zero;
-            var tut = SpielstatusBauer.Schrift(fenster.transform, "Arbeitet", font, 12, new Color(0.75f, 0.9f, 0.7f), FontStyle.Italic);
-            var angebot = SpielstatusBauer.Schrift(fenster.transform, "Bietet: Holz", font, 10, new Color(0.85f, 0.78f, 0.6f), FontStyle.Normal);
+            var tut = SpielstatusBauer.Schrift(fenster.transform, "Arbeitet", font, new Color(0.75f, 0.9f, 0.7f), FontStyle.Italic);
+            var angebot = SpielstatusBauer.Schrift(fenster.transform, "Bietet: Holz", font, new Color(0.85f, 0.78f, 0.6f), FontStyle.Normal);
             angebot.horizontalOverflow = HorizontalWrapMode.Wrap; angebot.verticalOverflow = VerticalWrapMode.Overflow;
-            var liste = SpielstatusBauer.Schrift(fenster.transform, "", font, 11, new Color(0.85f, 0.85f, 0.8f), FontStyle.Normal); liste.supportRichText = true; liste.gameObject.SetActive(false);
+            var liste = SpielstatusBauer.Schrift(fenster.transform, "", font, new Color(0.85f, 0.85f, 0.8f), FontStyle.Normal); liste.supportRichText = true; liste.gameObject.SetActive(false);
             // Kacheln der Mehrfachauswahl: Raster 3 × n unter dem Hauptporträt
             var kachelnGo = new GameObject("Kacheln", typeof(RectTransform)); kachelnGo.transform.SetParent(fenster.transform, false);
             var raster = kachelnGo.AddComponent<GridLayoutGroup>(); raster.cellSize = new Vector2(56f, 66f); raster.spacing = new Vector2(4f, 4f);
@@ -78,9 +139,20 @@ namespace Landschaft.EditorTools
             var kz = kachelKamGo.AddComponent<UniversalAdditionalCameraData>(); kz.renderPostProcessing = false; kz.antialiasing = AntialiasingMode.None;
 
             var a = leinwand.gameObject.AddComponent<Auswahl>();
-            a.Portraetkamera = kam; a.Portraet = portraet; a.Fenster = frt; a.NameText = name; a.AlterText = alter; a.GruppeText = gruppe;
+            // Holzrahmen (ElevenLabs, Tools/auswahlrahmen.py) über allem, Ecken fest, Seiten gekachelt, ragt mit den Feuersteinspitzen etwas hinaus
+            var holz = HolzrahmenSprite();
+            if (holz != null)
+            {
+                var hr = SpielstatusBauer.Bild(fenster.transform, "Holzrahmen", Color.white); hr.sprite = holz; hr.type = Image.Type.Tiled; hr.fillCenter = false; hr.pixelsPerUnitMultiplier = 1.7f; hr.raycastTarget = false;   // Seiten gekachelt, nicht gestreckt (sonst verzerrt das Muster)
+                hr.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                var hrt = hr.rectTransform; hrt.anchorMin = Vector2.zero; hrt.anchorMax = Vector2.one; hrt.offsetMin = new Vector2(-6f, -6f); hrt.offsetMax = new Vector2(6f, 6f);
+                hr.transform.SetAsLastSibling();
+            }
+            a.Portraetkamera = kam; a.Portraet = portraet; a.Fenster = frt; a.Bildrahmen = bildrahmen; a.NameText = name; a.AlterText = alter; a.GruppeText = gruppe;
             a.VerfassungText = verf; a.VerfassungBalken = fuellung; a.TaetigkeitText = tut; a.AngebotText = angebot; a.ListeText = liste; a.Rahmen = rahmenGo.rectTransform; a.Gesperrt = gesperrt;
             a.Kacheln = kachelnGo.GetComponent<RectTransform>(); a.Kachelkamera = kachelKam; a.Schrift = font;
+            a.GeschlechtBild = geschlecht; a.ZeichenMaennlich = Maennlich(); a.ZeichenWeiblich = Weiblich();
+            a.TempoBalken = tempo; a.KraftBalken = kraft;
             return a;
         }
     }

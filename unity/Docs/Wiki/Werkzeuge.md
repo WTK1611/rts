@@ -65,7 +65,20 @@ Nach dem Bau der Schauszene steht in der Konsole, wie viele Modelle je Gruppe ge
 
 ![Unity-Editor mit der Sammel-Testszene](../Modelle/Unity_Editor_Sammeltest.jpg)
 
-So sieht die Arbeit am Spiel aus: Unity 6 (6000.6.12f1, Metal) mit der Universal Render Pipeline. Oben links die Szene von oben, oben rechts von vorn, unten links von der Seite, rechts die Spielansicht mit Statusleiste, Auswahlfenster, Stammesbanner und Minikarte. Die Hierarchie zeigt die Wurzel `Sammeltest` (alle Laufzeitskripte wie `Sichtfeld`, `Jahresverlauf`, `Wirtschaft`, `Tagesverlauf` hängen daran), die Minikarten-, Porträt- und Spielkamera sowie die HUD-Leinwand `Auswahlrahmen`. Der Inspector rechts zeigt die Werte der Skripte, die in diesem Wiki stehen. Die Szene selbst wird nicht von Hand gebaut, sondern vom Editor-Skript `SammeltestSzene.cs` über das Menü „Landschaft“ erzeugt; die Modelle kommen als FBX aus den Blender-Skripten.
+So sieht die Arbeit am Spiel aus (Stand 13.12.2026): Unity 6 (6000.6.12f1, Metal) mit der Universal Render Pipeline. Die Szenenansicht zeigt das Lager auf dem Hügel, drei Zelte, die Fackeln, Holzstapel und Menschen, ringsum Wald, Felsen und Beerensträucher, rechts den See. Die Hierarchie zeigt die Wurzel `Sammeltest` (alle Laufzeitskripte wie `Sichtfeld`, `Jahresverlauf`, `Wirtschaft`, `Tagesverlauf` hängen daran), die Minikarten-, Porträt- und Spielkamera sowie die HUD-Leinwand `Auswahlrahmen`. Der Inspector rechts zeigt die Werte der Skripte, die in diesem Wiki stehen, hier `Hindernisse`, `Jahresverlauf`, `Sichtfeld`, `Strategie` (Nachwuchs 300 s) und `Wirtschaft`. Die Szene selbst wird nicht von Hand gebaut, sondern vom Editor-Skript `SammeltestSzene.cs` über das Menü „Landschaft“ erzeugt; die Modelle kommen als FBX aus den Blender-Skripten.
+
+## Bilder aus ElevenLabs (Knöpfe, Rahmen)
+
+Die gemalten Oberflächenbilder stammen aus ElevenLabs (Modell gpt-image, Höhlenmalerei in Ocker auf dunklem Stein, Flow „Stämme – Strategie-Icons“). Die Originale (1280 × 720, als JPEG) liegen in `unity/Tools/`, kleine Python-Skripte (Pillow, numpy) schneiden sie für Unity zu:
+
+| Bild | Original | Skript | Ergebnis |
+|---|---|---|---|
+| Strategieknöpfe | `Tools/Strategien/elevenlabs/*.jpg` | `strategie-kacheln.py`: Motiv suchen, quadratisch zuschneiden (fehlender Stein wird gespiegelt ergänzt, ohne Motivteile), abgerundete Kachel mit Steinrand, 128 px | `Assets/Landschaft/UI/Strategien/*.png` |
+| Rand der Minikarte | `Tools/Minikarte/kompassring-elevenlabs.jpg` | `kompassring.py`: Mitte und Bandkanten suchen, Band polar auf innen 210/238 legen, 512 px mit Alpha | `UI/Minikarte/Kompassring.png` |
+| Symbole der Statusleiste | `Tools/Status/elevenlabs/<Schluessel>.jpg` (21 Stück, je aus 3–4 Fassungen gewählt, auf 640 px verkleinert) | `status-kacheln.py`: Motiv suchen, eng quadratisch zuschneiden, abgerundete Kachel mit Steinrand, 96 px | `UI/Status/<Schluessel>.png` |
+| Rahmen des Auswahlfensters | `Tools/Auswahl/rahmen-elevenlabs.jpg` | `auswahlrahmen.py`: Rahmen ausschneiden, schwarzes Innen und Außen durchsichtig (Flutfüllung); dann **Kachelfassung**: Ecken 34 px + genau eine Musterperiode (82 px, per Autokorrelation der Striche und Punkte gemessen, Naht im schlichten Holz) je Seite, 150 px. Unity kachelt die Seiten (`Image.Type.Tiled`), statt sie zu strecken | `UI/Auswahl/Rahmen.png` |
+
+Die SVG-Entwürfe der Knöpfe (`Tools/Strategien/*.svg`) rastert `strategie-bilder.py` mit qlmanage nach `Tools/Strategien/png/` (Ersatz). Die Bauer (`StrategieBauer`, `MinikarteBauer`, `AuswahlBauer`) stellen die Importeinstellungen (Sprite, Alpha, 9-Slice-Rand) selbst ein.
 
 ## Symbole der Statusleiste
 
@@ -76,3 +89,11 @@ So sieht die Arbeit am Spiel aus: Unity 6 (6000.6.12f1, Metal) mit der Universal
 `Assets/Landschaft` kompiliert auch in einem leeren Unity-Projekt, in das nur dieser Ordner kopiert wurde: Katalog, Schauszene, Testszene, Statusleiste, Minikarte und Wetterpartikel brauchen keine weiteren Skripte.
 
 Übernommen aus dem alten Webspiel, ohne dessen Regeln: die Namenspools in `Namen.cs` (einmalig aus den Namenslisten des Webspiels erzeugt; das Erzeugerskript liegt nicht im Repo) und die acht gemalten Symbole unter `Assets/Landschaft/UI/Webicons/` (holz, wasser, beeren, piltze, fleisch, fische, steine, felle), siehe [[Menschen]] und [[Statusleiste]].
+
+## Geräusche aus ElevenLabs
+
+`unity/Tools/geraeusche.py` bereitet die Fassungen aus `Tools/Geraeusche/elevenlabs/` (101 MP3, Liste und Vorgaben in `liste.json`) für Unity auf: Schleifen bekommen die Fassung mit dem gleichmäßigsten Pegel, Einzelklänge behalten alle Fassungen ohne Stille am Rand; alles auf den Zielpegel der Gruppe, Ogg Vorbis nach `Assets/Landschaft/Audio/`. Braucht ffmpeg und numpy. Aufruf: `python3 unity/Tools/geraeusche.py`. Einzelheiten und die Liste aller Geräusche: [[Geraeusche]].
+
+## Entwürfe und Gestaltungsblatt
+
+Unter `unity/Docs/Entwuerfe/` liegen HTML-Entwürfe mit ihren Bildern; Chrome rendert sie ohne Fenster zu PNG (`--headless=new --screenshot`): das Gestaltungsblatt (`Gestaltung/blatt.html`) und die drei Vorschläge für die untere Statusleiste (`Unterleiste/entwuerfe.html`). Siehe [[Gestaltung]].

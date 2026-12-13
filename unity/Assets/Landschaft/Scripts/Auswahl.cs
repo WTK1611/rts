@@ -24,6 +24,12 @@ namespace Landschaft
         public Camera Portraetkamera;
         public RawImage Portraet;
         public RectTransform Fenster;
+        [Tooltip("Rahmen des Hauptporträts; seine Höhe gibt das Fenster frei, wenn es sonst zu hoch würde")] public LayoutElement Bildrahmen;
+        [Tooltip("Das Auswahlfenster wird höchstens so hoch (Anteil der Bildhöhe)")] public float FensterHoeheMax = 0.6f;
+        public float BildHoehe = 225f, BildMinimum = 0.3f;
+        public Vector2 KachelGroesse = new Vector2(56f, 66f);
+        /// <summary>Für Tests: aktueller Verkleinerungsfaktor der Bildteile (1 = volle Größe).</summary>
+        public float FensterFaktor { get; private set; } = 1f;
         public Text NameText, AlterText, GruppeText, VerfassungText, TaetigkeitText, ListeText, AngebotText;
         public RectTransform Rahmen;   // Auswahlrahmen beim Aufziehen
         public RectTransform Kacheln;  // Raster der kleinen Porträts bei Mehrfachauswahl
@@ -32,6 +38,9 @@ namespace Landschaft
         [Tooltip("Größe einer Porträtkachel in Pixeln")] public Vector2 Kachelgroesse = new Vector2(56f, 66f);
         readonly System.Collections.Generic.List<(GameObject go, RawImage bild, Text name, RenderTexture rt)> kacheln = new System.Collections.Generic.List<(GameObject, RawImage, Text, RenderTexture)>();
         public Image VerfassungBalken;
+        [Tooltip("Balken für Tempo und Kraft nach Alter (nur bei Menschen)")] public Image TempoBalken, KraftBalken;
+        [Tooltip("Geschlechtszeichen hinter dem Namen (nur bei Menschen)")] public Image GeschlechtBild;
+        public Sprite ZeichenMaennlich, ZeichenWeiblich;
         public RectTransform[] Gesperrt;   // HUD-Flächen, in denen ein Klick nichts auswählt (Leiste, Banner, Minikarte, Fenster)
         [Tooltip("Wurzel der Weltobjekte (Bäume, Sträucher, Felsen, Lager …), die per Klick wählbar sind")] public Transform Welt;
         [Tooltip("Trefferradius auf dem Schirm in Pixeln")] public float Trefferradius = 36f;
@@ -66,7 +75,7 @@ namespace Landschaft
             }
             public string Name => P != null ? P.Name : Objekt ? Art(T.name) : Tierart(S.name);
             public string Alter => P != null ? P.Alter + " Jahre" : Objekt ? Jahreszeit(T.name) : "Tier";
-            public string Gruppe => P != null ? P.Altersklasse + ", " + (P.Maennlich ? "männlich" : "weiblich") : Objekt ? Umriss.size.y.ToString("F1") + " m hoch, " + Mathf.Max(Umriss.size.x, Umriss.size.z).ToString("F1") + " m breit" : S.Art == Streuner.Wesen.Raubtier ? "Raubtier" : S.Art == Streuner.Wesen.Beute ? "Beutetier" : "Tier";
+            public string Gruppe => P != null ? P.Altersklasse : Objekt ? Umriss.size.y.ToString("F1") + " m hoch, " + Mathf.Max(Umriss.size.x, Umriss.size.z).ToString("F1") + " m breit" : S.Art == Streuner.Wesen.Raubtier ? "Raubtier" : S.Art == Streuner.Wesen.Beute ? "Beutetier" : "Tier";
             public float Verfassung => P != null ? P.Verfassung() : 1f;
             public string VerfassungText => P != null ? P.VerfassungText() : Objekt ? "Unversehrt" : "Gut";
             public string Taetigkeit
@@ -98,7 +107,7 @@ namespace Landschaft
             {
                 get
                 {
-                    if (P != null) { var sm = P.GetComponent<Sammler>(); var hw = P.GetComponent<Handwerker>(); return hw != null ? "Handwerker am Feuer" : sm != null ? (sm.Befohlen ? "Befohlen: " : "Selbstständig: ") + (string.IsNullOrEmpty(sm.Aufgabe) ? "ohne Aufgabe" : sm.Aufgabe) : ""; }
+                    if (P != null) { var sm = P.GetComponent<Sammler>(); var hw = P.GetComponent<Handwerker>(); return hw != null ? "Handwerker am Feuer" : sm != null ? Aufgabenzeile(sm) : ""; }
                     if (Objekt) return Befehle.Beschreibung(T.name);
                     return Befehle.Beschreibung(S);
                 }
@@ -164,6 +173,30 @@ namespace Landschaft
             WaehleAlle(liste);
         }
 
+        /// <summary>Fenster höchstens <see cref="FensterHoeheMax"/> der Bildhöhe: Porträt und Kacheln schrumpfen, die Schrift bleibt
+        /// in der einen Größe (Schriftmass). Rechnet vom Rest ohne Bildteile aus, damit es nicht schwingt.</summary>
+        void LateUpdate()
+        {
+            if (Fenster == null || Bildrahmen == null || leinwand == null || !Fenster.gameObject.activeInHierarchy) return;
+            var wurzel = leinwand.rootCanvas; float sf = Mathf.Max(0.01f, wurzel.scaleFactor);
+            float erlaubt = FensterHoeheMax * wurzel.pixelRect.height / sf;
+            var raster = Kacheln != null ? Kacheln.GetComponent<GridLayoutGroup>() : null;
+            int zeilen = 0;
+            if (raster != null && Kacheln.gameObject.activeSelf)
+            {
+                int n = 0; foreach (Transform kachel in Kacheln) if (kachel.gameObject.activeSelf) n++;
+                zeilen = Mathf.CeilToInt(n / (float)Mathf.Max(1, raster.constraintCount));
+            }
+            float abstand = zeilen > 1 ? (zeilen - 1) * raster.spacing.y : 0f;
+            float bilder = Bildrahmen.preferredHeight + (zeilen > 0 ? zeilen * raster.cellSize.y : 0f);    // jetzt
+            float rest = LayoutUtility.GetPreferredHeight(Fenster) - bilder - abstand;                      // Text, Polster, Abstände
+            float k = Mathf.Clamp((erlaubt - rest - abstand) / Mathf.Max(1f, BildHoehe + zeilen * KachelGroesse.y), BildMinimum, 1f);
+            if (Mathf.Abs(k - FensterFaktor) < 0.005f && Mathf.Abs(Bildrahmen.preferredHeight - BildHoehe * k) < 0.5f) return;
+            FensterFaktor = k;
+            Bildrahmen.preferredHeight = Mathf.Round(BildHoehe * k);
+            if (raster != null) raster.cellSize = new Vector2(Mathf.Round(KachelGroesse.x * Mathf.Max(k, 0.6f)), Mathf.Round(KachelGroesse.y * k));
+        }
+
         void Update()
         {
 #if ENABLE_INPUT_SYSTEM
@@ -200,6 +233,30 @@ namespace Landschaft
             }
 #endif
             if (Gewaehlt != null) Folge();
+        }
+
+        /// <summary>Zeile „Aufgabe“: was die Person gerade wirklich tut, wenn das vor der Wahl geht (Nachtwache, Nachtruhe,
+        /// Verteidigen, Jagd), sonst woher die Aufgabe kommt (Strategie, Befehl, eigene Wahl).</summary>
+        public static string Aufgabenzeile(Sammler sm)
+        {
+            switch (sm.Tut)
+            {
+                case "Wache": case "ZurWache": return "Aufgabe: Hält Nachtwache";
+                case "Schlafen": case "ZumSchlafplatz": if (Wirtschaft.Nacht) return "Aufgabe: Nachtruhe"; break;
+                case "Verteidigt": return "Aufgabe: Verteidigt das Lager";
+                case "Pirsch": case "Wurf": return "Aufgabe: Jagd" + (sm.Beute != null ? " auf " + sm.Beute.Anzeigename : "");
+            }
+            string herkunft = Strategie.Laufend != Strategie.Art.Selbst && !sm.Ausgenommen ? "Strategie „" + Strategie.KnopfVon(Strategie.Laufend).Titel + "“: "
+                            : sm.Befohlen ? "Befohlen: " : "Selbstständig: ";
+            return herkunft + (string.IsNullOrEmpty(sm.Aufgabe) ? "ohne Aufgabe" : sm.Aufgabe);
+        }
+
+        /// <summary>Zeile mit Balken zeigen (Wert 0 … 1 als Breite der Füllung) oder ausblenden.</summary>
+        static void Balken(Image b, bool an, float wert)
+        {
+            if (b == null) return;
+            var zeile = b.transform.parent.parent.gameObject; if (zeile.activeSelf != an) zeile.SetActive(an);
+            var rt = b.rectTransform; rt.anchorMin = Vector2.zero; rt.anchorMax = new Vector2(Mathf.Clamp01(wert), 1f); rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
 
         /// <summary>Index der Porträtkachel unter dem Bildschirmpunkt, sonst −1.</summary>
@@ -321,15 +378,15 @@ namespace Landschaft
             int index = kacheln.Count;
             var go = new GameObject("Kachel" + index, typeof(RectTransform));
             go.transform.SetParent(Kacheln, false);
-            var rahmen = go.AddComponent<Image>(); rahmen.color = new Color(0.62f, 0.45f, 0.24f); rahmen.raycastTarget = true;
+            var rahmen = go.AddComponent<Image>(); rahmen.color = Gestaltung.Holz; rahmen.raycastTarget = true;
             var rt = new RenderTexture(96, 112, 16) { name = "Kachel" + index };
             var bildGo = new GameObject("Bild", typeof(RectTransform)); bildGo.transform.SetParent(go.transform, false);
             var bild = bildGo.AddComponent<RawImage>(); bild.texture = rt; bild.raycastTarget = false;
-            var brt = bild.rectTransform; brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one; brt.offsetMin = new Vector2(2f, 12f); brt.offsetMax = new Vector2(-2f, -2f);
+            var brt = bild.rectTransform; brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one; brt.offsetMin = new Vector2(2f, Gestaltung.Schrift + 4f); brt.offsetMax = new Vector2(-2f, -2f);
             var nameGo = new GameObject("Name", typeof(RectTransform)); nameGo.transform.SetParent(go.transform, false);
-            var name = nameGo.AddComponent<Text>(); name.font = Schrift; name.fontSize = 8; name.color = new Color(0.95f, 0.92f, 0.85f); name.alignment = TextAnchor.MiddleCenter;
+            var name = nameGo.AddComponent<Text>(); name.font = Schrift; name.fontSize = Gestaltung.Schrift; name.color = Gestaltung.Text; name.alignment = TextAnchor.MiddleCenter;
             name.horizontalOverflow = HorizontalWrapMode.Overflow; name.raycastTarget = false;
-            var nrt = name.rectTransform; nrt.anchorMin = Vector2.zero; nrt.anchorMax = new Vector2(1f, 0f); nrt.offsetMin = new Vector2(0f, 0f); nrt.offsetMax = new Vector2(0f, 12f);
+            var nrt = name.rectTransform; nrt.anchorMin = Vector2.zero; nrt.anchorMax = new Vector2(1f, 0f); nrt.offsetMin = new Vector2(0f, 0f); nrt.offsetMax = new Vector2(0f, Gestaltung.Schrift + 4f);
             kacheln.Add((go, bild, name, rt));
         }
 
@@ -391,9 +448,17 @@ namespace Landschaft
                     ringe[i].transform.position = (g.Objekt ? new Vector3(g.Umriss.center.x, g.Umriss.min.y, g.Umriss.center.z) : g.T.position) + Vector3.up * 0.03f;
                     ringe[i].transform.localScale = Vector3.one * (g.Objekt ? Mathf.Clamp(Mathf.Max(g.Umriss.size.x, g.Umriss.size.z) * 1.6f, 0.8f, 12f) : g.S != null ? Mathf.Clamp(g.Hoehe * 1.4f, 0.8f, 4f) : 1f);
                 }
-            if (NameText != null) NameText.text = p.Name;
-            if (AlterText != null) AlterText.text = p.Alter;
-            if (GruppeText != null) GruppeText.text = p.Gruppe + (p.P != null ? "  ·  Tempo " + Mathf.RoundToInt(p.P.Tempofaktor * 100f) + " %, Kraft " + Mathf.RoundToInt(p.P.Kraftfaktor * 100f) + " %" : "");
+            bool mensch = p.P != null;
+            if (NameText != null) NameText.text = mensch ? p.Name + " (" + p.P.Alter + ")" : p.Name;
+            if (GeschlechtBild != null)
+            {
+                if (GeschlechtBild.gameObject.activeSelf != mensch) GeschlechtBild.gameObject.SetActive(mensch);
+                if (mensch) GeschlechtBild.sprite = p.P.Maennlich ? ZeichenMaennlich : ZeichenWeiblich;
+            }
+            if (AlterText != null) { if (AlterText.gameObject.activeSelf == mensch) AlterText.gameObject.SetActive(!mensch); AlterText.text = p.Alter; }   // Menschen: Alter steht hinter dem Namen
+            if (GruppeText != null) GruppeText.text = p.Gruppe;
+            Balken(TempoBalken, mensch, mensch ? p.P.Tempofaktor : 0f);
+            Balken(KraftBalken, mensch, mensch ? p.P.Kraftfaktor : 0f);
             float v = p.Verfassung;
             string verfassung = "Verfassung: " + p.VerfassungText; bool feuerBalken = false;
             if (p.Objekt && p.T != null)

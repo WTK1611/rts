@@ -1,0 +1,326 @@
+{
+ "flow": "wpa6xWFFuXEujGaLS27Z",
+ "modell": "eleven_text_to_sound_v3",
+ "klaenge": [
+  {
+   "name": "Fruehling_Tag",
+   "gruppe": "Umgebung",
+   "dauer": 20,
+   "loop": true,
+   "vorgabe": "Spring meadow ambience, lively songbirds, distant cuckoo, soft buzzing bees, gentle breeze, no music",
+   "knoten": "K3kTtMnI58GU9FtYpZvn"
+  },
+  {
+   "name": "Sommer_Tag",
+   "gruppe": "Umgebung",
+   "dauer": 20,
+   "loop": true,
+   "vorgabe": "Hot summer meadow ambience, chirping grasshoppers and cicadas, few distant birds, still warm air, no music",
+   "knoten": "c2vwDaEYcub8fM9SS8wB"
+  },
+  {
+   "name": "Herbst_Tag",
+   "gruppe": "Umgebung",
+   "dauer": 20,
+   "loop": true,
+   "vorgabe": "Autumn forest edge ambience, dry leaves rustling in gusts, crows cawing in the distance, no music",
+   "knoten": "kr5PjvJkEIANWQqF5Mk6"
+  },
+  {
+   "name": "Winter_Tag",
+   "gruppe": "Umgebung",
+   "dauer": 20,
+   "loop": true,
+   "vorgabe": "Quiet snowy landscape ambience, thin cold wind, muffled stillness, a single distant crow, no music",
+   "knoten": "9pJIPDIXoM1ImGnrgcn4"
+  },
+  {
+   "name": "Fruehling_Nacht",
+   "gruppe": "Umgebung",
+   "dauer": 20,
+   "loop": true,
+   "vorgabe": "Spring night ambience by a pond, croaking frogs, a few crickets, calm, no music",
+   "knoten": "SRKbiAN9S4B93RDRJWuZ"
+  },
+  {
+   "name": "Sommer_Nacht",
+   "gruppe": "Umgebung",
+   "dauer": 20,
+   "loop": true,
+   "vorgabe": "Warm summer night ambience, dense crickets, occasional distant owl hoot, no music",
+   "knoten": "UfzuH5B09sBiyDX4sa3h"
+  },
+  {
+   "name": "Herbst_Nacht",
+   "gruppe": "Umgebung",
+   "dauer": 20,
+   "loop": true,
+   "vorgabe": "Cool autumn night ambience, wind through bare branches, tawny owl calling far away, no music",
+   "knoten": "e1CAHzY9Q1x6JiJ8UXGE"
+  },
+  {
+   "name": "Winter_Nacht",
+   "gruppe": "Umgebung",
+   "dauer": 20,
+   "loop": true,
+   "vorgabe": "Frozen winter night ambience, near silence, faint icy wind, very distant wolf howl, no music",
+   "knoten": "bTAm2LQHtuQCQhqiPtwU"
+  },
+  {
+   "name": "Wind",
+   "gruppe": "Wetter",
+   "dauer": 15,
+   "loop": true,
+   "vorgabe": "Steady wind blowing over open grassland and trees, rustling leaves",
+   "knoten": "QKvBT1wNKDlTzldaSbbo"
+  },
+  {
+   "name": "Sturm",
+   "gruppe": "Wetter",
+   "dauer": 15,
+   "loop": true,
+   "vorgabe": "Strong gusty storm wind, howling gusts, creaking trees, roaring air",
+   "knoten": "BvVHxt2GE6e7gnlxmQvk"
+  },
+  {
+   "name": "Regen",
+   "gruppe": "Wetter",
+   "dauer": 15,
+   "loop": true,
+   "vorgabe": "Steady rain falling on grass and leather tents, soft even patter",
+   "knoten": "BvHC8LMGE66XkDHBVvnf"
+  },
+  {
+   "name": "Starkregen",
+   "gruppe": "Wetter",
+   "dauer": 15,
+   "loop": true,
+   "vorgabe": "Heavy downpour on grass and hide tents, intense dense rain, splashing",
+   "knoten": "SwDko069CJ3tGbalvD68"
+  },
+  {
+   "name": "Schneetreiben",
+   "gruppe": "Wetter",
+   "dauer": 15,
+   "loop": true,
+   "vorgabe": "Blowing snow in cold wind, fine hissing snow, whistling gusts over a snowy plain",
+   "knoten": "TkJxdmWJMaIUxUCTYV5z"
+  },
+  {
+   "name": "Donner_nah",
+   "gruppe": "Donner",
+   "dauer": 6,
+   "loop": false,
+   "vorgabe": "Close lightning strike, sharp loud crack followed by deep rolling thunder",
+   "knoten": "8iaeiKyXMEB7du9mWO9o"
+  },
+  {
+   "name": "Donner_fern",
+   "gruppe": "Donner",
+   "dauer": 7,
+   "loop": false,
+   "vorgabe": "Distant rolling thunder, low long rumble slowly fading",
+   "knoten": "L29WqB3bxe13zeFOeOFV"
+  },
+  {
+   "name": "Mann",
+   "gruppe": "Auswahl",
+   "dauer": 1.2,
+   "loop": false,
+   "vorgabe": "Short deep male grunt of acknowledgement, 'hm?', close-mic, no words",
+   "knoten": "76volzWnCu11q4fAfsV9"
+  },
+  {
+   "name": "Frau",
+   "gruppe": "Auswahl",
+   "dauer": 1.2,
+   "loop": false,
+   "vorgabe": "Short soft female hum of acknowledgement, 'mm?', close-mic, no words",
+   "knoten": "W3Rq4U7xE8Q63hDTTuAT"
+  },
+  {
+   "name": "Kind",
+   "gruppe": "Auswahl",
+   "dauer": 1.2,
+   "loop": false,
+   "vorgabe": "Short happy child giggle, close-mic, no words",
+   "knoten": "1c29QyiZgIHr5Opk4NCu"
+  },
+  {
+   "name": "Hund",
+   "gruppe": "Auswahl",
+   "dauer": 1.2,
+   "loop": false,
+   "vorgabe": "Single short friendly dog bark followed by a soft whine",
+   "knoten": "aCw2EhBuSK35jJm5uFdV"
+  },
+  {
+   "name": "Wolf",
+   "gruppe": "Auswahl",
+   "dauer": 1.5,
+   "loop": false,
+   "vorgabe": "Low menacing wolf growl, close",
+   "knoten": "8A1tOr4od0uIgFLuUFo1"
+  },
+  {
+   "name": "Hirsch",
+   "gruppe": "Auswahl",
+   "dauer": 1.5,
+   "loop": false,
+   "vorgabe": "Red deer snort and short huff, close",
+   "knoten": "NhvY6iM5VxyCtj9J0WaZ"
+  },
+  {
+   "name": "Wildschwein",
+   "gruppe": "Auswahl",
+   "dauer": 1.5,
+   "loop": false,
+   "vorgabe": "Wild boar grunting and snuffling, short",
+   "knoten": "fwXJqH7Kg2RLYGzzrfz4"
+  },
+  {
+   "name": "Wildpferd",
+   "gruppe": "Auswahl",
+   "dauer": 1.5,
+   "loop": false,
+   "vorgabe": "Wild horse short snort and nicker",
+   "knoten": "eq5H9Lb0iJT6Is5lj5JA"
+  },
+  {
+   "name": "Hoehlenbaer",
+   "gruppe": "Auswahl",
+   "dauer": 1.8,
+   "loop": false,
+   "vorgabe": "Deep powerful bear growl, short and heavy",
+   "knoten": "IBxHRATh1gsz6LS28IxK"
+  },
+  {
+   "name": "Mammut",
+   "gruppe": "Auswahl",
+   "dauer": 2.0,
+   "loop": false,
+   "vorgabe": "Elephant-like mammoth trumpet call, deep and short",
+   "knoten": "2qr00YidHZyJz0hQ2U50"
+  },
+  {
+   "name": "Hase",
+   "gruppe": "Auswahl",
+   "dauer": 1.0,
+   "loop": false,
+   "vorgabe": "Small hare hopping quickly through dry grass, soft rustle",
+   "knoten": "kEi6ylKOjXYK1A6Os64f"
+  },
+  {
+   "name": "Biber",
+   "gruppe": "Auswahl",
+   "dauer": 1.2,
+   "loop": false,
+   "vorgabe": "Beaver tail slap on water, splash",
+   "knoten": "lPAPMpH2kcrmw4BnfgaL"
+  },
+  {
+   "name": "Ente",
+   "gruppe": "Auswahl",
+   "dauer": 1.0,
+   "loop": false,
+   "vorgabe": "Duck quacking twice on a lake",
+   "knoten": "dxdaWSfE1me7YXUUQVNW"
+  },
+  {
+   "name": "Fische",
+   "gruppe": "Auswahl",
+   "dauer": 1.0,
+   "loop": false,
+   "vorgabe": "Fish jumping out of a river, small splash",
+   "knoten": "fwR0MM8ONyFfqPvEXh68"
+  },
+  {
+   "name": "Feuer",
+   "gruppe": "Auswahl",
+   "dauer": 1.5,
+   "loop": false,
+   "vorgabe": "Short burst of crackling campfire, popping wood",
+   "knoten": "O9iUH9Vs2i0jfEynbn1F"
+  },
+  {
+   "name": "Zelt",
+   "gruppe": "Auswahl",
+   "dauer": 1.0,
+   "loop": false,
+   "vorgabe": "Leather tent flap pushed aside, soft hide rustle",
+   "knoten": "c81sOsvwPsP9UgD9Z8DC"
+  },
+  {
+   "name": "Laubbaum",
+   "gruppe": "Auswahl",
+   "dauer": 1.5,
+   "loop": false,
+   "vorgabe": "Leafy tree branches rustling in a short gust",
+   "knoten": "JzpdPdlYKsVCJCdfW6Na"
+  },
+  {
+   "name": "Nadelbaum",
+   "gruppe": "Auswahl",
+   "dauer": 1.5,
+   "loop": false,
+   "vorgabe": "Tall pine tree trunk creaking softly, needles swishing",
+   "knoten": "iIvYFVfC4NKtpMwP3WkB"
+  },
+  {
+   "name": "Strauch",
+   "gruppe": "Auswahl",
+   "dauer": 1.0,
+   "loop": false,
+   "vorgabe": "Hand brushing through a leafy bush, short rustle",
+   "knoten": "fQHib3AucpAIWIK2BnK1"
+  },
+  {
+   "name": "Fels",
+   "gruppe": "Auswahl",
+   "dauer": 1.0,
+   "loop": false,
+   "vorgabe": "Two stones knocked together, sharp dry clack",
+   "knoten": "LpjwKJFzoYAiNzEo7KhI"
+  },
+  {
+   "name": "Wasser",
+   "gruppe": "Auswahl",
+   "dauer": 1.2,
+   "loop": false,
+   "vorgabe": "Hand dipping into a stream, short water splash and trickle",
+   "knoten": "WV91Q1eoPllmPonMmmay"
+  },
+  {
+   "name": "Holz",
+   "gruppe": "Auswahl",
+   "dauer": 1.0,
+   "loop": false,
+   "vorgabe": "Knock on a stack of dry logs, hollow wooden thunk",
+   "knoten": "9BzrQP1u93yAh9uIE9hn"
+  },
+  {
+   "name": "Vorratsgrube",
+   "gruppe": "Auswahl",
+   "dauer": 1.2,
+   "loop": false,
+   "vorgabe": "Woven basket lid lifted, dry earth and wicker rustle",
+   "knoten": "z7Ehbdxz7QCOqTdd6cdY"
+  },
+  {
+   "name": "Heilig",
+   "gruppe": "Auswahl",
+   "dauer": 2.0,
+   "loop": false,
+   "vorgabe": "Single deep frame drum hit with long soft resonance",
+   "knoten": "i1udv093cijuQsSlXMGh"
+  },
+  {
+   "name": "Sonst",
+   "gruppe": "Auswahl",
+   "dauer": 0.5,
+   "loop": false,
+   "vorgabe": "Short soft wooden click, two sticks tapped",
+   "knoten": "vg24iv0dHDAV22mGsuFP"
+  }
+ ]
+}

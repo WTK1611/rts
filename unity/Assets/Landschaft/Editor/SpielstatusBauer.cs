@@ -92,7 +92,7 @@ namespace Landschaft.EditorTools
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1600f, 900f); scaler.matchWidthOrHeight = 0f;
 
-            var leiste = Bild(canvasGo.transform, "Leiste", new Color(0.09f, 0.07f, 0.05f, 0.66f));
+            var leiste = Bild(canvasGo.transform, "Leiste", Gestaltung.Grund);
             var lrt = leiste.rectTransform; lrt.anchorMin = new Vector2(0f, 1f); lrt.anchorMax = new Vector2(1f, 1f); lrt.pivot = new Vector2(0.5f, 1f);
             lrt.anchoredPosition = Vector2.zero; lrt.sizeDelta = new Vector2(0f, 60f);
             var reihe = leiste.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -109,7 +109,7 @@ namespace Landschaft.EditorTools
                     var se = strich.gameObject.AddComponent<LayoutElement>(); se.preferredWidth = 1f; se.preferredHeight = 30f; se.minWidth = 1f;
                 }
                 erste = false;
-                var titel = Schrift(leiste.transform, z.titel, font, 11, new Color(0.86f, 0.78f, 0.6f), FontStyle.Bold);
+                var titel = Schrift(leiste.transform, z.titel, font, Gestaltung.Titel, FontStyle.Bold);
                 titel.alignment = TextAnchor.MiddleLeft; titel.gameObject.name = z.titel;
                 var te = titel.gameObject.AddComponent<LayoutElement>(); te.minWidth = Mathf.Ceil(titel.preferredWidth) + 2f;   // nie von den Posten überdeckt
                 foreach (var p in z.posten)
@@ -123,7 +123,7 @@ namespace Landschaft.EditorTools
                     var links = new GameObject("Symbolspalte", typeof(RectTransform)); links.transform.SetParent(eintrag.transform, false);
                     var ls = links.AddComponent<VerticalLayoutGroup>(); ls.spacing = 1f; ls.childAlignment = TextAnchor.UpperCenter;
                     ls.childControlWidth = true; ls.childControlHeight = true; ls.childForceExpandWidth = false; ls.childForceExpandHeight = false;
-                    var label = Schrift(links.transform, p.Titel, font, 9, new Color(0.85f, 0.82f, 0.75f), FontStyle.Normal); label.alignment = TextAnchor.MiddleCenter;
+                    var label = Schrift(links.transform, p.Titel, font, new Color(0.85f, 0.82f, 0.75f), FontStyle.Normal); label.alignment = TextAnchor.MiddleCenter;
                     var lle = label.gameObject.AddComponent<LayoutElement>(); lle.preferredHeight = 10f; lle.minWidth = 34f;
                     var symbol = Bild(links.transform, "Symbol", Color.white);
                     symbol.sprite = Symbol(models, p); symbol.preserveAspect = true;
@@ -141,9 +141,9 @@ namespace Landschaft.EditorTools
                     var zeile = new GameObject("Bestand", typeof(RectTransform)); zeile.transform.SetParent(rechts.transform, false);
                     var zl = zeile.AddComponent<HorizontalLayoutGroup>(); zl.spacing = 0f; zl.childAlignment = TextAnchor.LowerLeft;
                     zl.childControlWidth = true; zl.childControlHeight = true; zl.childForceExpandWidth = false; zl.childForceExpandHeight = false;
-                    var zahl = Schrift(zeile.transform, anfang[p.Schluessel].ToString(), font, 15, Color.white, FontStyle.Bold);
-                    var max = Schrift(zeile.transform, "", font, 11, new Color(0.65f, 0.63f, 0.58f), FontStyle.Normal); max.alignment = TextAnchor.LowerLeft;
-                    var bilanz = Schrift(rechts.transform, "", font, 10, new Color(0.55f, 0.9f, 0.45f), FontStyle.Bold);
+                    var zahl = Schrift(zeile.transform, anfang[p.Schluessel].ToString(), font, Color.white, FontStyle.Bold);
+                    var max = Schrift(zeile.transform, "", font, Gestaltung.TextGedaempft, FontStyle.Normal); max.alignment = TextAnchor.LowerLeft;
+                    var bilanz = Schrift(rechts.transform, "", font, Gestaltung.Plus, FontStyle.Bold);
                     var be = bilanz.gameObject.AddComponent<LayoutElement>(); be.minWidth = 22f; be.minHeight = 11f;
 
                     eintraege.Add(new Spielstatus.Eintrag
@@ -155,81 +155,188 @@ namespace Landschaft.EditorTools
             }
 
             // Hinweisfeld (Mouse-over), anfangs versteckt
-            var hinweis = Bild(canvasGo.transform, "Hinweisfeld", new Color(0.07f, 0.06f, 0.05f, 0.94f));
+            var hinweis = Bild(canvasGo.transform, "Hinweisfeld", Gestaltung.Hinweisgrund);
             var hrt = hinweis.rectTransform; hrt.anchorMin = hrt.anchorMax = new Vector2(0f, 1f); hrt.pivot = new Vector2(0f, 1f);
             var hl = hinweis.gameObject.AddComponent<VerticalLayoutGroup>(); hl.padding = new RectOffset(10, 10, 7, 8);
             hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = false; hl.childForceExpandHeight = false;
             var hf = hinweis.gameObject.AddComponent<ContentSizeFitter>(); hf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize; hf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            var htext = Schrift(hinweis.transform, "", font, 12, new Color(0.95f, 0.93f, 0.88f), FontStyle.Normal);
+            var htext = Schrift(hinweis.transform, "", font, Gestaltung.Text, FontStyle.Normal);
             htext.horizontalOverflow = HorizontalWrapMode.Wrap; htext.supportRichText = true; htext.alignment = TextAnchor.UpperLeft;
             var hte = htext.gameObject.AddComponent<LayoutElement>(); hte.preferredWidth = 340f;
             hinweis.gameObject.SetActive(false);
 
+            // Einstellungsknopf oben rechts: setzt die Leiste fort (gleicher Grund), darin das gemalte Steinrad (ElevenLabs, UI/Status/Einstellungen.png)
+            var knopf = Bild(canvasGo.transform, "Einstellungen", Gestaltung.Grund);
+            var krt = knopf.rectTransform; krt.anchorMin = krt.anchorMax = krt.pivot = Vector2.one; krt.anchoredPosition = Vector2.zero; krt.sizeDelta = new Vector2(60f, 60f);
+            var rad = Bild(knopf.transform, "Symbol", Color.white); rad.sprite = Gemalt("Einstellungen"); rad.preserveAspect = true; rad.raycastTarget = false;
+            if (rad.sprite == null) rad.color = new Color(1f, 1f, 1f, 0.15f);
+            var rrt = rad.rectTransform; rrt.anchorMin = Vector2.zero; rrt.anchorMax = Vector2.one; rrt.offsetMin = new Vector2(8f, 8f); rrt.offsetMax = new Vector2(-8f, -8f);
+
             var status = canvasGo.AddComponent<Spielstatus>();
-            status.Eintraege = eintraege.ToArray(); status.Leinwand = canvas; status.Hinweisfeld = hrt; status.HinweisText = htext; status.Leiste = lrt;
+            status.Eintraege = eintraege.ToArray(); status.Leinwand = canvas; status.Hinweisfeld = hrt; status.HinweisText = htext; status.Leiste = lrt; status.Einstellungen = krt;
+            canvasGo.AddComponent<Schriftmass>().Status = status;   // eine Schriftgröße für alle Texte dieser Leinwand
+            hinweis.transform.SetAsLastSibling();
             Banner(canvasGo.transform, font, models, status);
             return stamm;
         }
 
-        /// <summary>Stammesbanner unten mittig: Punkt, "Stamm …", Menschen-Chip, Jahreszeit-Chip mit Tag, Uhr-Chip mit Tagesphase, Tagesfortschritt.</summary>
+        /// <summary>Untere Leiste „Felsband“ (Entwurf A, siehe Wiki Gestaltung): Steinplatte im gemalten Holzrahmen des Auswahlfensters, je Abschnitt
+        /// ein Ocker-Piktogramm, getrennt durch Steinfugen, ein Abschnitt mit der Mondphase; am Fuß die Tagesbahn, auf der Sonne oder Mond (mit Phase) wandern,
+        /// mit Strichen und Uhrzeiten für Auf- und Untergang darüber.</summary>
         static void Banner(Transform leinwand, Font font, List<LandschaftSzene.Model> models, Spielstatus status)
         {
-            var banner = Bild(leinwand, "Stammesbanner", new Color(0.06f, 0.07f, 0.06f, 0.88f));
+            var banner = Bild(leinwand, "Stammesbanner", Color.white);
+            banner.sprite = Unterleiste("Felsband", new Vector4(32f, 32f, 32f, 32f)); banner.type = Image.Type.Sliced; banner.pixelsPerUnitMultiplier = 2f;
             var brt = banner.rectTransform; brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0f); brt.pivot = new Vector2(0.5f, 0f); brt.anchoredPosition = new Vector2(0f, 14f);
-            var bl = banner.gameObject.AddComponent<HorizontalLayoutGroup>(); bl.padding = new RectOffset(16, 16, 8, 10); bl.spacing = 10f; bl.childAlignment = TextAnchor.MiddleLeft;
+            var bl = banner.gameObject.AddComponent<HorizontalLayoutGroup>(); bl.padding = new RectOffset(14, 14, 16, 42);   // Platz für Holzrahmen (14 innen), Tagesbahn und Uhrzeiten bl.spacing = 0f; bl.childAlignment = TextAnchor.MiddleLeft;
             bl.childControlWidth = true; bl.childControlHeight = true; bl.childForceExpandWidth = false; bl.childForceExpandHeight = false;
             var bf = banner.gameObject.AddComponent<ContentSizeFitter>(); bf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize; bf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var schatten = banner.gameObject.AddComponent<Shadow>(); schatten.effectColor = new Color(0f, 0f, 0f, 0.55f); schatten.effectDistance = new Vector2(0f, -4f);
 
-            var punkt = Bild(banner.transform, "Punkt", new Color(0.35f, 0.55f, 1f)); punkt.sprite = Kreis();
-            var pe = punkt.gameObject.AddComponent<LayoutElement>(); pe.preferredWidth = 12f; pe.preferredHeight = 12f;
-            status.BannerName = Schrift(banner.transform, "Stamm am Fluss", font, 17, Color.white, FontStyle.Bold);
+            status.BildSonne = Unterleiste("Sonne"); status.BildMond = Unterleiste("Mond");
+            status.JahreszeitBilder = new[] { Unterleiste("Spross"), Unterleiste("Blatt"), Unterleiste("Blatt"), Unterleiste("Flocke") };
+            // Reihenfolge wie Wetter.Art: Klar (Sonne/Mond je Tageszeit), Wolkig, Regen, Wind, Sturm, Gewitter
+            status.WetterBilder = new[] { null, Unterleiste("Wolke"), Unterleiste("Regen"), Unterleiste("Wind"), Unterleiste("Wind"), Unterleiste("Gewitter") };
+            status.BildSchnee = Unterleiste("Flocke");
 
-            // Chip Menschen
-            var chip1 = Chip(banner.transform, new Color(0.18f, 0.2f, 0.19f));
+            // Abschnitt Stamm
+            var stamm = Abschnitt(banner.transform, false);
+            Piktogramm(stamm.transform, Unterleiste("Hand"));
+            status.BannerName = Schrift(stamm.transform, "Stamm am Fluss", font, Gestaltung.Kreide, FontStyle.Bold);
+            // Abschnitt Menschen (ausgeblendet, bleibt für Hinweis-Indizes und Tests)
+            var chip1 = Abschnitt(banner.transform, true);
             var mensch = Bild(chip1.transform, "Symbol", Color.white); mensch.sprite = SymbolBilder.Symbol(models, "Menschen", "Mann_01"); mensch.preserveAspect = true;
-            var me = mensch.gameObject.AddComponent<LayoutElement>(); me.preferredWidth = 16f; me.preferredHeight = 16f;
-            status.BannerMenschen = Schrift(chip1.transform, "0", font, 13, Color.white, FontStyle.Bold);
-            // Chip Jahreszeit
-            var chip2 = Chip(banner.transform, new Color(0.14f, 0.24f, 0.16f));
-            status.BannerJahreszeitPunkt = Bild(chip2.transform, "Punkt", new Color(0.55f, 0.85f, 0.4f)); status.BannerJahreszeitPunkt.sprite = Kreis();
-            var je = status.BannerJahreszeitPunkt.gameObject.AddComponent<LayoutElement>(); je.preferredWidth = 10f; je.preferredHeight = 10f;
-            status.BannerJahreszeit = Schrift(chip2.transform, "Frühling", font, 13, Color.white, FontStyle.Bold);
-            status.BannerJahreszeitTag = Schrift(chip2.transform, "1/4", font, 10, new Color(0.75f, 0.8f, 0.72f), FontStyle.Normal);
-            // Chip Uhr
-            var chip3 = Chip(banner.transform, new Color(0.26f, 0.22f, 0.12f));
-            status.BannerGestirn = Bild(chip3.transform, "Gestirn", new Color(1f, 0.85f, 0.3f)); status.BannerGestirn.sprite = Kreis();
-            var ge = status.BannerGestirn.gameObject.AddComponent<LayoutElement>(); ge.preferredWidth = 12f; ge.preferredHeight = 12f;
-            status.BannerUhr = Schrift(chip3.transform, "12:00", font, 13, Color.white, FontStyle.Bold);
-            status.BannerPhase = Schrift(chip3.transform, "Mittag", font, 10, new Color(0.9f, 0.85f, 0.7f), FontStyle.Normal);
+            var me = mensch.gameObject.AddComponent<LayoutElement>(); me.preferredWidth = 22f; me.preferredHeight = 22f;
+            status.BannerMenschen = Schrift(chip1.transform, "0", font, Gestaltung.Text, FontStyle.Bold);
+            // Abschnitt Jahreszeit
+            var chip2 = Abschnitt(banner.transform, true);
+            status.BannerJahreszeitPunkt = Piktogramm(chip2.transform, status.JahreszeitBilder[0]);
+            status.BannerJahreszeit = Schrift(chip2.transform, "Frühling", font, Gestaltung.Text, FontStyle.Bold);
+            status.BannerJahreszeitTag = Schrift(chip2.transform, "1/4", font, Gestaltung.TextGedaempft, FontStyle.Normal);
+            // Abschnitt Uhr
+            var chip3 = Abschnitt(banner.transform, true);
+            status.BannerGestirn = Piktogramm(chip3.transform, status.BildSonne);
+            status.BannerUhr = Schrift(chip3.transform, "12:00", font, Gestaltung.Text, FontStyle.Bold);
+            status.BannerPhase = Schrift(chip3.transform, "Mittag", font, Gestaltung.TextGedaempft, FontStyle.Normal);
+            // Abschnitt Mond: Scheibe mit Phase, Name und zu-/abnehmend
+            var chipMond = Abschnitt(banner.transform, true);
+            var mondhalter = new GameObject("Mondbild", typeof(RectTransform)); mondhalter.transform.SetParent(chipMond.transform, false);
+            var mle = mondhalter.AddComponent<LayoutElement>(); mle.preferredWidth = 22f; mle.preferredHeight = 22f;
+            status.BannerMondSchatten = Mondbild(mondhalter.transform, Gestaltung.Hex(0x362c25));
+            status.BannerMond = Schrift(chipMond.transform, "Halbmond", font, Gestaltung.Text, FontStyle.Bold);
+            status.BannerMondZusatz = Schrift(chipMond.transform, "zunehmend", font, Gestaltung.TextGedaempft, FontStyle.Normal);
+            // Abschnitt Wetter
+            var chip4 = Abschnitt(banner.transform, true);
+            status.BannerWetterPunkt = Piktogramm(chip4.transform, status.BildSonne);
+            status.BannerWetter = Schrift(chip4.transform, "Klar", font, Gestaltung.Text, FontStyle.Bold);
+            status.BannerWind = Schrift(chip4.transform, "", font, Gestaltung.TextGedaempft, FontStyle.Normal);
+            // Abschnitt Temperatur
+            var chip5 = Abschnitt(banner.transform, true);
+            status.BannerTemperaturPunkt = Piktogramm(chip5.transform, Unterleiste("Feuer"));
+            status.BannerTemperatur = Schrift(chip5.transform, "12 °C", font, Gestaltung.Text, FontStyle.Bold);
+            status.BannerTemperaturWort = Schrift(chip5.transform, "mild", font, Gestaltung.TextGedaempft, FontStyle.Normal);
+            chip1.SetActive(false);   // Mitgliederzahl im Banner ausgeblendet (auf Wunsch); bleibt für Mouse-over-Indizes und Tests erhalten
+            status.BannerChips = new[] { chip1.GetComponent<RectTransform>(), chip2.GetComponent<RectTransform>(), chip3.GetComponent<RectTransform>(), chip4.GetComponent<RectTransform>(), chip5.GetComponent<RectTransform>(), chipMond.GetComponent<RectTransform>() };   // Reihenfolge = Bannerhinweis(i)
 
-            // Chip Wetter
-            var chip4 = Chip(banner.transform, new Color(0.14f, 0.2f, 0.26f));
-            status.BannerWetterPunkt = Bild(chip4.transform, "Punkt", new Color(1f, 0.85f, 0.3f)); status.BannerWetterPunkt.sprite = Kreis();
-            var we = status.BannerWetterPunkt.gameObject.AddComponent<LayoutElement>(); we.preferredWidth = 10f; we.preferredHeight = 10f;
-            status.BannerWetter = Schrift(chip4.transform, "Klar", font, 13, Color.white, FontStyle.Bold);
-            status.BannerWind = Schrift(chip4.transform, "", font, 10, new Color(0.75f, 0.82f, 0.9f), FontStyle.Normal);
-
-            // Chip Temperatur
-            var chip5 = Chip(banner.transform, new Color(0.24f, 0.16f, 0.16f));
-            status.BannerTemperaturPunkt = Bild(chip5.transform, "Punkt", new Color(0.95f, 0.85f, 0.4f)); status.BannerTemperaturPunkt.sprite = Kreis();
-            var te = status.BannerTemperaturPunkt.gameObject.AddComponent<LayoutElement>(); te.preferredWidth = 10f; te.preferredHeight = 10f;
-            status.BannerTemperatur = Schrift(chip5.transform, "12 °C", font, 13, Color.white, FontStyle.Bold);
-            status.BannerTemperaturWort = Schrift(chip5.transform, "mild", font, 10, new Color(0.9f, 0.8f, 0.78f), FontStyle.Normal);
-            status.BannerChips = new[] { chip1.GetComponent<RectTransform>(), chip2.GetComponent<RectTransform>(), chip3.GetComponent<RectTransform>(), chip4.GetComponent<RectTransform>(), chip5.GetComponent<RectTransform>() };
-
-            // Tagesfortschritt als Streifen am unteren Rand des Banners
-            var spur = Bild(banner.transform, "Fortschritt", new Color(1f, 1f, 1f, 0.12f)); spur.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            var srt = spur.rectTransform; srt.anchorMin = new Vector2(0f, 0f); srt.anchorMax = new Vector2(1f, 0f); srt.pivot = new Vector2(0.5f, 0f); srt.anchoredPosition = Vector2.zero; srt.sizeDelta = new Vector2(0f, 4f);
-            status.BannerFortschritt = Bild(spur.transform, "Fuellung", new Color(0.45f, 0.78f, 0.35f));
+            // Tagesbahn am Fuß der Platte (0–24 Uhr): dunkle Rinne, Füllung bis jetzt, Sonne oder Mond an der Spitze
+            var bahn = Unterleiste("Bahn", new Vector4(6f, 6f, 6f, 6f));
+            var spur = Bild(banner.transform, "Fortschritt", Gestaltung.Hex(0x1d1714)); spur.sprite = bahn; spur.type = Image.Type.Sliced; spur.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            var srt = spur.rectTransform; srt.anchorMin = new Vector2(0f, 0f); srt.anchorMax = new Vector2(1f, 0f); srt.pivot = new Vector2(0.5f, 0f);
+            srt.offsetMin = new Vector2(24f, 19f); srt.offsetMax = new Vector2(-24f, 25f);
+            status.BannerFortschritt = Bild(spur.transform, "Fuellung", Gestaltung.Ocker); status.BannerFortschritt.sprite = bahn; status.BannerFortschritt.type = Image.Type.Sliced;
             var frt = status.BannerFortschritt.rectTransform; frt.anchorMin = Vector2.zero; frt.anchorMax = new Vector2(0.5f, 1f); frt.offsetMin = frt.offsetMax = Vector2.zero;
+            // Sonnenauf- und -untergang: Kreidestrich auf der Bahn, Uhrzeit darunter (Spielstatus setzt Lage und Text)
+            status.BannerAufgang = Sonnenmarke(spur.transform, font, "Aufgang", TextAnchor.UpperRight);
+            status.BannerUntergang = Sonnenmarke(spur.transform, font, "Untergang", TextAnchor.UpperLeft);
+            // Gestirn auf der Bahn: Schein und Scheibe, folgt der Tageszeit
+            var gestirn = new GameObject("Gestirn", typeof(RectTransform)); gestirn.transform.SetParent(spur.transform, false);
+            var grt = (RectTransform)gestirn.transform; grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 0.5f); grt.sizeDelta = new Vector2(22f, 22f);
+            status.BannerSchein = Bild(gestirn.transform, "Schein", new Color(Gestaltung.Ocker.r, Gestaltung.Ocker.g, Gestaltung.Ocker.b, 0.55f)); status.BannerSchein.sprite = Unterleiste("Schein");
+            var sch = status.BannerSchein.rectTransform; sch.anchorMin = sch.anchorMax = new Vector2(0.5f, 0.5f); sch.sizeDelta = new Vector2(40f, 40f);
+            status.BannerSonne = Bild(gestirn.transform, "Scheibe", Gestaltung.Gold); status.BannerSonne.sprite = Kreis();
+            var sre = status.BannerSonne.rectTransform; sre.anchorMin = Vector2.zero; sre.anchorMax = Vector2.one; sre.offsetMin = sre.offsetMax = Vector2.zero;
+            // nachts steht statt der Sonne der Mond mit seiner Phase auf der Bahn
+            var bahnmond = new GameObject("Mond", typeof(RectTransform)); bahnmond.transform.SetParent(gestirn.transform, false);
+            var bmr = (RectTransform)bahnmond.transform; bmr.anchorMin = Vector2.zero; bmr.anchorMax = Vector2.one; bmr.offsetMin = bmr.offsetMax = Vector2.zero;
+            status.BannerBahnMondSchatten = Mondbild(bahnmond.transform, Gestaltung.Hex(0x2c241f));
+            status.BannerBahnMond = bahnmond;
+
+            // Verzierung: der gemalte Holzrahmen aus gebundenen Ästen mit Feuersteinspitzen, wie beim Auswahlfenster (Seiten gekachelt, ragt 6 Einheiten hinaus)
+            var holz = AuswahlBauer.HolzrahmenSprite();
+            if (holz != null)
+            {
+                var hr = Bild(banner.transform, "Holzrahmen", Color.white); hr.sprite = holz; hr.type = Image.Type.Tiled; hr.fillCenter = false; hr.pixelsPerUnitMultiplier = 1.7f;
+                hr.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                var hrt = hr.rectTransform; hrt.anchorMin = Vector2.zero; hrt.anchorMax = Vector2.one; hrt.offsetMin = new Vector2(-6f, -6f); hrt.offsetMax = new Vector2(6f, 6f);
+                hr.transform.SetAsLastSibling();
+            }
         }
 
-        static GameObject Chip(Transform eltern, Color farbe)
+        /// <summary>Mondscheibe in Kreide mit dunkler Schattenscheibe davor (maskiert), dazu ein blasser Kreidering, damit auch der Neumond zu sehen ist.
+        /// Gibt den Schatten zurück; Spielstatus verschiebt ihn nach der Mondphase (wie Tagesverlauf.MondSchatten am Himmel).</summary>
+        static RectTransform Mondbild(Transform eltern, Color schatten)
         {
-            var chip = Bild(eltern, "Chip", farbe);
-            var cl = chip.gameObject.AddComponent<HorizontalLayoutGroup>(); cl.padding = new RectOffset(8, 8, 4, 4); cl.spacing = 5f; cl.childAlignment = TextAnchor.MiddleLeft;
+            var ring = Bild(eltern, "Ring", new Color(Gestaltung.Kreide.r, Gestaltung.Kreide.g, Gestaltung.Kreide.b, 0.35f)); ring.sprite = Kreis();
+            var rr = ring.rectTransform; rr.anchorMin = Vector2.zero; rr.anchorMax = Vector2.one; rr.offsetMin = new Vector2(-1.5f, -1.5f); rr.offsetMax = new Vector2(1.5f, 1.5f);
+            var scheibe = Bild(eltern, "Scheibe", Gestaltung.Kreide); scheibe.sprite = Kreis();
+            var sr = scheibe.rectTransform; sr.anchorMin = Vector2.zero; sr.anchorMax = Vector2.one; sr.offsetMin = sr.offsetMax = Vector2.zero;
+            scheibe.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            var sch = Bild(scheibe.transform, "Schatten", schatten); sch.sprite = Kreis();
+            var r = sch.rectTransform; r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = r.offsetMax = Vector2.zero;
+            return r;
+        }
+
+        /// <summary>Ein Abschnitt des Felsbands: Piktogramm und Texte nebeneinander, links eine Steinfuge als Trenner (außer beim ersten).</summary>
+        static GameObject Abschnitt(Transform eltern, bool fuge)
+        {
+            var go = new GameObject("Chip", typeof(RectTransform)); go.transform.SetParent(eltern, false);
+            var cl = go.AddComponent<HorizontalLayoutGroup>(); cl.padding = new RectOffset(16, 16, 4, 4); cl.spacing = 8f; cl.childAlignment = TextAnchor.MiddleLeft;
             cl.childControlWidth = true; cl.childControlHeight = true; cl.childForceExpandWidth = false; cl.childForceExpandHeight = false;
-            return chip.gameObject;
+            go.AddComponent<LayoutElement>().minHeight = 30f;
+            if (fuge)
+            {
+                var f = Bild(go.transform, "Fuge", new Color(Gestaltung.Steinrand.r, Gestaltung.Steinrand.g, Gestaltung.Steinrand.b, 0.75f));
+                f.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                var frt = f.rectTransform; frt.anchorMin = new Vector2(0f, 0.12f); frt.anchorMax = new Vector2(0f, 0.88f); frt.pivot = new Vector2(0.5f, 0.5f); frt.sizeDelta = new Vector2(2f, 0f); frt.anchoredPosition = Vector2.zero;
+            }
+            return go;
+        }
+
+        /// <summary>Ocker-Piktogramm im Stil der Höhlenmalerei (weiß gezeichnet, per Farbe getönt), 22 Einheiten.</summary>
+        static Image Piktogramm(Transform eltern, Sprite bild)
+        {
+            var img = Bild(eltern, "Piktogramm", Gestaltung.Ocker); img.sprite = bild; img.preserveAspect = true;
+            var le = img.gameObject.AddComponent<LayoutElement>(); le.preferredWidth = 22f; le.preferredHeight = 22f;
+            return img;
+        }
+
+        public const string UnterleisteOrdner = "Assets/Landschaft/UI/Unterleiste";
+
+        /// <summary>Lädt ein Bild der unteren Leiste als Single-Sprite (mit Rand für Neun-Teilung, wenn angegeben).</summary>
+        internal static Sprite Unterleiste(string name, Vector4 rand = default)
+        {
+            string pfad = $"{UnterleisteOrdner}/{name}.png";
+            var ti = UnityEditor.AssetImporter.GetAtPath(pfad) as UnityEditor.TextureImporter;
+            if (ti == null) { Debug.LogWarning("Bild der unteren Leiste fehlt: " + pfad); return null; }
+            bool mip = rand == Vector4.zero;
+            if (ti.textureType != UnityEditor.TextureImporterType.Sprite || ti.spriteImportMode != UnityEditor.SpriteImportMode.Single || ti.spriteBorder != rand || ti.mipmapEnabled != mip || !ti.alphaIsTransparency)
+            { ti.textureType = UnityEditor.TextureImporterType.Sprite; ti.spriteImportMode = UnityEditor.SpriteImportMode.Single; ti.spriteBorder = rand; ti.mipmapEnabled = mip; ti.alphaIsTransparency = true; ti.SaveAndReimport(); }
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(pfad);
+        }
+
+        static Text Sonnenmarke(Transform spur, Font font, string name, TextAnchor ausrichtung)
+        {
+            var marke = new GameObject(name, typeof(RectTransform)); marke.transform.SetParent(spur, false);
+            var mrt = (RectTransform)marke.transform; mrt.anchorMin = new Vector2(0.25f, 0f); mrt.anchorMax = new Vector2(0.25f, 1f); mrt.pivot = new Vector2(0.5f, 0.5f);
+            mrt.sizeDelta = new Vector2(2f, 4f); mrt.anchoredPosition = Vector2.zero;
+            var strich = Bild(marke.transform, "Strich", Gestaltung.Kreide);
+            var srt = strich.rectTransform; srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 0.5f); srt.sizeDelta = new Vector2(3f, 14f);
+            var t = Schrift(marke.transform, "06:00", font, Gestaltung.TextGedaempft, FontStyle.Normal);
+            t.alignment = ausrichtung == TextAnchor.UpperRight ? TextAnchor.LowerRight : TextAnchor.LowerLeft; var trt = t.rectTransform;
+            trt.anchorMin = trt.anchorMax = new Vector2(0.5f, 1f); trt.pivot = new Vector2(ausrichtung == TextAnchor.UpperRight ? 1f : 0f, 0f);   // über der Bahn, neben dem Strich
+            trt.anchoredPosition = new Vector2(ausrichtung == TextAnchor.UpperRight ? -4f : 4f, 1f); trt.sizeDelta = new Vector2(120f, 13f);
+            t.raycastTarget = false;
+            return t;
         }
 
         /// <summary>Weißer, weich gerandeter Kreis für Punkte, Sonne und Mond im Banner; liegt als Asset bei den Symbolen.</summary>
@@ -278,8 +385,32 @@ namespace Landschaft.EditorTools
         /// <summary>Symbole der Leiste aus den 3D-Modellen rendern (false) statt der gemalten Webspiel-Bilder (true).</summary>
         const bool NutzeWebBilder = false;
 
+        /// <summary>Gemalte Symbole (ElevenLabs, Tools/status-kacheln.py) je Lagerschlüssel; gehen den gerenderten Modellbildern vor.</summary>
+        public const string GemaltOrdner = "Assets/Landschaft/UI/Status";
+
+        /// <summary>Gemaltes Symbol für einen Schlüssel (Maenner, Holz, Speere …) als Sprite; null, wenn es fehlt.</summary>
+        internal static Sprite Gemalt(string schluessel)
+        {
+            string pfad = $"{GemaltOrdner}/{schluessel}.png";
+            var ti = UnityEditor.AssetImporter.GetAtPath(pfad) as UnityEditor.TextureImporter;
+            if (ti == null) return null;
+            if (ti.textureType != UnityEditor.TextureImporterType.Sprite || ti.spriteImportMode != UnityEditor.SpriteImportMode.Single || !ti.mipmapEnabled)
+            { ti.textureType = UnityEditor.TextureImporterType.Sprite; ti.spriteImportMode = UnityEditor.SpriteImportMode.Single; ti.mipmapEnabled = true; ti.alphaIsTransparency = true; ti.SaveAndReimport(); }   // Single: sonst liefert Unity Teil-Sprites „…_0“
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(pfad);
+        }
+
+        /// <summary>Symbol eines Postens ohne Modellliste (für andere Bauer): gemalt, sonst das schon gerenderte Modellbild.</summary>
+        internal static Sprite SymbolFuer(string schluessel)
+        {
+            var g = Gemalt(schluessel); if (g != null) return g;
+            foreach (var z in Zeilen) foreach (var p in z.posten)
+                if (p.Schluessel == schluessel) return UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>($"{SymbolBilder.Ordner}/{p.Modell}.png");
+            return null;
+        }
+
         static Sprite Symbol(List<LandschaftSzene.Model> models, Posten p)
         {
+            var gemalt = Gemalt(p.Schluessel); if (gemalt != null) return gemalt;
             if (NutzeWebBilder && WebBilder.TryGetValue(p.Schluessel, out var web))
             {   // gemaltes Symbol des Webspiels, als Sprite importiert (aus: die Leiste zeigt Bilder der 3D-Modelle)
                 string pfad = $"{WebOrdner}/{web}.png";
@@ -305,13 +436,22 @@ namespace Landschaft.EditorTools
             return img;
         }
 
-        internal static Text Schrift(Transform eltern, string inhalt, Font font, int groesse, Color farbe, FontStyle stil)
+        /// <summary>Text in der einen Schriftgröße (<see cref="Gestaltung.Schrift"/>); Schriftmass hält sie zur Laufzeit auf dem Bildschirm gleich.
+        /// Hervorhebung nur über Stil und Farbe.</summary>
+        internal static Text Schrift(Transform eltern, string inhalt, Font font, Color farbe, FontStyle stil)
         {
             var go = new GameObject("Text", typeof(RectTransform)); go.transform.SetParent(eltern, false);
             var t = go.AddComponent<Text>();
-            t.font = font; t.fontSize = groesse; t.fontStyle = stil; t.color = farbe; t.text = inhalt; t.raycastTarget = false;
+            t.font = font; t.fontSize = Gestaltung.Schrift; t.fontStyle = stil; t.color = farbe; t.text = inhalt; t.raycastTarget = false;
             t.alignment = TextAnchor.MiddleLeft; t.horizontalOverflow = HorizontalWrapMode.Overflow; t.verticalOverflow = VerticalWrapMode.Overflow;
-            var schatten = go.AddComponent<Shadow>(); schatten.effectColor = new Color(0f, 0f, 0f, 0.8f); schatten.effectDistance = new Vector2(1f, -1f);
+            var schatten = go.AddComponent<Shadow>(); schatten.effectColor = Gestaltung.Schatten; schatten.effectDistance = Gestaltung.SchattenVersatz;
+            return t;
+        }
+
+        /// <summary>Text, der zur Grafik gehört (Tastenbuchstabe, Kompassplakette): feste Größe, Schriftmass lässt ihn aus.</summary>
+        internal static Text SchriftFest(Transform eltern, string inhalt, Font font, int groesse, Color farbe, FontStyle stil)
+        {
+            var t = Schrift(eltern, inhalt, font, farbe, stil); t.fontSize = groesse; t.gameObject.AddComponent<Schriftfest>();
             return t;
         }
     }

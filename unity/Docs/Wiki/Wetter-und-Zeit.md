@@ -1,6 +1,6 @@
 # Wetter und Zeit (Unity-Sammel-Testszene)
 
-Vier Laufzeitskripte in `unity/Assets/Landschaft/Scripts/` bilden Zeit und Wetter: `Tagesverlauf.cs` (Sonne, Mond, Sterne, Himmelsfarben, Nebel), `Jahresverlauf.cs` (Jahreszeiten, Gelände- und Wasserfarben), `Wetter.cs` (Klar, Wolkig, Regen, Wind, Sturm) und `Regenbogen.cs`; dazu `Feuer.cs` für Lagerfeuer und Fackeln. Diese Seite beschreibt die **Regeln** (Dauern, Schwellen, Wahrscheinlichkeiten); die Darstellung jedes Effekts (Partikelwerte, Farben, Licht, Nachbearbeitung) steht gesammelt in [[Effekte]]. Das Stammesbanner zeigt Uhrzeit, Tagesphase, Jahreszeit und Wetter an ([[Statusleiste]]).
+Vier Laufzeitskripte in `unity/Assets/Landschaft/Scripts/` bilden Zeit und Wetter: `Tagesverlauf.cs` (Sonne, Mond, Sterne, Himmelsfarben, Nebel), `Jahresverlauf.cs` (Jahreszeiten, Gelände- und Wasserfarben), `Wetter.cs` (Klar, Wolkig, Regen, Wind, Sturm, Gewitter; Blitz und Donner in `Gewitter.cs`) und `Regenbogen.cs`; dazu `Feuer.cs` für Lagerfeuer und Fackeln. Diese Seite beschreibt die **Regeln** (Dauern, Schwellen, Wahrscheinlichkeiten); die Darstellung jedes Effekts (Partikelwerte, Farben, Licht, Nachbearbeitung) steht gesammelt in [[Effekte]]. Das Stammesbanner zeigt Uhrzeit, Tagesphase, Jahreszeit und Wetter an ([[Statusleiste]]).
 
 ![Nadelbaum in vier Jahreszeiten](../Modelle/Nadelbaum_01_Jahreszeiten.png)
 ![Wasser in vier Jahreszeiten](../Modelle/Wasser_Jahreszeiten.png)
@@ -14,7 +14,7 @@ Vier Laufzeitskripte in `unity/Assets/Landschaft/Scripts/` bilden Zeit und Wette
 | Jahreszeiten am Himmel | Mittagshöhe `90° − φ + δ`: Frühlings- und Herbstanfang 42°, Hochsommer 65°, Hochwinter 19°; Tageslänge `24 · arccos(−tan φ tan δ) / π`: 12 h, 15,8 h, 8,2 h. Sonnenaufgang im Sommer gegen 4:00, im Winter gegen 8:00 (Uhrzeit = `Zeit · 24`) | `Tageslaenge` | im Winter lange Nächte, flaches Licht und lange Schatten; im Sommer kurze, helle Nächte am Rand (Dämmerung bis spät) |
 | Tageslicht | `Tageslicht = SmoothStep(InverseLerp(−0,12; 0,25; sonne.y))`, 0 Nacht … 1 Tag | `Anwenden()` | steuert Nacht (`< 0,12`), Feuerhelligkeit, Sterne |
 | **Nacht** | `Wirtschaft.Nacht` ⇔ `Tageslicht < 0,12` | `Wirtschaft.cs` | Menschen schlafen, Fackeln verbrauchen Holz |
-| Uhrzeit und Tagesphase | Banner: `Zeit · 24` als „hh:mm“; Phase nach `Zeit`: < 0,2 Nacht, < 0,3 Morgen, < 0,45 Vormittag, < 0,55 Mittag, < 0,7 Nachmittag, < 0,8 Abend, sonst Nacht; Gestirn-Punkt gelb bei `Tageslicht > 0,3`, sonst blass | `Spielstatus.Banner()` | nur Anzeige, keine Spielwirkung |
+| Uhrzeit und Tagesphase | Banner: `Zeit · 24` als „hh:mm“; Phase nach `Zeit`: < 0,2 Nacht, < 0,3 Morgen, < 0,45 Vormittag, < 0,55 Mittag, < 0,7 Nachmittag, < 0,8 Abend, sonst Nacht; Piktogramm Sonne (Ocker) bei `Tageslicht > 0,3`, sonst Mond (Kreide); Sonne bzw. Mond wandern auf der Tagesbahn | `Spielstatus.Banner()` | nur Anzeige, keine Spielwirkung |
 | Licht | Richtungslicht folgt der Sonne, solange `sonne.y > −0,04`, sonst dem Mond; Sonne: Farbe von `SonneTief` (1; 0,62; 0,35) nach `SonneHoch` (1; 0,95; 0,84), Stärke 0,15 bis `Sonnenstaerke` 1,9; Mond: `Mondlicht` (0,55; 0,65; 0,90), Stärke 0,004 (Neumond) … 0,035 (Vollmond) × `clamp01(Mondhöhe / 0,3 + 0,2)`; beides × (1 − 0,65 · Trübung) | `Anwenden()` | |
 | Dämmerungsglut | `rot = exp(−|sonne.y| / 0,14) · (1 − 0,8 · Trübung)`; Farbe (0,55; 0,22; 0,02) · rot wird dem Horizont und den unteren Bändern beigemischt | | Morgen- und Abendrot, bei Wolken kaum |
 | Himmelskuppel | 9 Bänder, je zwei Schattierungen; Farbe `Lerp(Horizont, Zenit, t^0,8)` zwischen Tag (`Zenit` 0,24/0,48/0,88, `Horizont` 0,70/0,84/0,96) und Nacht (`NachtZenit` 0,03/0,04/0,10, `NachtHorizont` 0,10/0,13/0,24), bei Trübung ins Graue (Tag 0,42/0,45/0,50 bis 0,62/0,64/0,68) | `MaterialPropertyBlock` je Submesh | |
@@ -47,13 +47,13 @@ Vier Laufzeitskripte in `unity/Assets/Landschaft/Scripts/` bilden Zeit und Wette
 
 ## Wetter (`Wetter.cs`)
 
-Zustände `enum Art { Klar, Wolkig, Regen, Wind, Sturm }`. Zustandsfolge: **Zustand würfeln → Zielwerte anfahren (Übergang) → Dauer abwarten → neu würfeln (nicht derselbe, bis zu 4 Versuche) → neue Windrichtung …**
+Zustände `enum Art { Klar, Wolkig, Regen, Wind, Sturm, Gewitter }`. Zustandsfolge: **Zustand würfeln → Zielwerte anfahren (Übergang) → Dauer abwarten → neu würfeln (nicht derselbe, bis zu 4 Versuche) → neue Windrichtung …**
 
 | Regel | Werte | Code | Folge |
 |---|---|---|---|
 | Dauer | `DauerMin = 90` … `DauerMax = 240` s je Wetter | `Dauer()` | |
 | Übergang | `Uebergang = 15` s; Lerp-Faktor `clamp01(dt / Uebergang · 3)` für Wind, Trübung, Niederschlag (also etwa dreimal schneller als 15 s), Windrichtung halb so schnell per Slerp | `Update()` | weiche Übergänge; beim Start sofort auf Zielwerte |
-| Zielwerte | Klar (Wind 0,08; Trübung 0; Niederschlag 0), Wolkig (0,2; 0,45; 0), Regen (0,3; 0,75; 0,6), Wind (0,65; 0,3; 0), Sturm (1; 0,95; 1) | `Ziel` | |
+| Zielwerte | Klar (Wind 0,08; Trübung 0; Niederschlag 0), Wolkig (0,2; 0,45; 0), Regen (0,3; 0,75; 0,6), Wind (0,65; 0,3; 0), Sturm (1; 0,95; 1), Gewitter (0,5; 1; 0,95) | `Ziel` | |
 | Windrichtung | bei jedem Wechsel zufällig um die Hochachse | | Wolken und Regen drehen |
 | Schnee | `Schnee = (Jahreszeit == 3)`; dann fällt der Niederschlag als Schnee statt Regen | | im Winter nie Regen |
 | Böen | `wind = Windstärke · (0,75 + 0,25 · sin(0,9 t) · sin(0,37 t + 1) + Sturm: 0,3 · Perlin)` | | |
@@ -62,21 +62,35 @@ Zustände `enum Art { Klar, Wolkig, Regen, Wind, Sturm }`. Zustandsfolge: **Zust
 | Regen | Partikelsystem (Stretch, Länge 7, 3000 Teilchen, Fall −8,5 … −10, Box 40 × 0,5 × 40) 12 über dem Punkt 9 vor der Kamera; Rate `Niederschlag · 420`; seitlich `Wind · 7` | `Niederschlagssystem(false)` | |
 | Schnee | Würfel 0,035–0,07, 2500 Teilchen, Fall −1,1 … −1,6, Box 44, Höhe 8; Rate `Niederschlag · 260`; seitlich `Wind · 4` | `Niederschlagssystem(true)` | |
 | Trübung | `Tag.Truebung = Truebung` jeden Frame | | Himmel grau, Licht gedämpft, Nebel dichter, Sterne/Sonne weg |
-| Blitze | nur `Sturm` und `Niederschlag > 0,6`: `Tag.Blitz = 1` alle 4–18 s, klingt mit 6/s ab; Licht +3 · Blitz und bläulich, Himmel zu 70 % weiß | | |
+| Blitze | bei `Niederschlag > 0,6`: **Gewitter** alle 2,5–9 s, 80 % mit Strahl bis zum Boden; **Sturm** alle 4–18 s, 25 % mit Strahl, sonst Wetterleuchten (`Tag.Blitz = 0,6`). `Tag.Blitz` klingt mit 6/s ab; Licht +3 · Blitz und bläulich, Himmel zu 70 % weiß | `Gewitter.Schlag()` | siehe unten |
 | Wolken | `WolkenTempo = 1 + 5 · Windstärke` (siehe `Wolke.cs` in [[Welt]]) | | im Sturm sechsfaches Tempo |
 | Meer | `Wellen.cs`: Hub × (1 + 1,5 · Windstärke) | | |
 | Feuer | Flammen, Funken, Rauch werden umgelegt (siehe unten) | `Feuer.Update()` | |
 
 ### Wetterwahrscheinlichkeiten je Jahreszeit (`Wuerfle()`, Gewichte)
 
-| Jahreszeit | Klar | Wolkig | Regen | Wind | Sturm | Charakter laut Code |
-|---|---|---|---|---|---|---|
-| Frühling | 3 | 3 | 3 | 2 | 0,7 | wechselhaft |
-| Sommer | 6 | 2 | 1,2 | 1 | 0,6 | meist klar, seltene Gewitter |
-| Herbst | 2 | 3 | 2,5 | 3 | 1,5 | Wind und Sturm |
-| Winter | 2,5 | 3 | 3 | 1,5 | 1 | Schnee |
+| Jahreszeit | Klar | Wolkig | Regen | Wind | Sturm | Gewitter | Charakter laut Code |
+|---|---|---|---|---|---|---|---|
+| Frühling | 3 | 3 | 3 | 2 | 0,7 | 0,6 | wechselhaft |
+| Sommer | 6 | 2 | 1,2 | 1 | 0,4 | 1,2 | meist klar, aber Gewitter |
+| Herbst | 2 | 3 | 2,5 | 3 | 1,5 | 0,4 | Wind und Sturm |
+| Winter | 2,5 | 3 | 3 | 1,5 | 1 | 0 | Schnee, keine Gewitter |
 
-Gewichte sind relativ (Sommer: Klar mit 6 von 10,8 ≈ 56 %). `Seed = 3` in der Testszene; `Automatisch = false` friert den Zustand ein.
+Gewichte sind relativ (Sommer: Klar mit 6 von 11,6 ≈ 52 %, Gewitter ≈ 10 %).
+
+### Gewitter: Blitz und Donner (`Gewitter.cs`, seit 13.12.2026)
+
+| Regel | Werte | Code |
+|---|---|---|
+| Einschlag | zufällig im Bogen ±75° vor der Kamera, 40–220 m entfernt (nahe seltener: Entfernung ∝ Zufall²), auf den Boden gesetzt | `Schlag(true)` |
+| Strahl | gezackte Linie (16 Glieder, Ausschlag 4,5 m, oben breiter 0,55 → 0,15) aus 70–90 m Höhe bis zum Boden, dazu ein Seitenast (7 Glieder) | `LineRenderer` „Blitzstrahl“, „Blitzast“ |
+| Flackern | an 0–0,07 s, aus bis 0,1 s, wieder an bis 0,22 s (Doppelblitz, der Ast nur beim ersten); Himmel und Licht hellen zweimal auf | `Update()` |
+| Wetterleuchten | ohne Strahl, 180–350 m entfernt, nur Aufhellen 0,6 und fernes Grollen | `Schlag(false)` |
+| Donner | kommt `Entfernung / Schall` (343 m/s) später, also 0,1–0,6 s; unter 90 m ein scharfer Knall mit Grollen, sonst dumpfes Rollen; Lautstärke `0,9 · clamp(70 / Entfernung, 0,2, 1)` | `Donner`-Zähler |
+| Klang | Aufnahmen aus ElevenLabs: `Donner_nah` (2 Fassungen), `Donner_fern` (3), gesetzt von `GeraeuscheBauer` in `NahKlaenge`/`FernKlaenge`; fehlen sie, erzeugt `Donnerklang()` braunes Rauschen mit 3–5 Grollwellen | `Start()` |
+| Hörer | fehlt ein `AudioListener`, hängt `Gewitter` einen an die Spielkamera | `Start()` |
+
+Alle Geräusche von Jahreszeit, Tageszeit und Wetter: siehe [[Geraeusche]]. `Seed = 3` in der Testszene; `Automatisch = false` friert den Zustand ein.
 
 ## Regenbogen (`Regenbogen.cs`)
 
@@ -90,12 +104,12 @@ Gewichte sind relativ (Sommer: Klar mit 6 von 10,8 ≈ 56 %). `Seed = 3` in der 
 
 ## Feuer (`Feuer.cs`)
 
-Jedes Lagerfeuer und jede Fackel hat eine `Feuer`-Komponente (Lagerfeuer `Staerke` 1; Fackeln in der Testszene `Staerke` 0,35, `Reichweite` 5, `Helligkeit` 1,6) und meldet sich in `Feuer.Alle` an.
+Jedes Lagerfeuer und jede Fackel hat eine `Feuer`-Komponente (Lagerfeuer `Staerke` 1, `Reichweite` 12, `Helligkeit` 3,5: Lichtradius 12 m; Fackeln in der Testszene `Staerke` 0,35, `Reichweite` 5, `Helligkeit` 1,6: Lichtradius 3 m. Das Lagerfeuer erhellt so viel mehr Raum als eine Fackel, viermal so weit und gut sechsmal so hell) und meldet sich in `Feuer.Alle` an.
 
 | Regel | Werte | Code | Folge |
 |---|---|---|---|
 | Flammenmesh | die Renderer des Modell-Flammenkegels werden ausgeschaltet (nachts ein dunkler Kegel) | `Start()` | nur Partikelflammen |
-| Licht | Punktlicht 0,5 über dem Boden, Farbe (1; 0,62; 0,25), `Reichweite` (7) `· √Stärke`, Stärke `Helligkeit` (2,2) `· Stärke · Flackern · Nacht · 1,6 · Lerp(0,12; 1; Glut)`; nachts Faktor 1, tags 0,35 | `Update()` | das Feuer wirkt nachts heller |
+| Licht | Punktlicht 0,5 über dem Boden, Farbe (1; 0,62; 0,25), `Reichweite` (12) `· √Stärke`, Stärke `Helligkeit` (3,5) `· Stärke · Flackern · Nacht · 1,6 · Lerp(0,12; 1; Glut)`; nachts Faktor 1, tags 0,35 | `Update()` | das Feuer wirkt nachts heller |
 | Flackern | `0,82 + 0,12 sin(11 t) + 0,06 sin(27 t + 1) + 0,08 Perlin(4 t)` | | |
 | Glut | `glut` bewegt sich auf `Brennstoff` zu: beim Sinken in 30 s, beim Aufflammen in 8 s; `Brennt = glut > 0,3` | `Update()` | ohne Holz sinkt das Feuer über eine halbe Minute zu Glut, mit Holz flammt es in 8 s wieder auf; `Brennt` ist der Feuerschutz der Tiere ([[Tiere]]) |
 | Flammen | Billboards mit Flammentextur, Verlauf Weißgelb → Gelb → Orange → Rot, 34 · Stärke je s, Lebensdauer 0,45–0,8 s, Kegel 8°; Rate × Lerp(0,04; 1; Glut) | `Flammensystem()` | |
@@ -116,7 +130,7 @@ Autofokus für das URP-Volume der Testszene (Bokeh f/4,5, 55 mm, 6 Blätter; Blo
 
 ## Temperatur (`Wetter.Temperatur`)
 
-Lufttemperatur in °C, jeden Frame aus Jahreszeit, Tageszeit und Wetter berechnet und im Banner unten als eigener Chip gezeigt (Punktfarbe: blau unter 0, türkis bis 10, gelb bis 20, orange darüber; Wort: eisig < −5, frostig < 3, kalt < 10, mild < 17, warm < 25, heiß).
+Lufttemperatur in °C, jeden Frame aus Jahreszeit, Tageszeit und Wetter berechnet und im Banner unten als eigener Abschnitt gezeigt (Flamme in Ocker, unter 5 °C Rötel mit roter Zahl; Wort: eisig < −5, frostig < 3, kalt < 10, mild < 17, warm < 25, heiß).
 
 | Anteil | Formel | Werte |
 |---|---|---|
@@ -127,9 +141,13 @@ Lufttemperatur in °C, jeden Frame aus Jahreszeit, Tageszeit und Wetter berechne
 
 Beispiele: Sommermittag klar ≈ 26 °C, Sommernacht ≈ 17, Winternacht bei Sturm ≈ −17 °C. Die Temperatur hat noch keine Spielwirkung (kein Frieren); Schnee richtet sich weiter nach der Jahreszeit.
 
+**Was Regen bewirkt** (Stand 13.12.2026): nur Bild und Temperatur. Regen setzt Bewölkung 0,75, Niederschlag 0,6 und Wind 0,3 (Sturm 0,95/1/1): Regenstriche (im Winter Schneeflocken) um die Kamera, grauer Himmel, gedämpftes Licht, dichterer Nebel (Sichtweite 8–60 statt Dunst), bei tiefer Sonne ein Regenbogen, und es wird kühler (Sonne fällt weg, −3 · Bewölkung, −2 · Niederschlag, −4 · Wind, zusammen etwa −5 bis −6 °C). Auf Sammeln, Laufen, Feuer, Heilung, Tiere oder Vorräte wirkt Regen nicht; der Banner-Hinweis „Boden dunkler“ beschreibt keine eigene Wirkung im Code.
+
 ## Mouse-over im Banner
 
 Jeder Chip des unteren Banners zeigt beim Überfahren einen Hinweis über dem Chip (`Spielstatus.Bannerhinweis()`): Stamm (Erwachsene, Kinder, Gruppenwahl), Jahreszeit (Nummer, Fortschritt, Dauer, Folgen), Uhrzeit (Tagdauer, Sonnenauf- und -untergang, Tageslicht, Nachtregeln), Wetter (Wind, Bewölkung, Niederschlag, Wirkung, Wechselrhythmus) und Temperatur (Zusammensetzung).
+
+Der Abschnitt **Mond** (seit 13.12.2026) nennt Phase, zu-/abnehmend, beleuchteten Anteil in Prozent, die Tage bis zum nächsten Vollmond (`(0,5 − Phase) mod 1 · Mondmonat`) und den Umlauf; dazu den Hinweis, dass der Mond der Sonne gegenübersteht und eine volle Scheibe die Nacht heller macht.
 
 ## Tagesverläufe je Jahreszeit (gemessen in der großen Welt)
 
@@ -150,3 +168,7 @@ Gemessene Helligkeit des Umgebungslichts (Grauwert von `ambientEquatorColor`): N
 
 - `Uebergang = 15` s ist als „Sekunden“ beschriftet, der Lerp-Faktor `dt / Uebergang · 3` erreicht die Zielwerte aber deutlich schneller als in 15 s (exponentielle Annäherung mit Zeitkonstante 5 s).
 - Die Modelle-Doku sagt, der Regenbogen erscheine, „wenn die Sonne unter 42° steht“; im Code beginnt die Einblendung bei 42,4° und ist erst 12° darunter (≈ 30°) voll.
+
+## Geräusche
+
+Jede Jahreszeit hat eine eigene Tag- und Nachtschleife (Frühling: Vogelchor, Kuckuck; Sommer: Grillen, Zikaden; Herbst: Laub, Krähen; Winter: Stille, kalter Wind; nachts Frösche, Grillen, Eule, ferner Wolf). Tag und Nacht blenden mit dem Tageslicht ineinander, Regen dämpft sie. Dazu Wind, Sturm, Regen, Starkregen (Gewitter) und Schneetreiben nach dem Wetter. Einzelheiten und Lautstärken: [[Geraeusche]].

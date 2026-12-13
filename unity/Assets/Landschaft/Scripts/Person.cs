@@ -66,7 +66,9 @@ namespace Landschaft
                 {
                     case "Hin": return "Unterwegs zur Arbeit" + aufgabe; case "Arbeiten": return "Arbeitet" + aufgabe; case "Zurueck": return "Bringt die Beute heim" + aufgabe;
                     case "Abladen": return "Lädt ab"; case "Warten": return "Rastet" + aufgabe; case "ZumSchlafplatz": return "Geht schlafen"; case "Schlafen": return "Schläft";
-                    case "Erholen": return "Erholt sich am Feuer"; case "ZurWache": return "Geht zur Nachtwache"; case "Wache": return "Hält Wache am Lager"; case "Gehen": return "Geht zum befohlenen Ort"; case "Steht": return "Wartet auf Befehle";
+                    case "Erholen": return "Erholt sich am Feuer"; case "ZurWache": return "Geht zur Nachtwache"; case "Wache": return "Hält Wache am Lager"; case "Gehen": return s.Ausgenommen || Strategie.Laufend == Strategie.Art.Selbst ? "Geht zum befohlenen Ort" : "Geht zum Lagerfeuer"; case "Steht": return s.Ausgenommen || Strategie.Laufend == Strategie.Art.Selbst ? "Wartet auf Befehle" : "Wartet am Lagerfeuer";
+                    case "Pirsch": return "Pirscht sich an" + (s.Beute != null ? " (" + s.Beute.Anzeigename + ")" : ""); case "Wurf": return "Wirft den Speer" + (s.Beute != null ? " (" + s.Beute.Anzeigename + ")" : "");
+                    case "Verteidigt": return "Verteidigt das Lager";
                 }
             }
             return "Hält sich im Lager auf";

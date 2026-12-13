@@ -17,29 +17,48 @@ ZIEL = WURZEL / "public" / "wiki"
 BILDER = ZIEL / "bilder"
 
 REIHENFOLGE = ["Start", "Welt", "Objekte", "Menschen", "Tiere", "Wirtschaft", "Oberflaeche", "Statusleiste",
-               "Wetter-und-Zeit", "Effekte", "Steuerung", "Regeln-Webspiel", "Werkzeuge", "Tests"]
+               "Wetter-und-Zeit", "Effekte", "Steuerung", "Strategien", "Geraeusche", "Gestaltung", "Regeln-Webspiel", "Werkzeuge", "Tests"]
 
 STIL = """
-:root { --bg:#14201a; --karte:#1d2b23; --rand:#2f4336; --text:#e8e4d8; --dim:#a8b3a4; --akzent:#e0a040; --gras:#7bb662; }
-* { box-sizing:border-box } body { margin:0; font:16px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text) }
-a { color:var(--akzent); text-decoration:none } a:hover { text-decoration:underline }
-.kopf { display:flex; align-items:center; gap:16px; padding:14px 24px; border-bottom:1px solid var(--rand); background:#0f1813; position:sticky; top:0; z-index:5 }
-.kopf img { width:44px; height:44px; border-radius:10px } .kopf h1 { font-size:20px; margin:0 } .kopf .dim { color:var(--dim); font-size:13px }
-.rahmen { display:grid; grid-template-columns:240px 1fr; min-height:calc(100vh - 73px) }
-nav { border-right:1px solid var(--rand); padding:18px 12px; background:#111a15 } nav a { display:block; padding:6px 10px; border-radius:8px; color:var(--text) }
-nav a.aktiv, nav a:hover { background:var(--karte); text-decoration:none; color:var(--akzent) }
-main { padding:28px 40px; max-width:1000px } main img { max-width:100%; border-radius:10px; border:1px solid var(--rand); margin:8px 0 }
-h1, h2, h3 { color:#fff; line-height:1.25 } h2 { border-bottom:1px solid var(--rand); padding-bottom:6px; margin-top:36px }
-table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px } th, td { border:1px solid var(--rand); padding:6px 10px; text-align:left; vertical-align:top } th { background:var(--karte) }
-code { background:#0f1813; padding:1px 5px; border-radius:5px; font-size:0.92em; color:#f0d9a8 } pre { background:#0f1813; padding:12px; border-radius:8px; overflow:auto }
-blockquote { border-left:3px solid var(--akzent); margin:0; padding:4px 14px; color:var(--dim) }
+/* Gestaltung nach dem Design-System des Spiels (Gestaltung.cs): Höhlenmalerei, Ocker und Kreide auf dunklem Stein, Holz und Leder */
+:root { --grund:#1c1713; --stein:#3a3029; --stein2:#2c241f; --rand:#6b5844; --ocker:#e0a04a; --kreide:#f2e6d0; --roetel:#c9553b;
+        --holz:#9e733d; --gold:#f5d17a; --text:#f2ede0; --dim:#c9bda4; --titel:#dcc79a; --gras:#7bb662; }
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.6 -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--text);
+       background:var(--grund) radial-gradient(ellipse at 20% 0%, #2a221c 0%, transparent 60%) fixed }
+a { color:var(--ocker); text-decoration:none } a:hover { color:var(--gold); text-decoration:underline }
+.kopf { display:flex; align-items:center; gap:16px; padding:12px 24px; position:sticky; top:0; z-index:5;
+        background:linear-gradient(#433730, #2c241f); border-bottom:2px solid var(--rand); box-shadow:0 3px 12px #0008 }
+.kopf img { width:46px; height:46px; border-radius:10px; border:2px solid var(--holz) }
+.kopf h1 { font:700 21px Georgia, "Times New Roman", serif; margin:0; color:var(--kreide); letter-spacing:.3px } .kopf .dim { color:var(--dim); font-size:13px }
+.rahmen { display:grid; grid-template-columns:240px 1fr; min-height:calc(100vh - 74px) }
+nav { padding:18px 12px; background:#17130f; border-right:2px solid #3a3029 }
+nav a { display:block; padding:6px 12px; margin:2px 0; border-radius:8px; color:var(--text); border:1px solid transparent }
+nav a.aktiv, nav a:hover { background:var(--stein); border-color:var(--rand); color:var(--gold); text-decoration:none }
+main { padding:28px 40px; max-width:1040px }
+main img { max-width:100%; border-radius:10px; border:2px solid var(--holz); box-shadow:0 4px 14px #0009; margin:8px 0 }
+h1, h2, h3 { font-family:Georgia, "Times New Roman", serif; color:var(--kreide); line-height:1.25 }
+h1 { font-size:30px } h2 { color:var(--titel); border-bottom:2px dotted var(--rand); padding-bottom:6px; margin-top:38px } h3 { color:var(--ocker) }
+strong { color:var(--kreide) }
+table { border-collapse:separate; border-spacing:0; width:100%; margin:14px 0; font-size:14.5px; border:2px solid var(--rand); border-radius:10px; overflow:hidden }
+th, td { border-bottom:1px solid #4a3d33; border-right:1px solid #4a3d33; padding:6px 10px; text-align:left; vertical-align:top }
+th { background:linear-gradient(#433730, #352b24); color:var(--titel); font-weight:600 } tr:nth-child(even) td { background:#ffffff06 }
+tr > :last-child { border-right:0 } tr:last-child td { border-bottom:0 }
+code { background:#120f0c; border:1px solid #3a3029; padding:1px 5px; border-radius:5px; font-size:0.92em; color:var(--gold) }
+pre { background:#120f0c; border:1px solid var(--rand); padding:12px; border-radius:8px; overflow:auto } pre code { border:0 }
+blockquote { border-left:4px solid var(--ocker); background:#2c241f88; margin:0; padding:6px 14px; color:var(--dim); border-radius:0 8px 8px 0 }
+hr { border:0; border-top:2px dotted var(--rand) }
 .held { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:center; margin:12px 0 28px }
-.held img { width:100%; max-width:420px; border:0 } .held p { font-size:18px; color:var(--dim) }
+.held img { width:100%; max-width:420px; border:0; box-shadow:none } .held p { font-size:18px; color:var(--dim) }
+.held h1 { font-size:38px; color:var(--kreide); text-shadow:0 2px 6px #000 }
 .karten { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:14px; margin:18px 0 }
-.karte { display:block; background:var(--karte); border:1px solid var(--rand); border-radius:12px; padding:14px 16px; color:var(--text) }
-.karte:hover { border-color:var(--akzent); text-decoration:none } .karte b { display:block; color:var(--akzent); margin-bottom:4px }
-.knopf { display:inline-block; background:var(--gras); color:#0f1813; padding:10px 18px; border-radius:10px; font-weight:600; margin-right:10px }
-@media (max-width: 800px) { .rahmen { grid-template-columns:1fr } nav { display:flex; flex-wrap:wrap; gap:4px; border-right:0; border-bottom:1px solid var(--rand) } .held { grid-template-columns:1fr } main { padding:20px } }
+.karte { display:block; background:linear-gradient(#3a3029, #2c241f); border:2px solid var(--rand); border-radius:14px; padding:14px 16px; color:var(--text);
+         box-shadow:0 3px 10px #0007, inset 0 1px 0 #ffffff14 }
+.karte:hover { border-color:var(--ocker); text-decoration:none; color:var(--text) } .karte b { display:block; font-family:Georgia, serif; color:var(--ocker); margin-bottom:4px; font-size:17px }
+.knopf { display:inline-block; background:linear-gradient(#e7ae5c, #c98a35); color:#1c1410; padding:10px 18px; border-radius:10px; font-weight:700; margin-right:10px;
+         border:2px solid #7a5428; box-shadow:0 3px 8px #0008 }
+.knopf:hover { color:#1c1410; text-decoration:none; filter:brightness(1.08) }
+@media (max-width: 800px) { .rahmen { grid-template-columns:1fr } nav { display:flex; flex-wrap:wrap; gap:4px; border-right:0; border-bottom:2px solid #3a3029 } .held { grid-template-columns:1fr } main { padding:20px } }
 """
 
 KARTEN_TEXT = {
@@ -53,6 +72,9 @@ KARTEN_TEXT = {
     "Wetter-und-Zeit": "Tag, Mond, Jahreszeiten, Wetter, Regenbogen, Feuer",
     "Effekte": "Sonne, Mond, Sterne, Wolken, Regen, Schnee, Feuer, Wasser, Tiefenschärfe",
     "Steuerung": "Kamera, Auswahl, Befehle mit rechter Maus, Gruppentasten, Minikarte",
+    "Strategien": "Stammesstrategien per Taste: Lager, Verteidigen, Sammeln, Jagen, Erholen, Zelte",
+    "Geraeusche": "Alle Geräusche: vorhanden und fehlend, Auslöser, Lautstärken, Vorgaben",
+    "Gestaltung": "Design-System: Farben, Schrift, Abstände, Bausteine, Bildregeln, Entwürfe",
     "Regeln-Webspiel": "Alle Regeln des alten Browserspiels, vollständig, zum Vergleich",
     "Werkzeuge": "Blender-Skripte, Modellblätter, Sync, Menüpunkte",
     "Tests": "Automatische Tests: Logik, Szenenaufbau, Simulation im Play-Modus, Bildprüfung",
@@ -124,7 +146,7 @@ def landing(md: str, namen) -> str:
         f'<a class="karte" href="{n}.html"><b>{n.replace("-", " ")}</b>{KARTEN_TEXT.get(n, "")}</a>' for n in namen if n != "Start")
     held = ('<section class="held"><div><h1>Stämme – Jäger und Sammler</h1><p>Ein Steinzeit-Strategiespiel: ein Stamm aus Jägern und Sammlern, '
             'eine lebendige Insel aus Low-Poly-Modellen, Tage, Jahreszeiten, Wetter und eine Wirtschaft aus Beeren, Holz, Fellen und Feuer.</p>'
-            '<p><a class="knopf" href="https://js.tobis.io/">Spiel starten</a><a class="knopf" style="background:var(--akzent)" href="Wirtschaft.html">Regeln lesen</a></p></div>'
+            '<p><a class="knopf" href="https://js.tobis.io/">Spiel starten</a><a class="knopf" style="background:linear-gradient(#7a5c45,#5a4332);color:var(--kreide)" href="Wirtschaft.html">Regeln lesen</a></p></div>'
             '<img src="icon.png" alt="Jäger und Sammler"></section>'
             f'<div class="karten">{karten}</div>')
     return seite_html("Start", held + html, "Start", namen)

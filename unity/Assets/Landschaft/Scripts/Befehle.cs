@@ -72,6 +72,13 @@ namespace Landschaft
             new Wahl { aufgabe = Jagen, marke = "Jagdplatz" },
         };
         public static Wahl FindeWahl(string name) { foreach (var w in Selbstwahl) if (w.aufgabe != null && w.aufgabe.Name == name) return w; return default; }
+        /// <summary>Wie <see cref="FindeWahl"/>, kennt aber auch Aufgaben außerhalb der Selbstwahl (Kräuter sammeln): für „Alle sammeln“.</summary>
+        public static Wahl WahlFuer(string name)
+        {
+            var w = FindeWahl(name); if (w.aufgabe != null) return w;
+            foreach (var (praefixe, a) in Aufgaben) if (a.Name == name) return new Wahl { aufgabe = a, praefixe = praefixe };
+            return default;
+        }
 
         /// <summary>Ziele einer Wahl im Umkreis des Zentrums, nächste zum Menschen zuerst, höchstens sechs.</summary>
         public static Transform[] ZieleIn(Wahl w, Transform welt, Transform marken, Vector3 zentrum, float radius, Vector3 von)

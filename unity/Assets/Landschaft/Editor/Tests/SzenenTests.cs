@@ -51,6 +51,13 @@ namespace Landschaft.Tests
             Eine<Gelaende>(); Eine<Hindernisse>(); Eine<Stamm>(); Eine<Wirtschaft>(); Eine<Tagesverlauf>(); Eine<Jahresverlauf>();
             Eine<Wetter>(); Eine<Regenbogen>(); Eine<Sichtfeld>(); Eine<Spielstatus>(); Eine<Auswahl>(); Eine<Befehle>(); Eine<Minikarte>();
             Eine<Spielkamera>(); Eine<Schaerfe>(); Eine<Hund>();
+            var g = Eine<Geraeusche>();
+            Assert.IsTrue(g.UmgebungTag.All(c => c != null) && g.UmgebungNacht.All(c => c != null), "Umgebungsschleife fehlt");
+            Assert.IsNotNull(g.Wind); Assert.IsNotNull(g.Sturm); Assert.IsNotNull(g.Regen); Assert.IsNotNull(g.Starkregen); Assert.IsNotNull(g.Schneetreiben);
+            var leer = g.Auswahllaute.Where(k => k.Clips == null || k.Clips.Length == 0).Select(k => k.Name).ToList();
+            Assert.IsEmpty(leer, "Auswahllaute ohne Clip: " + string.Join(", ", leer)); Assert.AreEqual(25, g.Auswahllaute.Count, "Anzahl Auswahllaute");
+            var gw = Eine<Wetter>().GetComponent<Gewitter>(); Assert.IsNotNull(gw, "Gewitter nicht vorbereitet");
+            Assert.Greater(gw.NahKlaenge.Length, 0, "Donner nah fehlt"); Assert.Greater(gw.FernKlaenge.Length, 0, "Donner fern fehlt");
             Assert.Greater(Object.FindObjectsByType<Wolke>(FindObjectsSortMode.None).Length, 2, "zu wenige Wolken");
             Assert.IsNotNull(GameObject.Find("Sonne"), "Sonne fehlt"); Assert.IsNotNull(TestHilfen.Finde("Mond").FirstOrDefault(), "Mond fehlt");
             Assert.IsNotNull(TestHilfen.Finde("Sterne").FirstOrDefault(), "Sterne fehlen"); Assert.IsNotNull(TestHilfen.Finde("Himmel").FirstOrDefault(), "Himmel fehlt");
@@ -226,6 +233,14 @@ namespace Landschaft.Tests
             foreach (var schluessel in new[] { "Maenner", "Frauen", "Kinder", "Holz", "Beeren", "Fleisch", "Fell", "Speere", "Zelte" })
                 Assert.IsTrue(s.Eintraege.Any(e => e.Schluessel == schluessel), schluessel + " fehlt in der Leiste");
             Assert.IsNotNull(s.BannerName); Assert.IsNotNull(s.BannerUhr); Assert.IsNotNull(s.BannerJahreszeit); Assert.IsNotNull(s.BannerWetter); Assert.IsNotNull(s.BannerTemperatur);
+            // Felsband: Steinplatte, Piktogramme je Jahreszeit und Wetter, Gestirn auf der Tagesbahn
+            var band = s.BannerName.transform.parent.parent.GetComponent<UnityEngine.UI.Image>();
+            Assert.IsNotNull(band.sprite, "Felsband ohne Steinplatte"); Assert.AreEqual(UnityEngine.UI.Image.Type.Sliced, band.type, "Steinplatte nicht neungeteilt");
+            Assert.IsNotNull(s.BannerSonne, "Gestirn auf der Tagesbahn fehlt"); Assert.IsNotNull(s.BannerBahnMond, "Mond auf der Tagesbahn fehlt"); Assert.IsNotNull(s.BannerMond, "Mondabschnitt fehlt"); Assert.IsNotNull(s.BannerMondSchatten);
+            Assert.IsNotNull(band.transform.Find("Holzrahmen"), "Felsband ohne Holzrahmen"); Assert.AreEqual(6, s.BannerChips.Length, "Banner-Abschnitte für den Hinweis"); Assert.IsNotNull(s.BildSonne); Assert.IsNotNull(s.BildMond); Assert.IsNotNull(s.BildSchnee);
+            Assert.AreEqual(4, s.JahreszeitBilder.Length); Assert.IsTrue(s.JahreszeitBilder.All(b => b != null), "Jahreszeit-Piktogramm fehlt");
+            Assert.AreEqual(System.Enum.GetValues(typeof(Wetter.Art)).Length, s.WetterBilder.Length, "Wetter-Piktogramme passen nicht zu Wetter.Art");
+            for (int i = 1; i < s.WetterBilder.Length; i++) Assert.IsNotNull(s.WetterBilder[i], "Wetter-Piktogramm fehlt: " + (Wetter.Art)i);
         }
 
         [Test]

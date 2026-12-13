@@ -60,6 +60,7 @@ namespace Landschaft.Tests
         {
             var aw = UnityEngine.Object.FindFirstObjectByType<Auswahl>();
             if (rechts) { if (!aw.UeberHud(p)) Befehle.Aktiv.Befehl(p); return; }
+            var sl = UnityEngine.Object.FindFirstObjectByType<StrategieLeiste>(); if (sl != null && sl.Klick(p)) return;   // Strategieknopf oder Sammelauswahl
             var st = UnityEngine.Object.FindFirstObjectByType<Spielstatus>();
             if (st != null) foreach (var e in st.Eintraege)
                 if (e.Feld != null && RectTransformUtility.RectangleContainsScreenPoint(e.Feld, p, null))
@@ -79,8 +80,12 @@ namespace Landschaft.Tests
                 case Key.Digit2: aw.WaehleGruppe(2); return true;
                 case Key.Digit3: aw.WaehleGruppe(3); return true;
                 case Key.Digit4: aw.WaehleGruppe(4); return true;
-                case Key.Escape: aw.Waehle(null); return true;
-                default: return false;
+                case Key.Escape: { var sl = UnityEngine.Object.FindFirstObjectByType<StrategieLeiste>(); if (sl != null) sl.Taste("Escape"); aw.Waehle(null); return true; }
+                default:
+                {   // Buchstaben: Strategietasten (H, V, G, J, R, Z, T)
+                    var sl = UnityEngine.Object.FindFirstObjectByType<StrategieLeiste>();
+                    return sl != null && k >= Key.A && k <= Key.Z && sl.Taste(k.ToString());
+                }
             }
         }
 

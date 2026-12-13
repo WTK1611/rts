@@ -8,6 +8,7 @@ namespace Landschaft
     /// <summary>
     /// Spielkamera wie in einem Strategiespiel: blickt von oben schräg auf einen Zielpunkt am Boden.
     /// W A S D (oder Pfeile) schieben den Zielpunkt über die Karte, in Blickrichtung der Kamera; Umschalt schneller.
+    /// Steht die Maus am Bildschirmrand (<see cref="Randbreite"/> Pixel) oder darüber hinaus, schiebt sie die Karte genauso (Randscrollen).
     /// Q und E drehen in 90°-Schritten um den Zielpunkt (weich animiert). Das Mausrad ändert die Entfernung
     /// zum Boden (<see cref="MinAbstand"/> … <see cref="MaxAbstand"/>); die Neigung bleibt dabei gleich.
     /// Mit gedrückter rechter Maustaste ändert die Maus (hoch/runter) die Neigung von Hand, (links/rechts) die Drehung.
@@ -28,6 +29,8 @@ namespace Landschaft
         [Tooltip("Grad je Maus-Pixel bei gedrückter rechter Maustaste")] public float Empfindlichkeit = 0.15f;
         public float MinNeigung = 15f, MaxNeigung = 85f;
         [Tooltip("Mindesthöhe der Kamera über Gelände und Wasser (Szenenbauer: höchster Baum + 20 %)")] public float MinHoehe = 7f;
+        [Tooltip("Maus am Bildschirmrand schiebt die Karte wie W A S D")] public bool Randscrollen = true;
+        [Tooltip("Breite des Randstreifens in Bildschirmpixeln")] public float Randbreite = 8f;
 
         float sollDrehung, sollAbstand;
         float neigungVersatz;   // Abweichung von der Neigung, die der Abstand vorgibt (rechte Maustaste)
@@ -58,6 +61,8 @@ namespace Landschaft
             if (kb.sKey.isPressed || kb.downArrowKey.isPressed) v.y -= 1f;
             if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) v.x += 1f;
             if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) v.x -= 1f;
+            if (ms != null) v += Rand(ms.position.ReadValue(), ms.leftButton.isPressed || ms.rightButton.isPressed);
+            v = new Vector2(Mathf.Clamp(v.x, -1f, 1f), Mathf.Clamp(v.y, -1f, 1f));   // Taste und Rand zugleich: nicht doppelt so schnell
             if (v.sqrMagnitude > 0f)
             {
                 var vorn = Quaternion.Euler(0f, Drehung, 0f) * Vector3.forward; var rechts = Vector3.Cross(Vector3.up, vorn);
@@ -70,6 +75,25 @@ namespace Landschaft
             Drehung = Mathf.Lerp(Drehung, sollDrehung, 1f - Mathf.Exp(-Drehtempo * Time.unscaledDeltaTime));
             Abstand = Mathf.Lerp(Abstand, sollAbstand, 1f - Mathf.Exp(-Zoomtempo * Time.unscaledDeltaTime));
             Lege();
+        }
+
+        /// <summary>Randscrollen: Richtung (je −1/0/1), wenn die Maus im Randstreifen des Fensters oder darüber hinaus steht.
+        /// Nur mit Fensterfokus und nicht beim Ziehen (Auswahlrahmen, Drehen mit rechter Maustaste).</summary>
+        public Vector2 Rand(Vector2 maus, bool gedrueckt)
+        {
+            var v = Vector2.zero;
+            if (!Randscrollen || gedrueckt || !Application.isFocused) return v;
+            return Randrichtung(maus, Screen.width, Screen.height, Randbreite);
+        }
+
+        /// <summary>Richtung für eine Mausposition in einem Fenster w × h mit Randstreifen b; auch jenseits des Rands
+        /// (Maus über den Fensterrand hinaus geschoben) wird in diese Richtung geschoben.</summary>
+        public static Vector2 Randrichtung(Vector2 maus, float w, float h, float b)
+        {
+            var v = Vector2.zero; b = Mathf.Max(1f, b);
+            if (maus.x <= b) v.x -= 1f; else if (maus.x >= w - b) v.x += 1f;
+            if (maus.y <= b) v.y -= 1f; else if (maus.y >= h - b) v.y += 1f;
+            return v;
         }
 
         void Lege()

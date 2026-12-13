@@ -17,6 +17,11 @@ namespace Landschaft
         public float Tempo = 0.5f, Drehen = 300f, Koerper = 0.12f;
         [Tooltip("Ab diesem Abstand geht das Kind hinterher")] public float Folgeabstand = 1.6f;
         [Tooltip("So nah bleibt es stehen")] public float Nahabstand = 0.8f;
+        [Tooltip("Ist die Mutter so nah am Lagerfeuer (m), spielt das Kind im Lager statt ihr nachzulaufen")] public float Lagerweite = 9f;
+        [Tooltip("Spielplatz: Ring um das Feuer (m), innen bleibt Abstand zur Glut")] public float SpielInnen = 2.6f, SpielAussen = 4.6f;
+        /// <summary>Spielt gerade im Lager (Mutter in der Nähe des Feuers).</summary>
+        public bool Spielt => spielt;
+        bool spielt; bool spielZielGesetzt; Vector3 spielZiel; float spielPause;
         public string Stehen = "Stehen", Laufen = "Laufen", Springen = "Springen", Schlafen = "Schlafen";
 
         ClipSpieler clips; Person person; Person mutterPerson; int seite; float ruhe, huepfRest; Vector3 versatz;
@@ -33,6 +38,7 @@ namespace Landschaft
                 if (lage == Lage.ZumZelt) return "Geht ins Zelt";
                 if (lage == Lage.BeiMutter) return mutterPerson != null ? "Schläft bei " + mutterPerson.Name : "Schläft";
                 if (!Folgt) return null;                                     // eigenes Verhalten beschreibt sich selbst
+                if (spielt) return "Spielt im Lager";
                 return mutterPerson != null ? "Bei " + mutterPerson.Name : "Sucht eine Frau";
             }
         }
@@ -166,6 +172,10 @@ namespace Landschaft
 
         void Folgen()
         {
+            var lager = Mutter.Lager;
+            var mm = Mutter.transform.position;
+            if (Vector2.Distance(new Vector2(mm.x, mm.z), new Vector2(lager.x, lager.z)) < Lagerweite) { Spielen(lager); return; }
+            if (spielt) { spielt = false; spielZielGesetzt = false; }
             var ziel = Mutter.transform.TransformPoint(versatz); ziel.y = transform.position.y;
             var d = ziel - transform.position; d.y = 0f; float abstand = d.magnitude;
             var m = Mutter.transform.position; float zurMutter = Vector2.Distance(new Vector2(m.x, m.z), new Vector2(transform.position.x, transform.position.z));
@@ -189,6 +199,26 @@ namespace Landschaft
                 else if (rng.NextDouble() < 0.15 * Time.deltaTime) { huepfRest = 1.2f; clips?.Spiele(Springen); }
                 else if (ruhe < -3f) ruhe = 0f;
             }
+        }
+
+        /// <summary>Mutter im Lager: das Kind läuft zu zufälligen Plätzen im Ring um das Feuer (nie in die Glut),
+        /// bleibt dort ein paar Sekunden, hüpft herum und sucht sich dann den nächsten Platz.</summary>
+        void Spielen(Vector3 lager)
+        {
+            if (!spielt) { spielt = true; spielZielGesetzt = false; spielPause = 0f; }
+            if (!spielZielGesetzt)
+            {
+                double a = rng.NextDouble() * Mathf.PI * 2.0; float r = SpielInnen + (float)rng.NextDouble() * (SpielAussen - SpielInnen);
+                spielZiel = Hindernisse.Schiebe(lager + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r), Koerper + 0.3f);
+                spielZiel.y = transform.position.y; spielZielGesetzt = true; clips?.Spiele(Laufen); huepfRest = 0f;
+            }
+            if (spielPause <= 0f)
+            {
+                if (Geh(spielZiel, 0.25f)) { spielPause = 2f + 4f * (float)rng.NextDouble(); clips?.Spiele((float)rng.NextDouble() < 0.5f ? Springen : Stehen); }
+                return;
+            }
+            spielPause -= Time.deltaTime;
+            if (spielPause <= 0f) spielZielGesetzt = false;
         }
     }
 }

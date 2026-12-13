@@ -410,7 +410,10 @@ namespace Landschaft.EditorTools
                 NebelSchleierBauer.Einrichten();   // Vollbild-Pass am PC-Renderer
                 var hud = GameObject.Find("Spielstatus").transform;
                 var gesperrt = new System.Collections.Generic.List<RectTransform>();
-                foreach (var n in new[] { "Leiste", "Stammesbanner", "Minikarte" }) { var g = hud.Find(n); if (g != null) gesperrt.Add(g as RectTransform); }
+                foreach (var n in new[] { "Leiste", "Einstellungen", "Stammesbanner", "Minikarte" }) { var g = hud.Find(n); if (g != null) gesperrt.Add(g as RectTransform); }
+                StrategieBauer.Baue(hud, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), gesperrt);   // Stammesstrategien rechts zwischen Kopfleiste und Minikarte (sperrt Auswahlklicks)
+                Meldungen.Baue(hud, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), 112f);             // Ereigniszeilen über der Statusleiste, steigen auf und verblassen
+                root.AddComponent<Strategie>();
                 var auswahl = AuswahlBauer.Baue(hud, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), gesperrt.ToArray());
                 auswahl.Gesperrt = gesperrt.Concat(new[] { auswahl.Fenster }).ToArray(); auswahl.Welt = welt;
                 var befehle = auswahl.gameObject.AddComponent<Befehle>();
@@ -425,6 +428,7 @@ namespace Landschaft.EditorTools
             foreach (var p in UnityEngine.Object.FindObjectsByType<Person>(FindObjectsSortMode.None))
                 if (p.Alter < 12 && p.GetComponent<Begleiter>() == null) { var bg = p.gameObject.AddComponent<Begleiter>(); bg.Folgt = p.Alter <= 7; bg.Tempo = p.Alter <= 4 ? 0.4f : 0.5f; }
             var zelte = new List<Transform>(); foreach (Transform o in welt) if (o.name.StartsWith("Zelt")) zelte.Add(o);
+            foreach (var z in zelte) if (z.GetComponent<Zeltschild>() == null) z.gameObject.AddComponent<Zeltschild>();   // Namen derer, die drin liegen
             int zeltIndex = 0;
             foreach (var sm in UnityEngine.Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None)) { Ausruesten(sm); sm.Welt = welt; sm.Zielmarken = marken; }   // Korb, Harpune, Speer; eigene Zielsuche
             // Zelte zuteilen (bis 4 je Zelt): Kinder zuerst, dann Frauen, dann Männer; Handwerker bleiben am Feuer
@@ -461,6 +465,7 @@ namespace Landschaft.EditorTools
             jahr.Setze(1);
             var wetter = root.AddComponent<Wetter>();
             wetter.Tag = tag; wetter.Jahr = jahr; wetter.Kamera = cam.transform; wetter.Baeume = baeumeListe; wetter.Pflanzen = pflanzenListe; wetter.Seed = 3;
+            GeraeuscheBauer.Baue(root, wetter);   // Umgebung je Jahreszeit und Tageszeit, Wetter, Donner, Auswahllaute
             if (S > 1f)
             {   // große Welt: Spielkamera von oben seitlich (WASD schieben, Q/E drehen, Mausrad Abstand)
                 var spiel = cam.gameObject.AddComponent<Spielkamera>();

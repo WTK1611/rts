@@ -12,7 +12,7 @@ namespace Landschaft
         [Tooltip("1 = Lagerfeuer, 0,3 = Fackel")] public float Staerke = 1f;
         public Transform Flammenmesh;
         public Color Lichtfarbe = new Color(1f, 0.62f, 0.25f);
-        public float Reichweite = 7f, Helligkeit = 2.2f;
+        [Tooltip("Lagerfeuer: erhellt deutlich mehr Raum als eine Fackel (Fackel: 5 m · √0,35 ≈ 3 m, Helligkeit 1,6)")] public float Reichweite = 12f, Helligkeit = 3.5f;
         [Range(0f, 1f), Tooltip("1 = Holz da, 0 = ausgegangen; das Feuer sinkt dann langsam zu Glut zusammen")] public float Brennstoff = 1f;
 
         /// <summary>Alle aktiven Feuer der Szene (Lagerfeuer und Fackeln), für Tiere, die das Feuer scheuen.</summary>

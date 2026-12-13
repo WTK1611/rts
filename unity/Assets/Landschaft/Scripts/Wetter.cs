@@ -4,16 +4,17 @@ using UnityEngine;
 namespace Landschaft
 {
     /// <summary>
-    /// Wettersystem: Klar, Wolkig, Regen (im Winter Schnee), Wind und Sturm wechseln sich ab, jeder Zustand
+    /// Wettersystem: Klar, Wolkig, Regen (im Winter Schnee), Wind, Sturm und Gewitter wechseln sich ab, jeder Zustand
     /// hält <see cref="DauerMin"/>–<see cref="DauerMax"/> Sekunden und blendet in <see cref="Uebergang"/>
     /// Sekunden über. Wirkung: Niederschlag als Partikel um die Kamera (Regenstriche oder Schneeflocken, vom
     /// Wind verweht), Trübung von Himmel, Licht und Nebel über den <see cref="Tagesverlauf"/>, Wind, der
-    /// Bäume und Gras wiegt und die Wolken treibt, im Sturm Böen und Blitze. Die Wahrscheinlichkeiten hängen
-    /// von der Jahreszeit ab (Herbst stürmisch, Sommer meist klar).
+    /// Bäume und Gras wiegt und die Wolken treibt, im Sturm Böen und Wetterleuchten, im Gewitter Blitze bis zum
+    /// Boden mit Donner (<see cref="Gewitter"/>). Die Wahrscheinlichkeiten hängen von der Jahreszeit ab (Herbst
+    /// stürmisch, Sommer meist klar, aber mit Gewittern; im Winter keine Gewitter).
     /// </summary>
     public sealed class Wetter : MonoBehaviour
     {
-        public enum Art { Klar, Wolkig, Regen, Wind, Sturm }
+        public enum Art { Klar, Wolkig, Regen, Wind, Sturm, Gewitter }
 
         public static Wetter Aktiv;
 
@@ -56,7 +57,7 @@ namespace Landschaft
         static readonly Dictionary<Art, Vector3> Ziel = new Dictionary<Art, Vector3>
         {
             { Art.Klar, new Vector3(0.08f, 0f, 0f) }, { Art.Wolkig, new Vector3(0.2f, 0.45f, 0f) }, { Art.Regen, new Vector3(0.3f, 0.75f, 0.6f) },
-            { Art.Wind, new Vector3(0.65f, 0.3f, 0f) }, { Art.Sturm, new Vector3(1f, 0.95f, 1f) },
+            { Art.Wind, new Vector3(0.65f, 0.3f, 0f) }, { Art.Sturm, new Vector3(1f, 0.95f, 1f) }, { Art.Gewitter, new Vector3(0.5f, 1f, 0.95f) },
         };
 
         System.Random rng;
@@ -65,6 +66,8 @@ namespace Landschaft
         Quaternion[] baumBasis, pflanzeBasis;
         float[] baumPhase, pflanzePhase;
         ParticleSystem regen, schnee;
+        /// <summary>Blitzstrahl und Donner (wird beim Start angelegt).</summary>
+        public Gewitter Blitzer;
 
         /// <summary>Tempo-Faktor für die Wolken (1 = Windstille).</summary>
         public float WolkenTempo => 1f + 5f * Windstaerke;
@@ -78,6 +81,7 @@ namespace Landschaft
             Basis(Baeume, out baumBasis, out baumPhase); Basis(Pflanzen, out pflanzeBasis, out pflanzePhase);
             windDrehung = Windrichtung.normalized;
             regen = Niederschlagssystem(false); schnee = Niederschlagssystem(true);
+            Blitzer = GetComponent<Gewitter>() ?? gameObject.AddComponent<Gewitter>(); Blitzer.Wetter = this;
             rest = Dauer(); blitzIn = 5f;
             if (Automatisch) Zustand = Wuerfle();
             var z = Ziel[Zustand]; Windstaerke = z.x; Truebung = z.y; Niederschlag = z.z;   // ohne Einblenden starten
@@ -94,13 +98,13 @@ namespace Landschaft
         Art Wuerfle()
         {
             int js = Jahr != null ? Jahr.Jahreszeit : 1;
-            // Gewichte Klar, Wolkig, Regen, Wind, Sturm je Jahreszeit
+            // Gewichte Klar, Wolkig, Regen, Wind, Sturm, Gewitter je Jahreszeit
             float[] g = js switch
             {
-                0 => new[] { 3f, 3f, 3f, 2f, 0.7f },    // Frühling: wechselhaft
-                1 => new[] { 6f, 2f, 1.2f, 1f, 0.6f },  // Sommer: meist klar, seltene Gewitter
-                2 => new[] { 2f, 3f, 2.5f, 3f, 1.5f },  // Herbst: Wind und Sturm
-                _ => new[] { 2.5f, 3f, 3f, 1.5f, 1f },  // Winter: Schnee
+                0 => new[] { 3f, 3f, 3f, 2f, 0.7f, 0.6f },    // Frühling: wechselhaft
+                1 => new[] { 6f, 2f, 1.2f, 1f, 0.4f, 1.2f },  // Sommer: meist klar, aber Gewitter
+                2 => new[] { 2f, 3f, 2.5f, 3f, 1.5f, 0.4f },  // Herbst: Wind und Sturm
+                _ => new[] { 2.5f, 3f, 3f, 1.5f, 1f, 0f },    // Winter: Schnee, keine Gewitter
             };
             float sum = 0f; foreach (var w in g) sum += w;
             float r = (float)rng.NextDouble() * sum;
@@ -145,15 +149,21 @@ namespace Landschaft
             var vr = regen.velocityOverLifetime; vr.x = Zwei(Windrichtung.x * wind * 7f, 0.3f); vr.z = Zwei(Windrichtung.z * wind * 7f, 0.3f);
             var vs = schnee.velocityOverLifetime; vs.x = Zwei(Windrichtung.x * wind * 4f, 0.4f); vs.z = Zwei(Windrichtung.z * wind * 4f, 0.4f);
 
-            // Himmel, Licht, Nebel; Blitze im Sturm
+            // Himmel, Licht, Nebel; Gewitter: alle 2,5–9 s ein Blitz bis zum Boden, Sturm: alle 4–18 s, meist Wetterleuchten
             if (Tag != null)
             {
                 Tag.Truebung = Truebung;
                 if (Tag.Blitz > 0f) Tag.Blitz = Mathf.Max(0f, Tag.Blitz - dt * 6f);
-                if (Zustand == Art.Sturm && Niederschlag > 0.6f)
+                bool gewitter = Zustand == Art.Gewitter;
+                if ((gewitter || Zustand == Art.Sturm) && Niederschlag > 0.6f)
                 {
                     blitzIn -= dt;
-                    if (blitzIn <= 0f) { Tag.Blitz = 1f; blitzIn = 4f + 14f * (float)rng.NextDouble(); }
+                    if (blitzIn <= 0f)
+                    {
+                        float w = (float)rng.NextDouble();
+                        if (Blitzer != null) Blitzer.Schlag(gewitter ? w < 0.8f : w < 0.25f); else Tag.Blitz = 1f;
+                        blitzIn = gewitter ? 2.5f + 6.5f * (float)rng.NextDouble() : 4f + 14f * (float)rng.NextDouble();
+                    }
                 }
             }
         }

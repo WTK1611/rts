@@ -55,6 +55,42 @@ namespace Landschaft
         bool unterwegs;
         int seite;
         public static readonly List<Streuner> Alle = new List<Streuner>();
+        /// <summary>Erlegte Tiere mit der Zeit des Todes; <see cref="Strategie"/> lässt sie nach dem Nachwuchs zurückkehren.</summary>
+        public static readonly List<(Streuner tier, float zeit)> Erlegte = new List<(Streuner, float)>();
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Leeren() { Erlegte.Clear(); }
+
+        /// <summary>Von einem Speer getroffen: das Tier verschwindet (Nachfolger übernehmen die Führung der Gruppe) und gibt den Ertrag nach Größe.</summary>
+        public Sammler.Ertrag[] Erlege()
+        {
+            if (Gruppe != null && Leittier == null)
+            {   // war Leittier: das nächste lebende Tier führt
+                Streuner neu = null;
+                foreach (var g in Gruppe) if (g != null && g != this && g.isActiveAndEnabled) { neu = g; break; }
+                if (neu != null) { neu.Leittier = null; foreach (var g in Gruppe) if (g != null && g != neu && g != this) g.Leittier = neu.transform; }
+            }
+            alarm = Alarm.Keiner; opfer = null;
+            Erlegte.Add((this, Time.time));
+            gameObject.SetActive(false);
+            return Strategie.Beuteertrag(name);
+        }
+
+        /// <summary>Ein Speer hat verfehlt: Beute flieht vor dem Werfer (und mit ihr die Gruppe).</summary>
+        public void Scheuche(Transform von)
+        {
+            if (Art != Wesen.Beute || !isActiveAndEnabled) return;
+            opfer = von; alarm = Alarm.Flucht; alarmRest = 2.5f; seite = 0; clips?.Spiele(Rennen); unterwegs = false;
+        }
+
+        /// <summary>Nachwuchs: das Tier erscheint wieder in seinem Revier und schließt sich der Gruppe an.</summary>
+        public void Wiederkehr()
+        {
+            Streuner fuehrer = null;
+            if (Gruppe != null) foreach (var g in Gruppe) if (g != null && g != this && g.isActiveAndEnabled && g.Leittier == null) { fuehrer = g; break; }
+            Leittier = fuehrer != null ? fuehrer.transform : null;
+            transform.position = AufHoehe(Mitte + new Vector3(UnityEngine.Random.Range(-1f, 1f), 0f, UnityEngine.Random.Range(-1f, 1f)) * Radius * 0.5f);
+            gameObject.SetActive(true); alarm = Alarm.Keiner; opfer = null;
+            if (rng != null) Ruhen();
+        }
         enum Alarm { Keiner, Flucht, Jagd, Angriff, Rueckzug }
         void OnEnable() { Alle.Add(this); }
         void OnDisable() { Alle.Remove(this); }
@@ -194,7 +230,9 @@ namespace Landschaft
                         alarm = Alarm.Flucht; alarmRest = 2.5f; seite = 0; clips?.Spiele(Rennen); unterwegs = false;
                         return true;
                     }
+                    if (Hund.Nah(p, Hundschreck) != null && !name.StartsWith("Hoehlenbaer")) { Rueckzug(); return true; }   // vom Hund gestellt, auch ohne zu jagen
                     if (pause > 0f) return false;
+                    if (Gestellt(p)) { Rueckzug(); return true; }   // Verteidiger am Lager: abziehen
                     opfer = NaechsterMensch(Jagdweite);
                     if (opfer == null || AmFeuer(opfer.position)) return false;
                     alarm = Alarm.Jagd; alarmRest = Jagddauer; seite = 0; clips?.Spiele(Rennen); unterwegs = false;
@@ -213,6 +251,7 @@ namespace Landschaft
                 {
                     if (opfer == null || AmFeuer(opfer.position) || (alarmRest -= Time.deltaTime) <= 0f) { Rueckzug(); return true; }
                     if (Hund.Nah(p, Hundschreck) != null && !name.StartsWith("Hoehlenbaer")) { Rueckzug(); return true; }   // vom Hund gestellt (nur der Bär lässt sich nicht beeindrucken)
+                    if (Gestellt(p)) { Rueckzug(); return true; }
                     var d = opfer.position - p; d.y = 0f;
                     if (d.magnitude < 0.9f)
                     {   // erreicht: Angriff
@@ -226,6 +265,7 @@ namespace Landschaft
                 }
                 case Alarm.Angriff:
                     if (Hund.Nah(p, Hundschreck) != null && !name.StartsWith("Hoehlenbaer")) { Rueckzug(); return true; }
+                    if (Gestellt(p)) { Rueckzug(); return true; }
                     if (opfer != null) { var d = opfer.position - p; d.y = 0f; if (d.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d.normalized, Vector3.up), Drehen * Time.deltaTime); }
                     alarmRest -= Time.deltaTime;
                     if (!gebissen && alarmRest <= 1.6f && opfer != null)
@@ -245,6 +285,9 @@ namespace Landschaft
             }
             return false;
         }
+
+        /// <summary>Von Verteidigern gestellt: mindestens zwei (Höhlenbär: drei) Menschen mit Strategie „Verteidigen“ näher als 3 m.</summary>
+        bool Gestellt(Vector3 p) => Art == Wesen.Raubtier && Strategie.Verteidiger(p, 3f) >= (name.StartsWith("Hoehlenbaer") ? 3 : 2);
 
         void Rueckzug() { alarm = Alarm.Rueckzug; alarmRest = 10f; pause = Angriffspause; seite = 0; clips?.Spiele(Gehen); }
 

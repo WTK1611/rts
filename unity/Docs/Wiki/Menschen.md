@@ -139,7 +139,7 @@ Tiere nutzen weiterhin nur `Hindernisse.Lenke()` (sie ziehen frei umher, Ziele s
 | Erholung | Verletzte heilen im Zelt mit `HeilungAmFeuer = 0,02`/s, wie am Feuer | | `Person.LateUpdate()` |
 | Morgens | tritt die Person vor den Eingang, wartet 1–3 s und nimmt die Arbeit auf | | `InsZelt(false)` |
 | Handwerker | schlafen weiterhin an ihrem Platz am Feuer | | |
-| Namensschild | im Zelt ausgeblendet (sie lägen übereinander); das Auswahlfenster des Zelts nennt alle Zugeteilten, auch Kinder mit Zelt über den Begleiter (bis 13.12.2026 fehlten sie, und die Zahl „x/4“ war zu klein) | | `Person.LateUpdate()` |
+| Namensschild | im Zelt ausgeblendet (sie lägen übereinander); stattdessen steht **über dem Zelt ein Schild mit den Namen aller, die gerade darin liegen** (einer je Zeile, alphabetisch, alle 0,5 s erneuert, zur Kamera gedreht, wächst mit der Entfernung, ab 45 m aus; leer, wenn niemand drin ist). Kinder zählen zu dem Zelt ihres Begleiters. Das Auswahlfenster des Zelts nennt alle Zugeteilten, auch Kinder mit Zelt über den Begleiter (bis 13.12.2026 fehlten sie, und die Zahl „x/4“ war zu klein) | | `Person.LateUpdate()`, `Zeltschild.cs` |
 | Zuteilung | Kinder (unter 12) bekommen zuerst ein Zelt, dann die übrigen nach Namen | | `SammeltestSzene` |
 
 ## Alter bestimmt Tempo und Kraft (`Person.Tempofaktor`, `Person.Kraftfaktor`)
@@ -160,9 +160,10 @@ Gehen: `Sammler.TempoWirksam = Tempo × Tempofaktor`. Arbeiten (Sammeln, Fällen
 | Regel | Umsetzung | Code |
 |---|---|---|
 | Bis 7 Jahre bei der Mutter | tagsüber folgt das Kind einer Frau des Stammes (nächste erwachsene Frau, bevorzugt mit demselben Zelt): ab 1,6 m Abstand geht es hinterher (Versatz schräg hinter ihr), ab 3,2 m mit 1,6-fachem Tempo; nah bei ihr steht es, schaut zu ihr und hüpft ab und zu. Eigene Komponenten (Sammler, Streuner) sind aus | `Folgt = true`, `Folgen()` |
+| Spielen im Lager | ist die Mutter näher als `Lagerweite = 9` m am Lagerfeuer, läuft das Kind ihr nicht nach, sondern spielt im Ring 2,6–4,6 m um das Feuer (nie in der Glut, `Hindernisse.Schiebe`): es läuft zu einem zufälligen Platz, bleibt dort 2–6 s stehen oder hüpft und sucht sich dann den nächsten. Verlässt die Mutter das Lager, folgt es ihr wieder (seit 13.12.2026) | `Spielen()` |
 | 8–11 Jahre | spielen oder sammeln tagsüber selbst (Streuner bzw. Sammler bleiben an) | `Folgt = false` |
 | Sonnenuntergang bis Sonnenaufgang im Zelt | sobald `Tageslicht < 0,5`, bricht jedes Kind unter 12 ab, geht zum Eingang seines Zelts (zugeteilt; sonst das der Mutter; sonst das nächste) und legt sich hinein (`ImZelt`, sicher vor Raubtieren). Ohne Zelt schläft es neben der Mutter. Morgens tritt es vor den Eingang und folgt wieder bzw. spielt | `Nacht()`, `Aufstehen()` |
-| Anzeige | „Bei Monika“, „Geht ins Zelt“, „Schläft im Zelt“ im Auswahlfenster | `Text` |
+| Anzeige | „Spielt im Lager“, „Bei Monika“, „Geht ins Zelt“, „Schläft im Zelt“ im Auswahlfenster | `Text` |
 
 Die Zelte werden Kindern zuerst zugeteilt, dann Frauen, dann Männern (bis 4 je Zelt, Handwerker bleiben am Feuer).
 

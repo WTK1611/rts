@@ -1,18 +1,21 @@
 # Statusleiste und Stammesbanner (Unity-Sammel-Testszene)
 
-Die Statusleiste ist eine Zeile am oberen Bildschirmrand (uGUI), das Stammesbanner ein Kasten unten mittig. Beides baut der Editor in `unity/Assets/Landschaft/Editor/SpielstatusBauer.cs` beim Szenenbau; zur Laufzeit füllt `unity/Assets/Landschaft/Scripts/Spielstatus.cs` die Zahlen aus dem `Stamm` ([[Wirtschaft]]) und zeigt beim Überfahren mit der Maus ein Hinweisfeld. Die Symbole rendert `SymbolBilder.cs` aus den 3D-Modellen (die gemalten Bilder des Webspiels sind abgeschaltet, `NutzeWebBilder = false`). Die Minikarte unten rechts hängt an derselben Leinwand, steht aber in [[Steuerung]].
+Die Statusleiste ist eine Zeile am oberen Bildschirmrand (uGUI), das Stammesbanner eine Steinplatte unten mittig („Felsband“). Beides baut der Editor in `unity/Assets/Landschaft/Editor/SpielstatusBauer.cs` beim Szenenbau; zur Laufzeit füllt `unity/Assets/Landschaft/Scripts/Spielstatus.cs` die Zahlen aus dem `Stamm` ([[Wirtschaft]]) und zeigt beim Überfahren mit der Maus ein Hinweisfeld. Die Symbole rendert `SymbolBilder.cs` aus den 3D-Modellen (die gemalten Bilder des Webspiels sind abgeschaltet, `NutzeWebBilder = false`). Die Minikarte unten rechts hängt an derselben Leinwand, steht aber in [[Steuerung]].
 
 ## Aufbau der Leiste
 
 | Element | Werte | Code |
 |---|---|---|
-| Leinwand | `Canvas` ScreenSpaceOverlay, `sortingOrder 10`; `CanvasScaler` ScaleWithScreenSize, Referenz 1600 × 900, `matchWidthOrHeight = 0` (immer auf die Bildschirmbreite gestreckt). Nach dem ersten Layout misst `Spielstatus.Anpassen()` den Platzbedarf der Leiste (+12) und hebt die Referenzbreite an, falls nötig, damit alle Gruppen in eine Zeile passen und kein Gruppentitel überdeckt wird | `SpielstatusBauer.Baue()`, `Spielstatus.Anpassen()` |
+| Leinwand | `Canvas` ScreenSpaceOverlay, `sortingOrder 10`; `CanvasScaler` ScaleWithScreenSize, Referenz 1600 × 900, `matchWidthOrHeight = 0` (auf die Bildbreite gestreckt) | `SpielstatusBauer.Baue()` |
+| Größe (seit 13.12.2026) | nach dem ersten Layout misst `Spielstatus.Anpassen()` die natürliche Breite der Leiste. `Einpassen()` setzt dann jeden Frame die Vergrößerung `Skala = Bildbreite / (natürliche Breite + Knopf 60)`, sodass Leiste und Einstellungsknopf zusammen genau die Breite füllen; Symbole, Zahlen und Balken wachsen und schrumpfen mit. Obergrenze: die Leiste wird nie höher als `HoeheMax = 10 %` der Bildhöhe; bremst das (sehr breite, flache Fenster), verteilt sich der übrige Platz gleichmäßig auf die Abstände zwischen den Posten, statt als Lücke vor dem Knopf zu bleiben. Untergrenze `SkalaMin = 0,4`. Gemessen wird an `Canvas.pixelRect`, weil `Screen.height` im Editor von der Spielansicht abweicht | `Einpassen()`, `Skala`, `HoeheMax` |
+| Einstellungsknopf | oben rechts, 60 × 60 im Grund der Leiste (wächst mit `Skala`), darin das gemalte Steinrad `UI/Status/Einstellungen.png` (ElevenLabs, 8 Zähne mit Ockerstrichen); Mouse-over zeigt rechtsbündig darunter „Einstellungen – noch leer: hier kommen Ton, Grafik und Tasten hin“; Klick löst `Spielstatus.EinstellungenGeklickt` aus (noch niemand hört zu); sperrt Auswahlklicks wie die Leiste | `SpielstatusBauer.Baue()`, `Einstellungen` |
 | Leiste | Bild oben, Höhe 60, Farbe (0,09; 0,07; 0,05; α 0,66); `HorizontalLayoutGroup` mit Padding 10/10/3/3, Abstand 7 | `Baue()` |
 | Gruppen | vier Gruppen (Stamm, Lebensmittel, Rohstoffe, Hergestellt) mit Titel (Schrift 11, fett, Farbe 0,86/0,78/0,6, Mindestbreite = Textbreite + 2 beim Bau, zur Laufzeit von `Spielstatus.Anpassen()` auf Textbreite + 3 gesetzt) und dünnem Trennstrich (1 × 30, α 0,22) dazwischen | |
 | Posten, links (Symbolspalte) | **Beschriftung über dem Symbol** (Schrift 9, Farbe 0,85/0,82/0,75, Höhe 10, Mindestbreite 34), darunter das Symbol 32 × 32 (`preserveAspect`; fehlt es, weißes Quadrat mit α 0,15), darunter der **Füllbalken** 32 × 3 (Hintergrund weiß α 0,18, Füllung farbig) | |
 | Posten, rechts (Zahlen) | **Bestand** fett (Schrift 15, weiß) und direkt dahinter die **Obergrenze** gedämpft (Schrift 11, Farbe 0,65/0,63/0,58, Text „/40“), darunter die Bilanz (Schrift 10, fett, grün/rot, Mindestbreite 22) | |
 | Hinweisfeld | Bild (0,07; 0,06; 0,05; α 0,94), Padding 10/10/7/8, Text 12 pt mit Rich Text, bevorzugte Breite 340, `ContentSizeFitter`; anfangs versteckt | |
 | Schriftart | `LegacyRuntime.ttf`, alle Texte mit Schatten (1, −1, α 0,8) | `Schrift()` |
+| Schriftgröße | **eine Größe für alles** (`Gestaltung.Schrift` = 12 Leisteneinheiten): Titel, Beschriftung, Bestand, Obergrenze, Bilanz, Banner und Hinweis; Unterschiede nur durch Fettdruck und Farbe. Die Größenangaben der Zeilen oben sind die alten Werte vor dem 13.12.2026; `Schriftmass` setzt zur Laufzeit alle auf dieselbe Bildschirmgröße | `Schriftmass`, [[Gestaltung]] |
 
 ## Füllbalken und Obergrenzen
 
@@ -89,8 +92,9 @@ Rezeptwerte siehe [[Wirtschaft]].
 
 | Regel | Werte | Folge |
 |---|---|---|
-| Gemalte Symbole | abgeschaltet (`NutzeWebBilder = false` in `SpielstatusBauer`): die handgemalten Bilder des alten Webspiels unter `Assets/Landschaft/UI/Webicons/` (holz, wasser, beeren, piltze, fleisch, fische, steine, felle) liegen noch bereit, die Leiste zeigt aber die Bilder der 3D-Modelle | `WebBilder`, `WebOrdner` |
-| Gerenderte Symbole | alle Posten außer Wasser und Knochen: beim Szenenbau wird das Modell weit außerhalb der Szene auf eine eigene Ebene gestellt, mit Orthokamera von schräg vorn **zweimal** aufgenommen (vor Schwarz und vor Weiß) und daraus ein freigestelltes PNG mit Alpha berechnet; Figuren in Ruhepose | Dateien in `Assets/Landschaft/UI/Icons/<Modell>.png`, nur neu, wenn sie fehlen |
+| ElevenLabs-Symbole (seit 13.12.2026) | für alle 21 Posten: Höhlenmalerei in Ocker auf dunklem Stein, derselbe Stil wie die Strategieknöpfe; Originale `unity/Tools/Status/elevenlabs/<Schluessel>.jpg`, zugeschnitten von `Tools/status-kacheln.py` zu 96-px-Kacheln mit Steinrand in `Assets/Landschaft/UI/Status/<Schluessel>.png`. `SpielstatusBauer.Gemalt()` nimmt sie vor allem anderen, `SymbolFuer()` auch für die Sammelauswahl der Strategieleiste | `GemaltOrdner` |
+| Webspiel-Bilder | abgeschaltet (`NutzeWebBilder = false` in `SpielstatusBauer`): die handgemalten Bilder des alten Webspiels unter `Assets/Landschaft/UI/Webicons/` (holz, wasser, beeren, piltze, fleisch, fische, steine, felle) liegen noch bereit, die Leiste zeigt aber die Bilder der 3D-Modelle | `WebBilder`, `WebOrdner` |
+| Gerenderte Symbole | Ersatz, wenn kein ElevenLabs-Bild da ist; alle Posten außer Wasser und Knochen: beim Szenenbau wird das Modell weit außerhalb der Szene auf eine eigene Ebene gestellt, mit Orthokamera von schräg vorn **zweimal** aufgenommen (vor Schwarz und vor Weiß) und daraus ein freigestelltes PNG mit Alpha berechnet; Figuren in Ruhepose | Dateien in `Assets/Landschaft/UI/Icons/<Modell>.png`, nur neu, wenn sie fehlen |
 | Drehkörper | `SymbolBilder.Knochen()` für Knochen (kein Modell vorhanden); `Tropfen()` für Wasser | |
 | Gezeichnete Formen | `SpielstatusBauer.Form(name, n, pixel)` malt Kreis, Scheibe, Ring, Keil, Plakette pixelweise und legt sie einmal als PNG-Sprite unter `UI/Icons/` ab (Banner-Punkte, Minikarte) | |
 | Fehlt ein Sprite | Bildfarbe weiß mit α 0,15 | leeres Kästchen statt Symbol |
@@ -102,6 +106,7 @@ Rezeptwerte siehe [[Wirtschaft]].
 | Aktualisierung | bei jedem `Stamm.Geaendert` und zusätzlich jede 1 s (`takt`), damit die Bilanz auch ohne neue Ereignisse altert | `Spielstatus.Update()`, `Aktualisiere()` | |
 | Zahl | `Stamm.Wert(Schluessel)`; dahinter „/Grenze“, wenn eine Obergrenze gilt | | |
 | Bilanz | `Stamm.Bilanz(Schluessel)` über 60 s; Text „+n“, „−n“ oder leer; Farbe `Plus` (0,55; 0,9; 0,45) bei ≥ 0, `Minus` (1; 0,5; 0,4) bei < 0 | | Zuwachs grün, Verbrauch rot |
+| Bilanz-Puls | ändert sich der Bestand (Zugang oder Verbrauch) und die Bilanz ist nicht 0, springt die Zahl auf `PulsGroesse = 2,2`-fache Größe und schrumpft in `PulsDauer = 0,7` s (Echtzeit) mit leichtem Nachfedern auf 1; links verankert, damit sie nicht wandert | `Pulse()`, `Pulsiert()` | „+6“ fällt ins Auge |
 | Füllbalken | Anteil Bestand/Grenze, Farbe nach Stufen 40/75/100 % | | siehe oben |
 | Warnung Nahrung | Zahl in `Rot` (1; 0,35; 0,3), wenn `Stamm.Hunger` | `Warnung.Nahrung` an allen sechs Lebensmitteln | alle Lebensmittel werden rot, nicht nur das leere |
 | Warnung Wasser | Zahl rot, wenn `Stamm.Durst` | `Warnung.Wasser` | |
@@ -109,21 +114,48 @@ Rezeptwerte siehe [[Wirtschaft]].
 | Mouse-over | `Mouse.current.position` (neues Input System, **ohne EventSystem**); erster Posten, dessen `Feld` den Punkt enthält, wird gezeigt; Feld erscheint unter dem Posten (6 px Abstand) und wird nach links geschoben, wenn es über den rechten Rand (8 px) hinausragte | `Hinweis()` | |
 | Hinweistext | „**Titel**   Bestand n / Grenze   letzte Minute ±n“, dann der Erklärtext; dazu orange „Vorrat voll …“; rot (`#ff5a4c`): „Hunger: es gibt nichts mehr zu essen.“ / „Durst: das Wasser ist aufgebraucht.“ / „Kein Holz: das Feuer sinkt zu Glut zusammen.“; grün (`#8ee87a`): „<Name> stellt gerade her: <Rezept>“ mit dem Namen der Person (`Person.NameVon`), wenn ein `Handwerker.Aktuell` gleich dem Rezeptnamen des Postens ist; bei Männern, Frauen, Kindern zuletzt die **Namen aller Mitglieder dieser Gruppe**, alphabetisch, durch Komma getrennt | `Hinweistext()` | siehe [[Menschen]] |
 
-## Stammesbanner (`SpielstatusBauer.Banner()`, `Spielstatus.Banner()`)
+## Stammesbanner „Felsband“ (`SpielstatusBauer.Banner()`, `Spielstatus.Banner()`)
 
-Kasten unten mittig (Anker unten Mitte, 14 px über dem Rand), Farbe (0,06; 0,07; 0,06; α 0,88), Padding 16/16/8/10, Abstand 10, Größe nach Inhalt. Die Chips sind kleine Kästen (Padding 8/8/4/4, Abstand 5) mit Punkt oder Symbol und Text.
+Seit 13.12.2026 im Spieldesign (Entwurf A aus [[Gestaltung]]): eine **Steinplatte** wie die Kopfleiste unten mittig (Anker unten Mitte, 14 px über dem Rand, Größe nach Inhalt, Schatten 4 px nach unten), **verziert mit dem gemalten Holzrahmen des Auswahlfensters**: gebundene Äste mit Feuersteinspitzen an den Ecken (`UI/Auswahl/Rahmen.png`, Seiten gekachelt, Maßstab 1,7, ragt 6 Einheiten über die Platte). Die Platte ist das neungeteilte Sprite `UI/Unterleiste/Felsband.png` (Verlauf #433730 → #2c241f, Rand Steinrand #6b5844, Radius 14, oben eine helle Kante). Padding 14/14/16/42 (innen 14 für den Rahmen), darunter liegen die Uhrzeiten und die Tagesbahn. Die Abschnitte stehen nebeneinander (Padding 16/16/4/4, Abstand 8). Zwischen ihnen sitzt eine **Steinfuge**, ein 2 px breiter Strich in Steinrand zu 75 %. Jeder Abschnitt beginnt mit einem **Ocker-Piktogramm** (22 px, weiß gezeichnet und getönt) in Höhlenmalerei-Art.
+
+![Felsband am Tag](../Entwuerfe/Unterleiste/Felsband_im_Spiel.png)
+
+![Felsband nachts: Mond mit Phase auf der Tagesbahn](../Entwuerfe/Unterleiste/Felsband_nachts.png)
 
 | Element | Was man sieht | Woher | Code |
 |---|---|---|---|
-| Punkt und Name | blauer Punkt (0,35; 0,55; 1; 12 px), dann „Stamm der Mammuts“ (Schrift 17, fett) | `"Stamm " + Stamm.Name`; der Szenenbauer setzt `Name = "der " + Namen.Stammesname("de", 3)` | `Banner()`, `SammeltestSzene.Build()` |
-| Chip Menschen | Symbol Mann_01 (16 px) und Zahl | `Erwachsene + Kinder` (12) | `BannerMenschen` |
-| Chip Jahreszeit | farbiger Punkt (10 px) und „Sommer 2/4“ | `Jahresverlauf.Jahreszeit`: Name und `(j + 1)/4`; Farben Frühling (0,55; 0,85; 0,4), Sommer (0,95; 0,8; 0,3), Herbst (0,9; 0,55; 0,25), Winter (0,9; 0,93; 1) | `JahreszeitFarben`, `JahreszeitNamen` |
-| Chip Uhr | Gestirn-Punkt (12 px: gelb (1; 0,85; 0,3) bei `Tageslicht > 0,3`, sonst blass (0,85; 0,88; 0,95)), Uhrzeit „hh:mm“ aus `Zeit · 24`, Tagesphase | Nacht (< 0,2), Morgen (< 0,3), Vormittag (< 0,45), Mittag (< 0,55), Nachmittag (< 0,7), Abend (< 0,8), Nacht | `BannerUhr`, `BannerPhase`, `BannerGestirn` |
-| Chip Wetter | farbiger Punkt und Name, dahinter „Wind n %“ (wenn Windstärke > 0,05) | Klar gelb (1; 0,85; 0,3); Wolkig grau (0,8); Wind türkis (0,6; 0,85; 0,8); Regen blau (0,4; 0,6; 0,95) bzw. **Schnee** weißblau (0,92; 0,95; 1), wenn `Wetter.Schnee` und Niederschlag > 0,05; Sturm violett (0,75; 0,55; 0,95), im Winter mit Schnee **Schneesturm** | `Spielstatus.Banner()`, `Wetter.Zustand` |
-| Chip Temperatur | farbiger Punkt, Temperatur „n °C“ und Wort (z. B. „mild“) | Temperaturformel, Wörter und Punktfarben siehe [[Wetter-und-Zeit]] | `BannerTemperatur`, `BannerTemperaturWort`, `BannerTemperaturPunkt` |
-| Tagesfortschrittsstreifen | 4 px hoher Streifen am unteren Rand des Banners (Spur weiß α 0,12, Füllung grün 0,45/0,78/0,35), `anchorMax.x = Tagesverlauf.Zeit` | leer um Mitternacht, halb am Mittag, voll vor der nächsten Mitternacht | `BannerFortschritt` |
+| Stamm | Hand und „Stamm der Mammuts“ in Kreide, fett | `"Stamm " + Stamm.Name`; der Szenenbauer setzt `Name = "der " + Namen.Stammesname("de", 3)` | `BannerName` |
+| Menschen | Symbol Mann_01 und Zahl; **ausgeblendet** (`SetActive(false)`, seit 13.12.2026), die Zahl steht schon in der Leiste oben. Der Abschnitt bleibt im Banner, damit die Mouse-over-Reihenfolge stimmt; ausgeblendete zählen beim Mouse-over nicht | `Erwachsene + Kinder` | `BannerMenschen` |
+| Jahreszeit | Piktogramm je Jahreszeit: Frühling Spross (Ocker), Sommer Blatt (Ocker), Herbst Blatt (Rötel), Winter Flocke (Kreide); dazu „Sommer“ fett und „2/4“ gedämpft | `Jahresverlauf.Jahreszeit`: Name und `(j + 1)/4` | `JahreszeitBilder`, `BannerJahreszeitPunkt` |
+| Uhr | Sonne (Ocker) bei `Tageslicht > 0,3`, sonst Mond (Kreide); Uhrzeit „hh:mm“ aus `Zeit · 24` fett, Tagesphase gedämpft | Nacht (< 0,2), Morgen (< 0,3), Vormittag (< 0,45), Mittag (< 0,55), Nachmittag (< 0,7), Abend (< 0,8), Nacht | `BannerGestirn`, `BildSonne`, `BildMond` |
+| Mond | Mondscheibe in Kreide (22 px) mit dunkler Schattenscheibe davor (maskiert) und blassem Kreidering, so dass man auch den Neumond sieht; dazu der Name der Phase fett und „zunehmend“ oder „abnehmend“ gedämpft. Der Schatten rückt wie am Himmel um `Breite · beleuchteter Anteil` zur Seite: zunehmend nach links (rechts hell), abnehmend nach rechts | `Tagesverlauf.Mondphase`; beleuchtet = (1 − cos 2π·Phase)/2; Namen: Neumond (< 3 %), Sichel, Halbmond (50 ± 12 %), Dreiviertelmond, Vollmond (> 97 %) | `BannerMond`, `BannerMondZusatz`, `BannerMondSchatten`, `Spielstatus.Mondname()`, `Mondschatten()` |
+| Wetter | Piktogramm nach `Wetter.Art`: Klar Sonne bzw. nachts Mond (Kreide), Wolkig Wolke, Regen Wolke mit Tropfen, Wind und Sturm Windlinien, Gewitter Wolke mit Blitz; bei Schnee die Flocke in Kreide. Name fett: Klar, Wolkig, Regen/Schnee, Wind, Sturm/**Schneesturm**, Gewitter. Dahinter „Wind n %“ gedämpft (wenn Windstärke > 0,05) | `Wetter.Zustand`, `Wetter.Schnee` und Niederschlag > 0,05 | `WetterBilder`, `BildSchnee`, `BannerWetterPunkt` |
+| Temperatur | Flamme in Ocker, „n °C“ fett und Wort gedämpft; **unter 5 °C** wird die Flamme Rötel und die Zahl Minus-Rot (Kälte) | Temperaturformel und Wörter siehe [[Wetter-und-Zeit]] | `BannerTemperatur`, `BannerTemperaturWort`, `BannerTemperaturPunkt` |
+| Tagesbahn | 6 px hohe dunkle Rinne (#1d1714) am Fuß der Platte, 24 px vom Rand, 19 px über dem Boden; Füllung bis zur Uhrzeit (`anchorMax.x = Tagesverlauf.Zeit`), am Tag Ocker, nachts Kreidegrau | leer um Mitternacht, halb am Mittag, voll vor der nächsten Mitternacht | `BannerFortschritt` |
+| Gestirn auf der Bahn | Scheibe (22 px) an der Spitze der Füllung mit weichem Schein (40 px): am Tag die Sonne in Gold mit Ockerschein (α 0,55); nachts (`Tageslicht ≤ 0,3`) **der Mond mit seiner Phase** in Kreide mit weißem Schein (α 0,3) | Lage = `Tagesverlauf.Zeit` (der Mond steht der Sonne gegenüber, also nachts am Himmel) | `BannerSonne`, `BannerSchein`, `BannerBahnMond`, `BannerBahnMondSchatten` |
+| Sonnenauf- und -untergang | je ein Kreidestrich (3 × 14 px) auf der Bahn an der Stelle der Uhrzeit, darüber gedämpft „Aufgang 04:05“ (rechtsbündig, links vom Strich) und „Untergang 19:55“ (linksbündig, rechts davon) | `12 ∓ Tageslaenge / 2` Stunden, Lage = Stunde / 24 | `BannerAufgang`, `BannerUntergang`, `Spielstatus.Sonnenmarke()` |
+
+Die Piktogramme liegen in `unity/Assets/Landschaft/UI/Unterleiste/`: Hand, Spross, Blatt, Flocke, Sonne, Mond, Wolke, Regen, Gewitter, Wind und Feuer, je 96 px weiß auf transparent. Dazu kommen Felsband (Platte), Bahn (runde Rinne) und Schein. Gezeichnet sind sie als SVG im Stil der Entwürfe und mit Chrome gerastert; die Platte ist mit numpy gerechnet. `SpielstatusBauer.Unterleiste(name, rand)` importiert sie als Single-Sprite, die Piktogramme mit Mipmaps, Platte und Bahn mit Rand für die Neunteilung.
 
 Das Banner wird in `Aktualisiere()` mit der Leiste erneuert (bei Änderungen und jede Sekunde).
+
+## Meldungen über dem Banner (`Meldungen.cs`)
+
+Ereigniszeilen mittig über dem Stammesbanner (Anker unten Mitte, 72 px über dem Rand, 760 px breit). Aufruf von überall mit `Meldungen.Melde(text)`; die letzten 50 stehen in `Meldungen.Verlauf` (für Tests).
+
+| Regel | Wert |
+|---|---|
+| Stapel | neueste unten, jede ältere eine Zeile (20 px) höher, höchstens 6; ältere leicht gedimmt (bis 60 %) |
+| Lebensdauer | 6 s; einblenden in 0,25 s, die letzten 2 s ausblenden und dabei 1,5 Zeilen weiter nach oben steigen |
+| Schrift | 14 fett, beige (0,96; 0,91; 0,8) mit Schatten; Tagesmeldung gold (1; 0,85; 0,45) |
+
+| Ereignis | Text | Wo |
+|---|---|---|
+| Abliefern im Lager | „Monika hat Beeren gesammelt (+3 Beeren)“; das Verb kommt aus der Aufgabe (sammeln → gesammelt, suchen → gesucht, holen → geholt, fangen → gefangen, jagen → gejagt …), alle Posten des Gangs in Klammern | `Sammler.Abliefern()`, `Meldungen.Getan()` |
+| Speerbeute | „Rainer hat Hirsch gejagt (+4 Fleisch, +1 Fell, +2 Knochen)“, beim Abliefern | `Sammler.Werfen()` merkt die Tierart |
+| Tagesbeginn | wenn die Nacht endet (`Wirtschaft.Nacht` wird falsch): „Ein neuer Tag beginnt. Der Stamm besteht aus 3 Männern, 4 Frauen und 5 Kindern.“ (Kinder: unter 16) | `Meldungen.Tagestext()` |
+
+Geburten gibt es im Spiel noch nicht; eine Meldung „Es wurde ein Kind geboren“ folgt mit dieser Regel.
 
 ## Unklar
 

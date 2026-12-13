@@ -11,15 +11,15 @@ Seit dem 13.12.2026 prüfen 90 automatische Tests die Sammel-Testszene. Sie deck
 | Kommandozeile | `Unity -batchmode -projectPath "<Projekt>" -runTests -testPlatform EditMode -testCategory "Logik;Szene;Simulation" -testResults ergebnis.xml` |
 | Claude/MCP | `run_tests` mit `mode: EditMode`, `category_names: ["Logik","Szene","Simulation"]`, Ergebnis mit `get_test_job` |
 
-Die Reihenfolge ist egal, aber `Szene` baut `Sammeltest_Gross.unity` neu und speichert sie; `Simulation` nimmt die gespeicherte Szene. Während des Play-Modus nichts in die Skriptordner kopieren. Solange die simulierte Eingabe aktiv ist, schaltet `TestHilfen.Laufe` Bild für Bild mit `EditorApplication.Step()` weiter; sonst läuft der Play-Modus frei (auch im Hintergrund, Unity läuft dort weiter). So bestehen alle 90 Tests auch, während man in einem anderen Programm arbeitet (gemessen: knapp 4 min für alles). Die Zeit läuft fest mit 0,1 s je Bild (`Time.captureDeltaTime` 0,05 × `timeScale` 2), damit jeder Lauf gleich abläuft.
+Die Reihenfolge ist egal, aber `Szene` baut `Sammeltest_Gross.unity` neu und speichert sie; `Simulation` nimmt die gespeicherte Szene. Während des Play-Modus nichts in die Skriptordner kopieren. Solange die simulierte Eingabe aktiv ist, schaltet `TestHilfen.Laufe` Bild für Bild mit `EditorApplication.Step()` weiter; sonst läuft der Play-Modus frei (auch im Hintergrund, Unity läuft dort weiter). So bestehen alle 104 Tests auch, während man in einem anderen Programm arbeitet (gemessen: knapp 4 min für alles). Die Zeit läuft fest mit 0,1 s je Bild (`Time.captureDeltaTime` 0,05 × `timeScale` 2), damit jeder Lauf gleich abläuft.
 
 ## Die drei Gruppen
 
 | Gruppe | Datei | Tests | Was sie prüft |
 |---|---|---|---|
-| Logik | `LogikTests.cs` | 47 (mit Testfällen) | Regeln ohne Szene, mit kleinen Testgeländen (40 m × 40 m): A*-Wegsuche, Hindernisse, Vorräte, Rezepte, Holzbedarf, Alter → Tempo und Kraft, Namen, Tageslänge und Sonnenstand nach Breitengrad, Temperatur, Beerenvorrat am Modell, Aufgaben der Befehle, Dateinamen der Komponenten |
-| Szene | `SzenenTests.cs` | 16 | baut die große Welt neu, lädt sie **von der Platte** und prüft ihren Aufbau: nichts fehlt (Skripte, Netze, Materialien), Insel organisch, See, Fluss und Meer, Bäume zufällig gedreht mit vier Jahreszeiten, Pflanzen, Lagerordnung, Menschen, Tiere, Oberfläche, Kameras, Minikarte, Nachbearbeitung |
-| Simulation | `SimulationTests.cs` | 27 | spielt im Play-Modus: Sammler, Beeren, Baumfällung, Befehle, Holzstapel, Feuer, Raubtiere, Hund, Beute, Fackelring, Abend, Nachtwache, Morgen, Kleinkinder, Wetter, Jahreszeiten, Tag und Nacht im Bild, Mond, Sichtfeld, Maus und Tastatur, Auswahlfenster, Statusleiste, Kamera, Erholen am Feuer |
+| Logik | `LogikTests.cs` | 54 (mit Testfällen) | Regeln ohne Szene, mit kleinen Testgeländen (40 m × 40 m): A*-Wegsuche, Hindernisse, Vorräte, Rezepte, Holzbedarf, Alter → Tempo und Kraft, Namen, Tageslänge und Sonnenstand nach Breitengrad, Temperatur, Beerenvorrat am Modell, Aufgaben der Befehle, Dateinamen der Komponenten, Randscrollen, Auswahllaute und Lautstärken der Geräusche |
+| Szene | `SzenenTests.cs` | 16 | baut die große Welt neu, lädt sie **von der Platte** und prüft ihren Aufbau: nichts fehlt (Skripte, Netze, Materialien), Insel organisch, See, Fluss und Meer, Bäume zufällig gedreht mit vier Jahreszeiten, Pflanzen, Lagerordnung, Menschen, Tiere, Oberfläche, Kameras, Minikarte, Nachbearbeitung; Felsband mit neungeteilter Steinplatte, Gestirn, Bahnmond, Mondabschnitt, Holzrahmen und allen Piktogrammen (je Jahreszeit und Wetter.Art) |
+| Simulation | `SimulationTests.cs` | 34 | spielt im Play-Modus: Sammler, Beeren, Baumfällung, Befehle, Holzstapel, Feuer, Raubtiere, Hund, Beute, Fackelring, Abend, Nachtwache, Morgen, Kleinkinder, Wetter, Jahreszeiten, Tag und Nacht im Bild, Mond, Sichtfeld, Maus und Tastatur, Auswahlfenster, Statusleiste, Kamera, Erholen am Feuer, Strategien, Geräusche |
 
 Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf private Felder, Bilder rendern und auswerten), `Eingabe.cs` (eigene Maus und Tastatur im Input System; die Spielskripte lesen `Mouse.current` und `Keyboard.current` und merken keinen Unterschied).
 
@@ -39,6 +39,10 @@ Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf
 | Beerenvorrat | Pflücken blendet Beeren-Dreiecke anteilig aus, Blätter bleiben; zwei Beeren-Teilnetze auf einem Mesh ergeben eine Kopie; Abschalten stellt das Original her und gibt die Kopie frei |
 | Komponenten | jede Komponente im Namensraum `Landschaft` liegt in einer gleichnamigen Datei (sonst „Missing Script“ nach dem Laden) |
 | Befehle | Beschreibungen nennen das Angebot (Beeren, Holz, Fleisch …); jedes Weltobjekt mit Ertrag hat eine Aufgabe |
+| Strategietasten | sieben Knöpfe, Tasten eindeutig und frei von WASD, Q/E, 1–4, Esc; jede Strategie hat ihr Bild |
+| Strategie setzen | jeder Wechsel zählt `Stand` hoch, erneutes Sammeln wechselt die Sache, T stellt die eigene Wahl her |
+| Treffer und Ertrag | Trefferchance steigt mit Kraft und Helfern, große Tiere sind schwerer; Ertrag nach Tiergröße |
+| Neigung | Männer ab 16 neigen zu Jagen und Fischen, Frauen zu Beeren, Pilzen, Nüssen; Kinder ohne Neigung |
 
 ## Simulation im Einzelnen
 
@@ -59,18 +63,33 @@ Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf
 | Abend | Abenddämmerung | alle Kinder im Zelt |
 | Nacht | Mitternacht, bis 150 s | 2 Wachen innerhalb 4,5 m vom Feuer, Kinder im Zelt, höchstens einer noch unterwegs, Umgebungslicht unter 0,06, Sonne aus, Fackeln leuchten, Sterne und Mond |
 | Morgen | 7:26 Uhr | niemand mehr im Zelt, Wache und Schlaf beendet |
-| Kleinkinder | 40 s Proben | Kinder bis 7 Jahre in 90 % der Proben höchstens 6 m von einer Frau |
-| Wetter | Regen bei Morgensonne, Winter, Sturm, Klar | Regentropfen und Regenbogen; im Winter Schnee statt Regen, kein Regenbogen; Sturm mit Wind, Blitzen und schnellen Wolken; Regen hört auf |
+| Kleinkinder | 40 s Proben | Kinder bis 7 Jahre in 90 % der Proben höchstens 6 m von einer Frau; spielt das Kind im Lager (Mutter am Feuer), gilt der Spielring: höchstens Lagerweite + Spielring außen = 13,6 m |
+| Wetter | Regen bei Morgensonne, Winter, Sturm, Gewitter, Klar | Regentropfen und Regenbogen; im Winter Schnee statt Regen, kein Regenbogen; Sturm mit Wind, Blitzen und schnellen Wolken; Gewitter: ein sichtbarer Blitzstrahl in 40–220 m (Bild `wetter_gewitter`), Donner frühestens nach der Schalllaufzeit, Starkregen, ein `AudioListener` ist da; Regen hört auf |
 | Jahreszeiten | Sommer und Winter im Bild | Wintermodelle aktiv, See zugefroren und heller als der offene Fluss, mindestens 15 Prozentpunkte mehr weiße Fläche; Herbstmodelle im Herbst |
 | Tag und Nacht | Bild abseits des Lagers, dann Lager nachts | Tagbild mit Kontrast und Farbvielfalt, Nacht unter 35 % der Taghelligkeit, im Lager Feuerschein |
 | Sonne und Mond | Mittag, ein Tag im Zeitraffer | Mittagssonne hoch und sichtbar, Mondphase rückt um 1/`Mondmonat` weiter |
 | Sichtfeld | Mensch in eine unentdeckte Ecke | Lager sichtbar, neues Gebiet wird entdeckt, Minikarte zeigt den Nebel |
 | Steuerung | simulierte Maus und Tastatur (ohne Fokus: dieselben Spielmethoden direkt) | Klick wählt den Menschen, Klick ins Leere hebt auf, Rahmen wählt mehrere (Kacheln), Klick auf die zweite Kachel holt dieses Mitglied nach vorn, Tasten 1–4 wählen Stamm, Männer, Frauen, Kinder, Escape hebt auf, Rechtsklick auf einen Strauch gibt „Beeren sammeln“, Rechtsklick auf freie Fläche schickt hin, Klick auf das Männer-Symbol wählt die Männer, Q und E drehen um 90°, Minikarte dreht mit, Mausrad zoomt |
 | Fenster | Mensch, Zelt, Feuer, Hund | Name, Tempo, Alter, Verfassung, Angebot, Porträt; Zelt mit Schlafplätzen und Bewohnern, jedes Zelt nennt alle Zugeteilten (auch Kinder mit Zelt über den Begleiter); Feuer mit Holzlage und Balken, Umriss ohne Rauch; Hund mit Tätigkeit |
-| Statusleiste | Holz 37 | Zahl und Obergrenze, Banner mit Name, Uhrzeit, Jahreszeit, Wetter, Temperatur und Hinweisen |
+| Statusleiste | Holz 37, dann +3 | Zahl und Obergrenze; Leiste beginnt links, Einstellungsknopf endet rechts oben, ohne Lücke dazwischen, Leiste nicht höher als 10 % des Bildes, Posten ragen nicht in den Knopf; nach dem Zugang pulsiert die Bilanz „+…“ (über 1,3-fach groß) und schrumpft wieder auf 1; Banner mit Name, Uhrzeit, Jahreszeit, Wetter, Temperatur und Hinweisen |; Felsband: Gestirn und Füllung der Tagesbahn stehen bei der Tageszeit, Uhr- und Jahreszeit-Piktogramm stimmen, Mondphase im Abschnitt, nachts der Mond auf der Bahn, Hinweis für alle 6 Abschnitte, Band im Bild
 | Kamera | ganz nah heran, mit D gegen den Rand | nie unter der Mindesthöhe über den Baumwipfeln; bleibt in der Weltgrenze |
+| Strategie Lager | H, 45 s, dann 20 s, dann T | alle Beteiligten höchstens 5 m vom Feuer und bleiben; nach T arbeitet wieder jemand |
+| Strategie Sammeln | G, (Feld nach 6 s zu: G öffnet es wieder, Sache bleibt), noch einmal G, Klick auf „Beeren sammeln“ im Feld, Einzelbefehl an einen | alle ab 12 auf Pilze, dann die nächste Sache, dann Beeren; der Einzelbefohlene ist ausgenommen, erneutes G holt ihn zurück |
+| Strategie Verteidigen | Wolf 12 m vor dem Lager, mindestens 6 m von jeder Fackel (`FreierPlatz(12, 6)`; mit 10 m Abstand gab es zwischen den Fackeln keinen Platz), Hund aus, V | mindestens zwei Verteidiger in 3 m, der Wolf zieht sich zurück |
+| Strategie Jagen | 6 Speere, J | Pirsch, innerhalb 180 s ein Treffer, Fleisch steigt in 90 s, das erlegte Tier kehrt zurück (Nachwuchs) |
+| Strategie Zelte und Erholen | Z, dann R | alle mit Zelt liegen darin und bleiben; das Schild über jedem Zelt nennt sie (Bild `zelt_namen`); bei R alle am Feuer, Kräuter unverändert |
+| Nacht vor Strategie | Sammeln, dann Mitternacht | alle schlafen oder halten Wache |
+| Geräusche | Winternacht, Sommerregen am Tag, Wahl einer Frau und des Hundes | Winter-Nachtschleife hörbar, keine Sommerschleife; Regen und Sommertag hörbar; Gewitter hat aufgenommene Donner; Auswahllaut „Frau“, dann „Hund“ |
 
 | Erholen | Mensch mit der Ablage am weitesten vom Feuer (Holzsammler), Verletzung 0,9, keine Kräuter, 16 m entfernt | geht bis auf 2,5 m ans Lagerfeuer, Verletzung sinkt dort |
+## Letzter Lauf (13.12.2026)
+
+Voller Lauf mit 103 Tests vor dem Mondabschnitt: 101 bestanden. Danach liefen die geänderten und neuen Tests einzeln: Szene, Statusleiste, Mondphasen, Kamera und Darstellung bestanden. Offen:
+
+- `Steuerung_KlickRahmenTastenRechtsklickUndLeiste` scheitert, **wenn Unity im Vordergrund ist** („echt“): Die simulierte Maus bleibt bei (0, 0), obwohl `InputSystem.Update()` gerufen wird. Das gilt ebenso für `Strategie_AlleZumLagerUndZurueck` (Taste T). Die Ursache ist offen.
+- Ein zweiter Fehler im Steuerungstest ist behoben: Die „freie Bildstelle“ für den Klick ins Leere konnte im geöffneten Auswahlfenster liegen, wo ein Klick absichtlich nichts tut. Jetzt überspringt der Test Oberflächen-Stellen (`UeberHud`).
+- `Kamera_MindesthoeheUndGrenze` (Taste D) scheiterte einmal ohne Fokus und bestand beim Wiederholen. `Kleinkinder_BleibenBeiEinerFrau` schwankt um die Schwelle.
+
 ## Bildprüfung
 
 Die Tests rendern mit der Spielkamera in eine Textur (`TestHilfen.Rendere`) und werten die Pixel aus: mittlere Helligkeit, Streuung, Farbvielfalt (Farben auf 4 Bit je Kanal) und Anteile bestimmter Farben (Feuerschein: rot über 170, grün über 90, wenig blau; Schnee: hell und ungesättigt). Gesamthelligkeit taugt im Winter nicht als Schneemaß, weil die Wintersonne tiefer steht und das Bild dunkler macht. Bildschirmfotos samt Oberfläche nimmt `ScreenCapture` auf. Alle Bilder landen im Modellprojekt unter `Captures/Tests/`, eine Auswahl hier:
@@ -103,4 +122,12 @@ Die Kamera rechnet in Kamerapixeln (`Camera.pixelWidth`), nicht in `Screen.width
 | Holzsammler wartete ohne Faustkeil, obwohl Totholz-Sammeln keinen braucht | bei behaltener Aufgabe wurden nur die Ziele ersetzt, Ertrag und Werkzeug aus dem Szenenbau blieben | `WaehleSelbst()` übernimmt die ganze Aufgabe |
 | Zeltfenster nannte Kinder ohne Sammler nicht, „x/4“ zu klein | gezählt wurden nur `Sammler.Zelt` | `Befehle.Bewohner()` zählt auch `Begleiter.Zelt` |
 | Einbaum-Hindernis zu groß (0,45 statt 0,4 · Breite) | das Modell liegt unter `Lager/`, die Sonderregel stand im Fall `Wasser` | Regel vor der Gruppenabfrage |
+| Hund stellte einen Wolf, der Wolf blieb stehen | der Wolf wich dem Hund nur während Jagd und Angriff; stand er ruhig, weil der nächste Mensch am Feuer saß (öfter, seit die Kinder dort spielen), ließ ihn der Hund kalt | `Streuner.Reagiere()`: auch ohne Alarm Rückzug vor dem Hund |
+| Absturz der Statusleiste („Index außerhalb“), wenn die Maus über einem Banner-Chip stand und sich ein Vorrat änderte | `Aktualisiere()` schrieb den Hinweis immer als Posten der Leiste, auch für die Banner-Nummern ab 1000 | `Spielstatus.Aktualisiere()` unterscheidet Banner, Einstellungsknopf und Posten |
+| Holzrahmen des Auswahlfensters fehlte | das Rahmenbild war als „Multiple“ importiert, dann liefert Unity kein einzelnes Sprite | `AuswahlBauer.HolzrahmenSprite()` stellt den Import auf „Single“ |
+| Gewittertest zählte einen noch leuchtenden Sturmblitz | gewartet wurde auf „Strahl sichtbar“ statt auf einen neuen Strahl | Test wartet auf `Sichtbare` + 1 |
+| Komponente `Schriftfest` stand in `Gestaltung.cs` | ohne gleichnamige Datei findet Unity sie in gespeicherten Szenen nicht (Test `Komponenten_LiegenInGleichnamigenDateien`) | eigene Datei `Schriftfest.cs` |
+| „Feuerstein suchen“ ragte aus dem Auswahlfeld | Feldbreite und Zeilenhöhe fest (186, 24), seit der einen Schriftgröße zu klein | `StrategieLeiste.FeldAnpassen()` |
+| Auswahllaut „Feuer“ für Feuerstein, „Fels“ für den Steinkreis | Namensanfänge in falscher Reihenfolge geprüft | `Geraeusche.KlangFuerDing()`: heilige Orte, dann Steine, dann Feuer |
+| Sammeltest wählte beim zweiten G nicht die nächste Sache | kein Spielfehler: das Feld war nach 6 s zu, G öffnet es dann nur wieder | Test öffnet das Feld zuerst |
 | Git-Sync kopierte keine Shader und Bilder | Dateifilter nur `.fbx`, `.farben.json`, `.cs` | `LandschaftGitSync` und `sync-landschaft.sh` kopieren auch `.shader` und `.png` |

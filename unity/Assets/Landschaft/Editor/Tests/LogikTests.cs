@@ -419,6 +419,60 @@ namespace Landschaft.Tests
         }
 
         [Test]
+        public void Strategie_TastenEindeutigUndFrei()
+        {
+            var tasten = Strategie.Knoepfe.Select(k => k.Taste.ToUpperInvariant()).ToList();
+            CollectionAssert.AllItemsAreUnique(tasten, "Strategietasten doppelt");
+            foreach (var belegt in new[] { "W", "A", "S", "D", "Q", "E", "1", "2", "3", "4" }) CollectionAssert.DoesNotContain(tasten, belegt, "Taste schon belegt: " + belegt);
+            CollectionAssert.AreEquivalent(System.Enum.GetValues(typeof(Strategie.Art)).Cast<Strategie.Art>(), Strategie.Knoepfe.Select(k => k.Art), "jede Strategie hat genau einen Knopf");
+            foreach (var k in Strategie.Knoepfe) { Assert.IsFalse(string.IsNullOrEmpty(k.Titel)); Assert.IsFalse(string.IsNullOrEmpty(k.Hinweis)); Assert.IsFalse(string.IsNullOrEmpty(k.Bild)); }
+        }
+
+        [Test]
+        public void Strategie_SetzenZaehltUndSammelnWechseltSache()
+        {
+            int stand = Strategie.Stand;
+            try
+            {
+                Strategie.Setze(Strategie.Art.Sammeln, "Pilze sammeln");
+                Assert.AreEqual(Strategie.Art.Sammeln, Strategie.Laufend); Assert.AreEqual(stand + 1, Strategie.Stand);
+                Strategie.NaechsteRessource(); Assert.AreEqual("Kräuter sammeln", Strategie.Ressource); Assert.AreEqual(stand + 2, Strategie.Stand);
+                Strategie.Setze(Strategie.Art.Sammeln, "Fische fangen"); Strategie.NaechsteRessource(); Assert.AreEqual("Beeren sammeln", Strategie.Ressource, "Liste läuft im Kreis");
+                foreach (var r in Strategie.Ressourcen) Assert.IsNotNull(Befehle.WahlFuer(r).aufgabe, "keine Aufgabe für " + r);
+            }
+            finally { Strategie.Setze(Strategie.Art.Selbst, "Pilze sammeln"); }
+        }
+
+        [Test]
+        public void Strategie_TrefferUndErtragNachGroesse()
+        {
+            var tiere = new Dictionary<string, Streuner>();
+            foreach (var n in new[] { "Hirsch_01", "Mammut_01", "Mammut_Kalb_01", "Hase_01" }) { var s = Neu<Streuner>(n); s.gameObject.name = n; tiere[n] = s; }
+            float hirsch = Strategie.Trefferchance(tiere["Hirsch_01"], 1f, 0);
+            Assert.AreEqual(0.6f, hirsch, 1e-4f, "Erwachsener allein am Hirsch: 0,3 + 0,3");
+            Assert.Less(Strategie.Trefferchance(tiere["Hirsch_01"], 0.6f, 0), hirsch, "Alte treffen schlechter");
+            Assert.Greater(Strategie.Trefferchance(tiere["Hirsch_01"], 1f, 2), hirsch, "mehr Jäger treffen öfter");
+            Assert.AreEqual(Strategie.Trefferchance(tiere["Hirsch_01"], 1f, 3), Strategie.Trefferchance(tiere["Hirsch_01"], 1f, 9), 1e-4f, "Helfer zählen höchstens dreifach");
+            Assert.Less(Strategie.Trefferchance(tiere["Mammut_01"], 1f, 0), Strategie.Trefferchance(tiere["Mammut_Kalb_01"], 1f, 0), "Mammut schwerer als Kalb");
+            int Fleisch(string n) => Strategie.Beuteertrag(n).First(e => e.Schluessel == "Fleisch").Menge;
+            Assert.AreEqual(1, Fleisch("Hase_01")); Assert.AreEqual(3, Fleisch("Hirsch_01")); Assert.AreEqual(4, Fleisch("Mammut_Kalb_01")); Assert.AreEqual(6, Fleisch("Mammut_01"));
+            Assert.IsTrue(Strategie.Beuteertrag("Wildschwein_01").Any(e => e.Schluessel == "Fell"), "großes Tier gibt Fell");
+            Assert.IsFalse(Strategie.Beuteertrag("Gans_01").Any(e => e.Schluessel == "Fell"), "Gans hat kein Fell");
+        }
+
+        [Test]
+        public void Sammler_NeigungStattFesterRollen()
+        {
+            var mann = Neu<Person>("Mann"); mann.Maennlich = true; mann.Alter = 30;
+            var frau = Neu<Person>("Frau"); frau.Maennlich = false; frau.Alter = 30;
+            var kind = Neu<Person>("Kind"); kind.Maennlich = true; kind.Alter = 12;
+            Assert.Less(Sammler.Neigung(mann, "Tiere jagen"), 0f); Assert.AreEqual(0f, Sammler.Neigung(mann, "Beeren sammeln"));
+            Assert.Less(Sammler.Neigung(frau, "Pilze sammeln"), 0f); Assert.AreEqual(0f, Sammler.Neigung(frau, "Tiere jagen"));
+            Assert.AreEqual(0f, Sammler.Neigung(kind, "Tiere jagen"), "unter 16 keine Neigung");
+            Assert.LessOrEqual(Mathf.Abs(Sammler.Neigung(mann, "Fische fangen")), 0.2f, "nur eine Neigung, kein Verbot");
+        }
+
+        [Test]
         public void Hund_NahFindetHund()
         {
             var h = Neu<Hund>("Hund"); h.transform.position = new Vector3(3, 0, 0); TestHilfen.Rufe(h, "OnEnable");
@@ -428,6 +482,60 @@ namespace Landschaft.Tests
                 Assert.IsNull(Hund.Nah(new Vector3(10, 0, 0), 2f));
             }
             finally { TestHilfen.Rufe(h, "OnDisable"); }
+        }
+
+        [Test]
+        public void Randscrollen_RichtungNachMausposition()
+        {
+            Vector2 R(float x, float y) => Spielkamera.Randrichtung(new Vector2(x, y), 1600f, 900f, 8f);
+            Assert.AreEqual(Vector2.zero, R(800f, 450f), "Mitte schiebt");
+            Assert.AreEqual(new Vector2(-1f, 0f), R(3f, 450f), "linker Rand");
+            Assert.AreEqual(new Vector2(1f, 0f), R(1597f, 450f), "rechter Rand");
+            Assert.AreEqual(new Vector2(0f, 1f), R(800f, 899f), "oberer Rand");
+            Assert.AreEqual(new Vector2(0f, -1f), R(800f, 2f), "unterer Rand");
+            Assert.AreEqual(new Vector2(1f, 1f), R(1600f, 900f), "Ecke oben rechts");
+            Assert.AreEqual(new Vector2(-1f, 0f), R(-40f, 450f), "Maus links jenseits des Rands schiebt nicht");
+            Assert.AreEqual(new Vector2(0f, 1f), R(800f, 950f), "Maus über dem oberen Rand hinaus schiebt nicht");
+            Assert.AreEqual(new Vector2(1f, -1f), R(1700f, -30f), "Maus jenseits der Ecke unten rechts schiebt nicht");
+        }
+
+        [Test]
+        public void Banner_Mondphasen()
+        {
+            string z;
+            Assert.AreEqual("Neumond", Spielstatus.Mondname(0f, out z)); Assert.AreEqual("", z);
+            Assert.AreEqual("Sichel", Spielstatus.Mondname(0.1f, out z)); Assert.AreEqual("zunehmend", z);
+            Assert.AreEqual("Halbmond", Spielstatus.Mondname(0.25f, out z)); Assert.AreEqual("zunehmend", z);
+            Assert.AreEqual("Dreiviertelmond", Spielstatus.Mondname(0.38f, out z));
+            Assert.AreEqual("Vollmond", Spielstatus.Mondname(0.5f, out z)); Assert.AreEqual("", z);
+            Assert.AreEqual("Halbmond", Spielstatus.Mondname(0.75f, out z)); Assert.AreEqual("abnehmend", z);
+            Assert.AreEqual("Sichel", Spielstatus.Mondname(0.92f, out z)); Assert.AreEqual("abnehmend", z);
+            Assert.AreEqual(1f, Spielstatus.Mondlicht(0.5f), 1e-4f); Assert.AreEqual(0f, Spielstatus.Mondlicht(1f), 1e-4f);
+        }
+
+        [Test]
+        public void Geraeusche_KlangFuerUndLautstaerken()
+        {
+            Assert.AreEqual("Mann", Geraeusche.KlangFuerPerson(true, 30)); Assert.AreEqual("Frau", Geraeusche.KlangFuerPerson(false, 17));
+            Assert.AreEqual("Kind", Geraeusche.KlangFuerPerson(true, 11)); Assert.AreEqual("Kind", Geraeusche.KlangFuerPerson(false, 3));
+            foreach (var t in new[] { "Hund", "Wolf", "Hirsch", "Wildschwein", "Wildpferd", "Hoehlenbaer", "Mammut", "Hase", "Biber", "Ente", "Fische" })
+                Assert.AreEqual(t, Geraeusche.KlangFuerTier(t + "_3"), t);
+            var dinge = new Dictionary<string, string> {
+                { "Lagerfeuer_01", "Feuer" }, { "Fackel_2", "Feuer" }, { "Zelt_1", "Zelt" }, { "Laubbaum_4", "Laubbaum" }, { "Nadelbaum_2", "Nadelbaum" }, { "Totbaum_1", "Nadelbaum" },
+                { "Beerenstrauch_3", "Strauch" }, { "Pilze_1", "Strauch" }, { "Kraut_2", "Strauch" }, { "Farn_1", "Strauch" }, { "Schilf_1", "Strauch" },
+                { "Fels_7", "Fels" }, { "Feuerstein_1", "Fels" }, { "Wasserstelle", "Wasser" }, { "Fischplatz", "Wasser" },
+                { "Holzstapel", "Holz" }, { "Totholz_2", "Holz" }, { "Baumstumpf_1", "Holz" }, { "Trockengestell", "Holz" },
+                { "Vorratsgrube_1", "Vorratsgrube" }, { "Totem", "Heilig" }, { "Steinkreis", "Heilig" }, { "Opferstein", "Heilig" }, { "Stein_3", "Fels" }, { "Hoehlenmalerei", "Heilig" }, { "Unbekannt", "Sonst" } };
+            foreach (var kv in dinge) Assert.AreEqual(kv.Value, Geraeusche.KlangFuerDing(kv.Key), kv.Key);
+            // Lautstärken: nur die aktive Jahreszeit, Tag/Nacht nach Tageslicht, Regen dämpft, Sturm löst Wind ab, Schnee statt Regen
+            var z = Geraeusche.Ziele(3, 0f, 0f, 0f, false, false, 1f, 1f);
+            Assert.AreEqual(1f, z[7], 1e-4f, "Winternacht"); Assert.AreEqual(0f, z[3], 1e-4f, "Wintertag nachts"); Assert.AreEqual(0f, z[5] + z[4] + z[6], 1e-4f, "andere Jahreszeit hörbar");
+            z = Geraeusche.Ziele(1, 1f, 0f, 1f, false, false, 1f, 1f);
+            Assert.AreEqual(0.4f, z[1], 1e-4f, "Regen dämpft die Umgebung nicht"); Assert.AreEqual(1f, z[10], 1e-4f, "Regen"); Assert.AreEqual(0f, z[11], 1e-4f, "Starkregen ohne Gewitter");
+            z = Geraeusche.Ziele(1, 1f, 0f, 1f, false, true, 1f, 1f); Assert.AreEqual(1f, z[11], 1e-4f, "Starkregen im Gewitter");
+            z = Geraeusche.Ziele(3, 1f, 0f, 1f, true, false, 1f, 1f); Assert.AreEqual(0f, z[10], 1e-4f, "Regen im Winter"); Assert.AreEqual(1f, z[12], 1e-4f, "Schneetreiben");
+            z = Geraeusche.Ziele(1, 1f, 1f, 0f, false, false, 1f, 1f); Assert.AreEqual(1f, z[9], 1e-4f, "Sturm"); Assert.AreEqual(0f, z[8], 1e-4f, "Wind neben Sturm");
+            z = Geraeusche.Ziele(1, 1f, 0.5f, 0f, false, false, 1f, 1f); Assert.Greater(z[8], 0.5f, "Wind"); Assert.AreEqual(0f, z[9], 1e-4f, "Sturm bei mäßigem Wind");
         }
     }
 }
