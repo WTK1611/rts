@@ -35,11 +35,13 @@ namespace Landschaft
         [Range(16, 384), Tooltip("Vierecke je Würfelseite und Kante")] public int Aufloesung = 256;
         [Header("Aussehen")] public Material Boden;
         public Material Meer, Lufthuelle, Markierung;
+        [Tooltip("Steinmal der jüngeren Steinzeit")] public Material Stein;
         [Tooltip("Farben je Zone, Jahreszeit (Frühling, Sommer, Herbst, Winter) und Stufe (Dunkel, Mittel, Hell): [Zone·12 + Jahreszeit·3 + Stufe]")]
         public Color[] Farben = new Color[Zonen * 12];
         public Jahresverlauf Jahr;
         [Range(0, 3), Tooltip("Jahreszeit der Nordhalbkugel, wenn kein Jahresverlauf da ist")] public int Jahreszeit = 1;
         public bool Beschriftung = true;
+        [Tooltip("Zweite Ebene: Orte der jüngeren Steinzeit (Göbekli Tepe … Stonehenge) statt der Fundorte um 21 000 Jahre, Taste J")] public bool Jungsteinzeit;
 
         // Daten
         short[] hoehe; byte[] zone, meereis;
@@ -53,7 +55,7 @@ namespace Landschaft
         [Serializable] class Fluss { public int rang, schelf; public float[] p; }
         [Serializable] class SeeListe { public See[] seen; }
         [Serializable] class See { public string name; public float spiegel; public bool pluvial; public float[] d; }
-        [Serializable] class NamenListe { public Ort[] namen; public Ort[] menschen; }
+        [Serializable] class NamenListe { public Ort[] namen; public Ort[] menschen; public Ort[] spaeter; }
 
         // Gebautes
         class Teil { public Mesh Mesh; public Color32[] Farbe; public byte[] Zone, Stufe, Klima; }
@@ -159,6 +161,7 @@ namespace Landschaft
             BaueFluesse();
             BaueLufthuelle();
             BaueOrte();
+            ZeigeEbenen();
             Faerbe();
         }
 
@@ -396,6 +399,9 @@ namespace Landschaft
                     var sa = Vector3.Cross(a.normalized, c - rueck).normalized * breite * 0.5f;
                     var sc = Vector3.Cross(c.normalized, vor - a).normalized * breite * 0.5f;
                     if (sa.sqrMagnitude < 1e-8f) sa = seitA; if (sc.sqrMagnitude < 1e-8f) sc = seitA;
+                    // enge Kehren: Seitenvektoren nie gegeneinander drehen, sonst verdreht sich das Band zu Zacken
+                    if (Vector3.Dot(sa, seitA) < 0f) sa = -sa; if (Vector3.Dot(sc, seitA) < 0f) sc = -sc;
+                    if (Vector3.Dot(sa.normalized, seitA.normalized) < 0.5f) sa = seitA; if (Vector3.Dot(sc.normalized, seitA.normalized) < 0.5f) sc = seitA;
                     float b = f.p[i * 2 + 1];
                     L.Viereck(a - sa, a + sa, c + sc, c - sc, SEE, 2, KlimaBei(SEE, b, HoeheBei(b, f.p[i * 2])));
                 }
@@ -410,18 +416,20 @@ namespace Landschaft
             var liste = JsonUtility.FromJson<NamenListe>(Namen.text);
             var halter = new GameObject("Beschriftung") { hideFlags = HideFlags.DontSave }.transform; halter.SetParent(gebaut, false);
             var schrift = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            void Schild(Ort o, bool mensch)
+            void Schild(Ort o, string art)
             {
+                bool mensch = art == "Menschen", spaet = art == "Jungsteinzeit", ort = mensch || spaet;
                 var go = new GameObject(o.name) { hideFlags = HideFlags.DontSave };
                 go.transform.SetParent(halter, false);
-                go.transform.localPosition = Punkt(o.breite, o.laenge, mensch ? 0.55f : 0.9f);
+                go.transform.localPosition = Punkt(o.breite, o.laenge, ort ? 0.55f : 0.9f);
                 var tm = go.AddComponent<TextMesh>();
-                tm.text = mensch ? "▲ " + o.name : o.name; tm.font = schrift; tm.fontSize = 48; tm.characterSize = (mensch ? 0.2f : 0.34f) * Radius / 64f;
+                tm.text = mensch ? "▲ " + o.name : spaet ? "■ " + o.name + " (vor " + o.alter.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) + " J.)" : o.name;
+                tm.font = schrift; tm.fontSize = 48; tm.characterSize = (ort ? 0.2f : 0.34f) * Radius / 64f;
                 tm.anchor = TextAnchor.LowerCenter; tm.alignment = TextAlignment.Center;
                 tm.color = o.art == "Eis" ? new Color(0.75f, 0.9f, 1f) : o.art == "Meer" ? new Color(0.6f, 0.8f, 1f) : o.art == "Gebirge" ? new Color(0.92f, 0.9f, 0.86f)
-                    : o.art == "See" ? new Color(0.65f, 0.88f, 1f) : mensch ? new Color(1f, 0.72f, 0.3f) : new Color(1f, 0.95f, 0.75f);
+                    : o.art == "See" ? new Color(0.65f, 0.88f, 1f) : mensch ? new Color(1f, 0.72f, 0.3f) : spaet ? new Color(0.85f, 0.8f, 1f) : new Color(1f, 0.95f, 0.75f);
                 go.GetComponent<MeshRenderer>().sharedMaterial = schrift.material;
-                o.Schild = go.transform; o.art = mensch ? "Menschen" : o.art;
+                o.Schild = go.transform; if (ort) o.art = art;
                 Orte.Add(o);
                 if (mensch && Markierung != null)
                 {
@@ -435,14 +443,31 @@ namespace Landschaft
                     f.transform.position = transform.TransformPoint(p); f.transform.rotation = transform.rotation * q;
                     teile.Add(new Teil { Mesh = mesh, Farbe = null });
                 }
+                if (spaet && Stein != null)
+                {
+                    // Steinmal (Menhir): schmaler, hoher Quader; steht nur, wenn die Ebene an ist
+                    var p = Punkt(o.breite, o.laenge, 0f); var s = 0.09f * Radius / 64f; float hh = s * 5f;
+                    var v = new List<Vector3>(); var t = new List<int>();
+                    Vector3[] ecken = { new Vector3(-s, 0, -s * 0.6f), new Vector3(s, 0, -s * 0.6f), new Vector3(s * 0.8f, hh, -s * 0.45f), new Vector3(-s * 0.8f, hh, -s * 0.45f),
+                        new Vector3(-s, 0, s * 0.6f), new Vector3(s, 0, s * 0.6f), new Vector3(s * 0.8f, hh, s * 0.45f), new Vector3(-s * 0.8f, hh, s * 0.45f) };
+                    int[][] seiten = { new[] { 0, 3, 2, 1 }, new[] { 4, 5, 6, 7 }, new[] { 0, 4, 7, 3 }, new[] { 1, 2, 6, 5 }, new[] { 3, 7, 6, 2 } };
+                    foreach (var f4 in seiten) { int k = v.Count; foreach (var e in f4) v.Add(ecken[e]); t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 }); }
+                    var mesh = new Mesh { name = "Steinmal", hideFlags = HideFlags.DontSave };
+                    mesh.SetVertices(v); mesh.SetTriangles(t, 0); mesh.RecalculateNormals();
+                    var st = Objekt("Steinmal_" + o.name, mesh, Stein, go.transform);
+                    st.transform.position = transform.TransformPoint(p); st.transform.rotation = transform.rotation * Quaternion.FromToRotation(Vector3.up, p.normalized);
+                    teile.Add(new Teil { Mesh = mesh, Farbe = null });
+                }
             }
-            if (liste.namen != null) foreach (var o in liste.namen) Schild(o, false);
-            if (liste.menschen != null) foreach (var o in liste.menschen) Schild(o, true);
+            if (liste.namen != null) foreach (var o in liste.namen) Schild(o, o.art);
+            if (liste.menschen != null) foreach (var o in liste.menschen) Schild(o, "Menschen");
+            if (liste.spaeter != null) foreach (var o in liste.spaeter) Schild(o, "Jungsteinzeit");
         }
 
         void LateUpdate()
         {
             if (gebaut == null) return;
+            ZeigeEbenen();
             var cam = Camera.main;
             if (cam == null) return;
             var cp = cam.transform.position; float abst = (cp - transform.position).magnitude;
@@ -451,13 +476,25 @@ namespace Landschaft
                 if (o.Schild == null) continue;
                 var p = o.Schild.position; var n = (p - transform.position).normalized;
                 bool vorn = Vector3.Dot(n, (cp - p).normalized) > 0.2f;
-                bool sichtbar = Beschriftung && vorn && (o.art == "Menschen" ? abst < Radius * 2.4f : o.art == "Meer" || o.art == "Eis" ? abst > Radius * 1.6f
+                bool sichtbar = Beschriftung && vorn && (o.art == "Menschen" || o.art == "Jungsteinzeit" ? abst < Radius * 2.4f : o.art == "Meer" || o.art == "Eis" ? abst > Radius * 1.6f
                     : o.art == "Gebirge" ? abst < Radius * 2.8f : abst < Radius * 3.6f);
                 var mr = o.Schild.GetComponent<MeshRenderer>();
                 if (mr.enabled != sichtbar) mr.enabled = sichtbar;
                 if (sichtbar) o.Schild.rotation = Quaternion.LookRotation(p - cp, cam.transform.up);
                 float g = Mathf.Clamp(abst / (Radius * 2.2f), 0.45f, 1.6f);
                 o.Schild.localScale = Vector3.one * g;
+            }
+        }
+
+        /// <summary>Ebene „Jungsteinzeit“ (Schilder und Steinmale) ein- oder ausblenden.</summary>
+        public void ZeigeEbenen()
+        {
+            // J schaltet um: entweder die Fundorte um 21 000 Jahre oder die Orte der jüngeren Steinzeit (sonst überlagern sich die Namen)
+            foreach (var o in Orte)
+            {
+                if (o.Schild == null) continue;
+                bool an = o.art == "Jungsteinzeit" ? Jungsteinzeit : o.art == "Menschen" ? !Jungsteinzeit : true;
+                if (o.Schild.gameObject.activeSelf != an) o.Schild.gameObject.SetActive(an);
             }
         }
 

@@ -58,6 +58,7 @@ namespace Landschaft.EditorTools
             erde.Meer = MeerMat();
             erde.Lufthuelle = Mat("Erdball_Lufthuelle", "Landschaft/Atmosphaere", new Color(0.35f, 0.62f, 1f));
             erde.Markierung = Mat("Erdball_Feuer", "Landschaft/Himmel", new Color(1f, 0.55f, 0.15f));
+            erde.Stein = Lit("Erdball_Steinmal", new Color(0.62f, 0.60f, 0.66f));
 
             // Himmel: Sonnenscheibe, Mond, Sterne
             var himmelGo = new GameObject("Himmel"); var himmel = himmelGo.AddComponent<ErdballHimmel>();

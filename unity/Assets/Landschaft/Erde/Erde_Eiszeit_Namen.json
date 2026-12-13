@@ -449,6 +449,351 @@
 "breite": 67.1,
 "alter": 24000,
 "fund": "geschnittene Knochen in Beringia (umstritten)"
+},
+{
+"name": "Chauvet-Höhle",
+"laenge": 4.42,
+"breite": 44.39,
+"alter": 36000,
+"fund": "älteste große Höhlenmalerei: Löwen, Nashörner, Mammuts"
+},
+{
+"name": "Grotte Cosquer",
+"laenge": 5.45,
+"breite": 43.2,
+"alter": 27000,
+"fund": "Höhle mit Malereien, deren Eingang heute 37 m unter dem Meer liegt"
+},
+{
+"name": "Hohle Fels (Schwäbische Alb)",
+"laenge": 9.75,
+"breite": 48.38,
+"alter": 40000,
+"fund": "Venus vom Hohle Fels, Flöten aus Geierknochen"
+},
+{
+"name": "Willendorf (Wachau)",
+"laenge": 15.4,
+"breite": 48.32,
+"alter": 30000,
+"fund": "Venus von Willendorf"
+},
+{
+"name": "Předmostí (Mähren)",
+"laenge": 17.43,
+"breite": 49.45,
+"alter": 27000,
+"fund": "Mammutjäger, frühe Hunde"
+},
+{
+"name": "Gönnersdorf (Rhein)",
+"laenge": 7.4,
+"breite": 50.45,
+"alter": 15500,
+"fund": "Zeltlager mit gravierten Schieferplatten"
+},
+{
+"name": "Pincevent (Seine)",
+"laenge": 2.87,
+"breite": 48.4,
+"alter": 14000,
+"fund": "Rentierjäger-Lager mit Feuerstellen"
+},
+{
+"name": "Taforalt (Marokko)",
+"laenge": -2.4,
+"breite": 34.8,
+"alter": 15000,
+"fund": "Höhle mit Gräbern, Eicheln und Pinienkernen"
+},
+{
+"name": "Haua Fteah (Libyen)",
+"laenge": 22.05,
+"breite": 32.9,
+"alter": 20000,
+"fund": "Höhle an der Küste, über 100 000 Jahre bewohnt"
+},
+{
+"name": "Apollo-11-Höhle (Namibia)",
+"laenge": 17.1,
+"breite": -27.75,
+"alter": 27000,
+"fund": "bemalte Steinplatten mit Tieren"
+},
+{
+"name": "Shuidonggou (Gelber Fluss)",
+"laenge": 106.5,
+"breite": 38.3,
+"alter": 30000,
+"fund": "Klingen und Straußeneiperlen"
+},
+{
+"name": "Afontova Gora (Jenissei)",
+"laenge": 92.8,
+"breite": 56.0,
+"alter": 16000,
+"fund": "Mammut- und Rentierjäger in Sibirien"
+},
+{
+"name": "Ushki-See (Kamtschatka)",
+"laenge": 159.4,
+"breite": 56.2,
+"alter": 13000,
+"fund": "Wohngruben, Gräber, früher Hund"
+},
+{
+"name": "Meadowcroft (Pennsylvania)",
+"laenge": -80.5,
+"breite": 40.47,
+"alter": 16000,
+"fund": "Felsdach, eine der ältesten Spuren in Nordamerika"
+},
+{
+"name": "Paisley-Höhlen (Oregon)",
+"laenge": -120.5,
+"breite": 42.75,
+"alter": 14300,
+"fund": "versteinerter Kot mit menschlicher DNA"
+},
+{
+"name": "Monte Verde (Chile)",
+"laenge": -73.2,
+"breite": -41.5,
+"alter": 14500,
+"fund": "Lager mit Holzhütten und Heilpflanzen"
+},
+{
+"name": "Fell-Höhle (Patagonien)",
+"laenge": -69.62,
+"breite": -52.06,
+"alter": 12000,
+"fund": "Jäger von Guanakos und Riesenfaultieren"
+},
+{
+"name": "Madjedbebe (Arnhemland)",
+"laenge": 132.9,
+"breite": -12.5,
+"alter": 65000,
+"fund": "ältester Fundort Australiens, Ocker und Mahlsteine"
+},
+{
+"name": "Devil's Lair (Westaustralien)",
+"laenge": 115.1,
+"breite": -34.1,
+"alter": 45000,
+"fund": "Höhle mit Perlen aus Knochen"
+},
+{
+"name": "Liang Bua (Flores)",
+"laenge": 120.46,
+"breite": -8.53,
+"alter": 20000,
+"fund": "Höhle des „Hobbits“ (Homo floresiensis), später moderne Menschen"
+}
+],
+"spaeter": [
+{
+"name": "Göbekli Tepe",
+"laenge": 38.92,
+"breite": 37.22,
+"alter": 11600,
+"fund": "älteste bekannte Kultanlage: Steinpfeiler mit Tierreliefs, von Jägern und Sammlern gebaut"
+},
+{
+"name": "Jericho",
+"laenge": 35.44,
+"breite": 31.87,
+"alter": 11000,
+"fund": "eine der ältesten Siedlungen, Steinturm und Mauer"
+},
+{
+"name": "Çatalhöyük",
+"laenge": 32.83,
+"breite": 37.67,
+"alter": 9100,
+"fund": "Stadt aus Lehmhäusern ohne Gassen, Eingang durchs Dach"
+},
+{
+"name": "Mehrgarh",
+"laenge": 67.6,
+"breite": 29.4,
+"alter": 9000,
+"fund": "frühe Bauern Südasiens: Gerste, Weizen, Ziegen"
+},
+{
+"name": "Jiahu",
+"laenge": 113.67,
+"breite": 33.6,
+"alter": 9000,
+"fund": "Reisbauern, die ältesten spielbaren Flöten aus Kranichknochen"
+},
+{
+"name": "Carnac",
+"laenge": -3.08,
+"breite": 47.59,
+"alter": 6500,
+"fund": "Steinreihen mit über 3 000 Menhiren"
+},
+{
+"name": "Ötzi (Tisenjoch)",
+"laenge": 10.84,
+"breite": 46.78,
+"alter": 5300,
+"fund": "Gletschermumie eines Mannes mit Kupferbeil"
+},
+{
+"name": "Newgrange",
+"laenge": -6.48,
+"breite": 53.69,
+"alter": 5200,
+"fund": "Ganggrab, zur Wintersonnenwende fällt Licht in die Kammer"
+},
+{
+"name": "Skara Brae",
+"laenge": -3.34,
+"breite": 59.05,
+"alter": 5100,
+"fund": "Steindorf auf Orkney mit Steinmöbeln"
+},
+{
+"name": "Stonehenge",
+"laenge": -1.83,
+"breite": 51.18,
+"alter": 5000,
+"fund": "Steinkreis, ausgerichtet auf die Sonnenwenden"
+},
+{
+"name": "Karnak",
+"laenge": 32.66,
+"breite": 25.72,
+"alter": 4000,
+"fund": "Tempel in Ägypten – schon Bronzezeit, keine Steinzeit mehr (zum Vergleich)"
+},
+{
+"name": "Nevalı Çori",
+"laenge": 38.6,
+"breite": 37.5,
+"alter": 10400,
+"fund": "Kultbau mit T-Pfeilern, heute im Stausee"
+},
+{
+"name": "ʿAin Ghazal (Jordanien)",
+"laenge": 35.98,
+"breite": 31.99,
+"alter": 10000,
+"fund": "große Dorfsiedlung, Statuen aus Kalkputz"
+},
+{
+"name": "Lepenski Vir (Donau)",
+"laenge": 22.03,
+"breite": 44.56,
+"alter": 9000,
+"fund": "Fischerdorf mit Fischmenschen-Skulpturen"
+},
+{
+"name": "Kuk-Sumpf (Neuguinea)",
+"laenge": 144.33,
+"breite": -5.78,
+"alter": 9000,
+"fund": "Gräben und Beete: früher Feldbau mit Taro und Banane"
+},
+{
+"name": "Guilá Naquitz (Oaxaca)",
+"laenge": -96.4,
+"breite": 16.9,
+"alter": 10000,
+"fund": "älteste angebaute Kürbisse Amerikas"
+},
+{
+"name": "Hemudu (Jangtse-Mündung)",
+"laenge": 121.35,
+"breite": 30.0,
+"alter": 7000,
+"fund": "Reisbauern in Pfahlhäusern"
+},
+{
+"name": "Banpo (Xi'an)",
+"laenge": 109.05,
+"breite": 34.27,
+"alter": 6500,
+"fund": "Dorf mit Rundhäusern und bemalter Keramik"
+},
+{
+"name": "Nabta Playa (Sahara)",
+"laenge": 30.7,
+"breite": 22.5,
+"alter": 7000,
+"fund": "Steinkreis in der damals grünen Sahara"
+},
+{
+"name": "Varna (Schwarzes Meer)",
+"laenge": 27.92,
+"breite": 43.2,
+"alter": 6500,
+"fund": "Gräberfeld mit dem ältesten verarbeiteten Gold"
+},
+{
+"name": "Langweiler (Rheinland)",
+"laenge": 6.3,
+"breite": 50.9,
+"alter": 7300,
+"fund": "Langhäuser der ersten Bauern Mitteleuropas (Bandkeramik)"
+},
+{
+"name": "Pfahlbauten am Bodensee",
+"laenge": 9.2,
+"breite": 47.72,
+"alter": 5900,
+"fund": "Dörfer auf Pfählen am Seeufer"
+},
+{
+"name": "Ġgantija (Gozo, Malta)",
+"laenge": 14.27,
+"breite": 36.05,
+"alter": 5600,
+"fund": "Tempel aus riesigen Steinblöcken"
+},
+{
+"name": "Hypogäum Ħal Saflieni (Malta)",
+"laenge": 14.51,
+"breite": 35.87,
+"alter": 5500,
+"fund": "unterirdische Grabanlage aus dem Fels gehauen"
+},
+{
+"name": "Los Millares (Andalusien)",
+"laenge": -2.52,
+"breite": 36.96,
+"alter": 5200,
+"fund": "befestigtes Dorf mit Kuppelgräbern"
+},
+{
+"name": "Avebury",
+"laenge": -1.85,
+"breite": 51.43,
+"alter": 4600,
+"fund": "größter Steinkreis der Welt"
+},
+{
+"name": "Sannai-Maruyama (Japan)",
+"laenge": 140.7,
+"breite": 40.81,
+"alter": 5900,
+"fund": "Jōmon-Dorf mit großem Pfostenbau"
+},
+{
+"name": "Caral (Peru)",
+"laenge": -77.52,
+"breite": -10.89,
+"alter": 5000,
+"fund": "Pyramiden und Plätze der ältesten Stadt Amerikas, ohne Metall"
+},
+{
+"name": "Poverty Point (Louisiana)",
+"laenge": -91.4,
+"breite": 32.64,
+"alter": 3500,
+"fund": "Erdwälle von Jägern, Fischern und Sammlern"
 }
 ]
 }

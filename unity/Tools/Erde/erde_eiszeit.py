@@ -88,8 +88,9 @@ EURASIEN = [(-10.5, 51.5), (-8, 51.6), (-5, 51.8), (-4, 51.6), (-2.5, 52.4), (0.
     (10, 67), (5, 63.5), (2, 61.5), (-1, 61), (-4, 60), (-8, 58.5), (-11, 56), (-11.5, 53.5)]
 ALPEN = [(5.5, 45), (7, 44.2), (8, 45.7), (10, 45.6), (12, 45.9), (14, 46.3), (15.5, 47), (13, 47.8), (10, 47.9), (8, 47.7),
     (6.5, 46.8), (5.5, 45.9)]
-PATAGONIEN = [(-73.5, -38.5), (-71, -38.5), (-71, -42), (-71.5, -46), (-71, -50), (-69.5, -52.5), (-67.5, -54.5), (-66, -55.3),
-    (-68, -56.2), (-72, -55.2), (-76, -52), (-76, -48), (-75.5, -44), (-74.5, -41)]
+# Nordrand an den Llanquihue-Moränen (Monte Verde liegt davor), Ostrand vor der Magellanstraße (Fell-Höhle eisfrei)
+PATAGONIEN = [(-74.2, -42.05), (-72.95, -41.7), (-72.3, -40.4), (-71.7, -38.6), (-71, -38.6), (-71, -42), (-71.5, -46), (-71, -50),
+    (-70.2, -52.4), (-68.6, -53.6), (-67.5, -54.5), (-66, -55.3), (-68, -56.2), (-72, -55.2), (-76, -52), (-76, -48), (-75.5, -44), (-74.8, -42.6)]
 GROENLAND = [(-74, 76), (-70, 80), (-60, 82.8), (-30, 84), (-12, 82), (-14, 76), (-18, 70), (-24, 66), (-34, 62.5), (-43, 58.8),
     (-50, 60), (-55, 64.5), (-58, 69), (-62, 73.5)]
 ISLAND = [(-26, 63.5), (-26, 67.5), (-12, 67.5), (-11, 63.5), (-18, 62.2)]
@@ -139,6 +140,60 @@ MENSCHEN = [  # Name, Länge, Breite, Alter (Jahre vor heute), was dort gefunden
     ("Tasmanien (Warreen-Höhle)", 146.3, -42.7, 21000, "südlichste Menschen der Eiszeit, über Land von Australien erreicht"),
     ("White Sands (New Mexico)", -106.4, 32.9, 22000, "Fußspuren am Eiszeitsee Otero: Menschen in Amerika schon zum Kältemaximum"),
     ("Bluefish-Höhlen (Yukon, Beringia)", -140.8, 67.1, 24000, "geschnittene Knochen in Beringia (umstritten)"),
+    # weitere bekannte Fundorte der Altsteinzeit (älter oder jünger als das Kältemaximum, Alter angegeben)
+    ("Chauvet-Höhle", 4.42, 44.39, 36000, "älteste große Höhlenmalerei: Löwen, Nashörner, Mammuts"),
+    ("Grotte Cosquer", 5.45, 43.2, 27000, "Höhle mit Malereien, deren Eingang heute 37 m unter dem Meer liegt"),
+    ("Hohle Fels (Schwäbische Alb)", 9.75, 48.38, 40000, "Venus vom Hohle Fels, Flöten aus Geierknochen"),
+    ("Willendorf (Wachau)", 15.4, 48.32, 30000, "Venus von Willendorf"),
+    ("Předmostí (Mähren)", 17.43, 49.45, 27000, "Mammutjäger, frühe Hunde"),
+    ("Gönnersdorf (Rhein)", 7.4, 50.45, 15500, "Zeltlager mit gravierten Schieferplatten"),
+    ("Pincevent (Seine)", 2.87, 48.4, 14000, "Rentierjäger-Lager mit Feuerstellen"),
+    ("Taforalt (Marokko)", -2.4, 34.8, 15000, "Höhle mit Gräbern, Eicheln und Pinienkernen"),
+    ("Haua Fteah (Libyen)", 22.05, 32.9, 20000, "Höhle an der Küste, über 100 000 Jahre bewohnt"),
+    ("Apollo-11-Höhle (Namibia)", 17.1, -27.75, 27000, "bemalte Steinplatten mit Tieren"),
+    ("Shuidonggou (Gelber Fluss)", 106.5, 38.3, 30000, "Klingen und Straußeneiperlen"),
+    ("Afontova Gora (Jenissei)", 92.8, 56.0, 16000, "Mammut- und Rentierjäger in Sibirien"),
+    ("Ushki-See (Kamtschatka)", 159.4, 56.2, 13000, "Wohngruben, Gräber, früher Hund"),
+    ("Meadowcroft (Pennsylvania)", -80.5, 40.47, 16000, "Felsdach, eine der ältesten Spuren in Nordamerika"),
+    ("Paisley-Höhlen (Oregon)", -120.5, 42.75, 14300, "versteinerter Kot mit menschlicher DNA"),
+    ("Monte Verde (Chile)", -73.2, -41.5, 14500, "Lager mit Holzhütten und Heilpflanzen"),
+    ("Fell-Höhle (Patagonien)", -69.62, -52.06, 12000, "Jäger von Guanakos und Riesenfaultieren"),
+    ("Madjedbebe (Arnhemland)", 132.9, -12.5, 65000, "ältester Fundort Australiens, Ocker und Mahlsteine"),
+    ("Devil's Lair (Westaustralien)", 115.1, -34.1, 45000, "Höhle mit Perlen aus Knochen"),
+    ("Liang Bua (Flores)", 120.46, -8.53, 20000, "Höhle des „Hobbits“ (Homo floresiensis), später moderne Menschen"),
+]
+# Jüngere Steinzeit (zweite Ebene, Taste J): Orte, die erst lange nach der Eiszeit entstanden; auf dem Erdball von vor
+# 21 000 Jahren liegen manche davon noch unter dem Eis (Skara Brae, Newgrange, Ötzi) – genau das zeigt der Vergleich.
+SPAETER = [  # Name, Länge, Breite, Alter (Jahre vor heute), was dort ist
+    ("Göbekli Tepe", 38.92, 37.22, 11600, "älteste bekannte Kultanlage: Steinpfeiler mit Tierreliefs, von Jägern und Sammlern gebaut"),
+    ("Jericho", 35.44, 31.87, 11000, "eine der ältesten Siedlungen, Steinturm und Mauer"),
+    ("Çatalhöyük", 32.83, 37.67, 9100, "Stadt aus Lehmhäusern ohne Gassen, Eingang durchs Dach"),
+    ("Mehrgarh", 67.6, 29.4, 9000, "frühe Bauern Südasiens: Gerste, Weizen, Ziegen"),
+    ("Jiahu", 113.67, 33.6, 9000, "Reisbauern, die ältesten spielbaren Flöten aus Kranichknochen"),
+    ("Carnac", -3.08, 47.59, 6500, "Steinreihen mit über 3 000 Menhiren"),
+    ("Ötzi (Tisenjoch)", 10.84, 46.78, 5300, "Gletschermumie eines Mannes mit Kupferbeil"),
+    ("Newgrange", -6.48, 53.69, 5200, "Ganggrab, zur Wintersonnenwende fällt Licht in die Kammer"),
+    ("Skara Brae", -3.34, 59.05, 5100, "Steindorf auf Orkney mit Steinmöbeln"),
+    ("Stonehenge", -1.83, 51.18, 5000, "Steinkreis, ausgerichtet auf die Sonnenwenden"),
+    ("Karnak", 32.66, 25.72, 4000, "Tempel in Ägypten – schon Bronzezeit, keine Steinzeit mehr (zum Vergleich)"),
+    ("Nevalı Çori", 38.6, 37.5, 10400, "Kultbau mit T-Pfeilern, heute im Stausee"),
+    ("ʿAin Ghazal (Jordanien)", 35.98, 31.99, 10000, "große Dorfsiedlung, Statuen aus Kalkputz"),
+    ("Lepenski Vir (Donau)", 22.03, 44.56, 9000, "Fischerdorf mit Fischmenschen-Skulpturen"),
+    ("Kuk-Sumpf (Neuguinea)", 144.33, -5.78, 9000, "Gräben und Beete: früher Feldbau mit Taro und Banane"),
+    ("Guilá Naquitz (Oaxaca)", -96.4, 16.9, 10000, "älteste angebaute Kürbisse Amerikas"),
+    ("Hemudu (Jangtse-Mündung)", 121.35, 30.0, 7000, "Reisbauern in Pfahlhäusern"),
+    ("Banpo (Xi'an)", 109.05, 34.27, 6500, "Dorf mit Rundhäusern und bemalter Keramik"),
+    ("Nabta Playa (Sahara)", 30.7, 22.5, 7000, "Steinkreis in der damals grünen Sahara"),
+    ("Varna (Schwarzes Meer)", 27.92, 43.2, 6500, "Gräberfeld mit dem ältesten verarbeiteten Gold"),
+    ("Langweiler (Rheinland)", 6.3, 50.9, 7300, "Langhäuser der ersten Bauern Mitteleuropas (Bandkeramik)"),
+    ("Pfahlbauten am Bodensee", 9.2, 47.72, 5900, "Dörfer auf Pfählen am Seeufer"),
+    ("Ġgantija (Gozo, Malta)", 14.27, 36.05, 5600, "Tempel aus riesigen Steinblöcken"),
+    ("Hypogäum Ħal Saflieni (Malta)", 14.51, 35.87, 5500, "unterirdische Grabanlage aus dem Fels gehauen"),
+    ("Los Millares (Andalusien)", -2.52, 36.96, 5200, "befestigtes Dorf mit Kuppelgräbern"),
+    ("Avebury", -1.85, 51.43, 4600, "größter Steinkreis der Welt"),
+    ("Sannai-Maruyama (Japan)", 140.7, 40.81, 5900, "Jōmon-Dorf mit großem Pfostenbau"),
+    ("Caral (Peru)", -77.52, -10.89, 5000, "Pyramiden und Plätze der ältesten Stadt Amerikas, ohne Metall"),
+    ("Poverty Point (Louisiana)", -91.4, 32.64, 3500, "Erdwälle von Jägern, Fischern und Sammlern"),
 ]
 # Becken mit Verbindung zum Weltmeer, die das 5'-Raster abschneidet (Bab el-Mandeb, Gibraltar)
 MEERE = [("Rotes Meer", 38, 20), ("Mittelmeer", 18, 35)]
@@ -559,7 +614,8 @@ def main():
     laeufe = ne_fluesse(roh, meer, eis_alle, see, unten, hoehe)
     json.dump({"seen": seen_dreiecke}, open(os.path.join(AUS, "Erde_Eiszeit_Seen.json"), "w"), separators=(",", ":"), ensure_ascii=False)
     json.dump({"namen": [{"art": a, "name": n, "laenge": lo, "breite": la} for a, n, lo, la in NAMEN],
-               "menschen": [{"name": n, "laenge": lo, "breite": la, "alter": al, "fund": f} for n, lo, la, al, f in MENSCHEN]},
+               "menschen": [{"name": n, "laenge": lo, "breite": la, "alter": al, "fund": f} for n, lo, la, al, f in MENSCHEN],
+               "spaeter": [{"name": n, "laenge": lo, "breite": la, "alter": al, "fund": f} for n, lo, la, al, f in SPAETER]},
               open(os.path.join(AUS, "Erde_Eiszeit_Namen.json"), "w"), ensure_ascii=False, indent=0)
 
     roh_bytes = np.clip(np.round(hoehe), -32000, 32000).astype("<i2").tobytes() + zone.astype(np.uint8).tobytes() + me.tobytes()

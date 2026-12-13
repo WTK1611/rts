@@ -19,7 +19,7 @@ Das Python-Skript (numpy, scipy, Pillow) rechnet die Eiszeit-Erde auf ein Raster
 | `Erde_Eiszeit.bytes` | gzip: je Zelle Höhe (int16, m über dem heutigen Meer, mit Eis), Zone (uint8), Meereis (0 / 1 Winter / 2 ganzjährig) |
 | `Erde_Eiszeit_Fluesse.json` | 1 063 Flussläufe als Punktketten (Länge, Breite) mit Rang 0–7 |
 | `Erde_Eiszeit_Seen.json` | 585 Seen als Dreiecke mit Spiegelhöhe |
-| `Erde_Eiszeit_Namen.json` | Beschriftungen (Gebirge, Eisschilde, Landbrücken, Seen, Meere) und 22 Fundorte der Menschen |
+| `Erde_Eiszeit_Namen.json` | Beschriftungen (Gebirge, Eisschilde, Landbrücken, Seen, Meere), 42 Fundorte der Altsteinzeit und 29 Orte der jüngeren Steinzeit |
 | `Erde_Eiszeit.json` | Zonen mit Bodenplatte, Seen, Land- und Zonenanteile, Quellen |
 
 **Quellen** (Rohdaten nicht im Repo; das Skript lädt sie, wenn sie fehlen):
@@ -85,23 +85,38 @@ Sie ziehen mit den **Windgürteln**: Passat nach Westen, Westwinddrift nach Oste
 
 Vor 21 000 Jahren lebten alle Menschen als **Jäger und Sammler**, weltweit vermutlich nur einige Hunderttausend bis wenige Millionen. Sie mieden das Eis und die kältesten Steppen und drängten sich in **Rückzugsgebiete** mit Wasser, Wild und Brennholz: Südwestfrankreich und Nordspanien, die Ukraine und der Don, das Niltal, die Levante, Süd- und Ostafrika, Südasien, Sundaland, Sahul. Weil das Meer 120 m tiefer lag, liefen sie über Landbrücken: von Asien nach Australien fehlten nur kurze Meeresstraßen, Tasmanien und Neuguinea hingen an Australien, Beringia verband Sibirien mit Alaska. Viele Küstenlager von damals liegen heute unter Wasser.
 
-Die Szene markiert **22 Fundorte** (▲ und Lagerfeuer, Taste M springt von einem zum nächsten):
+Die Szene markiert **42 Fundorte der Altsteinzeit** (▲ und Lagerfeuer, Taste M springt von einem zum nächsten; oben links stehen Alter und Fund). Alle sind bekannte, gut erforschte Fundstätten. Die meisten stammen aus der Zeit um das Kältemaximum, einige berühmte sind älter (Chauvet 36 000, Hohle Fels 40 000, Madjedbebe 65 000 Jahre) oder jünger (Gönnersdorf, Monte Verde):
 
 | Gegend | Fundorte |
 |---|---|
-| Europa (Eiszeitkunst, Mammutjäger) | Lascaux und Dordogne (Solutréen), Altamira und Kantabrien, Parpalló, Dolní Věstonice, Kostenki (Don), Mesyn und Meschyritsch (Hütten aus Mammutknochen), Sungir |
-| Sibirien, Ostasien | Mal'ta am Baikal (Verwandte der ersten Amerikaner), Yana jenseits des Polarkreises, Zhoukoudian, Xianrendong (älteste Tonscherben), Japan |
-| Afrika, Levante | Ohalo II am See Genezareth (Grashütten, Wildgetreide), Wadi Kubbaniya am Nil, Ishango, Border Cave |
-| Sundaland, Sahul | Niah-Höhle (Borneo), Lake Mungo, Ivane-Tal (Neuguinea), Warreen-Höhle (Tasmanien) |
-| Amerika | White Sands (Fußspuren genau aus dem Kältemaximum), Bluefish-Höhlen in Beringia (umstritten) |
+| Europa (Eiszeitkunst, Mammutjäger) | Lascaux und Dordogne (Solutréen), Altamira und Kantabrien, Parpalló, Chauvet, Grotte Cosquer (Eingang heute 37 m unter dem Meer), Hohle Fels, Willendorf, Dolní Věstonice, Předmostí, Gönnersdorf, Pincevent, Kostenki (Don), Mesyn und Meschyritsch (Hütten aus Mammutknochen), Sungir |
+| Sibirien, Ostasien | Mal'ta am Baikal (Verwandte der ersten Amerikaner), Afontova Gora, Yana jenseits des Polarkreises, Ushki-See (Kamtschatka), Zhoukoudian, Shuidonggou, Xianrendong (älteste Tonscherben), Japan |
+| Afrika, Levante | Ohalo II am See Genezareth (Grashütten, Wildgetreide), Wadi Kubbaniya am Nil, Taforalt, Haua Fteah, Ishango, Border Cave, Apollo-11-Höhle |
+| Sundaland, Sahul | Niah-Höhle (Borneo), Liang Bua (Flores), Madjedbebe, Devil's Lair, Lake Mungo, Ivane-Tal (Neuguinea), Warreen-Höhle (Tasmanien) |
+| Amerika | White Sands (Fußspuren genau aus dem Kältemaximum), Bluefish-Höhlen in Beringia (umstritten), Meadowcroft, Paisley-Höhlen, Monte Verde, Fell-Höhle |
 
-Einige Fundorte sind etwas älter oder jünger als 21 000 Jahre; die Liste mit Alter und Fund steht in `Erde_Eiszeit_Namen.json`.
+### Zweite Ebene: jüngere Steinzeit (Taste J)
+
+Bekannte Orte wie Stonehenge oder Göbekli Tepe sind **viel jünger** als die Eiszeit: Sie entstanden, als das Eis geschmolzen war, das Meer gestiegen und die Menschen sesshaft wurden. Auf dem Erdball von vor 21 000 Jahren gab es sie noch nicht; Taste **J** schaltet auf diese zweite Ebene um (■ mit Alter im Namen, graues Steinmal; die Eiszeit-Fundorte sind dann aus, damit sich die Namen nicht überlagern; Taste M springt zwischen den Orten der gezeigten Ebene). Der Vergleich zeigt etwas: **Skara Brae** und **Newgrange** stehen noch auf dem Eisschild, **Ötzi** im Alpengletscher, **Stonehenge** in der Tundra am Eisrand. **Karnak** ist zum Vergleich dabei, gehört aber schon in die Bronzezeit der Pharaonen.
+
+| Gegend | Orte (Alter in Jahren vor heute) |
+|---|---|
+| Vorderasien (erste Bauern und Tempel) | Göbekli Tepe (11 600), Nevalı Çori (10 400), Jericho (11 000), ʿAin Ghazal (10 000), Çatalhöyük (9 100) |
+| Europa | Lepenski Vir (9 000), Langweiler (7 300, Bandkeramik), Varna (6 500, ältestes Gold), Carnac (6 500), Pfahlbauten am Bodensee (5 900), Ġgantija und Ħal Saflieni auf Malta (5 600, 5 500), Ötzi (5 300), Newgrange (5 200), Los Millares (5 200), Skara Brae (5 100), Stonehenge (5 000), Avebury (4 600) |
+| Afrika | Nabta Playa (7 000, Steinkreis in der grünen Sahara), Karnak (4 000, Bronzezeit) |
+| Asien, Neuguinea | Mehrgarh (9 000), Jiahu (9 000), Kuk-Sumpf (9 000, Feldbau), Hemudu (7 000, Reis), Banpo (6 500), Sannai-Maruyama (5 900, Jōmon) |
+| Amerika | Guilá Naquitz (10 000, Kürbis), Caral (5 000, Pyramiden ohne Metall), Poverty Point (3 500) |
+
+![Ebene jüngere Steinzeit in Europa: Stonehenge, Avebury und Carnac in der Tundra, Skara Brae und Newgrange noch unter dem Eis, Ötzi im Alpengletscher](../Erde/Erdball_Jungsteinzeit_Europa.jpg)
+![Ebene jüngere Steinzeit in Vorderasien: Göbekli Tepe, Çatalhöyük, Jericho, Nabta Playa, Karnak](../Erde/Erdball_Jungsteinzeit_Vorderasien.jpg)
+
+Die Listen mit Alter und Fund stehen in `erde_eiszeit.py` (`MENSCHEN`, `SPAETER`) und in `Erde_Eiszeit_Namen.json`.
 
 ![Europa aus der Nähe: Fundorte, Gebirge, Flüsse, Eisschild](../Erde/Erdball_Europa_Nah.jpg)
 
 ## Bedienung
 
-`ErdballKamera.cs` (Input System): **linke Maustaste ziehen** dreht, **Mausrad** (oder Bild ↑/↓) zoomt von gut 5 Erdradien bis knapp über die Berge, **Pfeiltasten** drehen. **1–4** Jahreszeit (Nord: Frühling … Winter), **Leertaste** Zeit anhalten, **+ / −** Zeitraffer (× 0,25 bis × 16), **N** Namen ein/aus, **M** nächster Fundort, **S** mit der Sonne mitdrehen (Tagseite bleibt vorn), **H** Anzeige aus. Oben links stehen Tag, Uhrzeit in Greenwich, Sonnenstand, Jahreszeiten beider Halbkugeln, Zahl der Regen-, Gewitter- und Sturmwolken und was unter der Bildmitte liegt (Zone, Höhe). Namen erscheinen je nach Abstand: Meere und Eisschilde von weit, Gebirge, Länder und Seen näher, Fundorte aus der Nähe.
+`ErdballKamera.cs` (Input System): **linke Maustaste ziehen** dreht, **Mausrad** (oder Bild ↑/↓) zoomt von gut 5 Erdradien bis knapp über die Berge, **Pfeiltasten** drehen. **1–4** Jahreszeit (Nord: Frühling … Winter), **Leertaste** Zeit anhalten, **+ / −** Zeitraffer (× 0,25 bis × 16), **N** Namen ein/aus, **M** nächster Fundort, **J** Ebene jüngere Steinzeit, **S** mit der Sonne mitdrehen (Tagseite bleibt vorn), **H** Anzeige aus. Oben links stehen Tag, Uhrzeit in Greenwich, Sonnenstand, Jahreszeiten beider Halbkugeln, Zahl der Regen-, Gewitter- und Sturmwolken und was unter der Bildmitte liegt (Zone, Höhe). Namen erscheinen je nach Abstand: Meere und Eisschilde von weit, Gebirge, Länder und Seen näher, Fundorte aus der Nähe.
 
 ![Beringia: die Landbrücke zwischen Sibirien und Alaska, eisfrei, Kordilleren-Eisschild](../Erde/Erdball_Beringia.jpg)
 ![Nordpol im Sommer: Eisschilde, ganzjähriges Meereis](../Erde/Erdball_Nordpol.jpg)
@@ -109,6 +124,36 @@ Einige Fundorte sind etwas älter oder jünger als 21 000 Jahre; die Liste mit A
 ![Afrika: Sahara bis 14° N, Regenwald nur im Kongobecken und in Westafrika](../Erde/Erdball_Afrika.jpg)
 ![Südostasien und Australien: Sundaland, Sahul, Lake Carpentaria](../Erde/Erdball_Asien_Australien.jpg)
 ![Nachtseite mit Lagerfeuern](../Erde/Erdball_Nacht_Feuer.jpg)
+
+## Die Spielwelt auf dem Globus
+
+Die Spielwelt ist 160 × 160 Einheiten groß, eine Einheit sind etwa 2,5 m ([[Welt]]): rund **400 m × 400 m**, eine Lichtung mit Lager, Wald, See und Bach. Auf dem Erdball wäre sie:
+
+| Erdball | 1 Einheit | Spielwelt auf dem Globus | Verhältnis |
+|---|---|---|---|
+| Radius 64 (heute) | 100 km | 0,004 Einheiten | ein Viereck des Globus (39 km) ist etwa **100 Spielwelten breit**, also rund 10 000 Spielwelten groß |
+| Radius 637 (geplant) | 10 km | 0,04 Einheiten | ein Viereck (3,9 km) ist etwa 10 Spielwelten breit |
+| Spielmaßstab | 2,5 m | 160 Einheiten | die Erde hätte einen Radius von 2,5 Mio. Einheiten; das kann Unity mit seinen Gleitkommazahlen nicht mehr genau darstellen (ab etwa 100 000 Einheiten vom Ursprung ruckeln Figuren) |
+
+Die Spielwelt ist auf dem Globus also kleiner als ein Pixel. Einbinden ließe sie sich nur über **Zoomstufen**: Globus → Landschaft der Gegend (z. B. 40 × 40 km aus denselben Daten, mit den Bodenplatten als Kacheln) → die Spielwelt als eigene Szene an einem gewählten Punkt, etwa in der Dordogne oder am Don. Dabei würde der Globus Klima, Jahreszeit, Höhe und Zone für den Ort liefern (`Erdball.ZoneBei`, `HoeheBei`).
+
+### Beispiel: in 10 Bildschirmseiten durch Frankreich
+
+Von der Nordküste (Dünkirchen, 51° N) bis zu den Pyrenäen (42,5° N) sind es rund **950 km**. Die Spielkamera zeigt beim Standardabstand (28) etwa 35 Einheiten Gelände in der Breite, ganz herausgezoomt (90) etwa 110. Für 10 Bildschirmseiten muss eine Seite also rund **95 km** zeigen:
+
+| Größe | heute (Lager) | Wanderkarte für 10 Seiten Frankreich |
+|---|---|---|
+| 1 Einheit | 2,5 m | **2,5 km** (genau 1 000 × größer) |
+| eine Bildschirmseite (35 Einheiten) | knapp 90 m | knapp 90 km |
+| Frankreich Nord–Süd | – | 380 Einheiten = gut 10 Seiten |
+| die ganze Spielwelt (160 Einheiten) | 400 m | so groß wie halb Frankreich |
+| Erde als Kugel in diesem Maßstab | – | Radius 2 550 Einheiten (in Unity noch genau genug) |
+| Höhendaten nötig | – | etwa 1 km je Zelle (ETOPO 2022 mit 30″ oder ETOPO1 mit 1′); die jetzigen 0,25° (28 km) gäben nur 3 Zellen je Seite |
+| Bodenplatten | – | passen genau: **eine Kachel = 1 Einheit = 2,5 km** Gras, Steppe, Tundra, Wald … |
+| Menschen und Tiere | 0,7 Einheiten groß (1,75 m) | in echter Größe unsichtbar (0,0007 Einheiten); auf der Karte stehen sie stark vergrößert als Gruppe für den ganzen Stamm, wie auf der Landkarte eines Strategiespiels |
+| Weg zu Fuß | – | Jäger und Sammler wandern 20–30 km am Tag: Frankreich in 30–50 Tagen; das Spiel müsste die Zeit auf der Karte raffen |
+
+Das ergibt drei Stufen: **Erdball** (Überblick) → **Wanderkarte** (1 Einheit = 2,5 km, aus denselben Daten in feinerer Auflösung, der Stamm zieht als Gruppe über Steppe, Flüsse und an den Eisrand) → **Lager** (die heutige Sammel-Testszene, 1 Einheit = 2,5 m), sobald der Stamm sein Lager aufschlägt. Zwischen Karte und Lager liegt genau der Faktor 1 000.
 
 ## Dateien
 
@@ -128,3 +173,4 @@ Einige Fundorte sind etwas älter oder jünger als 21 000 Jahre; die Liste mit A
 - Die Kacheln selbst (Halme, Kiesel, Spalten) sind bei 39 km je Viereck nicht zu sehen; erst ein näherer Erdball (Radius 637 oder Ausschnitte) kann die Bodenplatten als Modelle zeigen.
 - Die Eisumrisse sind von Hand nach Karten gesetzt (rund 50 Punkte je Schild), keine Modellrechnung.
 - Die Wolken zeigen das Klima, kein gerechnetes Wetter.
+- Dicht beieinander liegende Orte überlagern sich mit den Namen (Jericho und ʿAin Ghazal, Göbekli Tepe und Nevalı Çori, die beiden Malta-Orte).

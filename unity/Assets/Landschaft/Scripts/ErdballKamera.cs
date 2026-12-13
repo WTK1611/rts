@@ -61,6 +61,7 @@ namespace Landschaft
                 if (kb.sKey.wasPressedThisFrame) MitSonne = !MitSonne;
                 if (kb.hKey.wasPressedThisFrame) Anzeige = !Anzeige;
                 if (kb.mKey.wasPressedThisFrame) NaechsterFundort();
+                if (kb.jKey.wasPressedThisFrame && Erde != null) { Erde.Jungsteinzeit = !Erde.Jungsteinzeit; fundort = -1; }
             }
 #endif
             if (Application.isPlaying) Time.timeScale = Zeitraffer;
@@ -71,13 +72,25 @@ namespace Landschaft
         public void NaechsterFundort()
         {
             if (Erde == null) return;
-            var liste = Erde.Orte.FindAll(o => o.art == "Menschen");
+            var liste = Fundorte();
             if (liste.Count == 0) return;
             fundort = (fundort + 1) % liste.Count;
             Breite = liste[fundort].breite; Laenge = liste[fundort].laenge; zielAbstand = Mathf.Min(zielAbstand, 110f);
         }
 
-        public string Fundort => Erde != null && fundort >= 0 ? Erde.Orte.FindAll(o => o.art == "Menschen")[fundort].name : null;
+        /// <summary>Ziele für Taste M: die Fundorte um 21 000 Jahre, mit Ebene J die Orte der jüngeren Steinzeit.</summary>
+        System.Collections.Generic.List<Erdball.Ort> Fundorte() => Erde.Orte.FindAll(o => o.art == (Erde.Jungsteinzeit ? "Jungsteinzeit" : "Menschen"));
+
+        public string Fundort
+        {
+            get
+            {
+                if (Erde == null || fundort < 0) return null;
+                var l = Fundorte(); if (fundort >= l.Count) return null;
+                var o = l[fundort];
+                return $"{o.name}, vor {o.alter:N0} Jahren: {o.fund}";
+            }
+        }
 
         public void Stelle()
         {
@@ -109,9 +122,10 @@ namespace Landschaft
                 int z = Erde.ZoneBei(Breite, l);
                 blick = $"Blick auf {Mathf.Abs(Breite):0}° {(Breite >= 0 ? "N" : "S")}, {Mathf.Abs(l):0}° {(l >= 0 ? "O" : "W")}: {Erdball.ZonenNamen[z]}, {Erde.HoeheBei(Breite, l):0} m";
             }
-            string fund = Fundort != null ? $"\nFundort: <b>{Fundort}</b>" : "";
-            GUI.Box(new Rect(10, 10, 470, 132), $"<b>Die Erde vor 21 000 Jahren</b> (Meer 120 m tiefer)\n{zeit}\n{jahr}\n{wetter}\n{blick}{fund}\n" +
-                $"<size=11>Ziehen drehen · Rad zoomen · 1–4 Jahreszeit · Leertaste Pause · +/− Zeitraffer ×{Zeitraffer:0.##} · N Namen · M Menschen · S Sonne · H Anzeige</size>", stil);
+            string fund = Fundort != null ? $"\n<b>{Fundort}</b>" : "";
+            if (Erde != null && Erde.Jungsteinzeit) fund += "\n<size=11>Ebene Jungsteinzeit: diese Orte entstanden erst nach der Eiszeit</size>";
+            GUI.Box(new Rect(10, 10, 520, 168), $"<b>Die Erde vor 21 000 Jahren</b> (Meer 120 m tiefer)\n{zeit}\n{jahr}\n{wetter}\n{blick}{fund}\n" +
+                $"<size=11>Ziehen drehen · Rad zoomen · 1–4 Jahreszeit · Leertaste Pause · +/− Zeitraffer ×{Zeitraffer:0.##} · N Namen · M Fundorte · J Jungsteinzeit · S Sonne · H Anzeige</size>", stil);
         }
     }
 }

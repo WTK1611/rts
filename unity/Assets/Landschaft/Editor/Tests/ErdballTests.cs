@@ -80,9 +80,28 @@ namespace Landschaft.Tests
             StringAssert.Contains("Bonneville", seen, "eiszeitlicher Lake Bonneville");
             StringAssert.DoesNotContain("\"Lake Victoria\"", seen, "Victoriasee war vor 21 000 Jahren trocken");
             var menschen = erde.Orte.Where(o => o.art == "Menschen").ToList();
-            Assert.GreaterOrEqual(menschen.Count, 20, "Fundorte der Menschen");
-            foreach (var o in menschen) Assert.IsTrue(erde.IstLand(o.breite, o.laenge) || erde.ZoneBei(o.breite, o.laenge) == Erdball.SEE, o.name + " liegt im Meer");
+            Assert.GreaterOrEqual(menschen.Count, 40, "Fundorte der Menschen");
+            // Küstenfundorte (Grotte Cosquer, Haua Fteah) dürfen in einer Meereszelle liegen, wenn eine Nachbarzelle (0,25°) Land ist
+            bool LandNah(float b, float l) { for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (erde.IstLand(b + i * 0.25f, l + j * 0.25f)) return true; return false; }
+            foreach (var o in menschen) Assert.IsTrue(LandNah(o.breite, o.laenge), o.name + " liegt im Meer");
             foreach (var o in menschen) Assert.AreNotEqual(Erdball.EIS, erde.ZoneBei(o.breite, o.laenge), o.name + " liegt auf dem Eis");
+        }
+
+        [Test]
+        public void Jungsteinzeit_ZweiteEbeneMitSteinmalen()
+        {
+            var spaet = erde.Orte.Where(o => o.art == "Jungsteinzeit").ToList();
+            Assert.GreaterOrEqual(spaet.Count, 25, "Orte der jüngeren Steinzeit");
+            foreach (var n in new[] { "Göbekli Tepe", "Çatalhöyük", "Jericho", "Carnac", "Stonehenge", "Skara Brae", "Karnak" })
+                Assert.IsTrue(spaet.Any(o => o.name == n), n + " fehlt");
+            Assert.IsTrue(spaet.All(o => o.alter < 12000), "jünger als die Eiszeit");
+            erde.Jungsteinzeit = false; erde.ZeigeEbenen();
+            Assert.IsTrue(spaet.All(o => !o.Schild.gameObject.activeSelf), "Ebene ist zu Beginn aus");
+            erde.Jungsteinzeit = true; erde.ZeigeEbenen();
+            Assert.IsTrue(spaet.All(o => o.Schild.gameObject.activeSelf), "Taste J zeigt die Ebene");
+            Assert.IsTrue(erde.Orte.Where(o => o.art == "Menschen").All(o => !o.Schild.gameObject.activeSelf), "dafür sind die Eiszeit-Fundorte aus");
+            StringAssert.Contains("vor 5.000 J.", spaet.First(o => o.name == "Stonehenge").Schild.GetComponent<TextMesh>().text);
+            erde.Jungsteinzeit = false; erde.ZeigeEbenen();
         }
 
         [Test]
@@ -123,7 +142,7 @@ namespace Landschaft.Tests
             EditorTools.ErdballSzene.Build(64f, 48);
             EditorSceneManager.OpenScene(EditorTools.ErdballSzene.ScenePath, OpenSceneMode.Single);
             var e = Object.FindFirstObjectByType<Erdball>(); Assert.IsNotNull(e, "Erdball");
-            Assert.IsTrue(e.Geladen); Assert.IsNotNull(e.Boden); Assert.IsNotNull(e.Meer); Assert.IsNotNull(e.Lufthuelle);
+            Assert.IsTrue(e.Geladen); Assert.IsNotNull(e.Boden); Assert.IsNotNull(e.Meer); Assert.IsNotNull(e.Lufthuelle); Assert.IsNotNull(e.Stein, "Steinmal-Material");
             var h = Object.FindFirstObjectByType<ErdballHimmel>(); Assert.IsNotNull(h, "Himmel");
             Assert.IsNotNull(h.Sonne); Assert.AreEqual(LightType.Directional, h.Sonne.type);
             Assert.IsNotNull(h.Mond); Assert.IsNotNull(h.Sterne); Assert.IsNotNull(h.SonnenScheibe);
