@@ -62,6 +62,8 @@ namespace Landschaft.Tests
             if (rechts) { if (!aw.UeberHud(p)) Befehle.Aktiv.Befehl(p); return; }
             var sl = UnityEngine.Object.FindFirstObjectByType<StrategieLeiste>(); if (sl != null && sl.Klick(p)) return;   // Strategieknopf oder Sammelauswahl
             var st = UnityEngine.Object.FindFirstObjectByType<Spielstatus>();
+            if (st != null && st.Einstellungen != null && st.Einstellungen.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(st.Einstellungen, p, null))
+            { Einstellungsfenster.Aktiv?.Umschalten(); return; }   // Einstellungsknopf
             if (st != null) foreach (var e in st.Eintraege)
                 if (e.Feld != null && RectTransformUtility.RectangleContainsScreenPoint(e.Feld, p, null))
                 { int g = e.Schluessel == "Maenner" ? 2 : e.Schluessel == "Frauen" ? 3 : e.Schluessel == "Kinder" ? 4 : 0; if (g > 0) aw.WaehleGruppe(g); return; }

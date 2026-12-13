@@ -85,7 +85,7 @@ Stand: 13.12.2026.
 | Nr. | Frage | Stand | Entscheidung |
 |---|---|---|---|
 | U-45 | Drei Eingabetests scheitern, wenn Unity im Vordergrund ist (echte Geräte statt der Testeingabe) | Tests im Hintergrund laufen lassen oder die Testeingabe fest einschalten | |
-| U-46 | `Kamera_MindesthoeheUndGrenze` und `Geraeusche_JahreszeitWetterUndAuswahl` scheiterten am 13.12.2026 einmal im vollen Lauf | werden einzeln wiederholt; Ergebnis siehe [[Tests]] | |
+| U-46 | Eingabetests (Kamera, Geräusche, Steuerung, Strategie H und G, Einstellungsregler) scheitern zeitweise, auch einzeln | Beim Lauf am 13.12.2026 abends war das Spielfenster nur 2082 × 329 Punkte groß; Klicks fielen aus dem Fenster. Vorschlag: Game-Ansicht im Editor größer ziehen (mindestens 1280 × 720) oder die Tests eine feste Auflösung setzen lassen. Siehe [[Tests]] | |
 
 ## Doku gegen Code (aus den Fachseiten)
 

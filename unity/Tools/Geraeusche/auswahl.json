@@ -546,5 +546,201 @@
   "quelle": "Sonst_2.mp3",
   "pegel": -20.0,
   "sekunden": 0.11
+ },
+ {
+  "name": "Ruf_Wolf_heult_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Wolf_heult_1.mp3",
+  "pegel": -18.0,
+  "sekunden": 3.51
+ },
+ {
+  "name": "Ruf_Wolf_heult_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Wolf_heult_2.mp3",
+  "pegel": -18.0,
+  "sekunden": 3.61
+ },
+ {
+  "name": "Ruf_Wolfsrudel_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Wolfsrudel_1.mp3",
+  "pegel": -18.0,
+  "sekunden": 4.5
+ },
+ {
+  "name": "Ruf_Wolfsrudel_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Wolfsrudel_2.mp3",
+  "pegel": -18.0,
+  "sekunden": 4.84
+ },
+ {
+  "name": "Ruf_Baer_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Baer_1.mp3",
+  "pegel": -18.0,
+  "sekunden": 2.97
+ },
+ {
+  "name": "Ruf_Baer_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Baer_2.mp3",
+  "pegel": -18.0,
+  "sekunden": 2.86
+ },
+ {
+  "name": "Ruf_Mammut_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Mammut_1.mp3",
+  "pegel": -18.0,
+  "sekunden": 2.19
+ },
+ {
+  "name": "Ruf_Mammut_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Mammut_2.mp3",
+  "pegel": -18.0,
+  "sekunden": 2.28
+ },
+ {
+  "name": "Ruf_Hirsch_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Hirsch_1.mp3",
+  "pegel": -18.0,
+  "sekunden": 3.19
+ },
+ {
+  "name": "Ruf_Hirsch_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Hirsch_2.mp3",
+  "pegel": -18.0,
+  "sekunden": 2.87
+ },
+ {
+  "name": "Ruf_Rentier_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Rentier_1.mp3",
+  "pegel": -18.5,
+  "sekunden": 3.47
+ },
+ {
+  "name": "Ruf_Rentier_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Rentier_2.mp3",
+  "pegel": -20.5,
+  "sekunden": 3.3
+ },
+ {
+  "name": "Ruf_Pferd_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Pferd_1.mp3",
+  "pegel": -18.9,
+  "sekunden": 2.77
+ },
+ {
+  "name": "Ruf_Pferd_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Pferd_2.mp3",
+  "pegel": -18.9,
+  "sekunden": 2.79
+ },
+ {
+  "name": "Ruf_Wildschwein_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Wildschwein_1.mp3",
+  "pegel": -26.7,
+  "sekunden": 1.93
+ },
+ {
+  "name": "Ruf_Wildschwein_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Wildschwein_2.mp3",
+  "pegel": -28.8,
+  "sekunden": 2.1
+ },
+ {
+  "name": "Ruf_Hund_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Hund_1.mp3",
+  "pegel": -22.1,
+  "sekunden": 3.0
+ },
+ {
+  "name": "Ruf_Hund_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Hund_2.mp3",
+  "pegel": -22.8,
+  "sekunden": 2.93
+ },
+ {
+  "name": "Ruf_Adler_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Adler_1.mp3",
+  "pegel": -18.0,
+  "sekunden": 1.28
+ },
+ {
+  "name": "Ruf_Adler_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Adler_2.mp3",
+  "pegel": -18.0,
+  "sekunden": 1.43
+ },
+ {
+  "name": "Ruf_Gaense_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Gaense_1.mp3",
+  "pegel": -20.2,
+  "sekunden": 3.96
+ },
+ {
+  "name": "Ruf_Gaense_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Gaense_2.mp3",
+  "pegel": -20.3,
+  "sekunden": 4.32
+ },
+ {
+  "name": "Ruf_Enten_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Enten_1.mp3",
+  "pegel": -20.7,
+  "sekunden": 2.92
+ },
+ {
+  "name": "Ruf_Enten_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Enten_2.mp3",
+  "pegel": -19.0,
+  "sekunden": 2.96
+ },
+ {
+  "name": "Ruf_Biber_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Biber_1.mp3",
+  "pegel": -35.7,
+  "sekunden": 1.37
+ },
+ {
+  "name": "Ruf_Biber_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Biber_2.mp3",
+  "pegel": -33.3,
+  "sekunden": 0.96
+ },
+ {
+  "name": "Ruf_Otter_1",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Otter_1.mp3",
+  "pegel": -20.0,
+  "sekunden": 2.74
+ },
+ {
+  "name": "Ruf_Otter_2",
+  "gruppe": "Tiere",
+  "quelle": "Ruf_Otter_2.mp3",
+  "pegel": -22.5,
+  "sekunden": 2.73
  }
 ]

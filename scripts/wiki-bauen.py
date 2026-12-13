@@ -17,7 +17,7 @@ ZIEL = WURZEL / "public" / "wiki"
 BILDER = ZIEL / "bilder"
 
 REIHENFOLGE = ["Start", "Welt", "Objekte", "Menschen", "Ernaehrung", "Tiere", "Wirtschaft", "Technologie", "Lager", "Oberflaeche", "Statusleiste",
-               "Wetter-und-Zeit", "Effekte", "Steuerung", "Strategien", "Geraeusche", "Gestaltung", "Regeln-Webspiel", "Werkzeuge", "Tests", "Bilder", "Unklar"]
+               "Wetter-und-Zeit", "Effekte", "Steuerung", "Strategien", "Geraeusche", "Gestaltung", "Designsystem", "Regeln-Webspiel", "Werkzeuge", "Tests", "Bilder", "Unklar"]
 
 STIL = """
 /* Gestaltung nach dem Design-System des Spiels (Gestaltung.cs): Höhlenmalerei, Ocker und Kreide auf dunklem Stein, Holz und Leder */
@@ -78,6 +78,7 @@ KARTEN_TEXT = {
     "Strategien": "Stammesstrategien per Taste: Lager, Verteidigen, Sammeln, Jagen, Erholen, Zelte",
     "Geraeusche": "Alle Geräusche: vorhanden und fehlend, Auslöser, Lautstärken, Vorgaben",
     "Gestaltung": "Design-System: Farben, Schrift, Abstände, Bausteine, Bildregeln, Entwürfe",
+    "Designsystem": "Das Design-System „Stämme – Gestaltung“: alle Tokens und Bausteine zum Nachschlagen",
     "Regeln-Webspiel": "Alle Regeln des alten Browserspiels, vollständig, zum Vergleich",
     "Werkzeuge": "Blender-Skripte, Modellblätter, Sync, Menüpunkte",
     "Bilder": "Alle erzeugten Bilder: ElevenLabs-Vorlagen, Meshy-Ausschnitte und -Texturen, Modellbilder, Bildschirmfotos",

@@ -16,7 +16,7 @@ namespace Landschaft
     {
         public Wetter Wetter;
         [Tooltip("Schallgeschwindigkeit in m/s: der Donner kommt Entfernung / Schall Sekunden nach dem Blitz")] public float Schall = 343f;
-        [Range(0f, 1f)] public float Lautstaerke = 0.9f;
+        [Range(0f, 1f)] public float Lautstaerke = Gestaltung.TonDonner;
         [Tooltip("Aufgenommene Donner (Audio/Donner); leer = erzeugtes Grollen")] public AudioClip[] NahKlaenge = new AudioClip[0], FernKlaenge = new AudioClip[0];
         [Tooltip("Entfernung des Einschlags von der Kamera in m")] public float NahMin = 40f, FernMax = 220f;
 
@@ -118,7 +118,7 @@ namespace Landschaft
                 if (Time.time < warte[i].zeit) continue;
                 float d = warte[i].entfernung; warte.RemoveAt(i);
                 var klang = d < 90f ? nah[rng.Next(nah.Length)] : fern[rng.Next(fern.Length)];
-                if (quelle != null && klang != null) quelle.PlayOneShot(klang, Lautstaerke * Mathf.Clamp(70f / Mathf.Max(1f, d), 0.2f, 1f));
+                if (quelle != null && klang != null) quelle.PlayOneShot(klang, Lautstaerke * (Geraeusche.Aktiv != null ? Geraeusche.Aktiv.Gesamt : 1f) * Mathf.Clamp(70f / Mathf.Max(1f, d), 0.2f, 1f));
                 Donner++;
             }
         }

@@ -112,10 +112,10 @@ namespace Landschaft.EditorTools
         }
 
         /// <summary>Gefülltes abgerundetes Quadrat (Sockel des Knopfs).</summary>
-        static Sprite Flaeche() => SpielstatusBauer.Form("Strategieflaeche", 128, (x, y, n) => new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - Kantenabstand(x, y, n, 0f))));
+        internal static Sprite Flaeche() => SpielstatusBauer.Form("Strategieflaeche", 128, (x, y, n) => new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - Kantenabstand(x, y, n, 0f))));
 
         /// <summary>Weicher Schatten: abgerundetes Quadrat, 14 px weich auslaufend.</summary>
-        static Sprite Weich() => SpielstatusBauer.Form("Strategieschatten", 128, (x, y, n) =>
+        internal static Sprite Weich() => SpielstatusBauer.Form("Strategieschatten", 128, (x, y, n) =>
         {
             float d = Kantenabstand(x, y, n, 12f); float a = 1f - Mathf.Clamp01((d + 4f) / 16f);
             return new Color(1f, 1f, 1f, a * a);
@@ -123,7 +123,7 @@ namespace Landschaft.EditorTools
 
         /// <summary>Kantenlicht wie bei einem gewölbten Stein: Licht von oben links auf dem Rand (10 px), Schatten unten rechts,
         /// oben ein schwacher Glanz. Gedrückt umgekehrt: Schatten oben links (eingedrückt), kein Glanz.</summary>
-        static Sprite Kante(bool gedrueckt) => SpielstatusBauer.Form(gedrueckt ? "Strategiekante_gedrueckt" : "Strategiekante", 128, (x, y, n) =>
+        internal static Sprite Kante(bool gedrueckt) => SpielstatusBauer.Form(gedrueckt ? "Strategiekante_gedrueckt" : "Strategiekante", 128, (x, y, n) =>
         {
             float d = Kantenabstand(x, y, n, 0f); if (d > 0.5f) return new Color(0f, 0f, 0f, 0f);
             float innen = Mathf.Clamp01(0.5f - d);
@@ -140,7 +140,7 @@ namespace Landschaft.EditorTools
         });
 
         /// <summary>Abgerundeter Rahmenring (weiß, 4 px breit bei 128 px), wird eingefärbt: hell für die laufende Strategie.</summary>
-        static Sprite Ring() => SpielstatusBauer.Form("Strategierahmen", 128, (x, y, n) =>
+        internal static Sprite Ring() => SpielstatusBauer.Form("Strategierahmen", 128, (x, y, n) =>
         {
             float h = n / 2f, r = 26f, b = h - 2f;
             var p = new Vector2(Mathf.Abs(x + 0.5f - h), Mathf.Abs(y + 0.5f - h));

@@ -26,8 +26,10 @@ namespace Landschaft.EditorTools
                 var gw = wetter.GetComponent<Gewitter>() ?? wetter.gameObject.AddComponent<Gewitter>();
                 gw.NahKlaenge = Fassungen("Donner", "Donner_nah"); gw.FernKlaenge = Fassungen("Donner", "Donner_fern");
             }
-            int fehlt = g.UmgebungTag.Count(c => c == null) + g.UmgebungNacht.Count(c => c == null) + g.Auswahllaute.Count(k => k.Clips.Length == 0);
-            Debug.Log($"[Landschaft] Geräusche: {g.Auswahllaute.Sum(k => k.Clips.Length)} Auswahllaute, {8 - g.UmgebungTag.Count(c => c == null) - g.UmgebungNacht.Count(c => c == null)} Umgebungsschleifen" + (fehlt > 0 ? $", {fehlt} fehlen" : ""));
+            var rufe = g.gameObject.AddComponent<Tierrufe>();   // Rufe wilder Tiere, tags und nachts (Audio/Tiere/Ruf_*)
+            foreach (var r in Tierrufe.Tabelle) rufe.Rufe.Add(new Geraeusche.Klang { Name = r.Name, Clips = Fassungen("Tiere", "Ruf_" + r.Name) });
+            int fehlt = g.UmgebungTag.Count(c => c == null) + g.UmgebungNacht.Count(c => c == null) + g.Auswahllaute.Count(k => k.Clips.Length == 0) + rufe.Rufe.Count(k => k.Clips.Length == 0);
+            Debug.Log($"[Landschaft] Geräusche: {g.Auswahllaute.Sum(k => k.Clips.Length)} Auswahllaute, {8 - g.UmgebungTag.Count(c => c == null) - g.UmgebungNacht.Count(c => c == null)} Umgebungsschleifen, {rufe.Rufe.Sum(k => k.Clips.Length)} Tierrufe" + (fehlt > 0 ? $", {fehlt} fehlen" : ""));
             return g;
         }
 

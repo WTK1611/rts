@@ -1,6 +1,6 @@
 # Geräusche
 
-Alle Geräusche des Spiels auf einen Blick: ✅ ist eingebaut, ❌ fehlt noch. Stand 13.12.2026: **40 Geräusche vorhanden** (68 Dateien, 6,8 MB), **38 fehlen**. Die Vorgaben sind englische Beschreibungen für die ElevenLabs-Geräuscherzeugung (Modell `eleven_text_to_sound_v3`, Flow „Stämme – Geräusche“); „Loop“ heißt nahtlos wiederholbar.
+Alle Geräusche des Spiels auf einen Blick: ✅ ist eingebaut, ❌ fehlt noch. Stand 13.12.2026: **54 Geräusche vorhanden** (96 Dateien, 8,2 MB), **31 fehlen**. Die Vorgaben sind englische Beschreibungen für die ElevenLabs-Geräuscherzeugung (Modell `eleven_text_to_sound_v3`, Flow „Stämme – Geräusche“); „Loop“ heißt nahtlos wiederholbar.
 
 ## So klingt das Spiel
 
@@ -10,6 +10,8 @@ Alle Geräusche des Spiels auf einen Blick: ✅ ist eingebaut, ❌ fehlt noch. S
 - **Wetter:** Wind, Sturm, Regen, Starkregen und Schneetreiben folgen `Wetter.Windstaerke`, `Niederschlag`, Zustand und Jahreszeit (Regenquelle im Winter stumm, dafür Schneetreiben; Starkregen nur im Gewitter, Sturm löst den Wind ab).
 - **Donner:** `Gewitter` spielt die Aufnahmen `Donner_nah` (unter 90 m) und `Donner_fern`, um die Schalllaufzeit verzögert und leiser mit der Entfernung. Fehlen die Clips, erzeugt es den Donner wie früher aus Rauschen.
 - **Auswahl:** wechselt das erste gewählte Ziel, spielt ein kurzer Laut: Mann, Frau oder Kind (bis 11 Jahre), die Tierart oder das Ding. Die Fassungen wechseln sich ab.
+- **Tierrufe** (seit 13.12.2026, `Tierrufe.cs`): wilde Tiere rufen tags und nachts – Wolf heult, Rudel, Höhlenbär brüllt, Mammut trompetet, Hirsch röhrt, Gänse ziehen. Jeder Ruf hat ein Gewicht nach Tageszeit und Jahreszeit (Tabelle unten) und einen mittleren Abstand; der Zeitpunkt wird zufällig gezogen (exponentiell, Spielzeit), mindestens 6 s zwischen zwei Rufen. Der Ruf kommt **3D aus einem Tier seiner Art** (6 Quellen, die dem Tier folgen, logarithmisch leiser bis 260 m); gibt es keins und ist der Ruf ein Fernruf, klingt er leise (35 %) von weit her. Jungtiere rufen nicht. Beginnt ein Raubtier zu jagen, ruft es sofort (Wolf heult, sonst Bär), 0,7 s später bellt der Hund.
+- **Lautstärke einstellen:** der Steinknopf oben rechts öffnet das [[Oberflaeche|Einstellungsfenster]] mit Reglern für Gesamt, Umgebung, Wetter, Tierrufe, Donner und Auswahllaute; die Werte bleiben gespeichert.
 - **Überblendung:** 0,5 Lautstärke je Sekunde; stumme Schleifen pausieren. Schleifen beginnen an zufälliger Stelle.
 
 | Lautstärke (`Gestaltung`) | Wert |
@@ -19,10 +21,34 @@ Alle Geräusche des Spiels auf einen Blick: ✅ ist eingebaut, ❌ fehlt noch. S
 | Wetter | 0,7 |
 | Auswahl | 0,8 |
 | Donner (`Gewitter.Lautstaerke`) | 0,9 |
+| Tierrufe (`Tierrufe.Lautstaerke`) | 0,8 |
 
-**Aufbereitung** (`unity/Tools/geraeusche.py`, siehe [[Werkzeuge]]): Die ElevenLabs-Fassungen liegen unter `unity/Tools/Geraeusche/elevenlabs/`. Für Schleifen wählt das Skript die Fassung mit dem gleichmäßigsten Pegel (Streuung in 0,5-s-Blöcken, Strafe für Stille), Einzelklänge behalten alle Fassungen, Stille vorn und hinten wird abgeschnitten. Zielpegel: Umgebung −28, Wetter −24, Auswahl −20, Donner −16 dBFS (RMS der lauten Blöcke), Spitzen höchstens −1 dBFS. Ausgabe Ogg Vorbis nach `Assets/Landschaft/Audio/<Gruppe>/`, Bericht `auswahl.json`. In Unity werden Schleifen gestreamt, kurze Laute beim Laden entpackt.
+Alle Werte sind Vorgaben; im Spiel stellt sie das Einstellungsfenster ein (PlayerPrefs `Staemme.Ton.Gesamt`, `…Umgebung`, `…Wetter`, `…Tiere`, `…Donner`, `…Auswahl`). Gesamt wirkt auf alles, auch auf Donner und Tierrufe.
 
-**Kosten:** 40 Geräusche mit 2–4 Fassungen kosteten rund 1 600 ElevenLabs-Credits.
+### Tierrufe: wann wer ruft
+
+Gewicht = (Tag × Tageslicht + Nacht × (1 − Tageslicht)) × Jahreszeit; Jahreszeiten Frühling, Sommer, Herbst, Winter. „Fern“: auch ohne Tier in der Nähe leise hörbar.
+
+| Ruf | Tiere | Tag | Nacht | Jahreszeit | Abstand (s) | Fern |
+|---|---|---|---|---|---|---|
+| Wolf_heult | Wolf | 0,15 | 1 | 1 / 1 / 1 / 1,3 | 70 | ja |
+| Wolfsrudel | Wolf | 0,05 | 0,6 | 0,8 / 0,6 / 1 / 1,5 | 150 | ja |
+| Baer | Höhlenbär | 0,6 | 0,5 | Winterruhe 0,1 | 120 | ja |
+| Mammut | Mammut | 1 | 0,4 | – | 110 | ja |
+| Hirsch | Hirsch, Riesenhirsch | 0,5 | 1 | 0,2 / 0,3 / **1,5** (Brunft) / 0,2 | 100 | ja |
+| Rentier | Rentier | 1 | 0,3 | – | 90 | nein |
+| Pferd | Wildpferd | 1 | 0,3 | – | 90 | nein |
+| Wildschwein | Wildschwein | 0,5 | 1 | – | 80 | nein |
+| Hund | Hund | 0,6 | 0,4 | – | 120 | nein |
+| Adler | Steinadler | 1 | 0 | Winter 0,6 | 90 | ja |
+| Gaense | Gans | 1 | 0,3 | 1,5 / 0,3 / 1,5 / 0 (Zug) | 120 | ja |
+| Enten | Ente | 1 | 0,3 | Winter 0,3 | 80 | nein |
+| Biber | Biber | 0,4 | 1 | Winter 0,2 | 120 | nein |
+| Otter | Otter | 0,8 | 0,6 | Winter 0,5 | 120 | nein |
+
+**Aufbereitung** (`unity/Tools/geraeusche.py`, siehe [[Werkzeuge]]): Die ElevenLabs-Fassungen liegen unter `unity/Tools/Geraeusche/elevenlabs/`. Für Schleifen wählt das Skript die Fassung mit dem gleichmäßigsten Pegel (Streuung in 0,5-s-Blöcken, Strafe für Stille), Einzelklänge behalten alle Fassungen, Stille vorn und hinten wird abgeschnitten. Zielpegel: Umgebung −28, Wetter −24, Auswahl −20, Tiere −18, Donner −16 dBFS (RMS der lauten Blöcke), Spitzen höchstens −1 dBFS. Ausgabe Ogg Vorbis nach `Assets/Landschaft/Audio/<Gruppe>/`, Bericht `auswahl.json`. In Unity werden Schleifen gestreamt, kurze Laute beim Laden entpackt.
+
+**Kosten:** 40 Geräusche mit 2–4 Fassungen kosteten rund 1 600 ElevenLabs-Credits, die 14 Tierrufe (je 2 Fassungen, 28 Aufnahmen) 172 Credits. `python3 unity/Tools/geraeusche.py Ruf_` bereitet nur die Tierrufe neu auf.
 
 ## Vorhanden
 
@@ -68,10 +94,24 @@ Alle Geräusche des Spiels auf einen Blick: ✅ ist eingebaut, ❌ fehlt noch. S
 | ✅ | Vorratsgrube | Auswahl | Vorratsgrube gewählt | nein | 1,2 | `Audio/Auswahl/Vorratsgrube_1…2.ogg` | Woven basket lid lifted, dry earth and wicker rustle |
 | ✅ | Heilig | Auswahl | Totem, Steinkreis, Opferstein, Monolith, Höhlenmalerei gewählt | nein | 2,0 | `Audio/Auswahl/Heilig_1…2.ogg` | Single deep frame drum hit with long soft resonance |
 | ✅ | Sonst | Auswahl | alles andere gewählt | nein | 0,5 | `Audio/Auswahl/Sonst_1…2.ogg` | Short soft wooden click, two sticks tapped |
+| ✅ | Ruf_Wolf_heult | Tiere | `Tierrufe`: Wolf, vor allem nachts; Raubtier beginnt zu jagen | nein | 5 | `Audio/Tiere/Ruf_Wolf_heult_1…2.ogg` | Lone wolf howling far away in open wilderness, long mournful howl with natural echo, outdoor, no music, no other animals |
+| ✅ | Ruf_Wolfsrudel | Tiere | `Tierrufe`: Wolf, nachts, im Winter öfter | nein | 6 | `Audio/Tiere/Ruf_Wolfsrudel_1…2.ogg` | Wolf pack howling together far away in the wilderness, several overlapping howls, natural echo, outdoor, no music |
+| ✅ | Ruf_Baer | Tiere | `Tierrufe`: Höhlenbär; jagender Bär | nein | 4 | `Audio/Tiere/Ruf_Baer_1…2.ogg` | Cave bear roaring in the distance, deep powerful growling roar echoing through a valley, outdoor, no music |
+| ✅ | Ruf_Mammut | Tiere | `Tierrufe`: Mammut, tags | nein | 4 | `Audio/Tiere/Ruf_Mammut_1…2.ogg` | Woolly mammoth trumpeting loudly in the distance, elephant-like trumpet call echoing across open steppe, outdoor, no music |
+| ✅ | Ruf_Hirsch | Tiere | `Tierrufe`: Hirsch, nachts, Brunft im Herbst | nein | 4 | `Audio/Tiere/Ruf_Hirsch_1…2.ogg` | Red deer stag roaring during the rut in a distant forest, deep bellowing roar, outdoor, no music |
+| ✅ | Ruf_Rentier | Tiere | `Tierrufe`: Rentierherde, tags | nein | 4 | `Audio/Tiere/Ruf_Rentier_1…2.ogg` | Reindeer herd grunting softly with clicking hooves moving across open tundra, outdoor, no music |
+| ✅ | Ruf_Pferd | Tiere | `Tierrufe`: Wildpferd, tags | nein | 3 | `Audio/Tiere/Ruf_Pferd_1…2.ogg` | Wild horse whinnying and snorting in the distance on an open plain, outdoor, no music |
+| ✅ | Ruf_Wildschwein | Tiere | `Tierrufe`: Wildschwein, eher nachts | nein | 3 | `Audio/Tiere/Ruf_Wildschwein_1…2.ogg` | Wild boar grunting and squealing in forest undergrowth, leaves rustling, outdoor, no music |
+| ✅ | Ruf_Hund | Tiere | `Tierrufe`: Hund; 0,7 s nach einem Raubtierruf (Alarm) | nein | 3 | `Audio/Tiere/Ruf_Hund_1…2.ogg` | Dog barking from a distant camp, a few alert barks, outdoor, no music |
+| ✅ | Ruf_Adler | Tiere | `Tierrufe`: Steinadler, nur tags | nein | 3 | `Audio/Tiere/Ruf_Adler_1…2.ogg` | Golden eagle screeching high in the sky, sharp distant cries, open mountain air, no music |
+| ✅ | Ruf_Gaense | Tiere | `Tierrufe`: Gänse, Frühling und Herbst, nie im Winter | nein | 5 | `Audio/Tiere/Ruf_Gaense_1…2.ogg` | Flock of wild geese honking while flying overhead and passing by, outdoor, no music |
+| ✅ | Ruf_Enten | Tiere | `Tierrufe`: Enten am Wasser | nein | 3 | `Audio/Tiere/Ruf_Enten_1…2.ogg` | Ducks quacking on a lake, a few calls and soft splashing, outdoor, no music |
+| ✅ | Ruf_Biber | Tiere | `Tierrufe`: Biber, nachts | nein | 2 | `Audio/Tiere/Ruf_Biber_1…2.ogg` | Beaver slapping its tail on the water surface, loud warning splash on a quiet pond, no music |
+| ✅ | Ruf_Otter | Tiere | `Tierrufe`: Otter am Fluss | nein | 3 | `Audio/Tiere/Ruf_Otter_1…2.ogg` | River otter chirping and whistling near a stream, playful calls, water babbling softly, no music |
 
 ## Fehlt noch
 
-Die Tierlaute der Auswahl gibt es schon; als Ereignisgeräusch (Wolf heult nachts, Hund bellt bei Gefahr) sind sie noch nicht eingebaut und könnten dieselben Clips nutzen.
+Tierrufe gibt es seit 13.12.2026 (oben); es fehlt noch das Knurren eines jagenden Wolfs.
 
 | | Name | Gruppe | Auslöser (Code) | Loop | s | Datei | ElevenLabs-Vorgabe |
 |---|---|---|---|---|---|---|---|
@@ -95,14 +135,7 @@ Die Tierlaute der Auswahl gibt es schon; als Ereignisgeräusch (Wolf heult nacht
 | ❌ | Treffer | Jagd | Wurf trifft, Tier erlegt | nein | 1 | – | spear hitting an animal, dull thud |
 | ❌ | Fehlwurf | Jagd | Wurf verfehlt | nein | 1 | – | spear landing in grass and earth, thud and rustle |
 | ❌ | Flucht | Jagd | Beute flieht (`Streuner`) | nein | 3 | – | deer galloping away through grass, hooves fading |
-| ❌ | Wolf_heult | Tiere | Wolf nachts, selten | nein | 4 | – | lone wolf howling in the distance at night |
 | ❌ | Wolf_knurrt | Tiere | Wolf jagt, Hund „Stellt Wolf“ | nein | 2 | – | wolf growling low and aggressive |
-| ❌ | Baer | Tiere | Höhlenbär greift an | nein | 3 | – | cave bear roaring, deep and powerful |
-| ❌ | Hund_bellt | Tiere | Hund verteidigt das Lager | nein | 2 | – | dog barking sharply, three barks |
-| ❌ | Hirsch | Tiere | Hirsch in seinem Revier | nein | 3 | – | red deer stag bellowing in the distance |
-| ❌ | Wildschwein | Tiere | Wildschwein in der Nähe | nein | 2 | – | wild boar grunting and snuffling |
-| ❌ | Pferd | Tiere | Wildpferd in der Nähe | nein | 2 | – | wild horse whinnying and snorting |
-| ❌ | Enten | Tiere | Enten am Wasser | nein | 2 | – | ducks quacking on a lake |
 | ❌ | Schritte_Gras | Menschen | gewählte Figur läuft, Kamera nah | ja | 4 | – | footsteps walking barefoot on grass, steady pace, seamless loop |
 | ❌ | Kinder_spielen | Menschen | `Begleiter.Spielen` im Lager | nein | 3 | – | small children laughing and playing, no words |
 | ❌ | Zelt | Menschen | `Person.InsZelt` | nein | 2 | – | pushing through a leather tent flap, hide rustling |

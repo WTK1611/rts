@@ -92,6 +92,27 @@ namespace Landschaft.Tests
         }
 
         [Test]
+        public void Wegsuche_AusStrauchringHeraus()
+        {
+            // Sträucher dicht um einen Pflückplatz (wie in der großen Welt bei (−7; −4,8)): hinein und wieder heraus
+            var ring = new (float, float, float)[6];
+            // Lücken von 0,6 m zwischen den Sträuchern: zu Fuß passierbar (Schieberand), im Sicherheitsraster zu
+            for (int i = 0; i < 6; i++) ring[i] = (1.2f * Mathf.Cos(i * Mathf.PI / 3f), 1.2f * Mathf.Sin(i * Mathf.PI / 3f), 0.3f);
+            BaueGelaende(); BaueHindernisse(ring);
+            Assert.IsNull(Wegsuche.Finde(Vector3.zero, new Vector3(10, 0, 3), 0.2f, durchschlupf: false), "Testaufbau: Ring ist nicht dicht");
+            Assert.IsNotNull(Wegsuche.Finde(Vector3.zero, new Vector3(10, 0, 3), 0.2f), "kommt aus dem Strauchring nicht heraus");
+            Assert.IsNotNull(Wegsuche.Finde(new Vector3(10, 0, 3), Vector3.zero, 0.2f), "kommt in den Strauchring nicht hinein");
+            // weit weg von Start und Ziel bleibt eine Mauer dicht: Durchschlüpfen nur in der Nähe
+            BaueGelaende(); BaueHindernisse(Mauer(0f, -12f, 12f));
+            var weg = Wegsuche.Finde(new Vector3(-8, 0, 0), new Vector3(8, 0, 0), 0.2f);
+            Assert.IsNotNull(weg); PruefeWegFrei(new Vector3(-8, 0, 0), weg, 0.2f);
+            // ein geschlossener Ring (zu Fuß nicht passierbar) bleibt zu
+            for (int i = 0; i < 6; i++) ring[i] = (0.8f * Mathf.Cos(i * Mathf.PI / 3f), 0.8f * Mathf.Sin(i * Mathf.PI / 3f), 0.4f);
+            BaueGelaende(); BaueHindernisse(ring);
+            Assert.IsNull(Wegsuche.Finde(Vector3.zero, new Vector3(10, 0, 3), 0.2f), "Weg durch einen geschlossenen Strauchring");
+        }
+
+        [Test]
         public void Wegsuche_KeinWegUeberWasser()
         {
             BaueGelaende((x, z) => Mathf.Abs(x) < 3f ? -2f : 0.2f); BaueHindernisse();
@@ -545,12 +566,26 @@ namespace Landschaft.Tests
         [TestCase("Lagerfeuer_01", "Raubtiere")]
         [TestCase("Fackel", "Licht am Abend")]
         [TestCase("Zelt_01", "Schlafplatz für 4")]
+        [TestCase("Zelt_Mammut", "Schlafplatz für 4")]
         [TestCase("Holzstapel", "Speichert: Holz")]
         [TestCase("Vorratsgrube", "Speichert")]
         [TestCase("Kraut_01", "Heilkraft")]
         public void Befehle_BeschreibungNenntAngebot(string objekt, string erwartet)
         {
             StringAssert.Contains(erwartet, Befehle.Beschreibung(objekt));
+        }
+
+        // ---------------------------------------------------------------- Zeltbau
+        [TestCase(0f, -1)]
+        [TestCase(0.02f, -1)]
+        [TestCase(0.05f, 0)]
+        [TestCase(0.4f, 1)]
+        [TestCase(0.8f, 2)]
+        [TestCase(0.99f, 2)]
+        [TestCase(1f, 3)]
+        public void Zeltbau_StufeFolgtDemFortschritt(float fortschritt, int stufe)
+        {
+            Assert.AreEqual(stufe, Zeltbau.Stufe_(fortschritt, 3));
         }
 
         [TestCase(0, 60, 5, 0)]
@@ -709,6 +744,47 @@ namespace Landschaft.Tests
             Assert.AreEqual("Halbmond", Spielstatus.Mondname(0.75f, out z)); Assert.AreEqual("abnehmend", z);
             Assert.AreEqual("Sichel", Spielstatus.Mondname(0.92f, out z)); Assert.AreEqual("abnehmend", z);
             Assert.AreEqual(1f, Spielstatus.Mondlicht(0.5f), 1e-4f); Assert.AreEqual(0f, Spielstatus.Mondlicht(1f), 1e-4f);
+        }
+
+        [Test]
+        public void Tierrufe_NachTageszeitUndJahreszeit()
+        {
+            // Wolf heult nachts viel öfter als am Tag, Gänse ziehen im Winter fort, der Hirsch röhrt in der Brunft (Herbst)
+            Assert.Greater(Tierrufe.Gewicht("Wolf_heult", 0f, 1), 3f * Tierrufe.Gewicht("Wolf_heult", 1f, 1), "Wolf nachts nicht lauter");
+            Assert.AreEqual(0f, Tierrufe.Gewicht("Gaense", 1f, 3), 1e-5f, "Gänse rufen im Winter");
+            Assert.Greater(Tierrufe.Gewicht("Hirsch", 0.5f, 2), 3f * Tierrufe.Gewicht("Hirsch", 0.5f, 0), "keine Brunft im Herbst");
+            Assert.AreEqual(0f, Tierrufe.Gewicht("Adler", 0f, 1), 1e-5f, "Adler ruft nachts");
+            Assert.Less(Tierrufe.Gewicht("Baer", 0.5f, 3), 0.2f * Tierrufe.Gewicht("Baer", 0.5f, 1), "Bär ruft in der Winterruhe");
+            Assert.AreEqual(0f, Tierrufe.Gewicht("Unbekannt", 0.5f, 1), 1e-5f);
+            // jede Zeile der Tabelle hat Arten, einen Abstand und mindestens einmal im Jahr ein Gewicht
+            foreach (var r in Tierrufe.Tabelle)
+            {
+                Assert.Greater(r.Arten.Length, 0, r.Name); Assert.Greater(r.Abstand, 0f, r.Name); Assert.AreEqual(4, r.Jahreszeit.Length, r.Name);
+                float jahr = 0f; for (int j = 0; j < 4; j++) jahr += Tierrufe.Gewicht(r, 0f, j) + Tierrufe.Gewicht(r, 1f, j);
+                Assert.Greater(jahr, 0f, r.Name + " ruft nie");
+            }
+        }
+
+        [Test]
+        public void Einstellungen_ReglerVorgabenUndProzent()
+        {
+            Assert.AreEqual(6, Einstellungsfenster.Schluessel.Length); Assert.AreEqual(Einstellungsfenster.Schluessel.Length, Einstellungsfenster.Titel.Length);
+            Assert.AreEqual(Gestaltung.TonGesamt, Einstellungsfenster.Vorgabe("Gesamt")); Assert.AreEqual(Gestaltung.TonTiere, Einstellungsfenster.Vorgabe("Tiere"));
+            Assert.AreEqual(Gestaltung.TonDonner, Einstellungsfenster.Vorgabe("Donner")); Assert.AreEqual(Gestaltung.TonAuswahl, Einstellungsfenster.Vorgabe("Auswahl"));
+            foreach (var k in Einstellungsfenster.Schluessel) { float v = Einstellungsfenster.Vorgabe(k); Assert.IsTrue(v > 0f && v <= 1f, k); }
+            Assert.AreEqual("0 %", Einstellungsfenster.Prozent(0f)); Assert.AreEqual("55 %", Einstellungsfenster.Prozent(0.55f)); Assert.AreEqual("100 %", Einstellungsfenster.Prozent(1.4f));
+            Assert.AreEqual("Staemme.Ton.Tiere", Einstellungsfenster.Prefs("Tiere"));
+            // Anteil auf einer Spur: links 0, Mitte ½, rechts 1, außerhalb begrenzt (Bildschirmpunkte einer Overlay-Leinwand = Weltkoordinaten)
+            var go = new GameObject("Spur", typeof(RectTransform)); var rt = (RectTransform)go.transform;
+            try
+            {
+                rt.sizeDelta = new Vector2(200f, 10f); rt.position = new Vector3(300f, 100f, 0f);
+                Assert.AreEqual(0f, Einstellungsfenster.Anteil(rt, new Vector2(200f, 100f)), 0.01f);
+                Assert.AreEqual(0.5f, Einstellungsfenster.Anteil(rt, new Vector2(300f, 100f)), 0.01f);
+                Assert.AreEqual(0.75f, Einstellungsfenster.Anteil(rt, new Vector2(350f, 104f)), 0.01f);
+                Assert.AreEqual(1f, Einstellungsfenster.Anteil(rt, new Vector2(900f, 100f)), 0.01f);
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         [Test]

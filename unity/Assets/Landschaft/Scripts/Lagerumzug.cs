@@ -7,7 +7,9 @@ namespace Landschaft
     /// Lager abbauen, wandern, Lager aufbauen (Strategie „Umzug“, Taste U; Wiki: Strategien, Lager).
     /// <list type="bullet">
     /// <item>Abbau: wer 12 Jahre oder älter ist, holt sich ein Lagerteil (Fackeln, Speicher, Zelte, Totem, zuletzt das Feuer),
-    /// geht hin und packt es in <see cref="Arbeitszeit"/> Sekunden ein; das Teil schrumpft und verschwindet. Vorräte bleiben im Stamm.</item>
+    /// geht hin und packt es in <see cref="Arbeitszeit"/> Sekunden ein; das Teil schrumpft und verschwindet. Zelte brauchen länger
+    /// (<see cref="Zeltbau.Bauzeit"/>) und bauen sich dabei sichtbar in Stufen ab: Hülle von oben nach unten, zuletzt das Gerüst.
+    /// Vorräte bleiben im Stamm.</item>
     /// <item>Unterwegs: alle tragen Bündel und halten sich um den Zugpunkt (den unsichtbaren Feuerplatz). Ein Rechtsklick auf den Boden
     /// verlegt den Zugpunkt, der ganze Stamm geht mit. Nachts gibt es weder Zelte noch Feuerschutz.</item>
     /// <item>Aufbau: das Lager wird um den Zugpunkt neu gestellt, in der ersten von acht Drehungen (je 45°), in der kein Teil
@@ -174,10 +176,31 @@ namespace Landschaft
         }
 
         // ---------------------------------------------------------------- Teile packen und stellen
-        /// <summary>Teil einpacken: Hindernis weg, schrumpfen, dann ausblenden. Den Anker (Feuer mit Licht und Partikeln) nur unsichtbar machen.</summary>
+        /// <summary>Arbeitszeit an einem Teil: Zelte haben ihre eigene (<see cref="Zeltbau.Bauzeit"/>), alles andere <see cref="Arbeitszeit"/>.</summary>
+        public float Dauer(Teil t) { var zb = Bau(t); return zb != null ? zb.Bauzeit : Arbeitszeit; }
+
+        static Zeltbau Bau(Teil t) => t != null && t.T != null ? t.T.GetComponent<Zeltbau>() : null;
+
+        /// <summary>Ein Mensch arbeitet am Teil (anteil 0–1 seiner Arbeitszeit): Zelte zeigen dabei ihre Baustufen,
+        /// beim Abbau von fertig zum Gerüst, beim Aufbau vom Gerüst zum fertigen Zelt. Andere Teile ändern sich erst am Ende.</summary>
+        public void Arbeite(Teil t, float anteil)
+        {
+            var zb = Bau(t); if (zb == null || !Offen(t)) return;
+            if (phase == Phase.Abbau) zb.Fortschritt = Mathf.Min(zb.Fortschritt, 1f - anteil);
+            else if (phase == Phase.Aufbau)
+            {
+                if (!t.T.gameObject.activeSelf) { zb.Fortschritt = 0f; t.T.localScale = t.Masstab; t.T.gameObject.SetActive(true); }
+                zb.Fortschritt = Mathf.Max(zb.Fortschritt, Mathf.Min(anteil, 0.99f));
+            }
+        }
+
+        /// <summary>Teil einpacken: Hindernis weg, schrumpfen, dann ausblenden. Den Anker (Feuer mit Licht und Partikeln) nur unsichtbar machen.
+        /// Zelte bauen sich stufenweise ab (<see cref="Arbeite"/>) und verschwinden am Ende ohne Schrumpfen.</summary>
         public void Packe(Teil t, bool sofort)
         {
-            if (t.Weg) return; t.Weg = true;
+            var zb = Bau(t);
+            if (t.Weg) { if (zb != null) { zb.Fortschritt = 0f; t.T.gameObject.SetActive(false); } return; }   // halb aufgebautes Zelt wieder weg
+            t.Weg = true;
             if (t.Radius > 0f) Hindernisse.Entferne(t.T.position, 0.3f);
             if (t.T.name.StartsWith("Zelt")) foreach (var s in Sammler.Alle) if (s != null && s.Zelt == t.T) s.VerlasseZelt();
             if (t.T == anker)
@@ -189,14 +212,16 @@ namespace Landschaft
                 feuer.Loesche();
                 return;
             }
-            if (sofort) { t.T.gameObject.SetActive(false); return; }
+            if (sofort || zb != null) { if (zb != null) zb.Fortschritt = 0f; t.T.gameObject.SetActive(false); return; }
             wandel.Add((t, 0f, false));
         }
 
         /// <summary>Teil aufstellen: einblenden, wachsen, Hindernis eintragen.</summary>
         public void Stelle(Teil t, bool sofort)
         {
-            if (!t.Weg) return; t.Weg = false;
+            var zb = Bau(t);
+            if (!t.Weg) { if (zb != null) zb.Fortschritt = 1f; return; }   // halb abgebautes Zelt steht wieder ganz
+            t.Weg = false;
             if (t.Radius > 0f && Hindernisse.Aktiv != null) Hindernisse.Aktiv.Fuege(t.T.position, t.Radius);
             if (t.T == anker)
             {
@@ -205,7 +230,8 @@ namespace Landschaft
                 feuer.Brennstoff = 1f; return;
             }
             t.T.gameObject.SetActive(true);
-            if (sofort) { t.T.localScale = t.Masstab; return; }
+            if (zb != null) zb.Fortschritt = 1f;
+            if (sofort || zb != null) { t.T.localScale = t.Masstab; return; }
             t.T.localScale = t.Masstab * 0.05f; wandel.Add((t, 0f, true));
         }
 

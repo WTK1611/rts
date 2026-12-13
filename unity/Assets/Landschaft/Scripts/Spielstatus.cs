@@ -26,12 +26,18 @@ namespace Landschaft
         bool angepasst; float naturBreite, grundAbstand; HorizontalLayoutGroup reihe;
         [Header("Größe der Kopfleiste")]
         [Tooltip("Knopf oben rechts (gemaltes Steinrad), rechts an die Leiste angesetzt")] public RectTransform Einstellungen;
+        [Tooltip("3D-Steinknopf darin: Körper (hebt sich, sinkt beim Drücken), Schlagschatten, Kantenlicht, Steinrad")] public RectTransform EinstellungsKoerper;
+        public Image EinstellungsSchatten, EinstellungsKante, EinstellungsSymbol;
+        public Sprite KanteOben, KanteGedrueckt;
         [Tooltip("Höhe der Leiste in Leinwandeinheiten beim Bau")] public float LeistenHoehe = 60f;
         [Tooltip("Die Leiste wird so groß, dass sie mit dem Knopf die Bildbreite füllt, aber höchstens dieser Anteil der Bildhöhe")] public float HoeheMax = 0.1f;
         public float SkalaMin = 0.4f;
         /// <summary>Vergrößerung der Kopfleiste gegenüber dem Bau (1 = so groß wie auf der 1600er Leinwand).</summary>
         public float Skala { get; private set; } = 1f;
-        /// <summary>Klick auf den Einstellungsknopf oben rechts (das Fenster dazu gibt es noch nicht).</summary>
+        /// <summary>Lage des Steinknopfs: −1 gedrückt (oder Fenster offen), 0 ruhig, 1 Maus darüber (gehoben).</summary>
+        public int KnopfLage { get; private set; }
+        float knopfDruck; bool ueberKnopf;
+        /// <summary>Klick auf den Einstellungsknopf oben rechts: öffnet und schließt das <see cref="Einstellungsfenster"/>.</summary>
         public static event Action EinstellungenGeklickt;
         public Text HinweisText;
         public Color Plus = Gestaltung.Plus, Minus = Gestaltung.Minus, Rot = Gestaltung.Warnung;
@@ -149,6 +155,31 @@ namespace Landschaft
             Einpassen();
             if ((takt += Time.deltaTime) > 1f) { takt = 0f; Aktualisiere(); }   // Bilanz altert auch ohne neue Ereignisse
             Hinweis();
+            KnopfZeigen();
+        }
+
+        /// <summary>Steinknopf wie die Strategieknöpfe: gehoben unter der Maus, eingedrückt beim Klick und solange das Fenster offen ist;
+        /// das Steinrad dreht sich dann ein Stück.</summary>
+        void KnopfZeigen()
+        {
+            if (EinstellungsKoerper == null) return;
+            if (knopfDruck > 0f) knopfDruck -= Time.unscaledDeltaTime;
+            int lage = knopfDruck > 0f || Einstellungsfenster.Offen ? -1 : ueberKnopf ? 1 : 0; KnopfLage = lage;
+            float f = 1f - Mathf.Exp(-25f * Time.unscaledDeltaTime);
+            EinstellungsKoerper.anchoredPosition = Vector2.Lerp(EinstellungsKoerper.anchoredPosition, new Vector2(0f, lage < 0 ? -3f : lage > 0 ? 1.5f : 0f), f);
+            EinstellungsKoerper.localScale = Vector3.one * (lage > 0 ? 1.04f : 1f);
+            if (EinstellungsSchatten != null)
+            {
+                EinstellungsSchatten.rectTransform.anchoredPosition = new Vector2(1.5f, lage < 0 ? -2f : lage > 0 ? -7f : -5f);
+                EinstellungsSchatten.color = new Color(0f, 0f, 0f, lage < 0 ? 0.3f : lage > 0 ? 0.62f : 0.55f);
+            }
+            if (EinstellungsKante != null) { var g = lage < 0 ? KanteGedrueckt : KanteOben; if (g != null && EinstellungsKante.sprite != g) EinstellungsKante.sprite = g; }
+            if (EinstellungsSymbol != null)
+            {
+                EinstellungsSymbol.color = lage < 0 ? new Color(0.84f, 0.84f, 0.84f) : lage > 0 ? Color.white : new Color(0.94f, 0.94f, 0.94f);
+                float soll = Einstellungsfenster.Offen ? -45f : 0f, ist = EinstellungsSymbol.rectTransform.localEulerAngles.z;
+                EinstellungsSymbol.rectTransform.localEulerAngles = new Vector3(0f, 0f, Mathf.LerpAngle(ist, soll, 1f - Mathf.Exp(-8f * Time.unscaledDeltaTime)));
+            }
         }
 
         public void Aktualisiere()
@@ -194,7 +225,7 @@ namespace Landschaft
         void Hinweis()
         {
             if (Hinweisfeld == null || HinweisText == null) return;
-            var maus = Mouse.current; if (maus == null) { Verstecke(); return; }
+            var maus = Mouse.current; if (maus == null) { ueberKnopf = false; Verstecke(); return; }
             Vector2 pos = maus.position.ReadValue();
             var cam = Leinwand != null && Leinwand.renderMode != RenderMode.ScreenSpaceOverlay ? Leinwand.worldCamera : null;
             int treffer = -1;
@@ -204,10 +235,11 @@ namespace Landschaft
                 for (int i = 0; i < BannerChips.Length && treffer < 0; i++)
                     if (BannerChips[i] != null && BannerChips[i].gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(BannerChips[i], pos, cam)) treffer = 1000 + i;
             if (treffer < 0 && Einstellungen != null && Einstellungen.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(Einstellungen, pos, cam)) treffer = 2000;
+            ueberKnopf = treffer == 2000;
             if (treffer < 0) { Verstecke(); return; }
             if (treffer == 2000)
             {   // Einstellungsknopf oben rechts: Hinweis darunter, rechtsbündig
-                if (maus.leftButton.wasPressedThisFrame) EinstellungenGeklickt?.Invoke();
+                if (maus.leftButton.wasPressedThisFrame) { knopfDruck = 0.14f; EinstellungenGeklickt?.Invoke(); }
                 if (treffer != gezeigt) { gezeigt = treffer; Hinweisfeld.gameObject.SetActive(true); }
                 HinweisText.text = Einstellungshinweis;
                 LayoutRebuilder.ForceRebuildLayoutImmediate(Hinweisfeld);
@@ -255,7 +287,7 @@ namespace Landschaft
             Hinweisfeld.position = p;
         }
 
-        public const string Einstellungshinweis = "<b>Einstellungen</b>\nNoch leer: hier kommen Ton, Grafik und Tasten hin.";
+        public const string Einstellungshinweis = "<b>Einstellungen</b>\nLautstärke von Umgebung, Wetter, Tierrufen, Donner und Auswahllauten. Klick öffnet und schließt das Fenster.";
 
         void Verstecke() { if (gezeigt >= 0) { gezeigt = -1; Hinweisfeld.gameObject.SetActive(false); } }
 

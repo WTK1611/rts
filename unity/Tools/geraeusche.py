@@ -10,7 +10,7 @@ Zielpegel (RMS in dBFS über die lauten Blöcke, ungefähr LUFS): Umgebung −28
 Spitzen höchstens −1 dBFS. Ausgabe Ogg Vorbis (ffmpeg, eingebauter Encoder), 44,1 kHz.
 Bericht: Tools/Geraeusche/auswahl.json (gewählte Fassungen, Pegel).
 
-Aufruf: python3 unity/Tools/geraeusche.py
+Aufruf: python3 unity/Tools/geraeusche.py [Namensanfang …]   (ohne Angabe alle; z. B. „Ruf_“ nur die Tierrufe)
 """
 import json, os, subprocess, sys
 import numpy as np
@@ -21,7 +21,7 @@ LISTE = os.path.join(HIER, "Geraeusche", "liste.json")
 ZIEL = os.path.join(HIER, "..", "Assets", "Landschaft", "Audio")
 FFMPEG = "/Users/tobias/homebrew/bin/ffmpeg" if os.path.exists("/Users/tobias/homebrew/bin/ffmpeg") else "ffmpeg"
 RATE = 44100
-PEGEL = {"Umgebung": -28.0, "Wetter": -24.0, "Auswahl": -20.0, "Donner": -16.0}
+PEGEL = {"Umgebung": -28.0, "Wetter": -24.0, "Auswahl": -20.0, "Donner": -16.0, "Tiere": -18.0}
 SPITZE = 10 ** (-1.0 / 20)
 
 
@@ -78,8 +78,10 @@ def anpassen(a, ziel_db):
 def main():
     liste = json.load(open(LISTE))["klaenge"]
     bericht = []
+    nur = sys.argv[1:]
     for k in liste:
         name, gruppe, schleife = k["name"], k["gruppe"], k["loop"]
+        if nur and not any(name.startswith(x) for x in nur): continue
         fassungen = sorted(f for f in os.listdir(QUELLE) if f.rsplit("_", 1)[0] == name and f.endswith(".mp3"))
         if not fassungen: print("FEHLT", name); continue
         ziel_db = PEGEL[gruppe]
@@ -96,7 +98,11 @@ def main():
                 schreibe(os.path.join(ZIEL, gruppe, f"{name}_{i}.ogg"), a)
                 bericht.append({"name": f"{name}_{i}", "gruppe": gruppe, "quelle": f, "pegel": round(pegel(a), 1), "sekunden": round(len(a) / RATE, 2)})
         print(name, "ok")
-    json.dump(bericht, open(os.path.join(HIER, "Geraeusche", "auswahl.json"), "w"), ensure_ascii=False, indent=1)
+    pfad = os.path.join(HIER, "Geraeusche", "auswahl.json")
+    if nur and os.path.exists(pfad):   # Teilauf: den Bericht der übrigen Klänge behalten
+        alt = [b for b in json.load(open(pfad)) if not any(b["name"].startswith(x) for x in nur)]
+        bericht = alt + bericht
+    json.dump(bericht, open(pfad, "w"), ensure_ascii=False, indent=1)
     print(len(bericht), "Dateien")
 
 

@@ -165,15 +165,29 @@ namespace Landschaft.EditorTools
             var hte = htext.gameObject.AddComponent<LayoutElement>(); hte.preferredWidth = 340f;
             hinweis.gameObject.SetActive(false);
 
-            // Einstellungsknopf oben rechts: setzt die Leiste fort (gleicher Grund), darin das gemalte Steinrad (ElevenLabs, UI/Status/Einstellungen.png)
+            // Einstellungsknopf oben rechts: setzt die Leiste fort (gleicher Grund), darin ein 3D-Steinknopf wie die Strategieknöpfe
+            // (Schlagschatten, Sockel, Körper aus Stein mit dem gemalten Steinrad – ElevenLabs, UI/Status/Einstellungen.png –, Kantenlicht, Rahmen)
             var knopf = Bild(canvasGo.transform, "Einstellungen", Gestaltung.Grund);
             var krt = knopf.rectTransform; krt.anchorMin = krt.anchorMax = krt.pivot = Vector2.one; krt.anchoredPosition = Vector2.zero; krt.sizeDelta = new Vector2(60f, 60f);
-            var rad = Bild(knopf.transform, "Symbol", Color.white); rad.sprite = Gemalt("Einstellungen"); rad.preserveAspect = true; rad.raycastTarget = false;
+            var taste = new GameObject("Steinknopf", typeof(RectTransform)); taste.transform.SetParent(knopf.transform, false);
+            var tart = (RectTransform)taste.transform; Fuellen(tart, 7f); tart.offsetMin = new Vector2(7f, 9f); tart.offsetMax = new Vector2(-7f, -5f);
+            var schatten = Bild(taste.transform, "Schatten", new Color(0f, 0f, 0f, 0.55f)); schatten.sprite = StrategieBauer.Weich(); schatten.raycastTarget = false;
+            Fuellen(schatten.rectTransform, -5f); schatten.rectTransform.anchoredPosition = new Vector2(1.5f, -5f);
+            var sockel = Bild(taste.transform, "Sockel", new Color(0.13f, 0.09f, 0.07f, 1f)); sockel.sprite = StrategieBauer.Flaeche(); sockel.raycastTarget = false;
+            Fuellen(sockel.rectTransform, 0f); sockel.rectTransform.anchoredPosition = new Vector2(0f, -4f);
+            var koerper = Bild(taste.transform, "Koerper", new Color(0.36f, 0.3f, 0.25f, 1f)); koerper.sprite = StrategieBauer.Flaeche(); koerper.raycastTarget = false;
+            var kort = koerper.rectTransform; Fuellen(kort, 0f);
+            var rad = Bild(koerper.transform, "Symbol", Color.white); rad.sprite = Gemalt("Einstellungen"); rad.preserveAspect = true; rad.raycastTarget = false;
             if (rad.sprite == null) rad.color = new Color(1f, 1f, 1f, 0.15f);
-            var rrt = rad.rectTransform; rrt.anchorMin = Vector2.zero; rrt.anchorMax = Vector2.one; rrt.offsetMin = new Vector2(8f, 8f); rrt.offsetMax = new Vector2(-8f, -8f);
+            Fuellen(rad.rectTransform, 4f);
+            var kante = Bild(koerper.transform, "Kante", Color.white); kante.sprite = StrategieBauer.Kante(false); kante.raycastTarget = false; Fuellen(kante.rectTransform, 0f);
+            var ring = Bild(koerper.transform, "Rahmen", new Color(0.25f, 0.2f, 0.15f, 0.9f)); ring.sprite = StrategieBauer.Ring(); ring.raycastTarget = false; Fuellen(ring.rectTransform, -2f);
 
             var status = canvasGo.AddComponent<Spielstatus>();
             status.Eintraege = eintraege.ToArray(); status.Leinwand = canvas; status.Hinweisfeld = hrt; status.HinweisText = htext; status.Leiste = lrt; status.Einstellungen = krt;
+            status.EinstellungsKoerper = kort; status.EinstellungsSchatten = schatten; status.EinstellungsKante = kante; status.EinstellungsSymbol = rad;
+            status.KanteOben = kante.sprite; status.KanteGedrueckt = StrategieBauer.Kante(true);
+            EinstellungenBauer.Baue(canvasGo.transform, font, status);   // Fenster mit den Lautstärkereglern
             canvasGo.AddComponent<Schriftmass>().Status = status;   // eine Schriftgröße für alle Texte dieser Leinwand
             hinweis.transform.SetAsLastSibling();
             Banner(canvasGo.transform, font, models, status);
@@ -428,6 +442,8 @@ namespace Landschaft.EditorTools
             }
             return null;
         }
+
+        internal static void Fuellen(RectTransform rt, float rand) { rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = new Vector2(rand, rand); rt.offsetMax = new Vector2(-rand, -rand); }
 
         internal static Image Bild(Transform eltern, string name, Color farbe)
         {

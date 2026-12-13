@@ -72,7 +72,7 @@ namespace Landschaft
         public string Tut => zustand.ToString();
         /// <summary>Lagerteil, das dieser Mensch gerade ab- oder aufbaut (<see cref="Lagerumzug"/>), sonst null.</summary>
         public Lagerumzug.Teil BauTeil { get; private set; }
-        bool bauDa;
+        bool bauDa; float bauDauer = 1f;
         /// <summary>Das eigene Zelt, wenn es steht (beim Umzug ist es eingepackt: dann schläft man im Freien).</summary>
         Transform ZeltDa => Zelt != null && Zelt.gameObject.activeInHierarchy ? Zelt : null;
 
@@ -629,10 +629,11 @@ namespace Landschaft
                     if (Wirtschaft.Nacht || lu == null || !lu.Offen(BauTeil)) { BauTeil = null; Los(); break; }   // erledigt (z. B. von einem anderen) oder Phase vorbei
                     if (!bauDa)
                     {
-                        if (Geh(ziel)) { bauDa = true; rest = lu.Arbeitszeit; Schau(BauTeil.T.position); clips?.Spiele("Sammeln"); }
+                        if (Geh(ziel)) { bauDa = true; rest = bauDauer = lu.Dauer(BauTeil); Schau(BauTeil.T.position); clips?.Spiele("Sammeln"); }
                         break;
                     }
                     rest -= Time.deltaTime;
+                    lu.Arbeite(BauTeil, 1f - Mathf.Max(0f, rest) / Mathf.Max(0.01f, bauDauer));   // Zelte zeigen dabei ihre Baustufen
                     if (rest <= 0f) { var t = BauTeil; BauTeil = null; lu.Fertig(t, this); Los(); }
                     break;
                 }
@@ -728,6 +729,8 @@ namespace Landschaft
         }
         /// <summary>Zähler für Tests: angekommene Gänge und aufgegebene (kein Fortschritt).</summary>
         public static int Angekommen, Aufgegeben;
+        /// <summary>Die letzten aufgegebenen Gänge (wer, wo, wohin) für Testmeldungen.</summary>
+        public static readonly System.Collections.Generic.List<string> Aufgaben = new System.Collections.Generic.List<string>();
 
         void Neu() { seite = 0; bestAbstand = float.MaxValue; stockt = 0f; weg = null; neuversuche = 0; }
 
@@ -758,7 +761,11 @@ namespace Landschaft
             if (abstand < bestAbstand - 0.02f) { bestAbstand = abstand; stockt = 0f; }
             else if ((stockt += Time.deltaTime) > 2.5f)
             {   // kein Fortschritt: Weg neu suchen, nach dem dritten Mal aufgeben
-                if (++neuversuche > 3) { Aufgegeben++; return true; }
+                if (++neuversuche > 3)
+                {
+                    Aufgegeben++; Aufgaben.Add($"{name} ({p.x:0.0},{p.z:0.0})→({z.x:0.0},{z.z:0.0})"); if (Aufgaben.Count > 20) Aufgaben.RemoveAt(0);
+                    return true;
+                }
                 SucheWeg(z); return false;
             }
             var richtung = Hindernisse.Lenke(p, w, Koerper, ref seite, true);

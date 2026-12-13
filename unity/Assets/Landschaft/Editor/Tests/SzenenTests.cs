@@ -129,6 +129,13 @@ namespace Landschaft.Tests
         {
             var mitte = Lagermitte;
             var zelte = TestHilfen.Weltobjekte("Zelt"); Assert.AreEqual(3, zelte.Count, "drei Zelte erwartet");
+            CollectionAssert.AreEquivalent(new[] { "Zelt_Stangen", "Zelt_Mammut", "Zelt_Kuppel" }, zelte.Select(z => z.name).ToArray(), "je ein Stangenzelt, eine Mammutknochenhütte, eine Kuppelhütte");
+            foreach (var z in zelte)
+            {
+                var zb = z.GetComponent<Zeltbau>(); Assert.IsNotNull(zb, z.name + " hat keinen Auf- und Abbau");
+                Assert.AreEqual(3, zb.Stufen.Length, z.name + ": drei Baustufen erwartet");
+                Assert.IsTrue(zb.Stufen.All(x => x != null && !x.activeSelf && x.GetComponentInChildren<MeshRenderer>(true) != null), z.name + ": Baustufen fehlen oder sind zu sehen");
+            }
             foreach (var z in zelte) Assert.AreEqual(3.4f, TestHilfen.FlachAbstand(z.position, mitte), 0.7f, z.name + " nicht im Zeltring");
             var winkel = zelte.Select(z => Mathf.Atan2(z.position.z - mitte.z, z.position.x - mitte.x) * Mathf.Rad2Deg).OrderBy(w => w).ToList();
             Assert.AreEqual(120f, Mathf.DeltaAngle(winkel[0], winkel[1]), 15f, "Zelte nicht gleichmäßig verteilt"); Assert.AreEqual(120f, Mathf.DeltaAngle(winkel[1], winkel[2]), 15f);

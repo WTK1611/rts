@@ -1,13 +1,14 @@
 # Oberfläche: was auf dem Bildschirm steht (Unity-Sammel-Testszene)
 
-Die Spieloberfläche besteht aus sieben festen Flächen und einer Auswahl in der Welt. Alles ist uGUI auf einer Leinwand (Bezugsgröße 1600 × 900, auf die Bildbreite gestreckt). Jede Fläche passt sich dem Fenster an: die Kopfleiste füllt mit dem Einstellungsknopf die Breite, Minikarte und Strategieleiste folgen der Höhe. Der Editor baut sie beim Szenenbau (`SpielstatusBauer`, `MinikarteBauer`, `AuswahlBauer`), zur Laufzeit füllen `Spielstatus`, `Minikarte`, `Auswahl` und `Befehle` sie.
+Die Spieloberfläche besteht aus acht festen Flächen und einer Auswahl in der Welt. Alles ist uGUI auf einer Leinwand (Bezugsgröße 1600 × 900, auf die Bildbreite gestreckt). Jede Fläche passt sich dem Fenster an: die Kopfleiste füllt mit dem Einstellungsknopf die Breite, Minikarte und Strategieleiste folgen der Höhe. Der Editor baut sie beim Szenenbau (`SpielstatusBauer`, `MinikarteBauer`, `AuswahlBauer`), zur Laufzeit füllen `Spielstatus`, `Minikarte`, `Auswahl` und `Befehle` sie.
 
 ![Unity-Editor mit der Sammel-Testszene](../Modelle/Unity_Editor_Sammeltest.jpg)
 
 | Fläche | Wo | Zeigt | Bedienung | Seite |
 |---|---|---|---|---|
 | **Statusleiste** | oben, eine Zeile; wächst mit der Bildbreite, bis sie mit dem Einstellungsknopf die Breite füllt (höchstens 10 % der Bildhöhe, übriger Platz geht in die Abstände) | Stamm (Männer, Frauen, Kinder), Lebensmittel, Rohstoffe, Hergestelltes: je Posten ein gemaltes Symbol (Höhlenmalerei in Ocker auf Stein, ElevenLabs, wie die Strategieknöpfe; seit 13.12.2026, vorher Bilder der 3D-Modelle), Bestand/Obergrenze, Füllbalken und Bilanz (+/− der letzten Minute); ändert sich ein Bestand, springt die Bilanz groß auf und schrumpft in 0,7 s zurück | Mouse-over über einem Posten öffnet eine Erklärung mit Quelle, Verbrauch und Rezept | [[Statusleiste]] |
-| **Einstellungsknopf** | oben rechts, setzt die Kopfleiste fort | gemaltes Steinrad (Höhlenmalerei, ElevenLabs) | Mouse-over: „Einstellungen – noch leer“; ein Klick meldet `Spielstatus.EinstellungenGeklickt`, das Fenster dazu gibt es noch nicht | [[Statusleiste]] |
+| **Einstellungsknopf** | oben rechts, setzt die Kopfleiste fort | 3D-Steinknopf wie die Strategieknöpfe (Schlagschatten, Sockel, Steinkörper mit dem gemalten Steinrad, Kantenlicht, Rahmen); hebt sich unter der Maus, sinkt beim Klick ein und bleibt gedrückt, solange das Fenster offen ist, das Steinrad dreht sich dabei um 45° | Klick öffnet und schließt das Einstellungsfenster | [[Statusleiste]] |
+| **Einstellungsfenster** (seit 13.12.2026) | unter dem Steinknopf, rechtsbündig, wächst mit der Kopfleiste | „Einstellungen · Ton“: sechs Regler mit Prozentzahl – Gesamtlautstärke, Umgebung, Wetter, Tierrufe, Donner, Auswahllaute –, Schließkreuz und „Standard“ | Klick oder Ziehen auf einem Regler setzt den Wert sofort; Escape, × oder ein Klick daneben schließt; Werte bleiben gespeichert (PlayerPrefs `Staemme.Ton.*`); sperrt Auswahlklicks | [[Geraeusche]] |
 | **Stammesbanner** („Felsband“) | unten mittig, Steinplatte mit Ocker-Piktogrammen | Stammesname, Jahreszeit mit Viertel, Uhrzeit mit Tageszeit, Wetter mit Wind, Temperatur (°C und Wort); darunter ein Balken mit dem Tagesfortschritt (leer um Mitternacht, halb mittags) mit Strichen und Uhrzeiten für Sonnenaufgang und -untergang. Die Kopfzahl ist ausgeblendet (seit 13.12.2026) | Mouse-over auf jedem Chip erklärt ihn | [[Statusleiste]] |
 | **Meldungen** | über dem Banner, mittig | Ereigniszeilen: „Monika hat Beeren gesammelt (+3 Beeren)“, „Rainer hat Hirsch gejagt (+4 Fleisch, +1 Fell)“, morgens „Ein neuer Tag beginnt. Der Stamm besteht aus …“; die neueste unten, ältere rücken auf, nach 6 s steigen sie weiter und verblassen (höchstens 6) | keine | [[Statusleiste]] |
 | **Strategieleiste** | rechter Rand, mittig zwischen Kopfleiste und Minikarte; wächst und schrumpft mit der Bildhöhe, höchstens so groß, dass sie dazwischen passt | neun Knöpfe mit Höhlenmalerei (H, V, G, J, R, Z, U, F, T) als erhabene Steinknöpfe mit Schatten und Kantenlicht, die laufende eingedrückt und hell mit Fortschrittsbalken; U wechselt zwischen „Lager abbauen“ und „Lager aufbauen“, Meldung links daneben | Taste oder Klick; G öffnet das Auswahlfeld der Sachen (mit Symbolen) | [[Strategien]] |
@@ -33,7 +34,7 @@ Die Spieloberfläche besteht aus sieben festen Flächen und einer Auswahl in der
 
 ## Was fehlt
 
-Kein Menü (der Einstellungsknopf hat noch kein Fenster), kein Pausieren, keine Speicherstände, keine Klicks auf die Minikarte, keine Baumenüs. Die Oberfläche zeigt und befiehlt, verwaltet aber nichts.
+Kein Hauptmenü (das Einstellungsfenster kennt bisher nur den Ton, keine Grafik und keine Tasten), kein Pausieren, keine Speicherstände, keine Klicks auf die Minikarte, keine Baumenüs. Die Oberfläche zeigt und befiehlt, verwaltet aber nichts.
 
 ## Eine Schriftgröße, ein Design-System
 

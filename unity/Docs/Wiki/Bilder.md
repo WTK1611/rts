@@ -8,6 +8,8 @@ Alle erzeugten Bilder des Projekts an einer Stelle: Vorlagen aus ElevenLabs (auc
 
 ![uebersicht maenner](../Modelle/Vorlagen/uebersicht_maenner.jpg)
 
+![uebersicht tiere](../Modelle/Vorlagen/uebersicht_tiere.jpg)
+
 ## ElevenLabs-Vorlagen der Menschen
 
 Je Figur vier Varianten eines Modellblatts mit vier Ansichten (Modell `gpt-image-2.5-sunburst`, Flow „Stämme Figuren“). Die gewählte Variante ging an Meshy (siehe [[Menschen]], Abschnitt „Weitere Meshy-Figuren“).
@@ -190,6 +192,96 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 
 ![Teen_W: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Teen_W_ansichten.jpg)
 
+![Biber_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Biber_Jung_ansichten.jpg)
+
+![Biber_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Biber_M_ansichten.jpg)
+
+![Biber_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Biber_W_ansichten.jpg)
+
+![Ente_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Ente_Jung_ansichten.jpg)
+
+![Ente_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Ente_M_ansichten.jpg)
+
+![Ente_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Ente_W_ansichten.jpg)
+
+![Gans_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Gans_Jung_ansichten.jpg)
+
+![Gans_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Gans_M_ansichten.jpg)
+
+![Gans_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Gans_W_ansichten.jpg)
+
+![Hase_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hase_Jung_ansichten.jpg)
+
+![Hase_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hase_M_ansichten.jpg)
+
+![Hase_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hase_W_ansichten.jpg)
+
+![Hirsch_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hirsch_Jung_ansichten.jpg)
+
+![Hirsch_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hirsch_M_ansichten.jpg)
+
+![Hirsch_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hirsch_W_ansichten.jpg)
+
+![Hoehlenbaer_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hoehlenbaer_Jung_ansichten.jpg)
+
+![Hoehlenbaer_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hoehlenbaer_M_ansichten.jpg)
+
+![Hoehlenbaer_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hoehlenbaer_W_ansichten.jpg)
+
+![Hund_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hund_Jung_ansichten.jpg)
+
+![Hund_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hund_M_ansichten.jpg)
+
+![Hund_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Hund_W_ansichten.jpg)
+
+![Mammut_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Mammut_Jung_ansichten.jpg)
+
+![Mammut_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Mammut_M_ansichten.jpg)
+
+![Mammut_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Mammut_W_ansichten.jpg)
+
+![Otter_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Otter_Jung_ansichten.jpg)
+
+![Otter_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Otter_M_ansichten.jpg)
+
+![Otter_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Otter_W_ansichten.jpg)
+
+![Rentier_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Rentier_Jung_ansichten.jpg)
+
+![Rentier_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Rentier_M_ansichten.jpg)
+
+![Rentier_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Rentier_W_ansichten.jpg)
+
+![Steinadler_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Steinadler_Jung_ansichten.jpg)
+
+![Steinadler_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Steinadler_M_ansichten.jpg)
+
+![Steinadler_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Steinadler_W_ansichten.jpg)
+
+![Wildpferd_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Wildpferd_Jung_ansichten.jpg)
+
+![Wildpferd_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Wildpferd_M_ansichten.jpg)
+
+![Wildpferd_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Wildpferd_W_ansichten.jpg)
+
+![Wildschwein_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Wildschwein_Jung_ansichten.jpg)
+
+![Wildschwein_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Wildschwein_M_ansichten.jpg)
+
+![Wildschwein_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Wildschwein_W_ansichten.jpg)
+
+![Wolf_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Wolf_Jung_ansichten.jpg)
+
+![Wolf_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Wolf_M_ansichten.jpg)
+
+![Wolf_W: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Wolf_W_ansichten.jpg)
+
+![Kuppelhuette: vorn](../Modelle/Vorlagen/Ansichten/Kuppelhuette_ansichten.jpg)
+
+![Mammutknochenhuette: vorn](../Modelle/Vorlagen/Ansichten/Mammutknochenhuette_ansichten.jpg)
+
+![Stangenzelt: vorn](../Modelle/Vorlagen/Ansichten/Stangenzelt_ansichten.jpg)
+
 ## Meshy-Texturen
 
 ![Alt_M_meshy_base_color](../../Tools/Meshy/Alt_M/Alt_M_meshy_base_color.png)
@@ -253,6 +345,52 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 ![Frau_01_meshy_base_color](../../Tools/Meshy/frau1/Frau_01_meshy_base_color.png)
 
 ![Frau_01_textur](../../Tools/Meshy/frau1/Frau_01_textur.png)
+
+![Biber_M_base_color](../../Tools/Meshy/tiere/modelle/Biber_M_base_color.png)
+
+![Biber_W_base_color](../../Tools/Meshy/tiere/modelle/Biber_W_base_color.png)
+
+![Hase_M_base_color](../../Tools/Meshy/tiere/modelle/Hase_M_base_color.png)
+
+![Hase_W_base_color](../../Tools/Meshy/tiere/modelle/Hase_W_base_color.png)
+
+![Hirsch_M_base_color](../../Tools/Meshy/tiere/modelle/Hirsch_M_base_color.png)
+
+![Hirsch_M_textur](../../Tools/Meshy/tiere/modelle/Hirsch_M_textur.png)
+
+![Hirsch_W_base_color](../../Tools/Meshy/tiere/modelle/Hirsch_W_base_color.png)
+
+![Hoehlenbaer_M_base_color](../../Tools/Meshy/tiere/modelle/Hoehlenbaer_M_base_color.png)
+
+![Hoehlenbaer_W_base_color](../../Tools/Meshy/tiere/modelle/Hoehlenbaer_W_base_color.png)
+
+![Hund_M_base_color](../../Tools/Meshy/tiere/modelle/Hund_M_base_color.png)
+
+![Hund_W_base_color](../../Tools/Meshy/tiere/modelle/Hund_W_base_color.png)
+
+![Mammut_M_base_color](../../Tools/Meshy/tiere/modelle/Mammut_M_base_color.png)
+
+![Mammut_W_base_color](../../Tools/Meshy/tiere/modelle/Mammut_W_base_color.png)
+
+![Otter_M_base_color](../../Tools/Meshy/tiere/modelle/Otter_M_base_color.png)
+
+![Otter_W_base_color](../../Tools/Meshy/tiere/modelle/Otter_W_base_color.png)
+
+![Rentier_M_base_color](../../Tools/Meshy/tiere/modelle/Rentier_M_base_color.png)
+
+![Rentier_W_base_color](../../Tools/Meshy/tiere/modelle/Rentier_W_base_color.png)
+
+![Wildpferd_M_base_color](../../Tools/Meshy/tiere/modelle/Wildpferd_M_base_color.png)
+
+![Wildpferd_W_base_color](../../Tools/Meshy/tiere/modelle/Wildpferd_W_base_color.png)
+
+![Wildschwein_M_base_color](../../Tools/Meshy/tiere/modelle/Wildschwein_M_base_color.png)
+
+![Wildschwein_W_base_color](../../Tools/Meshy/tiere/modelle/Wildschwein_W_base_color.png)
+
+![Wolf_M_base_color](../../Tools/Meshy/tiere/modelle/Wolf_M_base_color.png)
+
+![Wolf_W_base_color](../../Tools/Meshy/tiere/modelle/Wolf_W_base_color.png)
 
 ## Modelle (Blender, Unity, Meshy)
 
@@ -404,6 +542,52 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 
 ![Teen W meshy vier seiten](../Modelle/Teen_W_meshy_vier_seiten.jpg)
 
+![Biber M](../Modelle/Tiere_Meshy/Biber_M.jpg)
+
+![Biber W](../Modelle/Tiere_Meshy/Biber_W.jpg)
+
+![Hase W](../Modelle/Tiere_Meshy/Hase_W.jpg)
+
+![Hirsch M](../Modelle/Tiere_Meshy/Hirsch_M.jpg)
+
+![Hirsch W](../Modelle/Tiere_Meshy/Hirsch_W.jpg)
+
+![Hoehlenbaer M](../Modelle/Tiere_Meshy/Hoehlenbaer_M.jpg)
+
+![Hoehlenbaer W](../Modelle/Tiere_Meshy/Hoehlenbaer_W.jpg)
+
+![Hund M](../Modelle/Tiere_Meshy/Hund_M.jpg)
+
+![Hund W](../Modelle/Tiere_Meshy/Hund_W.jpg)
+
+![Mammut M](../Modelle/Tiere_Meshy/Mammut_M.jpg)
+
+![Mammut W](../Modelle/Tiere_Meshy/Mammut_W.jpg)
+
+![Otter M](../Modelle/Tiere_Meshy/Otter_M.jpg)
+
+![Otter W](../Modelle/Tiere_Meshy/Otter_W.jpg)
+
+![Rentier M](../Modelle/Tiere_Meshy/Rentier_M.jpg)
+
+![Rentier W](../Modelle/Tiere_Meshy/Rentier_W.jpg)
+
+![Wildpferd M](../Modelle/Tiere_Meshy/Wildpferd_M.jpg)
+
+![Wildpferd W](../Modelle/Tiere_Meshy/Wildpferd_W.jpg)
+
+![Wildschwein M](../Modelle/Tiere_Meshy/Wildschwein_M.jpg)
+
+![Wildschwein W](../Modelle/Tiere_Meshy/Wildschwein_W.jpg)
+
+![Wolf M](../Modelle/Tiere_Meshy/Wolf_M.jpg)
+
+![Wolf W](../Modelle/Tiere_Meshy/Wolf_W.jpg)
+
+![Tiere Meshy Groessen](../Modelle/Tiere_Meshy_Groessen.jpg)
+
+![Tiere Meshy Posen](../Modelle/Tiere_Meshy_Posen.jpg)
+
 ![Tiere Posen Mammut](../Modelle/Tiere_Posen_Mammut.png)
 
 ![Tiere Posen Rentier](../Modelle/Tiere_Posen_Rentier.png)
@@ -425,6 +609,12 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 ![Wasser Geysir](../Modelle/Wasser_Geysir.png)
 
 ![Wasser Jahreszeiten](../Modelle/Wasser_Jahreszeiten.png)
+
+![Zelte Meshy](../Modelle/Zelte_Meshy.jpg)
+
+![Zelte Meshy Stufen](../Modelle/Zelte_Meshy_Stufen.jpg)
+
+![uebersicht meshy tiere](../Modelle/uebersicht_meshy_tiere.jpg)
 
 ## Elemente (Bildvorlagen der Spielwelt)
 

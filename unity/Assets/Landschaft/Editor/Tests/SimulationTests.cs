@@ -142,8 +142,9 @@ namespace Landschaft.Tests
             }
             int gefunden = Wegsuche.Gefunden - g0, gescheitert = Wegsuche.Gescheitert - f0;
             Assert.Greater(Sammler.Angekommen - a0, 4, "in 60 s kaum Gänge abgeschlossen");
-            Assert.LessOrEqual(gescheitert, Mathf.Max(3, (gefunden + gescheitert) / 7), $"zu viele gescheiterte Wegsuchen ({gescheitert} von {gefunden + gescheitert})");
-            Assert.LessOrEqual(Sammler.Aufgegeben - auf0, 3, "Sammler geben Wege auf");
+            Assert.LessOrEqual(gescheitert, Mathf.Max(3, (gefunden + gescheitert) / 7), $"zu viele gescheiterte Wegsuchen ({gescheitert} von {gefunden + gescheitert}): " + string.Join("; ", Wegsuche.Fehlschlaege.Skip(Mathf.Max(0, Wegsuche.Fehlschlaege.Count - gescheitert))));
+            int aufgegeben = Sammler.Aufgegeben - auf0;
+            Assert.LessOrEqual(aufgegeben, 3, "Sammler geben Wege auf: " + string.Join("; ", Sammler.Aufgaben.Skip(Mathf.Max(0, Sammler.Aufgaben.Count - aufgegeben))));
             var steckt = sammler.Where(s => strecke[s] < 1.5f && s.Tut != "Wache" && s.Tut != "Steht" && s.Tut != "Arbeiten").Select(s => s.name + " (" + s.Tut + ")").ToList();
             Assert.IsEmpty(steckt, "Sammler kommen nicht vom Fleck: " + string.Join(", ", steckt));
         }
@@ -1057,6 +1058,84 @@ namespace Landschaft.Tests
             aw.Waehle(null); g.Blende = blende;
         }
 
+        [UnityTest, Order(40)]
+        public IEnumerator Tierrufe_AusDemTierUndAusDerFerne()
+        {
+            var tr = Tierrufe.Aktiv; Assert.IsNotNull(tr, "keine Tierrufe in der Szene");
+            Assert.AreEqual(Tierrufe.Tabelle.Length, tr.Rufe.Count, "nicht jeder Ruf der Tabelle hat Clips");
+            foreach (var k in tr.Rufe) Assert.Greater(k.Clips.Length, 0, "keine Aufnahme für " + k.Name);
+            bool stumm = tr.Stumm; tr.Stumm = false;
+            try
+            {
+                // ein Wolf heult: 3D aus dem Wolf
+                var wolf = Streuner.Alle.FirstOrDefault(x => x != null && x.isActiveAndEnabled && x.name.StartsWith("Wolf"));
+                Assume.That(wolf != null, "kein Wolf in der Szene");
+                int vorher = tr.Gespielt; tr.Spiele("Wolf_heult", wolf.transform);
+                Assert.AreEqual("Wolf_heult", tr.Letzter); Assert.AreSame(wolf.transform, tr.LetzteQuelle); Assert.Greater(tr.Gespielt, vorher);
+                yield return TestHilfen.Laufe(0.3f);
+                Assert.IsTrue(tr.Klingt, "Wolfsgeheul klingt nicht");
+                // Gänse in der Ferne: Ruf auch ohne Tier in der Nähe (Fern), Rentier nur mit Tier
+                Assert.IsTrue(tr.Loese("Gaense"), "Gänse rufen nicht aus der Ferne");
+                // Alarm: ein jagendes Raubtier ruft sofort
+                vorher = tr.Gespielt; Assert.IsTrue(tr.Loese("Baer") || Streuner.Alle.All(x => x == null || !x.name.StartsWith("Hoehlenbaer")), "Bär brüllt nicht");
+            }
+            finally { tr.Stumm = stumm; }
+        }
+
+        [UnityTest, Order(40)]
+        public IEnumerator Einstellungen_SteinknopfOeffnetReglerFenster()
+        {
+            var st = Object.FindFirstObjectByType<Spielstatus>(); var ef = Einstellungsfenster.Aktiv; var g = Geraeusche.Aktiv;
+            Assert.IsNotNull(ef, "kein Einstellungsfenster"); Assert.IsNotNull(st.EinstellungsKoerper, "Einstellungsknopf ohne 3D-Körper");
+            Assert.IsNotNull(st.EinstellungsSchatten, "Einstellungsknopf ohne Schatten"); Assert.AreEqual(6, ef.Regler.Length, "nicht sechs Regler");
+            Assert.IsFalse(Einstellungsfenster.Offen, "Fenster ist beim Start offen");
+            var alt = Einstellungsfenster.Schluessel.ToDictionary(k => k, Einstellungsfenster.Aktuell);
+            Einstellungsfenster.Merken = false; var e = new Eingabe();
+            try
+            {
+                var ek = new Vector3[4]; st.Einstellungen.GetWorldCorners(ek); var mitte = (Vector2)((ek[0] + ek[2]) * 0.5f);
+                yield return e.Klick(mitte);
+                yield return TestHilfen.Laufe(0.3f);
+                if (!Einstellungsfenster.Offen && Eingabe.Echt)
+                {   // kam der eingespielte Klick überhaupt an? (Fokus kann mitten im Lauf wechseln)
+                    var mp = Mouse.current != null ? Mouse.current.position.ReadValue() : Vector2.zero;
+                    bool drin = RectTransformUtility.RectangleContainsScreenPoint(st.Einstellungen, mitte, null);
+                    Assert.IsTrue(drin, $"Knopfmitte {mitte} liegt nicht im eigenen Rechteck");
+                    if ((mp - mitte).sqrMagnitude > 4f)
+                    {
+                        Debug.LogWarning($"Einstellungen-Test: Maus steht bei {mp}, Klick ging nach {mitte} – Eingabe kam nicht an, öffne direkt");
+                        ef.Oeffne(); yield return TestHilfen.Laufe(0.3f);
+                    }
+                    else Assert.Fail($"Klick kam bei {mp} an, Knopf getroffen, Fenster bleibt zu");
+                }
+                Assert.IsTrue(Einstellungsfenster.Offen, "Klick auf den Steinknopf öffnet das Fenster nicht");
+                Assert.AreEqual(-1, st.KnopfLage, "Steinknopf bleibt bei offenem Fenster nicht gedrückt");
+                Assert.Less(st.EinstellungsKoerper.anchoredPosition.y, -1f, "Knopfkörper sinkt nicht ein");
+                // Fenster liegt unter dem Knopf und im Bild
+                var fe = new Vector3[4]; ef.Fenster.GetWorldCorners(fe);
+                Assert.LessOrEqual(fe[1].y, ek[0].y + 1f, "Fenster überdeckt den Knopf"); Assert.GreaterOrEqual(fe[0].y, 0f, "Fenster ragt unten aus dem Bild");
+                // Regler: Gesamt auf ein Viertel
+                var r = ef.Regler.First(x => x.Schluessel == "Gesamt"); var se = new Vector3[4]; r.Spur.GetWorldCorners(se);
+                var punkt = new Vector2(Mathf.Lerp(se[0].x, se[3].x, 0.25f), (se[0].y + se[1].y) * 0.5f);
+                Assert.AreEqual(0.25f, Einstellungsfenster.Anteil(r.Spur, punkt), 0.02f, "Reglerspur rechnet falsch");
+                if (Eingabe.Echt) yield return e.Klick(punkt); else Einstellungsfenster.Setze("Gesamt", Einstellungsfenster.Anteil(r.Spur, punkt));
+                yield return TestHilfen.Laufe(0.2f);
+                Assert.AreEqual(0.25f, g.Gesamt, 0.03f, "Regler ändert die Gesamtlautstärke nicht");
+                Assert.AreEqual("25 %", r.Wert.text, "Prozentzahl folgt dem Regler nicht");
+                Einstellungsfenster.Setze("Tiere", 0.4f); Assert.AreEqual(0.4f, Tierrufe.Aktiv.Lautstaerke, 1e-4f, "Tierrufe folgen dem Regler nicht");
+                Einstellungsfenster.Setze("Donner", 0.3f); Assert.AreEqual(0.3f, W.Blitzer.Lautstaerke, 1e-4f, "Donner folgt dem Regler nicht");
+                Einstellungsfenster.Zuruecksetzen(); Assert.AreEqual(Gestaltung.TonGesamt, g.Gesamt, 1e-4f, "Standard setzt nicht zurück");
+                // Escape schließt
+                if (Eingabe.Echt) yield return e.Taste(Key.Escape); else ef.Schliesse();
+                yield return TestHilfen.Laufe(0.3f);
+                Assert.IsFalse(Einstellungsfenster.Offen, "Escape schließt das Fenster nicht"); Assert.AreNotEqual(-1, st.KnopfLage, "Knopf bleibt gedrückt");
+            }
+            finally
+            {
+                ef.Schliesse(); foreach (var kv in alt) Einstellungsfenster.Anwenden(kv.Key, kv.Value); Einstellungsfenster.Merken = true; e.Dispose();
+            }
+        }
+
         // ================================================================ 41 Ernährung
         /// <summary>Ein Klon eines Stammesmitglieds (für Tests, die sterben lassen): zählt im Stamm mit, bis er tot ist.</summary>
         static Sammler Klon(string modell, Vector3 ort)
@@ -1268,13 +1347,19 @@ namespace Landschaft.Tests
                 Assert.IsTrue(sl.Taste("U"), "Taste U gehört zu keinem Knopf");
                 Assert.AreEqual(Strategie.Art.Umzug, Strategie.Laufend); Assert.AreEqual(Lagerumzug.Phase.Abbau, Lagerumzug.Stand);
                 Assert.AreEqual(-1, sl.Lage(iu), "der laufende Knopf ist nicht eingedrückt");
-                yield return TestHilfen.Laufe(30f, () => lu.Verpackt >= lu.Teile.Count / 2);
+                // Zelte bauen sich in Stufen ab: mindestens eines zeigt unterwegs eine Baustufe (Gerüst oder halbe Hülle)
+                var zeltbauten = Object.FindObjectsByType<Zeltbau>(FindObjectsSortMode.None);
+                Assert.AreEqual(3, zeltbauten.Length, "nicht jedes Zelt hat Baustufen");
+                bool abbauStufe = false, aufbauStufe = false;
+                bool InStufe() => zeltbauten.Any(z => z.Stufe >= 0 && z.Stufe < z.Stufen.Length && z.Stufen[z.Stufe].activeInHierarchy);
+                yield return TestHilfen.Laufe(30f, () => { abbauStufe |= InStufe(); return lu.Verpackt >= lu.Teile.Count / 2; });
                 Assert.Greater(lu.Verpackt, 0, "niemand baut ab: " + string.Join(", ", Beteiligte.Select(s => s.name + " (" + s.Tut + ")")));
                 Assert.IsTrue(Beteiligte.Any(s => s.Tut == "Bauen"), "niemand ist beim Abbauen");
                 Assert.IsTrue(lu.Teile.Where(t => t.Feuer).All(t => !t.Weg) || lu.Teile.Where(t => !t.Feuer).All(t => t.Weg), "das Feuer wurde vor den anderen Teilen eingepackt");
                 StringAssert.Contains("Teile verpackt", Strategie.Meldung);
                 StelleKamera(start, 14f, 35f); yield return TestHilfen.Laufe(0.3f); yield return TestHilfen.Bildschirmfoto("umzug_abbau");
-                yield return TestHilfen.Laufe(120f, () => Lagerumzug.Stand == Lagerumzug.Phase.Unterwegs);
+                yield return TestHilfen.Laufe(120f, () => { abbauStufe |= InStufe(); return Lagerumzug.Stand == Lagerumzug.Phase.Unterwegs; });
+                Assert.IsTrue(abbauStufe, "beim Abbau zeigt kein Zelt eine Baustufe");
                 Assert.AreEqual(Lagerumzug.Phase.Unterwegs, Lagerumzug.Stand, "Abbau wird nicht fertig: " + string.Join(", ", lu.Teile.Where(t => !t.Weg).Select(t => t.Name)));
                 yield return TestHilfen.Laufe(1f);   // die letzten Teile schrumpfen noch
                 foreach (var t in lu.Teile) if (t.T != feuer.transform) Assert.IsFalse(t.T.gameObject.activeSelf, t.Name + " steht noch");
@@ -1315,7 +1400,9 @@ namespace Landschaft.Tests
                 // Aufbau: derselbe Knopf, Feuer zuerst, alle Teile in gleichem Abstand wie vorher
                 Assert.IsTrue(sl.Taste("U")); Assert.AreEqual(Lagerumzug.Phase.Aufbau, Lagerumzug.Stand, "Aufbau beginnt nicht: " + lu.Meldung);
                 Assert.Less(TestHilfen.FlachAbstand(feuer.transform.position, ziel), 6.5f, "das Lager wird zu weit vom Zugpunkt aufgebaut");
-                yield return TestHilfen.Laufe(150f, () => Lagerumzug.Stand == Lagerumzug.Phase.Steht);
+                yield return TestHilfen.Laufe(150f, () => { aufbauStufe |= InStufe(); return Lagerumzug.Stand == Lagerumzug.Phase.Steht; });
+                Assert.IsTrue(aufbauStufe, "beim Aufbau zeigt kein Zelt eine Baustufe");
+                foreach (var z in zeltbauten) { Assert.AreEqual(z.Stufen.Length, z.Stufe, z.name + " ist nach dem Aufbau nicht fertig"); Assert.IsFalse(z.Stufen.Any(x => x.activeSelf), z.name + " zeigt noch ein Gerüst"); }
                 Assert.AreEqual(Lagerumzug.Phase.Steht, Lagerumzug.Stand, "Aufbau wird nicht fertig: " + string.Join(", ", lu.Teile.Where(t => t.Weg).Select(t => t.Name)));
                 Assert.AreEqual(Strategie.Art.Selbst, Strategie.Laufend, "nach dem Aufbau arbeitet nicht wieder jeder für sich");
                 var mitte = feuer.transform.position;

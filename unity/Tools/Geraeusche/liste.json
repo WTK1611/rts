@@ -321,6 +321,118 @@
    "loop": false,
    "vorgabe": "Short soft wooden click, two sticks tapped",
    "knoten": "vg24iv0dHDAV22mGsuFP"
+  },
+  {
+   "name": "Ruf_Wolf_heult",
+   "gruppe": "Tiere",
+   "dauer": 5,
+   "loop": false,
+   "vorgabe": "Lone wolf howling far away in open wilderness, long mournful howl with natural echo, outdoor, no music, no other animals",
+   "knoten": "2uLhRUJwWYkxbJw49oAq"
+  },
+  {
+   "name": "Ruf_Wolfsrudel",
+   "gruppe": "Tiere",
+   "dauer": 6,
+   "loop": false,
+   "vorgabe": "Wolf pack howling together far away in the wilderness, several overlapping howls, natural echo, outdoor, no music",
+   "knoten": "s0vuwAJi3pFt8zRsS5YH"
+  },
+  {
+   "name": "Ruf_Baer",
+   "gruppe": "Tiere",
+   "dauer": 4,
+   "loop": false,
+   "vorgabe": "Cave bear roaring in the distance, deep powerful growling roar echoing through a valley, outdoor, no music",
+   "knoten": "5Yt0OsYAI07WeVz2KdWn"
+  },
+  {
+   "name": "Ruf_Mammut",
+   "gruppe": "Tiere",
+   "dauer": 4,
+   "loop": false,
+   "vorgabe": "Woolly mammoth trumpeting loudly in the distance, elephant-like trumpet call echoing across open steppe, outdoor, no music",
+   "knoten": "UO5esU1EwjTwg77m6kM3"
+  },
+  {
+   "name": "Ruf_Hirsch",
+   "gruppe": "Tiere",
+   "dauer": 4,
+   "loop": false,
+   "vorgabe": "Red deer stag roaring during the rut in a distant forest, deep bellowing roar, outdoor, no music",
+   "knoten": "reDyOVy1KZTqewTAzvmG"
+  },
+  {
+   "name": "Ruf_Rentier",
+   "gruppe": "Tiere",
+   "dauer": 4,
+   "loop": false,
+   "vorgabe": "Reindeer herd grunting softly with clicking hooves moving across open tundra, outdoor, no music",
+   "knoten": "49m0nd2HY3LmbHW22Bmr"
+  },
+  {
+   "name": "Ruf_Pferd",
+   "gruppe": "Tiere",
+   "dauer": 3,
+   "loop": false,
+   "vorgabe": "Wild horse whinnying and snorting in the distance on an open plain, outdoor, no music",
+   "knoten": "o3QvGzXAMFjYBVB6XJhK"
+  },
+  {
+   "name": "Ruf_Wildschwein",
+   "gruppe": "Tiere",
+   "dauer": 3,
+   "loop": false,
+   "vorgabe": "Wild boar grunting and squealing in forest undergrowth, leaves rustling, outdoor, no music",
+   "knoten": "ewL73xuXinJcURtuCsWk"
+  },
+  {
+   "name": "Ruf_Hund",
+   "gruppe": "Tiere",
+   "dauer": 3,
+   "loop": false,
+   "vorgabe": "Dog barking from a distant camp, a few alert barks, outdoor, no music",
+   "knoten": "4IrpZISoRIpXcuu5eoxd"
+  },
+  {
+   "name": "Ruf_Adler",
+   "gruppe": "Tiere",
+   "dauer": 3,
+   "loop": false,
+   "vorgabe": "Golden eagle screeching high in the sky, sharp distant cries, open mountain air, no music",
+   "knoten": "1bLPNHUySUtC4Y4j4NdJ"
+  },
+  {
+   "name": "Ruf_Gaense",
+   "gruppe": "Tiere",
+   "dauer": 5,
+   "loop": false,
+   "vorgabe": "Flock of wild geese honking while flying overhead and passing by, outdoor, no music",
+   "knoten": "rQ75fHNkfEPDo8I3mbJI"
+  },
+  {
+   "name": "Ruf_Enten",
+   "gruppe": "Tiere",
+   "dauer": 3,
+   "loop": false,
+   "vorgabe": "Ducks quacking on a lake, a few calls and soft splashing, outdoor, no music",
+   "knoten": "qd7tSTYYpENWYMrwPfce"
+  },
+  {
+   "name": "Ruf_Biber",
+   "gruppe": "Tiere",
+   "dauer": 2,
+   "loop": false,
+   "vorgabe": "Beaver slapping its tail on the water surface, loud warning splash on a quiet pond, no music",
+   "knoten": "y7MhEhse2c42ppjljhwe"
+  },
+  {
+   "name": "Ruf_Otter",
+   "gruppe": "Tiere",
+   "dauer": 3,
+   "loop": false,
+   "vorgabe": "River otter chirping and whistling near a stream, playful calls, water babbling softly, no music",
+   "knoten": "7hdz1OJIPbtwKHNF2rok"
   }
  ]
 }

@@ -2,6 +2,8 @@
 
 Eine Quelle für alles, was man sieht und hört: `unity/Assets/Landschaft/Scripts/Gestaltung.cs`. Die Builder (Kopfleiste, Strategieleiste, Auswahlfenster, Minikarte) und die Laufzeitskripte holen Farben, Schrift, Abstände, Bewegung und Lautstärken dort, statt sie selbst festzulegen. Auch dieses Wiki ist danach gestaltet.
 
+Alle Tokens und Bausteine als Nachschlagewerk, aus dem Design-System-Artefakt „Stämme – Gestaltung“: [[Designsystem]].
+
 **Stil:** Höhlenmalerei. Ocker und Kreide auf dunklem Stein, Rahmen aus Holz und Leder, Bilder wie mit Erdfarben auf Fels gemalt.
 
 ![Gestaltungsblatt: Farben, Maße, Statuskacheln, Strategieknöpfe und Bausteine](../Entwuerfe/Gestaltung/Gestaltung_Blatt.png)
@@ -55,7 +57,7 @@ Grundlautstärken der Geräuschgruppen (0–1): Gesamt 1, Umgebung 0,55, Wetter 
 | Baustein | Aussehen | Code |
 |---|---|---|
 | Kopfleiste | Steingrund, gemalte Kachel, Zahl fett, Obergrenze gedämpft, Bilanz grün/rot | `SpielstatusBauer`, `Spielstatus` ([[Statusleiste]]) |
-| Einstellungsknopf | Steinrad in Ocker, rechts neben der Leiste, gleiche Kachelgröße | `SpielstatusBauer` |
+| Einstellungsknopf | 3D-Steinknopf mit dem Steinrad in Ocker, rechts neben der Leiste, gleiche Kachelgröße; öffnet das Einstellungsfenster (Hinweisgrund, goldene Linie oben, Regler mit goldener Füllung und Steingriff) | `SpielstatusBauer`, `EinstellungenBauer` |
 | Hinweisfeld | fast deckender Stein, Titel in der Titelfarbe | `Spielstatus` |
 | Strategieknopf | Steinplatte, gemaltes Bild, Taste unten rechts, gewählt mit Goldrand, Fortschrittsbalken | `StrategieBauer`, `StrategieLeiste` ([[Strategien]]) |
 | Sammelauswahl | Fenstergrund, gewählte Zeile in Gold; Breite und Zeilenhöhe aus der Schriftgröße | `StrategieLeiste.FeldAnpassen` |

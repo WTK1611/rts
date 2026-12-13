@@ -48,6 +48,30 @@ Maßstab: 0,4 Einheiten je Meter (der Mensch ist 0,68 Einheiten für 1,70 m); `t
 | Vögel | Root, Body, Head, Tail, L/RWing, L/RLeg | Stehen, Laufen, Fliegen |
 | Fische | Root, Body, Tail | Schwimmen, Springen |
 
+## Meshy-Modelle (seit 13.12.2026)
+
+Elf Vierbeiner gibt es jetzt in beiden Geschlechtern als Modell von [Meshy](https://www.meshy.ai) (Bild zu 3D aus vier Ansichten), gebunden an das Vierbeiner-Skelett von `tiere.py`, mit allen sechs Clips und Textur: **Mammut, Rentier, Hirsch, Wildpferd, Wildschwein, Hase, Höhlenbär, Wolf, Hund, Biber, Otter** (`Assets/Landschaft/Tiere/<Art>_M.fbx` und `<Art>_W.fbx`, Textur `<Art>_M_textur.png` daneben). Die gebauten Modelle aus `tiere.py` bleiben für alle anderen Arten (Wollnashorn, Wisent, Auerochse, Riesenhirsch, Höhlenlöwe, Säbelzahnkatze, Mammut_Kalb, Vögel, Fische).
+
+![Größen im Spiel: Mann, Frau, die 22 Meshy-Tiere, zuletzt Mammutkalb und Höhlenlöwe aus tiere.py](../Modelle/Tiere_Meshy_Groessen.jpg)
+![Alle Meshy-Tiere in den sechs Clips](../Modelle/Tiere_Meshy_Posen.jpg)
+![Meshy-Tiere, Übersicht](../Modelle/uebersicht_meshy_tiere.jpg)
+
+**Herden:** `SammeltestSzene.Variante(art, i)` nimmt `<Art>_M` für das erste Tier einer Gruppe (Leittier) und wechselt dann ab (M, W, M …), wenn es beide Modelle gibt; sonst das gebaute Tier. Biber und Otter am Wasser wechseln ebenso. In der großen Welt stehen damit 54 Meshy-Tiere. Namen und Verhalten hängen an der Art (`Hirsch_M` ist ein Hirsch: Laut, Beschreibung, Fluchtwerte), nicht am Modell. Die Jahreszeitenfarben (`Tiere_Jahreszeiten.farben.json`, Winterfell) gelten für die texturierten Modelle nicht.
+
+**Vorlagen:** je Tier ein Bild mit vier Ansichten (vorn, links, hinten, rechts) im Low-Poly-Stil, ElevenLabs gpt-image-2.5 (341 Credits je Bild, 56 Bilder: 14 Arten × Männchen, Weibchen und zwei Jungtier-Entwürfe). Gewählt sind die Erwachsenen beider Geschlechter und je Art ein Jungtier (`unity/Tools/Meshy/tiere/vorlagen/auswahl.json`); die Jungtiere und die Vögel (Steinadler, Gans, Ente) warten auf neue Meshy-Credits.
+
+![Vorlagen, Übersicht der 42 gewählten Figuren](../Modelle/Vorlagen/uebersicht_tiere.jpg)
+
+**Ablauf** (Werkzeuge siehe [[Werkzeuge]]):
+
+1. `Meshy/ansichten_raster.py` zerlegt das 2×2-Bild in vier quadratische Ansichten (768 px). Es schneidet an der leersten Fuge statt in der Bildmitte, weil die Seitenansichten breiter als das halbe Bild sind, und stellt alle vier auf denselben Maßstab, Füße 5 % über dem Rand.
+2. `Meshy/tiere/meshy_tiere.py` startet „Multi-Image to 3D“ (meshy-7.1, Textur meshy-7, Dreiecke, 7 000 Flächen, kleine Tiere 4 000; 30 Credits je Modell, höchstens 10 Aufträge gleichzeitig). `meshy_tiere_warten.py` holt die GLB-Dateien.
+3. `Blender/meshy_tiere_binden.py` baut das Tier der Art aus `tiere.py` (Skelett, Clips), misst daran Fußpunkte und Schnauze, ersetzt das Netz durch das Meshy-Netz und verschiebt die Knochen stückweise linear auf dessen Beine, Schnauze und Schwanzende. **Maßstab:** der Rücken in der Rumpfmitte (nahe der Wirbelsäule, damit ein Geweih über dem Rücken nicht zählt) wird so hoch wie die reale Schulterhöhe aus `SCHULTER` (0,4 Einheiten je Meter). Ein erster Lauf skalierte nach dem Beinabstand; Meshy stellt die Beine enger, die Tiere waren 35 % zu groß. Gewichte automatisch; scheitert das (Hase_W, Biber_M), bekommen die Ecken Gewichte nach dem Abstand zu den zwei nächsten Knochen. Textur 1 024 px (Hase, Biber, Otter 512).
+
+Gemessen in Unity (höchster Punkt, Ruhepose): Mann_01 0,65 · Mammut 1,36 · Hirsch_M mit Geweih 0,87, Hirsch_W 0,72 · Rentier 0,75 / 0,65 · Wildpferd 0,73 · Höhlenbär 0,64 · Wolf 0,42–0,45 · Wildschwein 0,38 · Hund 0,30 · Hase 0,20 · Biber, Otter 0,13–0,15.
+
+Kosten: 22 Modelle × 30 = 660 Meshy-Credits (übrig rund 25 bis zur Aufladung am 13.01.2027), Vorlagen rund 19 100 ElevenLabs-Credits.
+
 ## Herden in der Sammel-Testszene
 
 Aufgesetzt mit `SammeltestSzene.Herde(name, count, mitte, radius, tempo, ruhe, ruheMin, ruheMax)`. Jede Herde teilt eine Liste `Gruppe`; das erste Tier ist `Leittier`.
@@ -167,5 +191,7 @@ Der Hund ist kein Wildtier: ihn hält der Fackelring nicht auf, er betritt das L
 Register aller festen Hindernisse als Kreise (x, z, r) mit Raster (Zelle 2). `Fuege()` und `Entferne()` (gefällter Baum) zählen `Version` hoch, worauf die [[Menschen|Wegsuche]] ihre Raster neu baut; `Drin(p, rand)` prüft, ob ein Punkt in einem Hindernis liegt. `Lenke(p, ziel, koerper, ref seite, land)` liefert die Laufrichtung: Sichtweite `min(1,6; Abstand)`, Hindernis im Weg wenn seitlicher Abstand < r + Körper, Tangente plus 0,12 rad; steckt man schon im Kreis, seitlich hinaus; Wasser als Hindernis bei `land` (Probe 0,9 voraus, Radius 0,7 + Körper). `Schiebe(p, koerper)` drückt aus allen Kreisen (r + 0,6 · Körper) heraus. Tiere und Menschen sind selbst **keine** Hindernisse (`HindernisRadius` = 0), sie laufen durcheinander hindurch.
 
 ## Unklar
+
+- Liegen-Clip bei den Meshy-Huftieren: die Vorderbeine strecken sich nach vorn (Pose aus `tiere.py`), Hufe ragen dabei leicht durch den Körper.
 
 - Jagdplätze liegen in den Revieren von Rentier, Wildpferd und Wildschwein; da der Jäger die Herden nur aufscheucht, entsteht Fleisch ohne dass ein Tier stirbt.

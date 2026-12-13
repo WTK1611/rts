@@ -126,7 +126,12 @@ namespace Landschaft.EditorTools
                 if (flamme != null) foreach (var t in flamme.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
             }
             // Lager: Feuer in der Mitte, drei Zelte gleichmäßig darum (Eingang zum Feuer), sechs Fackeln als Ring um Lager und Zelte
-            foreach (var a in new[] { 90f, 210f, 330f }) Setze("Lager", "Zelt_01", Kreis(feuer, 3.4f, a), a + 180f);
+            // drei Zeltarten aus Meshy (Tools/Blender/meshy_zelte.py), je mit Baustufen für Auf- und Abbau; ohne die Modelle Zelt_01
+            foreach (var (a, art) in new[] { (90f, "Zelt_Stangen"), (210f, "Zelt_Mammut"), (330f, "Zelt_Kuppel") })
+            {
+                var zelt = Setze("Lager", models.Any(x => x.Group == "Lager" && x.Name == art) ? art : "Zelt_01", Kreis(feuer, 3.4f, a), a + 180f);
+                if (zelt != null) Zeltstufen(zelt);
+            }
             foreach (var a in new[] { 30f, 90f, 150f, 210f, 270f, 330f })
             {
                 var fackel = Setze("Menschen", "Fackel", Kreis(feuer, 5.2f, a), a + 180f, 1f, false, null, false);   // Leuchten für die Nacht, außen um die Zelte
@@ -321,9 +326,10 @@ namespace Landschaft.EditorTools
             { FlussPunkt(0.3f, out var fp, out _); Fische(fp, 2.5f, 3); }
             { FlussPunkt(0.75f, out var fp, out _); Fische(fp, 2.5f, 3); }
             // Biber am Seeufer, Otter an der Flussmündung: an Land und im Wasser
+            int amphibZaehler = 0;
             Action<string, Vector3, float, float> Amphib = (name, mitte, radius, tempo) =>
             {
-                var fig = Figur("Tiere", name, mitte, Zufall() * 360f, tiere);
+                var fig = Figur("Tiere", Variante(name, amphibZaehler++), mitte, Zufall() * 360f, tiere);
                 if (fig == null) return;
                 var s = fig.AddComponent<Streuner>();
                 s.Mitte = mitte; s.Radius = radius; s.Tempo = tempo; s.Ruhe = new[] { "Stehen", "Fressen" }; s.Gehen = "Laufen";
@@ -407,7 +413,7 @@ namespace Landschaft.EditorTools
                 NebelSchleierBauer.Einrichten();   // Vollbild-Pass am PC-Renderer
                 var hud = GameObject.Find("Spielstatus").transform;
                 var gesperrt = new System.Collections.Generic.List<RectTransform>();
-                foreach (var n in new[] { "Leiste", "Einstellungen", "Stammesbanner", "Minikarte" }) { var g = hud.Find(n); if (g != null) gesperrt.Add(g as RectTransform); }
+                foreach (var n in new[] { "Leiste", "Einstellungen", "Einstellungsfenster", "Stammesbanner", "Minikarte" }) { var g = hud.Find(n); if (g != null) gesperrt.Add(g as RectTransform); }
                 StrategieBauer.Baue(hud, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), gesperrt);   // Stammesstrategien rechts zwischen Kopfleiste und Minikarte (sperrt Auswahlklicks)
                 Meldungen.Baue(hud, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), 112f);             // Ereigniszeilen über der Statusleiste, steigen auf und verblassen
                 root.AddComponent<Strategie>();
@@ -1309,7 +1315,8 @@ namespace Landschaft.EditorTools
             {
                 var p = Kreis(mitte, radius * 0.7f * Mathf.Sqrt(Zufall()), Zufall() * 360f);
                 for (int k = 0; k < 20 && gel.Hoehe(p.x, p.z) < Wasser + 0.2f; k++) p = Kreis(mitte, radius * 0.7f * Mathf.Sqrt(Zufall()), Zufall() * 360f);   // nicht im Wasser starten
-                var fig = Figur("Tiere", name, p, Zufall() * 360f, tiere);
+                var modell = Variante(name, i);
+                var fig = Figur("Tiere", modell, p, Zufall() * 360f, tiere);
                 if (fig == null) return;
                 var s = fig.AddComponent<Streuner>();
                 s.Mitte = mitte; s.Radius = radius; s.Tempo = tempo; s.Ruhe = ruhe; s.Gehen = "Laufen";
@@ -1320,9 +1327,35 @@ namespace Landschaft.EditorTools
                 s.Art = Raubtiere.ContainsKey(name) ? Streuner.Wesen.Raubtier : name == "Hund" ? Streuner.Wesen.Gleichgueltig : Streuner.Wesen.Beute;   // Beute scheut Menschen, Raubtiere jagen sie
                 if (Raubtiere.TryGetValue(name, out var rw)) { s.Jagdweite = rw.jagdweite; s.Jagdtempo = rw.jagdtempo; s.Schaden = rw.schaden; s.Angriffspause = rw.pause; s.Jagddauer = rw.dauer; }
                 if (name.StartsWith("Mammut")) s.Scheu = 2.5f;                                                                          // Mammuts lassen sich nicht so leicht scheuchen
-                var m = models.FirstOrDefault(x => x.Group == "Tiere" && x.Name == name);
+                var m = models.FirstOrDefault(x => x.Group == "Tiere" && x.Name == modell);
                 if (m != null) s.Koerper = Mathf.Clamp(m.Width * 0.3f, 0.15f, 0.8f);
             }
+        }
+
+        /// <summary>Baustufen Bau_&lt;Zelt&gt;_1..3 als versteckte Kinder und die Komponente <see cref="Zeltbau"/>; ohne Stufenmodelle nichts.</summary>
+        static void Zeltstufen(GameObject zelt)
+        {
+            var stufen = new List<GameObject>();
+            for (int n = 1; n <= 3; n++)
+            {
+                var m = models.FirstOrDefault(x => x.Group == "Lager" && x.Name == "Bau_" + zelt.name + "_" + n);
+                var src = m == null ? null : m.Single ?? m.Variants.FirstOrDefault(v => v != null);
+                if (src == null) break;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(src); go.name = "Baustufe_" + n;
+                go.transform.SetParent(zelt.transform, false); go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity; go.transform.localScale = Vector3.one;
+                foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+                go.SetActive(false); stufen.Add(go);
+            }
+            if (stufen.Count == 0) return;
+            var zb = zelt.AddComponent<Zeltbau>(); zb.Stufen = stufen.ToArray();
+        }
+
+        /// <summary>Meshy-Tier (Tools/Blender/meshy_tiere_binden.py), wenn es die Art als &lt;Art&gt;_M und &lt;Art&gt;_W gibt: das erste
+        /// Tier der Gruppe (Leittier) männlich, dann abwechselnd; sonst das gebaute Tier.</summary>
+        static string Variante(string name, int i)
+        {
+            string n = name + (i % 2 == 0 ? "_M" : "_W");
+            return models.Any(x => x.Group == "Tiere" && x.Name == n) ? n : name;
         }
 
         static void Streift(string name, Vector3 mitte, float radius, float tempo, string[] ruhe, float ruheMin, float ruheMax)

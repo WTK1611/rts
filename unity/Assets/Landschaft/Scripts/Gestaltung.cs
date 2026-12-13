@@ -46,7 +46,7 @@ namespace Landschaft
         public const float Puls = 0.7f, PulsGroesse = 2.2f, Meldungsdauer = 6f, Ueberblenden = 0.5f;
 
         // ── Ton (Grundlautstärken der Geräuschgruppen, 0–1) ────────────────────────────────────────────────
-        public const float TonGesamt = 1f, TonUmgebung = 0.55f, TonWetter = 0.7f, TonAuswahl = 0.8f, TonDonner = 1f;
+        public const float TonGesamt = 1f, TonUmgebung = 0.55f, TonWetter = 0.7f, TonAuswahl = 0.8f, TonDonner = 0.9f, TonTiere = 0.8f;
 
         public static Color Hex(int rgb) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
     }

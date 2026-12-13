@@ -234,6 +234,8 @@ Menschen laufen nicht mehr nur „geradeaus und lokal ausweichen“, sondern suc
 | Raster | je Körperklasse (0,25-m-Schritte) ein Raster von 0,5 m über dem Gelände; gesperrt sind Zellen in Hindernissen (Kreis + Körperbreite + 0,1) und unter Wasserspiegel + 0,08 | gebaut beim ersten Bedarf, verworfen bei jeder Hindernisänderung (`Hindernisse.Version`) | `Hole()` |
 | Suche | A* mit 8 Nachbarn, Ecken werden nicht geschnitten, Oktil-Heuristik; höchstens 40 000 Knoten | | `Finde()` |
 | Start/Ziel im Hindernis | nächste freie Zelle im Umkreis von 6 Zellen (Strauch, an den man herantritt); der letzte Wegpunkt ist das echte Ziel | | `FreieZelle()` |
+| Durchschlupf | nur wenn die normale Suche scheitert, zweiter Versuch: bis 4 Zellen (2 m) um Start und Ziel darf der Weg durch Zellen gehen, die zwar im Sicherheitsrand liegen, durch die `Hindernisse.Schiebe` den Körper aber noch lässt (0,6 × Körper), nie durch Wasser oder mitten durch einen Strauch: wer zum Pflücken in einen Ring aus Sträuchern gegangen ist, kommt wieder heraus (vorher scheiterten in der großen Welt bis zu 14 von 56 Suchen an einem Strauchring bei (−7; −4,8)) | `Durchschlupf` = 4 | `Finde()`, `Geht()` |
+| Fehlschläge | die letzten 30 gescheiterten Suchen mit Start, Ziel, Körper und Grund („Start zu“, „Ziel zu“, „kein Weg“, „zu weit“) für Testmeldungen | | `Wegsuche.Fehlschlaege` |
 | Glättung | von jedem Punkt so weit geradeaus wie die Sichtlinie frei ist, nur Eckpunkte bleiben | Abtastung alle halbe Zelle | `Sicht()` |
 | Folgen | Wegpunkt gilt ab 0,3 m als erreicht (letzter 0,05 m); `Lenke()` weicht zusätzlich Bewegtem aus | | `Sammler.Geh()` |
 | Stocken | 2,5 s ohne Fortschritt → neuer Weg; nach dem dritten Mal gibt der Gang auf (zählt als angekommen) | `Sammler.Aufgegeben` | `Geh()` |

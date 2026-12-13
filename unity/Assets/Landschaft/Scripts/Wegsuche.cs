@@ -14,12 +14,24 @@ namespace Landschaft
     {
         public const float Zelle = 0.5f;
         const int MaxKnoten = 40000;
+        /// <summary>Zellen um Start und Ziel, in denen der Weg zwischen Hindernissen durchschlüpfen darf (4 × 0,5 m).</summary>
+        const int Durchschlupf = 4;
         /// <summary>Zähler für Tests: gefundene und gescheiterte Suchen.</summary>
         public static int Gefunden, Gescheitert;
+        /// <summary>Die letzten gescheiterten Suchen (Start → Ziel, Körper, Grund) für Testmeldungen.</summary>
+        public static readonly List<string> Fehlschlaege = new List<string>();
+        static void Scheitert(Vector3 a, Vector3 b, float koerper, string grund)
+        {
+            Gescheitert++;
+            Fehlschlaege.Add($"({a.x:0.0},{a.z:0.0})→({b.x:0.0},{b.z:0.0}) k{koerper:0.00} {grund}");
+            if (Fehlschlaege.Count > 30) Fehlschlaege.RemoveAt(0);
+        }
 
         sealed class Raster
         {
-            public int Breite, Tiefe; public float X0, Z0; public bool[] Frei;
+            public int Breite, Tiefe; public float X0, Z0; public bool[] Frei, Eng;
+            /// <summary>Zu Fuß noch passierbar (Hindernis nur mit dem Schieberand von 0,6 · Körper, wie <c>Hindernisse.Schiebe</c>).</summary>
+            public bool IstEng(int i, int j) => Innen(i, j) && Eng[j * Breite + i];
             public bool Innen(int i, int j) => i >= 0 && j >= 0 && i < Breite && j < Tiefe;
             public bool IstFrei(int i, int j) => Innen(i, j) && Frei[j * Breite + i];
             public Vector2Int Zelle(Vector3 p) => new Vector2Int(Mathf.RoundToInt((p.x - X0) / Wegsuche.Zelle), Mathf.RoundToInt((p.z - Z0) / Wegsuche.Zelle));
@@ -41,12 +53,15 @@ namespace Landschaft
             float rand = klasse * 0.25f + 0.1f;
             float spanne = (g.N - 1) * g.Zelle;
             r = new Raster { X0 = g.Ursprung, Z0 = g.Ursprung, Breite = Mathf.CeilToInt(spanne / Zelle) + 1, Tiefe = Mathf.CeilToInt(spanne / Zelle) + 1 };
-            r.Frei = new bool[r.Breite * r.Tiefe];
+            r.Frei = new bool[r.Breite * r.Tiefe]; r.Eng = new bool[r.Breite * r.Tiefe];
+            float eng = 0.6f * klasse * 0.25f + 0.05f;
             float wasser = g.Wasser + 0.08f;
             for (int j = 0; j < r.Tiefe; j++) for (int i = 0; i < r.Breite; i++)
             {
                 var p = r.Welt(i, j);
-                r.Frei[j * r.Breite + i] = g.Hoehe(p.x, p.z) >= wasser && !Hindernisse.Drin(p, rand);
+                bool land = g.Hoehe(p.x, p.z) >= wasser;
+                bool engFrei = land && !Hindernisse.Drin(p, eng);
+                r.Eng[j * r.Breite + i] = engFrei; r.Frei[j * r.Breite + i] = engFrei && !Hindernisse.Drin(p, rand);
             }
             raster[klasse] = r;
             return r;
@@ -71,11 +86,26 @@ namespace Landschaft
         }
 
         /// <summary>Weg von start nach ziel als Wegpunkte (ohne start, mit ziel); null, wenn keiner gefunden wurde.</summary>
-        public static List<Vector3> Finde(Vector3 start, Vector3 ziel, float koerper)
+        public static List<Vector3> Finde(Vector3 start, Vector3 ziel, float koerper, bool durchschlupf = true)
+        {
+            // erst mit vollem Sicherheitsrand; nur wenn das scheitert, durch zu Fuß passierbare Lücken nahe Start und Ziel
+            int vorher = Gescheitert;
+            var weg = Suche(start, ziel, koerper, false);
+            if (weg != null || !durchschlupf) return weg;
+            if (Gescheitert > vorher && Fehlschlaege.Count > 0) { Gescheitert = vorher; Fehlschlaege.RemoveAt(Fehlschlaege.Count - 1); }
+            return Suche(start, ziel, koerper, true);
+        }
+
+        static List<Vector3> Suche(Vector3 start, Vector3 ziel, float koerper, bool durchschlupf)
         {
             var r = Hole(koerper); if (r == null) return null;
             var a = FreieZelle(r, r.Zelle(start), 6); var b = FreieZelle(r, r.Zelle(ziel), 6);
-            if (a == null || b == null) { Gescheitert++; return null; }
+            var sc = r.Zelle(start); var zc = r.Zelle(ziel);
+            // Nahe Start und Ziel darf der Weg durch Lücken, die zu Fuß noch passierbar sind (Schieberand statt vollem
+            // Sicherheitsrand): wer zum Pflücken in einen Ring aus Sträuchern gegangen ist, kommt so auch wieder heraus.
+            bool Geht(int i, int j) => r.IstFrei(i, j) || (durchschlupf && r.IstEng(i, j) &&
+                (Mathf.Max(Mathf.Abs(i - sc.x), Mathf.Abs(j - sc.y)) <= Durchschlupf || Mathf.Max(Mathf.Abs(i - zc.x), Mathf.Abs(j - zc.y)) <= Durchschlupf));
+            if (a == null || b == null) { Scheitert(start, ziel, koerper, a == null ? "Start zu" : "Ziel zu"); return null; }
             var s = a.Value; var t = b.Value;
             int n = r.Breite * r.Tiefe;
             var g = new float[n]; var kam = new int[n]; var zu = new bool[n];
@@ -92,14 +122,14 @@ namespace Landschaft
                 {
                     if (di == 0 && dj == 0) continue;
                     int ni = i + di, nj = j + dj;
-                    if (!r.IstFrei(ni, nj)) continue;
-                    if (di != 0 && dj != 0 && (!r.IstFrei(i + di, j) || !r.IstFrei(i, j + dj))) continue;   // keine Ecke schneiden
+                    if (!Geht(ni, nj)) continue;
+                    if (di != 0 && dj != 0 && (!Geht(i + di, j) || !Geht(i, j + dj))) continue;   // keine Ecke schneiden
                     int nk = nj * r.Breite + ni; if (zu[nk]) continue;
                     float ng = g[k] + (di != 0 && dj != 0 ? 1.41421f : 1f);
                     if (ng < g[nk]) { g[nk] = ng; kam[nk] = k; heap.Push(nk, ng + Schaetz(new Vector2Int(ni, nj), t)); }
                 }
             }
-            if (!ok) { Gescheitert++; return null; }
+            if (!ok) { Scheitert(start, ziel, koerper, besucht > MaxKnoten ? "zu weit" : "kein Weg"); return null; }
             var zellen = new List<Vector2Int>();
             for (int k = ti; k != -1; k = kam[k]) zellen.Add(new Vector2Int(k % r.Breite, k / r.Breite));
             zellen.Reverse();

@@ -104,7 +104,10 @@ Totholz und Baumstümpfe sind Ziele der Aufgabe „Holz sammeln“ (2 Holz je Ga
 | Lagerfeuer_01 | `Lagerfeuer_01_<Jz>`, Skript `lager.py` | Ø 1,0, 0,38 hoch | Winter Schnee | Mitte (0, 0); darauf das Objekt „Feuer“ mit `Feuer.cs` (Stärke 1) – Lichtquelle, Partikel, Feuerschutz vor Wölfen, verbrennt 8 Holz je Tag |
 | Flamme_Klein / _Mittel / _Gross | `Flamme_*.fbx` ohne Jahreszeit | drei Größen Doppelkegel | keine | `Flamme_Mittel` sitzt auf dem Feuer; `Feuer.cs` **schaltet die Renderer des Flammenmeshes aus** und ersetzt sie durch Partikelflammen |
 | Totem_01 / _02 / _03 | `Totem_0x_<Jz>` | 1,0 × 2,5 (Totem_03 1,5 breit) | Winter Schneehaube | Totem_02 außerhalb des Fackelrings (6,2 @ 180°); `Spielerfarbe`-Material (Bänder) |
-| Zelt_01 | `Zelt_01_<Jz>` | Ø 1,6, 1,5 hoch | Winter Schnee | 3 Zelte gleichmäßig um das Feuer (Radius 3,4 bei 90°, 210°, 330°, Eingang zum Feuer); Posten „Zelte“ startet mit 3; Hindernis |
+| Zelt_Stangen | `Zelt_Stangen_<Jz>` (Meshy) | Ø 1,6, 1,2 hoch | Winter Schnee auf den Fellen | Zelt bei 90° (Radius 3,4, Eingang zum Feuer); mit Baustufen `Bau_Zelt_Stangen_1–3`; Hindernis |
+| Zelt_Mammut | `Zelt_Mammut_<Jz>` (Meshy) | Ø 2,0, 0,9 hoch | Winter Schnee auf dem Dach | Zelt bei 210°; Baustufen `Bau_Zelt_Mammut_1–3` |
+| Zelt_Kuppel | `Zelt_Kuppel_<Jz>` (Meshy) | Ø 1,7, 1,0 hoch | Winter Schnee auf der Kuppel | Zelt bei 330°; Baustufen `Bau_Zelt_Kuppel_1–3` |
+| Zelt_01 | `Zelt_01_<Jz>` | Ø 1,6, 1,5 hoch | Winter Schnee | früheres Zelt aus `lager.py`; Ersatz, falls die Meshy-Zelte fehlen, und Symbol des Postens „Zelte“ (startet mit 3) |
 | Windschirm | `Windschirm_<Jz>` | 1,4 breit | | nur Schauszene |
 | Holzstapel | `Holzstapel_<Jz>` | 1,0 × 0,42 × 0,67 | | 4,2 @ 150° zwischen zwei Zelten; **Speicher für Holz**; Symbol für „Holz“; **wächst und schrumpft mit dem Holzvorrat** (`Speicher.Wachsen`: Maßstab 0,6 … 1,25, leer unsichtbar; [[Lager]]) |
 | Trockengestell | `Trockengestell_<Jz>` | 1,3 × 0,9 × 0,54 | Winter Schneehaube | 4,1 @ 270°; **leer gebaut** mit zwei Stangen (oben 0,88 m, unten 0,5 m) und Schnürung; **Speicher für Fleisch, Fisch und Fell**, die je nach Vorrat daran hängen; ein zweites mit Maßstab 0,6 ist das **Kräutergestell** (4,4 @ 0°) ([[Lager]]) |
@@ -112,6 +115,41 @@ Totholz und Baumstümpfe sind Ziele der Aufgabe „Holz sammeln“ (2 Holz je Ga
 | Vorratsgrube | `Vorratsgrube_<Jz>` | Ø 0,8 | Winter Schneehaube | 3,9 @ 30°; **offen**, die Felldecke liegt eingerollt am Rand; **Speicher für Nüsse und Honig** ([[Lager]]) |
 | Einbaum | `Einbaum_<Jz>` | 2,2 × 0,5 | | am Seestrand Richtung Lager; Hindernis `Width · 0,4` |
 | Mammutknochenhuette, Grubenhaus, Langhaus, Hoehleneingang, Abri | `<Name>_<Jz>` | Ø 2,4 / 2,2 × 1,8 / 4,0 × 1,8 × 1,7 / 3,0 × 2,0 / 3,0 × 1,6 | Winter Schnee auf Dächern | nur Schauszene („spätere Stufen“) |
+
+### Zeltvorlagen für Meshy (13.12.2026)
+
+Drei steinzeitliche Zelttypen als Bildvorlagen, je eine Ansichtstafel mit vier Ansichten im gleichen Maßstab (oben links vorn mit Eingang, oben rechts linke Seite, unten links hinten, unten rechts rechte Seite), Low-Poly mit großen flachen Facetten auf Cremegrund wie die Tiervorlagen. Je Typ vier Varianten, `unity/Docs/Modelle/Vorlagen/Zelte/<Typ>_<1–4>.jpg`; Erzeugungs-IDs in `unity/Tools/Meshy/zelte/vorlagen/generationen.json`. ElevenLabs gpt-image-2.5-sunburst, 16:9, 12 Bilder × 190 = 2.280 Credits.
+
+| Typ | Vorbild | Aufbau |
+|---|---|---|
+| Stangenzelt | Jäger der Eiszeit, etwa 4 m breit, 3,5 m hoch | Stangenkegel, oben gebunden, mit vernähten Fellen; Steinring am Fuß; Fellklappe als Tür |
+| Mammutknochenhütte | Eiszeit (wie Meschyritsch), etwa 5 m breit, 3 m hoch | flache Kuppel, Sockel aus Mammutkiefern und -schädeln, Stoßzahnbogen über dem Eingang, Dach aus Mammutfell und Grassoden |
+| Kuppelhütte | Mittelsteinzeit, etwa 4 m breit, 2,5 m hoch | gebogene Weiden- und Haselruten, Birkenrinde und Schilfbündel, Lederflicken, Fellvorhang am Eingang |
+
+![Drei Zelttypen, je vier Varianten: Stangenzelt, Mammutknochenhütte, Kuppelhütte](../Modelle/Vorlagen/Zelte/uebersicht_zelte.jpg)
+
+![Stangenzelt, Variante 1](../Modelle/Vorlagen/Zelte/Stangenzelt_1.jpg)
+
+![Mammutknochenhütte, Variante 1](../Modelle/Vorlagen/Zelte/Mammutknochenhuette_1.jpg)
+
+![Kuppelhütte, Variante 1](../Modelle/Vorlagen/Zelte/Kuppelhuette_1.jpg)
+
+### Die Zelte als 3D-Modelle (Meshy, 13.12.2026)
+
+Aus der Vorderansicht je einer Variante (Stangenzelt 1, Mammutknochenhütte 1, Kuppelhütte 2; oberes linkes Viertel der Tafel, 1024² auf Cremegrund, `Tools/Meshy/zelte/vorlagen/<Typ>_vorn.png`) hat Meshy „Image to 3D“ je ein Modell gebaut: meshy-t2, Smart-Topology, 3 000 Flächen, **ohne Textur**, je 5 Credits (15 zusammen; Meshy hatte nur 25, jetzt 10 bis zum 13.01.2027). Auftrags-IDs in `Tools/Meshy/zelte/vorlagen/meshy_aufgaben.json`, Ergebnis-GLB in `Tools/Meshy/zelte/modelle/`.
+
+`Tools/Blender/meshy_zelte.py` macht daraus Spielmodelle wie die übrigen Lagermodelle (Farben als Materialien, keine Textur):
+
+1. **Ausrichten:** Meshy baut den Bodenschatten der Vorlage als flache Platte mit; waagrechte Flächen in den untersten 4 % fallen weg. Boden auf 0, Mitte auf den Nullpunkt, Durchmesser 1,6 / 2,0 / 1,7 (4 m, 5 m, gut 4 m). Der **Eingang** wird per Strahl gesucht (72 Richtungen auf Kniehöhe, wo die Hülle am tiefsten nach innen reicht) und nach −Y gedreht wie bei Zelt_01, damit er im Lager zum Feuer zeigt.
+2. **Färben aus der Ansichtstafel:** Jede Fläche nimmt ihre Farbe aus der Ansicht, in die ihre Normale am meisten zeigt (vorn, links, hinten, rechts; das Modell wird auf den Umriss im Bild gelegt). Verdeckte Flächen (Strahl zur Kamera trifft das Modell) nehmen die nächstbeste Ansicht, ganz verdeckte werden dunkel (Innenraum). Median über die Fläche im Bild, dann gleichen sich ähnliche Nachbarflächen an (drei Runden), danach k-Mittel auf **10 Töne**, je Ton ein Material `<Name>_F<nn>`.
+3. **Jahreszeiten:** Frühling bis Herbst gleich; im **Winter** werden nach oben weisende Flächen (Normale z > 0,55) über 25 % der Höhe zu Schnee.
+4. **Baustufen** (ohne Jahreszeit): `Bau_<Name>_1` nur das **Gerüst**, im Skript gebaut: neun Stangen zum Kegel (Stangenzelt), Knochenstümpfe im Ring mit Stoßzahnbögen am Eingang und Dachsparren (Mammut), vier gekreuzte Rutenbögen mit zwei Ringen (Kuppel). `_2` Gerüst und Hülle bis 40 % der Höhe, `_3` bis 75 %.
+
+![Die drei Meshy-Zelte: Baustufen 1–3, Sommer, Winter, Rückseite (Blender)](../Modelle/Zelte_Meshy.jpg)
+
+![Im Spiel (Unity): Gerüst, halbe Hülle, fast fertig, Sommer, Winter](../Modelle/Zelte_Meshy_Stufen.jpg)
+
+**Auf- und Abbau in Stufen:** Die Testszene stellt je ein Zelt jeder Art in den Ring und hängt die drei Baustufen als versteckte Kinder an (`Baustufe_1–3`), dazu die Komponente `Zeltbau` (`Fortschritt` 0–1, `Bauzeit` 8 s). Unter 3 % steht nichts, dann je ein Drittel Gerüst, halbe Hülle, fast fertig, bei 100 % das fertige Zelt mit Jahreszeit; beim Wechsel setzt die neue Stufe kurz auf (4 % gestaucht). Wer am Zelt arbeitet, schiebt den Fortschritt (siehe [[Strategien]], Lager abbauen).
 
 Fackeln sind Steckteile der Menschen (`Assets/Landschaft/Menschen/Fackel`), stehen aber in der Testszene als sechs Lagerobjekte im Ring (Radius 5,2) um Feuer und Zelte, jede mit eigenem `Feuer` (Staerke 0,35, Reichweite 5, Helligkeit 1,6): sie brennen von der Abend- bis zur Morgendämmerung, verbrauchen dabei Holz ([[Wirtschaft]]) und bilden die **Grenze des sicheren Lagers**: Wildtiere betreten die Zone um brennende Fackeln (4,5) nicht, Raubtiere brechen die Jagd dort ab ([[Tiere]]).
 
