@@ -1,6 +1,6 @@
 # Menschen
 
-Die Menschen der Unity-Szene sind FBX-Figuren aus `unity/Tools/Blender/menschen.py` (Ordner `Assets/Landschaft/Menschen/`) mit Skelett und elf Animationsclips. In der Sammel-Testszene bekommt jede Figur eine feste Rolle über die Komponenten `Sammler.cs`, `Handwerker.cs` oder `Streuner.cs`; der Spieler steuert sie nicht. Jedes Stammesmitglied hat einen Namen (`Person.cs`, `Namen.cs`), der als Schild über dem Kopf steht.
+Die Menschen der Unity-Szene sind FBX-Figuren aus `unity/Tools/Blender/menschen.py` (Ordner `Assets/Landschaft/Menschen/`) mit Skelett und elf Animationsclips. In der Sammel-Testszene bekommt jede Figur eine Startrolle über die Komponenten `Sammler.cs`, `Handwerker.cs` oder `Streuner.cs`. Ab dem ersten Gang wählen Sammler ohne Befehl ihre Aufgabe selbst (Abschnitt „Selbstständiges Handeln“); der Spieler kann ihnen mit der rechten Maustaste Befehle geben ([[Steuerung]]). Jedes Stammesmitglied hat einen Namen (`Person.cs`, `Namen.cs`), der als Schild über dem Kopf steht.
 
 ![Mann von vier Seiten](../Modelle/Mann_01_vier_seiten.png)
 ![Frau von vier Seiten](../Modelle/Frau_01_vier_seiten.png)
@@ -59,7 +59,7 @@ Ohne Skelett, Griff am Ursprung, Länge entlang +Z: Korb, Speer, Bogen, Speersch
 
 | Regel | Werte | Code | Folge |
 |---|---|---|---|
-| Namenspool | `Namen.Sprachen`: zwölf Sprachen (de, es, fr, it, en, pt, sv, el, ru, pl, us, br), je 25 Männer- und 25 Frauennamen sowie 12 Stammesnamen; die Listen wurden aus dem alten Webspiel übernommen und per Skript erzeugt (`unity/Tools/namen_aus_webspiel.py`, „nicht von Hand ändern“) | `Namen.cs` | deutsche Namen wie Hans, Karl, Ingrid, Helga |
+| Namenspool | `Namen.Sprachen`: zwölf Sprachen (de, es, fr, it, en, pt, sv, el, ru, pl, us, br), je 25 Männer- und 25 Frauennamen sowie 12 Stammesnamen; die Listen wurden einmalig aus dem alten Webspiel erzeugt (das Erzeugerskript liegt nicht im Repo) | `Namen.cs` | deutsche Namen wie Hans, Karl, Ingrid, Helga |
 | Ziehung | `Namen.Ziehung("de", seed 7)` zieht ohne Wiederholung aus dem deutschen Pool; ist der Pool leer, heißt die Figur „Mann 123“/„Frau 456“ | `SammeltestSzene.Figur()`, `Namen.Ziehung.Naechster()` | 12 verschiedene Namen, bei jedem Szenenbau dieselben (fester Seed) |
 | Person | jede Figur der Gruppe „Menschen“ bekommt eine `Person` mit `Name`, `Maennlich` (Mann*, Alt_M, Teen_M, Kind_M, Kleinkind_M) und `Gruppe` (Kind*/Kleinkind* → Kinder, sonst Männer/Frauen) | `SammeltestSzene.Figur()` | `Person.Alle` zählt alle Stammesmitglieder (Minikarte, Hinweise) |
 | Namensschild | `TextMesh` (Schrift 64, Zeichengröße 0,016, fett, weiß) 0,12 über der Kopfoberkante (aus den Renderer-Grenzen), dahinter ein zweiter Text in Schwarz (α 0,85, Versatz 0,02/−0,02) als Schatten; keine Schatten im Licht | `Person.Start()` | Name lesbar auch vor hellem Gras |
@@ -72,7 +72,7 @@ Namen haben keine Spielwirkung: Rollen, Verbrauch und Zählung hängen weiterhin
 
 ## Rollen in der Sammel-Testszene
 
-12 Menschen stehen anfangs im Ring mit Radius 1,9 um das Feuer (Winkel aus der Tabelle). Aufgesetzt werden sie von `SammeltestSzene.Build()` (`Holt(...)`, `Steht(...)`, `Streift(...)`). Jeder Sammler bekommt `SammelDauer = dauer · (0,85–1,15)` und `Pause = 1–2 s` zufällig.
+Die 9 Sammler stehen anfangs im Ring mit Radius 1,9 um das Feuer (Winkel aus der Tabelle); Alt_M, Kleinkind_W und Kind_W stehen an eigenen Punkten (Tabelle). Aufgesetzt werden sie von `SammeltestSzene.Build()` (`Holt(...)`, `Steht(...)`, `Streift(...)`). Jeder Sammler bekommt `SammelDauer = dauer · (0,85–1,15)` und `Pause = 1–2 s` zufällig. Die Tabelle zeigt die **Startwerte** aus dem Szenenbau: Schon vor dem ersten Gang wählt jeder Sammler ohne Befehl seine Aufgabe selbst und übernimmt dann Ziele, Dauer, Ertrag und Werkzeug aus der Aufgabenliste von `Befehle` (auch wenn er bei derselben Aufgabe bleibt; bis 13.12.2026 behielt er dabei Ertrag und Werkzeug aus dem Szenenbau, der Holzsammler wartete so ohne Faustkeil, obwohl Totholz-Sammeln keinen braucht).
 
 | Figur | Rolle | Komponente | Ziele (`Ziele`) | Clip bei der Arbeit | Dauer | Tempo (Einh./s) | Ertrag je Gang (`Ertraege`: Menge, Chance) | Ablage (`Lager`) | Werkzeug (`Braucht`, `Verschleiss`) | Steckteil |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -82,12 +82,12 @@ Namen haben keine Spielwirkung: Rollen, Verbrauch und Zählung hängen weiterhin
 | Kind_M (200°) | Nüsse sammelndes Kind | `Sammler` | die 5 lagernächsten Laubbäume | Sammeln | 4 s | 0,42 | Nuesse 2, 100 % | Ablage | – | – |
 | Teen_W (260°) | Feuerstein- und Ockersucherin | `Sammler` | die 3 Felsen (`Fels`) | Sammeln | 6 s | 0,48 | Feuerstein 1, 70 %; Ocker 1, 20 % | Ablage | – | – |
 | Frau_02 (320°) | Wasserträgerin | `Sammler`, `Abstand = 0,7` | 3 Wasserstellen am Flussufer | Knien | 3 s | 0,5 | Wasser 4, 100 % | Ablage | – | – |
-| Mann_01 (50°) | Holzsammler | `Sammler` | die 8 nächsten Bäume zum Holzstapel, die mehr als 5 entfernt sind | Sammeln | 5 s | 0,55 | Holz 3, 100 % | Holzstapel (2,7, −1,9) | `Faustkeile`, 10 % | – |
+| Mann_01 (50°) | Holzsammler | `Sammler` | die 8 nächsten Bäume zum Holzstapel, die mehr als 5 entfernt sind | Sammeln | 5 s | 0,55 | Holz 3, 100 % | Holzstapel (2,1, −3,6), 4,2 m vom Feuer | `Faustkeile`, 10 % | – |
 | Teen_M (110°) | Fischer | `Sammler`, `Abstand = 0,6` | 3 Fischplätze am Seeufer | Stehen | 9 s | 0,5 | Fisch 1, 80 % | Ablage | – | Harpune (RightHand) |
 | Mann_02 (170°) | Jäger | `Sammler` | 3 Jagdplätze (Rentiere, Wildpferde, Wildschweine) | Jagen | 7 s | 0,6 | Fleisch 2, 100 %; Fell 1, 50 %; Knochen 1, 60 % | Ablage | `Speere`, 25 % | Speer (RightHand) |
 | Alt_M | Handwerker | `Handwerker` | – (sitzt bei (−1,3, 0,9), Blick zum Feuer) | Knien | je Rezept | – | Rezepte, siehe [[Wirtschaft]] | – | – | – |
-| Kleinkind_W | steht am Feuer | nur `ClipSpieler` | – (bei (1,5, −0,7)) | Stehen | – | – | – | – | – | – |
-| Kind_W | spielendes Kind | `Streuner` (zählt nicht als Wildtier: der Fackelring lässt es ins Lager, bis 13.12.2026 sperrte er es aus) | Kreis Radius 2,2 um (−2,6, −1,6) | Ruhe: Stehen, Springen (1–3 s) | – | 0,45 | – | – | – | – |
+| Kleinkind_W | Kleinkind (2–4 Jahre) | `ClipSpieler`, `Begleiter` | startet bei (1,5, −0,7), folgt dann immer einer Frau (siehe Begleiter) | Stehen | – | – | – | – | – | – |
+| Kind_W | spielendes Kind (6–11 Jahre) | `Streuner`, `Begleiter` (zählt nicht als Wildtier: der Fackelring lässt es ins Lager, bis 13.12.2026 sperrte er es aus); bis 7 Jahre schaltet der Begleiter das Spielen ab und es folgt einer Frau | Kreis Radius 2,2 um (−2,6, −1,6) | Ruhe: Stehen, Springen (1–3 s) | – | 0,45 | – | – | – | – |
 
 Stammeszählung daraus: 4 Männer (Mann_01, Mann_02, Alt_M, Teen_M), 5 Frauen (2× Frau_01, Frau_02, Alt_W, Teen_W), 3 Kinder (Kind_M, Kind_W, Kleinkind_W).
 
@@ -99,7 +99,7 @@ Zustandsfolge (`enum Zustand`): **Hin → Arbeiten → Zurueck → Abladen → (
 |---|---|---|---|
 | Start | Figur wird auf Bodenhöhe gesetzt; ohne `Nachtplatz` gilt `Lager`; `Los()` | `Start()` | `Sammler.Start()` |
 | Los | Ist Nacht → `ZumSchlafplatz()`. Fehlt das Werkzeug (`Braucht` gesetzt und `Stamm.Wert(Braucht) < 1`) → Zustand **Warten** 3 s mit Clip Stehen, dann erneut prüfen. Sonst zufälliges Ziel aus `Ziele`; Standpunkt = Ziel + Richtung zum Lager · `Abstand` (0,5; Wasser 0,7; Fisch 0,6) ± 0,2 seitlich; Clip Laufen | `Los()` | `Sammler.Los()` |
-| Hin | `Geh(ziel)`: dreht mit `Drehen = 300°/s` zur Richtung aus `Hindernisse.Lenke()`, geht erst los, wenn der Winkel unter 50° ist, mit `Tempo` je Sekunde; Position wird mit `Hindernisse.Schiebe()` aus Kreisen gedrückt und auf Bodenhöhe gesetzt. Erreicht bei Abstand < 0,05 **oder** wenn der Abstand 5 s lang nicht kleiner wird (Stau vor Felsen zählt als angekommen) | `Geh()` | `Sammler.Geh()` |
+| Hin | `Geh(ziel)`: dreht mit `Drehen = 300°/s` zur Richtung aus `Hindernisse.Lenke()`, geht erst los, wenn der Winkel unter 50° ist, mit `Tempo` je Sekunde; Position wird mit `Hindernisse.Schiebe()` aus Kreisen gedrückt und auf Bodenhöhe gesetzt. Erreicht bei Abstand < 0,05; wird der Abstand 2,5 s lang nicht kleiner, sucht er einen neuen Weg, nach dem dritten Neuversuch gilt der Gang als beendet (`Aufgegeben`) | `Geh()` | `Sammler.Geh()` |
 | Arbeiten | schaut zum Ziel, spielt `Arbeiten`-Clip für `SammelDauer`; an einem Strauch mit `Vorkommen` wird die Ertragsmenge sofort vom Strauch genommen; „Baum fällen“ löst am Ende die Fällung aus ([[Objekte]]) | `rest = SammelDauer` | `Update()`, Fall Hin → Arbeiten |
 | Zurueck | Ablageplatz = `Lager` + Ring 0,6–1,2 zufällig, mit `Schiebe(…, Koerper + 0,2)` aus Feuer und Zelten gedrückt; Clip `Zurueck` (Tragen) | `rest <= 0` | Fall Arbeiten |
 | Abladen | `Abliefern()`: je `Ertrag` mit Wahrscheinlichkeit `Chance` `Stamm.Fuege(Schluessel, Menge)`; danach bei `Braucht` mit Wahrscheinlichkeit `Verschleiss` `Stamm.Nimm(Braucht, 1)` (Speer zerbrochen, Faustkeil kaputt); schaut zum Lager, Clip Stehen, wartet `Pause` | Ankunft | `Abliefern()` |
@@ -107,7 +107,7 @@ Zustandsfolge (`enum Zustand`): **Hin → Arbeiten → Zurueck → Abladen → (
 | ZumSchlafplatz | Ziel = `Nachtplatz` + Ring 0,2–0,7, aus Hindernissen gedrückt (`Koerper + 0,3`); Laufen | `Wirtschaft.Nacht` beim `Los()` | `ZumSchlafplatz()` |
 | Schlafen | schaut zum Lager, Clip Schlafen; sobald es Tag ist → Warten 1–3 s, dann `Los()` | `!Wirtschaft.Nacht` | Fall Schlafen |
 
-Wichtig: Die Nacht wird nur beim `Los()` geprüft. Wer bei Einbruch der Nacht unterwegs ist, beendet seinen Gang (Hin, Arbeiten, Zurück, Abladen) und geht erst danach schlafen. Nacht heißt `Tagesverlauf.Tageslicht < 0,12` ([[Wetter-und-Zeit]]).
+Wer bei Einbruch der Nacht ohne Befehl auf dem Hinweg ist, kehrt sofort um (Wache ans Feuer, sonst schlafen); wer arbeitet, zurückgeht oder ablädt, beendet das erst. Auch Gehen, Stehen und Schlafen prüfen die Nacht in jedem Bild (Abschnitt „Abend und Nacht“). Nacht heißt `Tagesverlauf.Tageslicht < 0,12` ([[Wetter-und-Zeit]]).
 
 **Nachtplätze:** `Nachtplatz()` im Szenenbauer vergibt Plätze im Ring 1,7 um das Feuer bei 35° + n · 33° in der Reihenfolge der Sammler. Der Handwerker schläft, wo er sitzt.
 
@@ -133,13 +133,13 @@ Tiere nutzen weiterhin nur `Hindernisse.Lenke()` (sie ziehen frei umher, Ziele s
 
 | Was | Regel | Werte | Code |
 |---|---|---|---|
-| Zuteilung | der Szenenbauer gibt den Sammlern (nach Namen sortiert) reihum ein Zelt, höchstens 4 je Zelt; wer keins bekommt, schläft wie bisher am Feuer (`Nachtplatz`) | 3 Zelte = 12 Plätze | `SammeltestSzene` |
+| Zuteilung | der Szenenbauer gibt allen Personen außer dem Handwerker reihum ein Zelt (Kinder zuerst, dann Frauen, dann Männer, innerhalb nach Modellnamen wie `Frau_01`), höchstens 4 je Zelt; Kinder ohne Sammler bekommen es über `Begleiter.Zelt`; wer keins bekommt, schläft wie bisher am Feuer (`Nachtplatz`) | 3 Zelte = 12 Plätze | `SammeltestSzene` |
 | Nachts | der Sammler geht zum Eingang (1,4 m vor dem Zelt, Vorderseite zeigt zum Feuer) und legt sich dann versetzt ins Zelt (4 Plätze im Raster 0,5 m) | | `ZumSchlafplatz()`, `InsZelt(true)` |
 | Sicherheit | im Zelt ist `Person.ImZelt` gesetzt; Raubtiere übergehen Schlafende im Zelt ([[Tiere]]) | | `Streuner.NaechsterMensch()` |
 | Erholung | Verletzte heilen im Zelt mit `HeilungAmFeuer = 0,02`/s, wie am Feuer | | `Person.LateUpdate()` |
 | Morgens | tritt die Person vor den Eingang, wartet 1–3 s und nimmt die Arbeit auf | | `InsZelt(false)` |
 | Handwerker | schlafen weiterhin an ihrem Platz am Feuer | | |
-| Namensschild | im Zelt ausgeblendet (sie lägen übereinander); das Auswahlfenster des Zelts nennt die Schläfer | | `Person.LateUpdate()` |
+| Namensschild | im Zelt ausgeblendet (sie lägen übereinander); das Auswahlfenster des Zelts nennt alle Zugeteilten, auch Kinder mit Zelt über den Begleiter (bis 13.12.2026 fehlten sie, und die Zahl „x/4“ war zu klein) | | `Person.LateUpdate()` |
 | Zuteilung | Kinder (unter 12) bekommen zuerst ein Zelt, dann die übrigen nach Namen | | `SammeltestSzene` |
 
 ## Alter bestimmt Tempo und Kraft (`Person.Tempofaktor`, `Person.Kraftfaktor`)
@@ -207,7 +207,7 @@ Rezepte, Soll-Mengen und Zutaten stehen in [[Wirtschaft]]. Die Statusleiste zeig
 
 | Rolle | Braucht | Verschleiß je Gang | Folge |
 |---|---|---|---|
-| Holzsammler (Mann_01) | `Faustkeile` ≥ 1 | 10 % | Ohne Faustkeil wartet er am Lager (3-s-Takt); geht der letzte kaputt, steht die Holzversorgung, das Feuer sinkt bei Holz 0 zu Glut |
+| Holzsammler (Mann_01) | `Faustkeile` ≥ 1 | 10 % | Nur für „Baum fällen“. Ohne Faustkeil wählt er selbstständig „Holz sammeln“ (Totholz, Baumstümpfe, 2 Holz, ohne Werkzeug); das Fällen per Befehl wartet am Lager (3-s-Takt) |
 | Jäger (Mann_02) | `Speere` ≥ 1 | 25 % | Ohne Speer wartet er am Lager; der Handwerker muss Speere nachmachen (1 Holz + 1 Klinge) |
 | alle anderen | – | – | Körbe werden hergestellt (Soll 8), aber von niemandem gebraucht (`Braucht` leer) |
 
@@ -220,7 +220,7 @@ Der Verschleiß wird erst beim Abliefern gewürfelt; der Gang bringt also noch s
 | Biss | ein Raubtierangriff ([[Tiere]]) erhöht `Verletzung` (0 … 1) um den `Schaden` der Art (Wolf 0,20, Höhlenbär 0,45, Höhlenlöwe 0,35, Säbelzahnkatze 0,40), zählt `Person.Angriffe` hoch und meldet „Name wurde von Art angegriffen“ an `Stamm.Meldungen` | `Verletze()` |
 | Heilung | beginnt 10 s nach dem letzten Angriff: fern vom Feuer `Heilung = 0,004`/s, im Umkreis von 4,5 m um ein brennendes Feuer `HeilungAmFeuer = 0,02`/s (ein Wolfsbiss heilt am Feuer in 10 s, ein Bärenhieb in 23 s) | `LateUpdate()` |
 | Verfassung | `1 − Verletzung`, dann −0,4 bei Hunger, −0,3 bei Durst, −0,1 ab 55 Jahren, −0,05 bis 4 Jahre; der Text bekommt „, verletzt“ ab Verletzung 0,3 | `Verfassung()`, `VerfassungText()` |
-| Schwer verletzt | ab Verletzung 0,5 lässt ein Sammler die Arbeit liegen: Zustand `Erholen`; hat der Stamm Kräuter, wird 1 verbraucht und die Verletzung sinkt sofort um 0,2; geht bis 1,6 m ans Lagerfeuer, sitzt (Clip Sitzen, sonst Stehen) und prüft alle 2 s; unter 0,2 geht es weiter (nachts zum Schlafplatz). Im Auswahlfenster steht „Erholt sich am Feuer“ | `Sammler.Los()`, `Zustand.Erholen` |
+| Schwer verletzt | ab Verletzung 0,5 lässt ein Sammler die Arbeit liegen: Zustand `Erholen`; hat der Stamm Kräuter, wird 1 verbraucht und die Verletzung sinkt sofort um 0,2; geht bis 1,6 m ans Lagerfeuer (`Feuerplatz`, auch der Holzsammler, dessen Ablage der Holzstapel ist; bis 13.12.2026 ging er dorthin, außerhalb der schnellen Heilung), sitzt (Clip Sitzen, sonst Stehen) und prüft alle 2 s; unter 0,2 geht es weiter (nachts zur Wache oder zum Schlafplatz). Eine schwer verletzte Wache bleibt auf ihrem Platz am Feuer und heilt dort (bis 13.12.2026 pendelte sie zwischen Erholen und Wache und verbrauchte bei jedem Wechsel ein Kraut). Im Auswahlfenster steht „Erholt sich am Feuer“ | `Sammler.Los()`, `Zustand.Erholen` |
 | Keine Folgen darüber hinaus | niemand stirbt, Handwerker arbeiten verletzt weiter | |
 
 ## Menschen und Tiere

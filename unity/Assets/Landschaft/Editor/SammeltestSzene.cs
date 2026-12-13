@@ -1010,6 +1010,7 @@ namespace Landschaft.EditorTools
         static float HindernisRadius(LandschaftSzene.Model m, float scale)
         {
             float w = m.Width * scale;
+            if (m.Name.StartsWith("Einbaum")) return w * 0.4f;   // liegt unter Lager/, ist aber ein langes, schmales Boot
             switch (m.Group)
             {
                 case "Baeume": return Mathf.Clamp(w * 0.11f, 0.18f, 1.1f);
@@ -1017,7 +1018,7 @@ namespace Landschaft.EditorTools
                     if (m.Name.StartsWith("Beerenstrauch") || m.Name.StartsWith("Busch")) return w * 0.42f;
                     if (m.Name.StartsWith("Schilf") || m.Name.StartsWith("Kaktus")) return w * 0.3f;
                     return 0f;
-                case "Wasser": return m.Name.StartsWith("Einbaum") ? w * 0.4f : 0f;
+                case "Wasser": return 0f;
                 case "Gegenstaende": return w * 0.35f;
                 case "Tiere": case "Menschen": return 0f;
                 default: return Mathf.Max(0.15f, w * 0.45f);   // Steine, Totholz, Lager, Heilig

@@ -120,8 +120,9 @@ namespace Landschaft
             if (beste == null) return false;
             if (beste.Name == Aufgabe || laufend <= bester + 0.2f)
             {   // laufende Aufgabe behalten, aber Ziele auf die Reichweite beschränken
-                var eigene = Befehle.ZieleIn(Befehle.FindeWahl(Aufgabe), Welt, Zielmarken, zentrum, radius, transform.position);
-                if (eigene.Length > 0) { Ziele = eigene; return true; }
+                var wahl = Befehle.FindeWahl(Aufgabe);
+                var eigene = Befehle.ZieleIn(wahl, Welt, Zielmarken, zentrum, radius, transform.position);
+                if (eigene.Length > 0) { Setze(wahl.aufgabe, eigene); return true; }   // ganz übernehmen: Ertrag und Werkzeug aus dem Szenenbau galten sonst weiter
             }
             Setze(beste, besteZiele); return true;
         }
@@ -204,13 +205,14 @@ namespace Landschaft
 
         Person person; bool erholtAngekommen;
 
-        /// <summary>Schwer verletzt: Arbeit liegen lassen, ans Feuer gehen und heilen, bis die Verletzung unter 0,2 liegt.</summary>
+        /// <summary>Schwer verletzt: Arbeit liegen lassen, ans Lagerfeuer gehen und heilen, bis die Verletzung unter 0,2 liegt.</summary>
         void Erholen()
         {
             zustand = Zustand.Erholen; rest = 2f; erholtAngekommen = false;
             if (person != null && Stamm.Aktiv != null && Stamm.Aktiv.Nimm("Kraeuter", 1)) person.Verletzung = Mathf.Max(0f, person.Verletzung - 0.2f);   // Heilkraft der Kräuter
-            var weg = transform.position - Lager; weg.y = 0f; if (weg.sqrMagnitude < 0.01f) weg = transform.forward;
-            ziel = Lager + weg.normalized * 1.6f; ziel.y = transform.position.y;
+            var feuer = Feuerplatz;   // am Feuer, nicht am eigenen Ablageplatz (der Holzstapel liegt außerhalb der schnellen Heilung)
+            var weg = transform.position - feuer; weg.y = 0f; if (weg.sqrMagnitude < 0.01f) weg = transform.forward;
+            ziel = feuer + weg.normalized * 1.6f; ziel.y = transform.position.y;
             ziel = Hindernisse.Schiebe(ziel, Koerper + 0.2f);
             Neu(); clips?.Spiele("Laufen");
         }
@@ -218,7 +220,8 @@ namespace Landschaft
         void Update()
         {
             if (person == null) person = GetComponent<Person>();
-            if (person != null && person.Schwerverletzt && zustand != Zustand.Erholen && zustand != Zustand.Schlafen && zustand != Zustand.ZumSchlafplatz) Erholen();
+            if (person != null && person.Schwerverletzt && zustand != Zustand.Erholen && zustand != Zustand.Schlafen && zustand != Zustand.ZumSchlafplatz
+                && zustand != Zustand.ZurWache && zustand != Zustand.Wache) Erholen();   // Wachen stehen am Feuer und heilen dort
             if (Kind && Abend && zustand != Zustand.Schlafen && zustand != Zustand.ZumSchlafplatz && zustand != Zustand.Erholen && zustand != Zustand.Zurueck && zustand != Zustand.Abladen)
             { Befohlen = false; ZumSchlafplatz(); return; }   // Regel: Kinder abends immer ins Lager, am besten ins Zelt
             Wachen();
@@ -286,7 +289,7 @@ namespace Landschaft
                 case Zustand.Erholen:
                     if (!erholtAngekommen)
                     {
-                        if (Geh(ziel)) { erholtAngekommen = true; Schau(Lager); clips?.Spiele(clips != null && clips.Hat("Sitzen") ? "Sitzen" : "Stehen"); }
+                        if (Geh(ziel)) { erholtAngekommen = true; Schau(Feuerplatz); clips?.Spiele(clips != null && clips.Hat("Sitzen") ? "Sitzen" : "Stehen"); }
                         break;
                     }
                     rest -= Time.deltaTime;

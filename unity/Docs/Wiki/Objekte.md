@@ -14,7 +14,7 @@ Alle Weltobjekte der Unity-Szenen sind Low-Poly-FBX-Modelle, die Blender-Skripte
 |---|---|---|---|---|
 | Nadelbaum_01 | `Nadelbaum_01_<Jz>.fbx`, Skript `nadelbaum.py` | Höhe 2,68, Ø 1,29, Stamm Ø 0,17 | nur Farben: Zone `Nadeln_Spitze` Frühling hellgrün, Herbst olive, Winter Schnee; `*_Oben` im Winter weiß | Wald im Norden und Osten (40 + 22), 3 einzeln auf der Wiese; Ziel des Holzsammlers; Hindernis `Width · 0,11`; wiegt sich im Wind |
 | Nadelbaum_02 / _03 | `--seed 2` / `--seed 3` | 2,48 breit bzw. 2,73 schlank | wie _01 | `Modell("Baeume", "Nadelbaum")` wählt zufällig unter allen Nadelbaum_* |
-| Laubbaum_01 | `Laubbaum_01_<Jz>.fbx`, Skript `laubbaum.py` | Höhe 2,44, Krone Ø 1,77; Winter kahl 1,71 | Frühling Blüten (rosa Facetten), Sommer grün, Herbst orange/gold/rot; Winter eigenes Mesh ohne Krone mit Schneehauben | Wald (26 + 16), 5 einzeln; die 5 lagernächsten Laubbäume sind Nussziele des Kindes |
+| Laubbaum_01 | `Laubbaum_01_<Jz>.fbx`, Skript `laubbaum.py` | Höhe 2,44, Krone Ø 1,77; Winter kahl 1,71 | Frühling Blüten (rosa Facetten), Sommer grün, Herbst orange/gold/rot; Winter eigenes Mesh ohne Krone mit Schneehauben | Wald (26 + 16), 5 einzeln; Startziele für Nüsse sind die 5 lagernächsten Laubbäume, danach jeder Laubbaum in Tagesreichweite (Selbstwahl) |
 | Laubbaum_02 / _03 | Seeds 2, 3 | andere Astverteilung | wie _01 | wie _01 |
 | Mammutbaum_01 | `Mammutbaum_01_<Jz>.fbx`, Skript `mammutbaum.py` | Höhe 5,40, Krone Ø 2,44, Stamm Ø 0,80 | nur Farben; Polsterkuppen und Spitze als `Nadeln_Spitze` | 2 Stück auf dem Nordosthügel bei (15, 15) und (18, 10) |
 
@@ -35,13 +35,13 @@ Alle Weltobjekte der Unity-Szenen sind Low-Poly-FBX-Modelle, die Blender-Skripte
 
 **Beerenvorrat (`Vorkommen.cs`):** jeder Strauch in der Testszene trägt 6–10 Beeren (`Max`). Ein Sammelgang nimmt die Ertragsmenge (2) sofort beim Pflücken; der Strauch zeigt nur noch so viele Beeren, wie übrig sind (die Dreiecke des Teilnetzes mit Material `Beere…` werden anteilig weggelassen, in allen vier Jahreszeiten-Varianten). Leere Sträucher werden von Sammlern übersprungen. In Sommer und Herbst wächst alle 40 s eine Beere nach, in Frühling und Winter nicht. Ins Lager kommt nur, was der Strauch hergab. Je Mesh entsteht genau eine Kopie, auch wenn mehrere Teilnetze Beeren tragen (Frühling: Blüten und Beeren); beim Abschalten kehrt das Originalnetz zurück. Die Strauchmodelle werden mit Read/Write importiert (`Editor/LesbareModelle.cs`), sonst ließe Unity die Dreiecke im Spiel nicht ändern (bis 13.12.2026 brach das Pflücken mit Fehlermeldungen ab; gefunden von den Simulationstests, siehe [[Tests]]).
 
-**Baum fällen (`Faellung.cs`):** endet ein Gang „Baum fällen“, kippt der Baum in 1,8 s vom Fäller weg um den Fuß (bis 88°, beschleunigt), liegt 0,8 s, sinkt in 0,6 s ein und verschwindet. Sofort beim Kippen wird sein Hindernis entfernt, der Wind lässt ihn los, und er heißt `Gefaellt_…` (kein Ziel mehr). An seiner Stelle entsteht ein `Baumstumpf_01` mit vier Jahreszeiten-Varianten (Prefabs in `Befehle.Stumpf`), eingetragen beim Jahresverlauf und als Hindernis (r 0,3): er dient fortan „Holz sammeln“. Die Wegsuche baut ihr Raster danach neu.
-| Pilze_01 (Steinpilze) | `Pilze_01.*`, Skript `kleinpflanzen.py` | 0,25 hoch, Ø 0,52 | keine (ein Mesh) | 8 im Nordwald, 2 je Beerenfeld; **Ziele der Pilzsammlerin**: 1 Pilz je Gang |
+**Baum fällen (`Faellung.cs`):** endet ein Gang „Baum fällen“, kippt der Baum in 1,8 s vom Fäller weg um den Fuß (bis 88°, beschleunigt), liegt 0,8 s, sinkt in 0,6 s ein und verschwindet. Sofort beim Kippen wird sein Hindernis entfernt, der Wind lässt ihn los, und er heißt `Gefaellt_…` (kein Ziel mehr). An seiner Stelle entsteht ein Baumstumpf (Modell zufällig `Baumstumpf_01` oder `_02`, Objektname immer `Baumstumpf_01`) mit vier Jahreszeiten-Varianten (Prefabs in `Befehle.Stumpf`), eingetragen beim Jahresverlauf und als Hindernis (r 0,3): er dient fortan „Holz sammeln“. Die Wegsuche baut ihr Raster danach neu.
+| Pilze_01 (Steinpilze) | `Pilze_01.*`, Skript `kleinpflanzen.py` | 0,25 hoch, Ø 0,52 | keine (ein Mesh) | 8 im Nordwald, 2 je Beerenfeld; Ziele für „Pilze sammeln“ (alle Pilze in Tagesreichweite, auch die Waldpilze): 1 Pilz je Gang |
 | Pilze_02 (Pfifferlinge) | `Pilze_02.*` | 0,13 hoch, Ø 0,35 | keine | wie _01 |
 | Pilze_03 (Fliegenpilze) | `Pilze_03.*` | 0,32 hoch, Ø 0,51 | keine | wie _01 |
 | Gras_01 (Büschel) | `Gras_01_<Jz>.*` | 0,34 hoch, Ø 0,53 | Farben: Frühling hellgrün, Sommer grün, Herbst gelb, Winter beige mit Schnee | 480 überall; kein Hindernis; wiegt sich im Wind (`Wetter.Pflanzen`) |
 | Gras_02 (Blumenwiese) | `Gras_02_<Jz>.*` | 0,34 hoch, 4 Blüten | wie Gras_01, Sommer rote Blüten | wie Gras_01 |
-| Kraut_01 | `Kraut_01_<Jz>.*` | 0,45 hoch, Ø 0,50 | Sommer lila Dolden | 3 je Beerenfeld, 30 überall; nicht sammelbar |
+| Kraut_01 | `Kraut_01_<Jz>.*` | 0,45 hoch, Ø 0,50 | Sommer lila Dolden | 3 je Beerenfeld, 30 überall; Aufgabe „Kräuter sammeln“ (nur per Befehl, nicht selbstständig): 1 Kraut; Kräuter heilen Schwerverletzte |
 | Trockengras_01 | `Trockengras_01_<Jz>.*`, Skript `pflanzen2.py` | Ø 0,7, 0,45 hoch | Winter Schneefleck am Fuß | 70 überall; wiegt sich im Wind |
 | Schilf_01 | `Schilf_01_<Jz>.*` | Ø 0,6, 1,0 hoch | Winter fahl und gebrochen | 18 am Seeufer, 16 an den Flussufern (`Ufer()`, Höhe des Uferpunkts wird übernommen: bis 13.12.2026 verwarf die Wasserprüfung fast alles, es standen nur 2 Halme); Hindernis `Width · 0,3`; wiegt sich im Wind |
 | Kaktus_01 / _02 | `Kaktus_01.*`, `Kaktus_02.*` | 0,86 / 0,7 hoch | keine | nicht in der Testszene gesetzt (nur Schauszene) |
@@ -60,7 +60,7 @@ Alle Weltobjekte der Unity-Szenen sind Low-Poly-FBX-Modelle, die Blender-Skripte
 | Totholz_02 (abgebrochener Stamm) | `Totholz_02_<Jz>.*` | 1,4 lang, Ø 0,24 | wie oben | wie oben |
 | Totbaum_01 | `Totbaum_01_<Jz>.*` | 2,35 hoch | Winter Schneehauben auf Ästen | 2 am Nordwaldrand (−22, 11, 44, 4) |
 
-Totholz ist in der Testszene reine Deko; Holz liefert nur der Holzsammler an lebenden Bäumen ([[Wirtschaft]]).
+Totholz und Baumstümpfe sind Ziele der Aufgabe „Holz sammeln“ (2 Holz je Gang, ohne Werkzeug); Totbäume gehören zu „Baum fällen“ ([[Wirtschaft]]).
 
 ## Steine (`Assets/Landschaft/Steine/`, vier Jahreszeiten)
 
@@ -71,9 +71,9 @@ Totholz ist in der Testszene reine Deko; Holz liefert nur der Holzsammler an leb
 |---|---|---|---|---|
 | Kiesel_01 | `Kiesel_01_<Jz>.*`, Skript `steine.py` | Ø 0,4 (Gruppe aus 11) | `Decke` Moos → Winter Schnee | 16 überall, Strandkiesel |
 | Stein_01 / _02 / _03 | `Stein_0x_<Jz>.*` | Ø 0,46 / 0,72 / 1,35; 0,22 / 0,33 / 0,48 hoch | wie oben | 12 überall, Strand; Hindernis |
-| Feuerstein_01 (Abbaustelle) | `Feuerstein_01_<Jz>.*` | Ø 1,3, 0,5 hoch | wie oben | 1 bei (−11,5, −13,8); **nicht** Ziel der Feuersteinsucherin (sie geht zu den drei `Fels`-Objekten) |
-| Fels_01 / _02 | `Fels_0x_<Jz>.*` | Ø 1,7 / 2,2; 1,0 / 1,34 hoch | wie oben | 3 Felsen bei (−16, −8,5), (−14, −17), (14, −14,5); **Ziele der Feuerstein- und Ockersucherin** (1 Feuerstein mit 70 %, 1 Ocker mit 20 % je Gang) |
-| Felsplateau_01 | `Felsplateau_01_<Jz>.*` | Ø 2,8, 0,74 hoch | wie oben | 1 auf dem Südwesthügel (−13, −12) |
+| Feuerstein_01 (Abbaustelle) | `Feuerstein_01_<Jz>.*` | Ø 1,3, 0,5 hoch | wie oben | 1 bei (−11,5, −13,8); Ziel für „Feuerstein suchen“ wie Felsen, Steine und Kiesel in Tagesreichweite |
+| Fels_01 / _02 | `Fels_0x_<Jz>.*` | Ø 1,7 / 2,2; 1,0 / 1,34 hoch | wie oben | 3 Felsen bei (−16, −8,5), (−14, −17), (14, −14,5); Startziele der Feuersteinsucherin; in der großen Welt (× S) 36–44 m vom Lager und damit außerhalb der Tagesreichweite (31 m) |
+| Felsplateau_01 | `Felsplateau_01_<Jz>.*` | Ø 2,8, 0,74 hoch | wie oben | 1 bei (−13, −12), fest (rückt nicht mit S nach außen, der Südwesthügel liegt in der großen Welt bei (−26, −24)); der Höhlenbär lebt dort |
 | Vulkan_01 | `Vulkan_01_<Jz>.*` | Ø 6,2, 3,26 hoch | `Asche` → Schnee, Lava bleibt | nicht in der Testszene (nur Schauszene) |
 
 ## Wasser (`Assets/Landschaft/Wasser/`)
@@ -134,10 +134,10 @@ Skript `gegenstaende.py`. Werkzeuge haben den Griff am Ursprung und liegen entla
 | Schleuder_01 | 0,31 | nur Schauszene |
 | Reuse_01, Angel_01 | 0,52 / 0,75 | nur Schauszene |
 | Lederbeutel_01 | 0,17 | nur Schauszene |
-| Fellbuendel_01 | 0,24 | Lagerdeko bei (−2,2, 0,2); Symbol „Fell“ |
+| Fellbuendel_01 | 0,24 | Lagerdeko 1,3 m vom Feuer bei 60° (1,1, 0,65); Symbol „Fell“ |
 | Fleischstueck_01 | 0,18 | Symbol „Fleisch“ |
 | Fisch_Beute_01 | 0,40 | Symbol „Fisch“ |
-| Beerenkorb_01 | 0,26 | Lagerdeko bei (1,0, 1,1); Symbol „Beeren“ |
+| Beerenkorb_01 | 0,26 | Lagerdeko 1,3 m vom Feuer bei 300° (−1,1, 0,65); Symbol „Beeren“ |
 | Nuesse_01 | 0,03 | Symbol „Nüsse“ |
 | Honigwabe_01 | 0,03 | Symbol „Honig“ |
 | Feuerbohrer_01, Zunder_01 | 0,33 / 0,08 | nur Schauszene |
@@ -190,5 +190,3 @@ Sie stehen als Gruppe „Boden“ in einer eigenen Reihe am Ende der Schauszene 
 
 ## Unklar
 
-- Die Statusleiste erklärt „Pilze aus den Beerenfeldern und vom Waldrand“, die Pilzsammlerin bekommt aber nur die Pilze der drei Beerenfelder als Ziele (`pilze`-Liste wird nur dort gefüllt); die 8 Waldpilze sind Deko.
-- Die Feuerstein-Abbaustelle `Feuerstein_01` steht in der Szene, die Feuersteinsucherin geht jedoch zu den drei `Fels`-Objekten (`felsen`-Liste).

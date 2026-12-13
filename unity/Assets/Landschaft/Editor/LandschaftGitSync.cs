@@ -157,12 +157,12 @@ namespace Landschaft
             finally { _laeuft = false; }
         }
 
-        /// <summary>Kopiert fbx, farben.json und cs; entfernt veraltete cs im Ziel. Gibt die Zahl geänderter Dateien zurück.</summary>
+        /// <summary>Kopiert fbx, farben.json, cs, Shader und PNG-Bilder; entfernt veraltete cs im Ziel. Gibt die Zahl geänderter Dateien zurück.</summary>
         static int Kopieren(string quelle, string ziel)
         {
             if (!Directory.Exists(quelle)) { Debug.LogWarning("Landschaft: Quelle fehlt: " + quelle); return 0; }
             var n = 0;
-            var erlaubt = new[] { ".fbx", ".json", ".cs" };
+            var erlaubt = new[] { ".fbx", ".json", ".cs", ".shader", ".png" };   // Shader (Himmel, Regenbogen, Nebel) und Webicons gehören dazu
             var quellRel = new HashSet<string>();
             foreach (var f in Directory.GetFiles(quelle, "*", SearchOption.AllDirectories))
             {

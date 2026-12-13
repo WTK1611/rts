@@ -28,17 +28,17 @@ Zum Vergleich ein KI-Bild derselben Vorgabe (ElevenLabs, gpt-image-2.5), laut Do
 | Wildpferd | 1,35 m (0,54) | Stehmähne, Aalstrich | 3 (große Welt +4) |
 | Wildschwein | 0,85 m (0,34) | Hauer, Borstenkamm | 2 (große Welt +3) |
 | Hase | 0,30 m (0,12) | sitzend, lange Ohren | 4 (2 + 2; große Welt +3) |
-| Hoehlenloewe, Saebelzahnkatze | 1,2 / 1,0 m (0,48 / 0,4) | Pranken, Säbelzähne | nein |
-| Hoehlenbaer | 1,5 m (0,6) | Pranken, Buckel | nein |
+| Hoehlenloewe, Saebelzahnkatze | 1,2 / 1,0 m (0,48 / 0,4) | Pranken, Säbelzähne | große Welt: 2 Löwen, 1 Säbelzahnkatze |
+| Hoehlenbaer | 1,5 m (0,6) | Pranken, Buckel | 1, beim Felsplateau |
 | Wolf | 0,8 m (0,32) | Pranken, Rute | 2 (große Welt +3) |
 | Hund | 0,5 m (0,2) | | 1 |
 | Biber, Otter | 0,30 / 0,25 m (0,12 / 0,1) | flacher Schwanz bzw. lang | 2 / 2 |
 | Steinadler | 0,75 m (0,3) | Vogelskelett | 1 (kreisend) |
 | Gans | 0,80 m (0,32) | Vogelskelett | 3 (große Welt +4) |
 | Ente | 0,38 m (0,15) | Vogelskelett | 7 (5 See, 2 Fluss) |
-| Fisch_01/02/03 (Forelle, Lachs, Hecht) | 0,22 / 0,32 / 0,40 lang | Skelett Root/Body/Tail | 13 (7 See, 3 + 3 Fluss) |
+| Fisch_01/02/03 (Forelle, Lachs, Hecht) | 0,22 / 0,32 / 0,40 lang | Skelett Root/Body/Tail | große Welt 18 (12 See, 3 + 3 Fluss) plus 2 Deko-Fische |
 
-Maßstab: 0,4 Einheiten je Meter (der Mensch ist 0,68 Einheiten für 1,70 m); `tiere.py` skaliert Mesh und Skelett nach `SCHULTER` auf die reale Schulter- bzw. Standhöhe. Summe Testszene: 49 Tiere; große Welt: 83. Materialien tragen das Tier als Suffix (`Fell_Rentier`). `Tiere_Jahreszeiten.farben.json` enthält Winterfell für Hase (weiß), Rentier, Wolf, Wildpferd, Hirsch, Mammut, Höhlenbär; in der Testszene wird es nicht umgeschaltet (Tiere sind Einzelmodelle).
+Maßstab: 0,4 Einheiten je Meter (der Mensch ist 0,68 Einheiten für 1,70 m); `tiere.py` skaliert Mesh und Skelett nach `SCHULTER` auf die reale Schulter- bzw. Standhöhe. Summe in der großen Welt (Standard): 87 Tiere. Materialien tragen das Tier als Suffix (`Fell_Rentier`). `Tiere_Jahreszeiten.farben.json` enthält Winterfell für Hase (weiß), Rentier, Wolf, Wildpferd, Hirsch, Mammut, Höhlenbär; in der Testszene wird es nicht umgeschaltet (Tiere sind Einzelmodelle).
 
 ### Skelette und Clips
 
@@ -76,7 +76,7 @@ Je Herdentier: `Koerper = clamp(Width · 0,3; 0,15–0,8)`, `Folgeabstand = clam
 |---|---|---|---|---|
 | Ente | 5 | See, Radius 3,5 | Wasser | Tempo 0,25; Ruhe Stehen 2–5 s; Drehen 90°/s; `Tiefe = 0,12`; Körper 0,15 |
 | Ente | 2 | Flusspunkt 0,55, Radius 2,2 | Wasser | wie oben |
-| Fisch_01–03 | 7 | See, Radius 3,8 | Wasser | Tempo 0,35–0,65; keine Ruheclips (Ruhe 0,2–1,2 s); Gehclip Schwimmen; Drehen 160°/s; `Tauchen = −0,12` (unter der Oberfläche); `Tiefe = 0,3`; Körper 0,08 |
+| Fisch_01–03 | 7 · `SeeGroesse` (S^0,75, große Welt 12) | See, Radius 3,8 · `SeeGroesse` (≈ 6,4) | Wasser | Tempo 0,35–0,65; keine Ruheclips (Ruhe 0,2–1,2 s); Gehclip Schwimmen; Drehen 160°/s; `Tauchen = −0,12` (unter der Oberfläche); `Tiefe = 0,3`; Körper 0,08 |
 | Fisch_01–03 | 3 + 3 | Flusspunkte 0,3 und 0,75, Radius 2,5 | Wasser | wie oben |
 | Biber | 2 | Seeufer | Beides | Tempo 0,4; Radius 3; Ruhe Stehen, Fressen 1,5–4 s; Körper 0,2 |
 | Otter | 2 | Flussmündung (Punkt 0,08) | Beides | Tempo 0,55; Radius 3; sonst wie Biber |
@@ -138,9 +138,9 @@ Vier Arten sind Raubtiere (`Wesen.Raubtier`); ihre Jagdwerte setzt der Szenenbau
 | Rückzug | Clip Gehen mit 1,4-fachem Tempo Richtung `Mitte`, bis Abstand < `Radius · 0,6`, höchstens 10 s; `pause = Angriffspause` | danach normales Streifen; so lange keine neue Jagd |
 | Gruppe | jagt ein Tier der Gruppe, jagen alle Raubtiere der Gruppe mit (Wolfsrudel, Löwenpaar) | `Gruppe`, `Bedrohung` |
 | Hund | ein Hund näher als `Hundschreck = 2,5` beendet Jagd und Angriff (Rückzug), außer beim Höhlenbär; Beute flieht vor dem Hund wie vor einem Menschen | | `Hund.Nah()` |
-| Sicheres Lager | Wildtiere (alle außer dem Hund, am Boden) betreten die Schutzzone um brennende Feuer und Fackeln nicht: Ziele dort werden verworfen, ein Schritt hinein (`BetrittLager`) kehrt um (`Ruhen`) bzw. stoppt Jagd und Flucht (`Renne` → false → Rückzug). Die sechs Fackeln im Ring (Radius 5,2) spannen mit `Feuerschutz = 4,5` eine geschlossene Zone bis etwa 9,7 um das Lager, solange sie brennen (Abend bis Morgen; tagsüber nur das Lagerfeuer, Radius 4,5). Ohne Holz erlischt der Schutz | | `Streuner.Wild`, `BetrittLager()` |
+| Sicheres Lager | Wildtiere (alle außer dem Hund, am Boden) betreten die Schutzzone um brennende Feuer und Fackeln nicht: Ziele dort werden verworfen, ein Schritt hinein (`BetrittLager`) kehrt um (`Ruhen`) bzw. stoppt Jagd und Flucht (`Renne` → false: Jagd → Rückzug, Flucht → Ruhen). Die sechs Fackeln im Ring (Radius 5,2) spannen mit `Feuerschutz = 4,5` eine geschlossene Zone bis etwa 9,7 um das Lager, solange sie brennen (Abend bis Morgen; tagsüber nur das Lagerfeuer, Radius 4,5). Ohne Holz erlischt der Schutz | | `Streuner.Wild`, `BetrittLager()` |
 | Zeltschutz | wer im Zelt schläft (`Person.ImZelt`), wird von `NaechsterMensch()` übergangen: unerreichbar | | `Streuner.NaechsterMensch()` |
-| Feuerschutz | `AmFeuer(p)`: irgendein `Feuer` in `Feuer.Alle` mit `Brennt` (Glut > 0,3) näher als `Feuerschutz = 4,5` | Lagerfeuer und drei Fackeln schützen das Lager; ist das Holz aus und das Feuer zu Glut gesunken, fällt der Schutz weg |
+| Feuerschutz | `AmFeuer(p)`: irgendein `Feuer` in `Feuer.Alle` mit `Brennt` (Glut > 0,3) näher als `Feuerschutz = 4,5` | Lagerfeuer und sechs Fackeln schützen das Lager; ist das Holz aus und das Feuer zu Glut gesunken, fällt der Schutz weg |
 
 Die Meldung „… wurde von Höhlenbär angegriffen“ landet in `Stamm.Meldungen` (letzte 20) und in der Konsole. Modelle ohne Einsatz: Wisent, Wollnashorn, Riesenhirsch und Auerochse liegen fertig im Ordner `Tiere`, stehen aber in keiner Szene.
 

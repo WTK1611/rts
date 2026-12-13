@@ -18,8 +18,8 @@ if head -c 7 "$QUELLE"/Baeume/*.fbx 2>/dev/null | grep -q "version"; then
   echo "Die .fbx-Dateien sind noch LFS-Zeiger. Bitte erst: git lfs pull" >&2; exit 1
 fi
 
-# FBX, Farblisten und Editor-Skripte; keine .obj/.mtl-Doppel (FBX genügt Unity), kein .blend
-( cd "$QUELLE" && find . -type f \( -name '*.fbx' -o -name '*.farben.json' -o -name '*.cs' \) ) | while read -r f; do
+# FBX, Farblisten, Skripte, Shader und PNG-Bilder; keine .obj/.mtl-Doppel (FBX genügt Unity), kein .blend
+( cd "$QUELLE" && find . -type f \( -name '*.fbx' -o -name '*.farben.json' -o -name '*.cs' -o -name '*.shader' -o -name '*.png' \) ) | while read -r f; do
   mkdir -p "$ZIEL/Landschaft/$(dirname "$f")"
   cp -v "$QUELLE/$f" "$ZIEL/Landschaft/$f"
 done

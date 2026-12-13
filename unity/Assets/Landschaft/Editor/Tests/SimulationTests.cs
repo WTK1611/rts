@@ -106,7 +106,7 @@ namespace Landschaft.Tests
             Assert.IsNotNull(Sichtfeld.Aktiv, "Sichtfeld"); Assert.IsNotNull(Wirtschaft.Aktiv, "Wirtschaft"); Assert.IsNotNull(Befehle.Aktiv, "Befehle");
             var w = Wirtschaft.Aktiv;
             var namen = w.Lagerfeuer.GetComponentsInChildren<ParticleSystem>(true).Select(p => p.name).ToList();
-            Assert.Contains("Rauch", namen, "Lagerfeuer ohne Rauch"); Assert.GreaterOrEqual(namen.Count, 3, "Flammen, Funken, Glut und Rauch erwartet: " + string.Join(", ", namen));
+            foreach (var teil in new[] { "Rauch", "Flammen", "Funken", "Glut" }) Assert.Contains(teil, namen, "Lagerfeuer ohne " + teil + ": " + string.Join(", ", namen));
             foreach (var f in Feuer.Alle)
             {
                 var rauch = f.GetComponentsInChildren<ParticleSystem>(true).FirstOrDefault(p => p.name == "Rauch");
@@ -522,6 +522,12 @@ namespace Landschaft.Tests
                     yield return e.Ziehe(a, b);
                     Assert.GreaterOrEqual(aw.Gewaehlte.Count, 2, "Rahmen wählt nicht mehrere aus");
                     Assert.IsTrue(aw.Kacheln.gameObject.activeSelf, "keine Porträtkacheln bei Mehrfachauswahl");
+                    // Klick auf die zweite Kachel macht dieses Mitglied zum Hauptporträt
+                    yield return TestHilfen.Laufe(0.3f);
+                    var zweite = aw.Gewaehlte[1]; var kachel = (RectTransform)aw.Kacheln.GetChild(1);
+                    var kEcken = new Vector3[4]; kachel.GetWorldCorners(kEcken); var kMitte = (kEcken[0] + kEcken[2]) * 0.5f;
+                    yield return e.Klick(new Vector2(kMitte.x, kMitte.y));
+                    Assert.AreSame(zweite, aw.Gewaehlt, "Klick auf eine Porträtkachel holt das Mitglied nicht nach vorn");
                 }
                 // Gruppentasten
                 yield return e.Taste(Key.Digit2); Assert.IsTrue(aw.Gewaehlte.Count > 0 && aw.Gewaehlte.All(z => z.P != null && z.P.Maennlich && z.P.Alter >= 18), "Taste 2 wählt nicht die Männer");
@@ -593,6 +599,13 @@ namespace Landschaft.Tests
             aw.WaehleAlle(liste); yield return TestHilfen.Laufe(0.5f);
             StringAssert.Contains("Schlafplatz für 4", aw.AngebotText.text);
             if (liste.Count > 1) { StringAssert.Contains("Schläft hier", aw.AngebotText.text); Assert.IsTrue(aw.Kacheln.gameObject.activeSelf, "Bewohner des Zelts nicht als Kacheln"); }
+            // alle Zugeteilten stehen in „Schläft hier“, auch Kinder ohne Sammler (Zelt über den Begleiter)
+            foreach (var z in TestHilfen.Weltobjekte("Zelt"))
+            {
+                aw.WaehleAlle(new List<Auswahl.Ziel> { Auswahl.Ziel.VonObjekt(z, TestHilfen.Umriss(z)) }); yield return TestHilfen.Laufe(0.2f);
+                var zugeteilt = Person.Alle.Where(x => x != null && ((x.GetComponent<Sammler>() is Sammler s && s.Zelt == z) || (x.GetComponent<Begleiter>() is Begleiter b && b.Zelt == z))).Select(x => x.Name).ToList();
+                foreach (var n in zugeteilt) StringAssert.Contains(n, aw.AngebotText.text, z.name + ": Bewohner fehlt im Fenster");
+            }
             // Lagerfeuer: Holzlage und Balken
             var feuer = TestHilfen.Weltobjekte("Lagerfeuer").First();
             aw.WaehleAlle(new List<Auswahl.Ziel> { Auswahl.Ziel.VonObjekt(feuer, TestHilfen.Umriss(feuer)) }); yield return TestHilfen.Laufe(0.5f);
@@ -640,6 +653,25 @@ namespace Landschaft.Tests
         }
 
         // ================================================================ Ende
+        // ================================================================ 26 Erholen
+        [UnityTest, Order(26)]
+        public IEnumerator Verletzte_ErholenSichAmLagerfeuer()
+        {
+            // der Holzsammler hat den Holzstapel als Ablageplatz (4,2 m vom Feuer): er muss trotzdem am Feuer heilen
+            var sm = Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None).Where(s => s.enabled && s.GetComponent<Person>()?.Alter >= 18)
+                .OrderByDescending(s => TestHilfen.FlachAbstand(s.Lager, Mitte)).First();
+            var p = sm.GetComponent<Person>(); var feuer = Wirtschaft.Aktiv.Lagerfeuer.transform.position;
+            Stelle(sm, FreierPlatz(16f)); p.Verletzung = 0.9f; int kraeuter = St.Wert("Kraeuter"); St.Setze("Kraeuter", 0);
+            try
+            {
+                yield return TestHilfen.Laufe(60f, () => TestHilfen.FlachAbstand(sm.transform.position, feuer) < 2.5f);
+                Assert.Less(TestHilfen.FlachAbstand(sm.transform.position, feuer), 2.5f, $"{sm.name} (Ablage {TestHilfen.FlachAbstand(sm.Lager, feuer):F1} m vom Feuer) erholt sich nicht am Lagerfeuer");
+                float vorher = p.Verletzung; yield return TestHilfen.Laufe(20f);
+                Assert.Less(p.Verletzung, vorher, "Verletzung heilt am Feuer nicht");
+            }
+            finally { p.Verletzung = 0f; St.Setze("Kraeuter", kraeuter); }
+        }
+
         [UnityTest, Order(99)]
         public IEnumerator Zz_PlayModusBeenden()
         {

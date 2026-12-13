@@ -17,15 +17,15 @@ Die Welt der Unity-Szene ist eine einzelne Insel als Diorama-Scheibe im Meer. Si
 | Mensch | 0,68 Einheiten hoch | `Modelle/README.md` |
 | Rasterzelle des Höhenfelds | 0,5 Einheiten (`Zelle = 0.5f`) | `SammeltestSzene.cs` |
 
-Im Wiki werden Einheiten der Einfachheit halber oft als „m“ geschrieben, so wie es die Quelldoku tut (z. B. „Insel 80 m × 80 m“).
+Im Wiki werden Einheiten der Einfachheit halber oft als „m“ geschrieben. Koordinaten und Radien in den Tabellen sind Grundwerte für `S = 1`; die aktive Welt baut mit `S = 2` (Abschnitt „Die Welt (160 m × 160 m)“ unten sagt, was mitwächst).
 
 ## Insel und Gelände
 
 | Regel | Wert | Wo im Code | Wirkung |
 |---|---|---|---|
-| Gitter | `N = 161` Knoten je Achse, `Ursprung = -40`, Zelle 0,5 → Fläche 80 × 80 (Insel plus Meeresboden) | `SammeltestSzene.cs`, `Build()`, `BaueGelaende()` | Jede Figur und jedes Objekt fragt `Gelaende.Hoehe(x, z)` nach der Bodenhöhe |
+| Gitter | `N = 160 · S + 1` Knoten je Achse, `Ursprung = −40 · S`, Zelle 0,5 → in der großen Welt N = 321, Ursprung −80, Fläche 160 × 160 (Insel plus Meeresboden) | `SammeltestSzene.cs`, `Build()`, `BaueGelaende()` | Jede Figur und jedes Objekt fragt `Gelaende.Hoehe(x, z)` nach der Bodenhöhe |
 | Inselrand | `Rand(winkel)` mischt zwei Rauschlagen: eine grobe (Perlin mit Frequenz 1,3 um den Kreis, Gewicht 7) für große Buchten und eine feine (Frequenz 3,1, Gewicht 3) für Landzungen; Radius = (21 + 7 · grob + 3 · fein) · S, also **21–31** je Richtung | `SammeltestSzene.Rand()`, `Innen()`, `RandAbstand()` | Die Insel wirkt aus der Ferne nicht mehr wie eine Scheibe; außerhalb sinkt der Boden unter den Meeresspiegel, `Innen()` prüft bei jedem Setzen |
-| Höhenform | 3 Oktaven Perlin-Rauschen (Frequenz 1/14), Softplus-Boden bei 0, vier Hügel: Südwest (−13, −12; r 7; h 2,4; Felsplateau), Nordost (16, 14; r 10; h 2,8; Mammutbäume), Süd (6, −16; r 7; h 1,3; Steinkreis), West (−20, 2; r 6; h 1,0); Feinrelief ±0,09 und ±0,03 | `SammeltestSzene.Form()`, `Huegel()` | Nur See und Fluss liegen unter dem Wasserspiegel, der Rest ist Land |
+| Höhenform | 3 Oktaven Perlin-Rauschen (Frequenz 1/14), Softplus-Boden bei 0, vier Hügel: Südwest (−13, −12; r 7; h 2,4), Nordost (16, 14; r 10; h 2,8; Mammutbäume), Süd (6, −16; r 7; h 1,3; Steinkreis), West (−20, 2; r 6; h 1,0); Feinrelief ±0,09 und ±0,03 | `SammeltestSzene.Form()`, `Huegel()` | Nur See und Fluss liegen unter dem Wasserspiegel, der Rest ist Land |
 | Lager eben | Höhe wird im Radius 3–9 um den Ursprung auf 0 geglättet (`Glatt(3, 9, r)`) | `Form()` | Zelte, Feuer, Holzstapel stehen auf Höhe 0 |
 | Geländematerialien | 6 Submeshes: Gras, Gras_Dunkel, Sand, Fels, Erde, Gras_Hell. Sand, wenn ein Eckpunkt unter Wasser + 0,12 liegt; Fels, wenn die Flächennormale flacher als 0,72 ist; drei Grasfarben nach Rauschen (> 0,60 hell, < 0,44 dunkel) | `BaueGelaende()`, `Stoff` | Flat Shading, keine Texturen |
 | Diorama-Sockel | Randkanten des Gitters werden als Erdwand bis `Meer − 6` nach unten gezogen | `BaueGelaende()`, Submesh 4 (Erde) | Die Welt sieht von der Seite wie eine Scheibe aus |
@@ -52,19 +52,19 @@ Im Wiki werden Einheiten der Einfachheit halber oft als „m“ geschrieben, so 
 |---|---|---|---|
 | Meeresspiegel | `Meer = -1.0` | `SammeltestSzene.cs` | Strand liegt zwischen Meer und Wasser + 0,12 |
 | Strand | Inselrand blendet über 9 Einheiten von `Meer − 0.7` auf Landhöhe; außerhalb fällt der Boden mit 0,1 je Einheit weiter | `Form()`, `RandAbstand()` | flacher Sandstrand, dann Meeresboden |
-| Meerfläche | Scheibe Radius 235, Zellen 3, Perlin-Jitter ±0,06, Inselinneres ab `RandAbstand > 4` ausgespart; Deckkraft 0,92 | `BaueMeer()` | sichtbar bis zum Horizont, scheint nicht im See durch |
+| Meerfläche | Scheibe Radius 235 · S, Zellen 3 · S (große Welt 470 / 6), Perlin-Jitter ±0,06, Inselinneres ab `RandAbstand > 4` ausgespart; Deckkraft 0,92 | `BaueMeer()` | sichtbar bis zum Horizont, scheint nicht im See durch |
 | Gezeiten | `Wellen.cs`: `Hub = 0.06`, `Periode = 9` s, plus 30 % Überlagerung bei 1,7 rad/s; bei Wind Hub × (1 + 1,5 · Windstärke) | `Wellen.Update()` | Die Wasserlinie am Strand wandert langsam |
-| Treibgut | 9 Stück Totholz und 16 Kiesel/Steine im Ring 17–28 um die Mitte auf Höhe `Meer + 0,12 … + 0,55`, mindestens 2,5 vom Fluss | `Build()`, Abschnitt Strand | Strandschmuck |
+| Treibgut | 9 · S Stück Totholz und 16 · S Kiesel/Steine (große Welt 18 und 32) im Ring (17–28) · S um die Mitte auf Höhe `Meer + 0,12 … + 0,55`, mindestens 2,5 vom Fluss | `Build()`, Abschnitt Strand | Strandschmuck |
 
 ## Himmel, Gestirne, Wolken
 
 | Element | Wert | Wo im Code |
 |---|---|---|
-| Himmelskuppel | Low-Poly-Kugel von innen, Radius 220, 9 Breitenbänder (`HimmelRinge = 9`) × 28 Segmente von −12° bis 90°; je Band zwei Schattierungen (×1 und ×0,96) zufällig gemischt; Materialien `Himmel_<Band>_<Schatt>` mit Shader `Landschaft/Himmel` (unbeleuchtet, nebelfrei) | `BaueHimmel()`, `MatHimmel()` |
+| Himmelskuppel | Low-Poly-Kugel von innen, Radius 220 · S (große Welt 440), 9 Breitenbänder (`HimmelRinge = 9`) × 28 Segmente von −12° bis 90°; je Band zwei Schattierungen (×1 und ×0,96) zufällig gemischt; Materialien `Himmel_<Band>_<Schatt>` mit Shader `Landschaft/Himmel` (unbeleuchtet, nebelfrei) | `BaueHimmel()`, `MatHimmel()` |
 | Sonne | 12-eckige Scheibe Radius 10, Material `Himmel_Sonne`; vom Tagesverlauf auf Abstand 205 gesetzt | `BaueGestirne()`, `Tagesverlauf.Anwenden()` |
 | Mond | 10-eckige Scheibe Radius 7, davor eine Schattenscheibe Radius 7,3 in Himmelsfarbe für die Phasen | `BaueGestirne()`, `Tagesverlauf.MondSchatten` |
-| Sterne | 180 kleine Dreiecke (Größe 0,5–1,2) an der Kuppel bei Abstand 214, Elevation 8°–88° | `BaueGestirne()` |
-| Wolken | 3 Formen aus 4–7 abgeflachten Icosphere-Klumpen (flache Unterseite), 12 Instanzen (`Anz(12)`), Höhe 19–27, Skalierung 1,1–2,1, Wolkenfeld Radius 48 | `BaueWolken()` |
+| Sterne | 180 kleine Dreiecke (Größe 0,5–1,2) fest bei Abstand 214 (in der großen Welt also innerhalb der 440er-Kuppel; sie wirken trotzdem wie am Himmel, weil Kuppel und Sterne nebelfrei sind), Elevation 8°–88° | `BaueGestirne()` |
+| Wolken | 3 Formen aus 4–7 abgeflachten Icosphere-Klumpen (flache Unterseite), `Anz(12)` = 12 · S² Instanzen (große Welt 48), Höhe 30–40, Skalierung 1,1–2,1, Wolkenfeld Radius 48 · S (96) | `BaueWolken()` |
 | Wolkendrift | `Wolke.cs`: Tempo 0,15–0,3 Einheiten/s bei Windstille in Richtung (1, 0, 0,25); mit `Wetter.Aktiv` in Windrichtung und × `WolkenTempo = 1 + 5 · Windstärke`; verlässt eine Wolke das Feld, springt sie um 2 · Radius zurück | `Wolke.Update()` |
 
 Die Farben von Kuppel, Licht, Nebel und Umgebungslicht setzt `Tagesverlauf.cs` jeden Frame, siehe [[Wetter-und-Zeit]].
@@ -91,17 +91,17 @@ Alle Objekte werden auf Geländehöhe gesetzt, nur an Land, nicht zu steil, mit 
 | Wiese | 5 Laubbäume, 3 Nadelbäume, 2 Baumstümpfe einzeln in (−24, −24, 48, 48) | überall |
 | Mammutbäume | 2 bei (15, 15) und (18, 10) | Nordosthügel |
 | Beerenfelder | 3 Flecken bei (7,5, −6), (−8, −4,5), (4, 4,5); je 5 Beerensträucher im Radius 2,2, 2 Büsche, 3 Kräuter, 2 Pilze | ums Lager, diesseits des Flusses |
-| Felsen | Felsplateau (−13, −12); Fels bei (−16, −8,5), (−14, −17), (14, −14,5); Feuerstein_01 (−11,5, −13,8) | Südwesthügel |
+| Felsen | Felsplateau (−13, −12), fest; Fels bei (−16, −8,5), (−14, −17), (14, −14,5) und Feuerstein_01 (−11,5, −13,8), beide × S | Südwesten |
 | Heilige Orte | Steinkreis (6, −16), Opferstein (9,5, −13), Monolith (−18, 3) | Südhügel, Westen |
 | Steine | 12 Steine, 16 Kiesel überall | Insel |
 | Gras | 480 Gras, 70 Trockengras, 30 Kraut überall (zuletzt, füllt Lücken) | Insel |
-| See | 18 Schilf am Ufer, 3 Seerosen (Wassermaterial unsichtbar geschaltet), Fisch_01/02 als Deko, Einbaum am Strand Richtung Lager | Nordwesten |
+| See | 18 · `SeeGroesse` Schilf am Ufer (große Welt 31), 3 Seerosen (Wassermaterial unsichtbar geschaltet), Fisch_01/02 als Deko, Einbaum am Strand Richtung Lager | Nordwesten |
 | Fluss | 16 Schilf an beiden Ufern | Flusslauf |
 | Zielmarken | leere Objekte unter „Zielmarken“: 3 Wasserstellen (Flussanteil 0,3/0,42/0,55, Lagerseite), 3 Fischplätze (Seeufer bei −40°, −15°, 10° zur Lagerrichtung), 3 Jagdplätze (−4, −10), (−2, −19), (−18, 7) | siehe [[Menschen]] |
 
 ## Die Welt (160 m × 160 m)
 
-Menü **Landschaft → Sammel-Testszene erzeugen (neu)** ruft `Build(2f)` auf und schreibt `Sammeltest_Gross.unity`. Es gibt nur noch diese eine Welt: die kleine 80-m-Insel (`Build(1f)`, `Sammeltest.unity`) wurde am 13.12.2026 stillgelegt, weil sie bei jeder Änderung mitgepflegt werden musste und nichts enthielt, was die große nicht auch hat. Beide entstanden aus demselben Bauskript mit dem Faktor `S`; die große Welt hat zusätzlich Süd- und Westwald mit Farn, weitere Herden (Rentiere, Hirsche, ein zweites Wolfsrudel) in den Außenbezirken, vier Außenhügel und die [[Steuerung|Spielkamera]]. Lager und Beerenfelder bleiben beim Feuer; Rand, See, Fluss, Hügel, Wälder, Herden und Felsen rücken mit `S` nach außen, Mengen wachsen mit `S²`.
+Menü **Landschaft → Sammel-Testszene erzeugen (neu)** ruft `Build(2f)` auf und schreibt `Sammeltest_Gross.unity`. Es gibt nur noch diese eine Welt: die kleine 80-m-Insel (`Build(1f)`, `Sammeltest.unity`) wurde am 13.12.2026 stillgelegt, weil sie bei jeder Änderung mitgepflegt werden musste und nichts enthielt, was die große nicht auch hat. Beide entstanden aus demselben Bauskript mit dem Faktor `S`; die große Welt hat zusätzlich Süd- und Westwald mit Farn, weitere Herden (Rentiere, Hirsche, ein zweites Wolfsrudel) in den Außenbezirken, vier Außenhügel und die [[Steuerung|Spielkamera]]. Lager und Beerenfelder bleiben beim Feuer; Rand, See, Fluss, Hügel, Wälder, Herden und Felsen rücken mit `S` nach außen (nicht: Felsplateau, Höhlenbär, Hund). Gestreute Mengen (`Anz()`, `Flaeche()`) wachsen mit `S²`; See-Schilf und Seefische mit `SeeGroesse = S^0,75`, Treibgut mit `S`; Fluss-Schilf, Enten, Biber, Otter, Adler und die Grundherden bleiben gleich.
 
 ## Sichtfeld und Nebel des Krieges (`Sichtfeld.cs`, `NebelSchleier.shader`, `NebelSchleierBauer.cs`)
 

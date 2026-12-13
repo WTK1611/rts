@@ -1,6 +1,6 @@
 # Steuerung, Auswahl, Befehle und Minikarte (Unity-Sammel-Testszene)
 
-In der Unity-Szene steuert der Spieler nur die Kamera; Menschen und Tiere laufen von selbst. Beide Kameras nutzen das **neue Input System** (`UnityEngine.InputSystem`, `#if ENABLE_INPUT_SYSTEM`) und hängen an der Kamera „Kamera“ (Blickfeld 42°, Near 0,1, Far 500). Die Standardszene bekommt die `Flugkamera`, die große Welt (4×) die `Spielkamera` (`SammeltestSzene.Build()`, `S > 1`). Die Minikarte unten rechts zeigt Zielpunkt und Blickrichtung der Spielkamera.
+In der Unity-Szene steuert der Spieler die Kamera, wählt Menschen mit der linken Maustaste aus und gibt ihnen mit der rechten Befehle; ohne Befehl handeln Menschen und Tiere von selbst. Beide Kameras nutzen das **neue Input System** (`UnityEngine.InputSystem`, `#if ENABLE_INPUT_SYSTEM`) und hängen an der Kamera „Kamera“ (Blickfeld 42°, Near 0,1, Far 500). Die aktive große Welt (`S = 2`, vierfache Fläche) bekommt die `Spielkamera`; die `Flugkamera` gab es nur in der stillgelegten kleinen Welt (`SammeltestSzene.Build()`: `S > 1` → Spielkamera). Die Minikarte unten rechts zeigt Zielpunkt und Blickrichtung der Spielkamera.
 
 ## Flugkamera (`Flugkamera.cs`, kleine Szene)
 
@@ -48,7 +48,7 @@ Runde Karte unten rechts auf der Leinwand der Statusleiste, gebaut nach dem Konz
 | Element | Was man sieht | Werte | Code |
 |---|---|---|---|
 | Lage und Größe | Kreis 210 px, Rand 14 px, Anker unten rechts, 16 px vom rechten und 14 px vom unteren Rand | `groesse = 210`, `rand = 14` | `MinikarteBauer.Baue()` |
-| Karte | Luftbild der Insel, Norden oben (+z) | eigene orthografische Kamera senkrecht nach unten (Drehung 90°), `orthographicSize = Radius = 34 · S`, Höhe `clamp(höchster Geländepunkt + 2; 10–18,5)` (unter den Wolken ab 19), Hintergrund Meerblau (0,2; 0,42; 0,68), ohne Nachbearbeitung, Schatten und Kantenglättung; rendert in eine 512 × 512 `RenderTexture` | `Kartenkamera`, `Karte` |
+| Karte | Luftbild der Insel, Norden oben (+z) | eigene orthografische Kamera senkrecht nach unten (Drehung 90°), `orthographicSize = Radius = 34 · S`, Höhe `clamp(höchster Geländepunkt + 2; 10–18,5)` (die Wolken ziehen in 30–40 Höhe), Hintergrund Meerblau (0,2; 0,42; 0,68), ohne Nachbearbeitung, Schatten und Kantenglättung; rendert in eine 512 × 512 `RenderTexture` | `Kartenkamera`, `Karte` |
 | Kartentakt | die Kamera wird alle `Kartentakt = 6` s für genau einen Frame eingeschaltet; während ihres Renderns ist der Nebel (`RenderSettings.fog`) aus | Jahreszeiten, Schnee und Eis erscheinen mit bis zu 6 s Verzögerung | `Minikarte.Update()`, `VorKamera()`/`NachKamera()` |
 | Nebel des Krieges | dieselbe Nebeltextur wie in der Szene ([[Welt]], Abschnitt Sichtfeld): Unbekanntes schwarz, schon Erkundetes, das gerade niemand sieht, halbdunkel (55 %), gerade Gesehenes klar | `Nebel.texture = Sichtfeld.Aktiv.Textur`, zugewiesen, sobald das Sichtfeld sie hat; ohne Textur bleibt das `RawImage` aus (sonst zeichnete es weiß) | `Minikarte.Update()` |
 | Runde Maske | `Mask` mit weicher Scheibe (`Scheibe()`-Sprite 128 px) | | |
@@ -78,7 +78,7 @@ Linksklick wählt ein Stammesmitglied, ein Tier oder ein Weltobjekt; mit gedrüc
 | Markierung | gelber flacher Ring am Boden (Kreisring 0,30–0,38 m, 40 Segmente, unbeleuchtet), keine gefüllte Scheibe; bei Tieren Ring × `clamp(Höhe · 1,4; 0,8–4)`, bei Objekten × `clamp(Breite · 1,6; 0,8–12)` | | `RingMesh()` |
 | Fenster | links, vertikal mittig, 200 px breit, dunkel (α 0,9): Porträt 225 px hoch im Holzrahmen, Name (18 fett), Alter, Gruppe, Verfassung mit Balken (grün ≥ 0,8, gelb ≥ 0,5, sonst rot), Tätigkeit (kursiv), darunter die **Angebotszeile** (10 pt, beige): bei Menschen „Selbstständig: Beeren sammeln“ oder „Befohlen: …“ bzw. „Handwerker am Feuer“, bei Objekten und Tieren, was sie bieten, schützen, heilen oder speichern | | `AuswahlBauer.Baue()`, `Ziel.Angebot` |
 | Porträt | eigene Kamera (FOV 28, ohne Nachbearbeitung, Hintergrund dunkelgrün) in eine 256 × 320-`RenderTexture`, nur eingeschaltet, solange etwas gewählt ist; Menschen von schräg vorn auf Kopf und Oberkörper (Abstand 1,5 · Höhe), Tiere von der Seite (2,6 · Höhe), Objekte von schräg oben, ganz im Bild (1,7 · größte Kante + 0,6 m) | | `Folge()` |
-| Mehrfachauswahl | Porträt und Angaben der ersten Figur, darunter „n gewählt“ und ein Raster kleiner Porträtkacheln (3 je Reihe, 56 × 66 px, Holzrahmen, Name 8 pt darunter). Eine zweite Kamera (`Kachel-Kamera`, FOV 28, 96 × 112-Textur je Kachel) rendert reihum eine Kachel je Frame; die erste Kachel ist hell, die übrigen leicht gedimmt. Klick auf eine Kachel macht dieses Mitglied zum Hauptporträt | | `NeueKachel()`, `Folge()` |
+| Mehrfachauswahl | Porträt und Angaben der ersten Figur, darunter „n gewählt“ und ein Raster kleiner Porträtkacheln (3 je Reihe, 56 × 66 px, Holzrahmen, Name 8 pt darunter). Eine zweite Kamera (`Kachel-Kamera`, FOV 28, 96 × 112-Textur je Kachel) rendert reihum eine Kachel je Frame; die erste Kachel ist hell, die übrigen leicht gedimmt. Klick auf eine Kachel macht dieses Mitglied zum Hauptporträt (`Auswahl.KachelBei()` prüft das selbst, weil die Leinwand keinen `GraphicRaycaster` hat; bis 13.12.2026 tat der Klick nichts) | | `NeueKachel()`, `Folge()` |
 | Namensschilder | liegen auf der Ebene „Namensschilder“ (vom Szenenbauer in den Projekteinstellungen angelegt, sonst „Ignore Raycast“); Porträt-, Kachel- und Minikartenkamera lassen diese Ebene weg, nur die Spielkamera zeigt die Namen | | `Person.Schildebene`, `AuswahlBauer.Schildebene()` |
 
 Angebotszeile je Objekt (`Befehle.Beschreibung()`):
@@ -144,4 +144,4 @@ Was es nicht gibt: Befehle an Handwerker, an Tiere oder an mehrere Gruppen zugle
 
 - Beim Befehl „gehen“ bleibt das letzte Steckteil in der Hand (eine Beerensammlerin trägt den Korb mit).
 - Die Minikarte wird in beiden Szenen gebaut, der Keil braucht aber eine `Spielkamera`; in der kleinen Szene (Flugkamera) bleibt `Spiel` leer und der Keil steht unbewegt in der Mitte.
-- `Sichtweite` der Minikarte (12 m Aufdeckradius) und `Person.Sichtweite` (45 m Namensschild) sind zwei verschiedene Dinge mit gleichem Namen.
+- `Sichtfeld.Sichtweite` (Aufdeckradius des Nebels, `12 · √S` ≈ 17 m) und `Person.Sichtweite` (45 m Namensschild) sind zwei verschiedene Dinge mit gleichem Namen.

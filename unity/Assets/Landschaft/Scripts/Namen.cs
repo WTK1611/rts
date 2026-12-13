@@ -6,7 +6,7 @@ namespace Landschaft
 {
     /// <summary>
     /// Namenspools aus dem Webspiel (shared/names.ts), je Sprache Männer- und Frauennamen sowie Stammesnamen.
-    /// Erzeugt von unity/Tools/namen_aus_webspiel.py; nicht von Hand ändern.
+    /// Einmalig aus den Namenslisten des Webspiels erzeugt (das Erzeugerskript liegt nicht im Repo).
     /// </summary>
     public static class Namen
     {

@@ -179,6 +179,7 @@ namespace Landschaft
             if (maus != null)
             {
                 Vector2 pos = maus.position.ReadValue();
+                if (maus.leftButton.wasPressedThisFrame) { int k = KachelBei(pos); if (k >= 0) NachVorn(k); }   // Porträtkachel: selbst geprüft, die Leinwand hat keinen GraphicRaycaster
                 if (maus.leftButton.wasPressedThisFrame && !UeberHud(pos)) { zieht = true; start = pos; }
                 if (zieht && maus.leftButton.isPressed)
                 {   // Rahmen aufziehen, sobald sich die Maus merklich bewegt
@@ -199,6 +200,26 @@ namespace Landschaft
             }
 #endif
             if (Gewaehlt != null) Folge();
+        }
+
+        /// <summary>Index der Porträtkachel unter dem Bildschirmpunkt, sonst −1.</summary>
+        public int KachelBei(Vector2 schirm)
+        {
+            if (Kacheln == null || !Kacheln.gameObject.activeInHierarchy) return -1;
+            var cam = leinwand != null && leinwand.renderMode != RenderMode.ScreenSpaceOverlay ? leinwand.worldCamera : null;
+            for (int i = 0; i < kacheln.Count && i < Gewaehlte.Count; i++)
+            {
+                var go = kacheln[i].go;
+                if (go != null && go.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)go.transform, schirm, cam)) return i;
+            }
+            return -1;
+        }
+
+        /// <summary>Macht das Mitglied dieser Kachel zum Hauptporträt (erster Platz der Auswahl).</summary>
+        public void NachVorn(int index)
+        {
+            if (index <= 0 || index >= Gewaehlte.Count) return;
+            var z = Gewaehlte[index]; Gewaehlte.RemoveAt(index); Gewaehlte.Insert(0, z);
         }
 
         public bool UeberHud(Vector2 schirm)
@@ -309,8 +330,6 @@ namespace Landschaft
             var name = nameGo.AddComponent<Text>(); name.font = Schrift; name.fontSize = 8; name.color = new Color(0.95f, 0.92f, 0.85f); name.alignment = TextAnchor.MiddleCenter;
             name.horizontalOverflow = HorizontalWrapMode.Overflow; name.raycastTarget = false;
             var nrt = name.rectTransform; nrt.anchorMin = Vector2.zero; nrt.anchorMax = new Vector2(1f, 0f); nrt.offsetMin = new Vector2(0f, 0f); nrt.offsetMax = new Vector2(0f, 12f);
-            var knopf = go.AddComponent<Button>(); knopf.targetGraphic = rahmen;
-            knopf.onClick.AddListener(() => { if (index < Gewaehlte.Count) { var z = Gewaehlte[index]; Gewaehlte.RemoveAt(index); Gewaehlte.Insert(0, z); } });
             kacheln.Add((go, bild, name, rt));
         }
 

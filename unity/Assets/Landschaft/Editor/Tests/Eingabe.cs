@@ -64,6 +64,7 @@ namespace Landschaft.Tests
             if (st != null) foreach (var e in st.Eintraege)
                 if (e.Feld != null && RectTransformUtility.RectangleContainsScreenPoint(e.Feld, p, null))
                 { int g = e.Schluessel == "Maenner" ? 2 : e.Schluessel == "Frauen" ? 3 : e.Schluessel == "Kinder" ? 4 : 0; if (g > 0) aw.WaehleGruppe(g); return; }
+            int k = aw.KachelBei(p); if (k >= 0) { aw.NachVorn(k); return; }
             if (aw.UeberHud(p)) return;
             var z = aw.Naechste(p);
             aw.WaehleAlle(z != null ? (System.Collections.Generic.List<Auswahl.Ziel>)TestHilfen.Rufe(aw, "MitBewohnern", z) : new System.Collections.Generic.List<Auswahl.Ziel>());

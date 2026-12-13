@@ -8,7 +8,7 @@ Diese Seite beschreibt das alte Browser-Spiel (Phaser-Client in `src/`, autorita
 |---|---|---|
 | Spielart | Mehrspieler-RTS in der Steinzeit, eine dauerhaft laufende Welt, isometrisch | `README.md` |
 | Spieler | `MAX_PLAYERS = 10` Slots; Standard 5 KI-Stämme (`BOT_COUNT`, Umgebungsvariable `RTS_BOT_COUNT`); ein weiterer Mensch verdrängt bei vollem Server den kleinsten KI-Stamm | `shared/protocol.ts`, `server/index.ts` |
-| Ziel | überleben, wachsen, Stamm teilen; Wertung am Ende: `score = round(Zeit in s + gesammelt · 5 + Stammesgröße · 30)` | `computeScore` in `src/scenes/GameScene.ts` |
+| Ziel | überleben, wachsen, Stamm teilen; Wertung am Ende: `score = round(Zeit in s + gesammelt · 5 + größte erreichte Stammesgröße · 30)` (`maxTribeSize`) | `computeScore` in `src/scenes/GameScene.ts` |
 | Kein PvP | Stämme greifen sich nicht an; sie tauschen nur Frauen aus (siehe unten) | `server/sim.ts` |
 | Sieg | wenn mindestens zwei Stämme aktiv sind und alle denselben Ursprungsstamm (`tribeOrigin`) haben, also alle durch Teilung aus einem Stamm entstanden | `Sim.winnerOrigin` |
 | Niederlage | der eigene Stamm hat 0 Mitglieder; Game-Over-Anzeige nach 2,4 s, Punktzahl wird an die Bestenliste geschickt | `GameScene.checkGameOver` |
@@ -43,7 +43,7 @@ Diese Seite beschreibt das alte Browser-Spiel (Phaser-Client in `src/`, autorita
 
 | Regel | Wert | Code |
 |---|---|---|
-| Spawnpunkte | `SPAWN_COUNT = 10`; erster zufällig in ±140 Tiles, jeder weitere 22–38 Tiles (`SPAWN_DISTANCE_MIN/MAX`) von einem vorhandenen; mindestens 78 % Land im Radius 9 (sinkt nach vielen Versuchen bis 55 %) | `spawnsFromSeed` |
+| Spawnpunkte | `SPAWN_COUNT = 10`; erster zufällig in ±140 Tiles, jeder weitere 22–38 Tiles (`SPAWN_DISTANCE_MIN/MAX`) von einem vorhandenen; mindestens 78 % Land im Radius 9 (sinkt in der zweiten Hälfte der Versuche bis 58 %; die Untergrenze 55 % im Code wird nie erreicht) | `spawnsFromSeed` |
 | Schutzzone | `SPAWN_GUARD_RADIUS = 3`: Biom erzwungen `wiesen`, keine Objekte | `isInsideSpawnGuard` |
 | Bäume | Schwelle je Biom: Wald 0,45, Wiese 0,78, Savanne 0,88, Wüste 0,96; Holzgehalt `18 + hash % 12` (18–29); Nadel-/Laubbaum nach Biom | `hasTreeAt`, `treeWoodAt`, `treeSpeciesAt` |
 | Mammutbäume | Zelle 5 × 5, Wald 1,8 %, Wiese 0,5 % | `hasSequoiaAt` |
@@ -74,7 +74,7 @@ Ein Tile trägt höchstens ein Objekt (feste Prüfreihenfolge Mammutbaum, Baum, 
 | Stammesname | Mensch: eingegebener Name (höchstens 20 Zeichen); KI und Teilstämme: `tribeNameAt(Sprache, Index)` | `server/index.ts` |
 | Häuptling | genau einer je Stamm (`isChief`): bevorzugt ein Mann, bei Gleichstand der älteste; wechselt, wenn er stirbt oder geht | `Sim.updateChiefs` |
 | Farbe | `PLAYER_COLORS[slot]`, zehn feste Farben | `server/sim.ts` |
-| Felle | `hasFell`: Start alle; Neugeborene nehmen 1 Fell aus dem Vorrat, falls vorhanden; wer ohne Fell am eigenen Feuer steht, nimmt eins | `spawnNewTribeMember`, `Sim.step` |
+| Felle | `hasFell`: Start alle; Neugeborene nehmen 1 Fell aus dem Vorrat, falls vorhanden; wer ohne Fell an irgendeinem Feuer steht (auch einem fremden, nachts auch an einem Vulkan), nimmt eins (`unitAtAnyFire`) | `spawnNewTribeMember`, `Sim.step` |
 | Rollen | keine festen Berufe: alle gleich; nur Geschlecht (`m`/`f`), Häuptling und Alter zählen | `SimUnit` |
 
 ### Geburt
@@ -153,14 +153,14 @@ Zwei Wege liefern Ressourcen:
 |---|---|---|
 | Baum | der **ganze** Holzgehalt (18–29), höchstens bis zur Obergrenze; Baum verschwindet | 1200 s in 4 Stufen à 300 s (`regrow.treeSec`) |
 | Busch | `harvest.bushAutopick = 1` Beere | 120 s (`regrow.bushSec`) |
-| Pilz | 1 | 60 s |
+| Pilz | 1 (Herbst 2) | 60 s |
 | Stein | 1 | 600 s (`regrow.stoneSec`) |
 | Kaktus | 1 Holz + 1 Wasser | 180 s |
 | Kraut | 1 (Frühling 2) | 300 s |
 | Wasser | +1 (`harvest.waterAutopick`), wenn eine der 8 Nachbarkacheln See oder Fluss ist und Platz da ist | – |
 | Fisch | +1, wenn ein Kleinfisch im Fangradius 1,4 einer Nachbarkachel schwimmt | Fische vermehren sich selbst |
 
-Das Objekt ist danach „entfernt“ (`removedKeys`); die Wiederkehr im Herbst läuft 0,6-fach (schneller, `seasonRegrowMultiplier`). Die Jahreszeit-Faktoren für Beeren/Pilze/Kräuter laufen durch `Math.max(1, round(…))`, bei Standardwerten bleibt es deshalb meist bei 1. Ein stehender Fischer fängt zusätzlich alle `fish.shoreCatchInterval = 2` s einen Fisch, wenn er am Wasser untätig ist. Im Winter und Frühling gelingt jeder Fang nur mit 50 % (`seasonFishCatchMultiplier`).
+Das Objekt ist danach „entfernt“ (`removedKeys`); die Wiederkehr von Busch und Pilz läuft im Herbst 0,6-fach (schneller, `seasonRegrowMultiplier`); Baum, Stein, Kaktus und Kraut kehren immer nach fester Zeit wieder. Die Jahreszeit-Faktoren für Beeren/Pilze/Kräuter laufen durch `Math.max(1, round(…))`: bei Standardwerten bleibt es meist bei 1, Pilze geben im Herbst (×1,5) aber 2. Ein stehender Fischer fängt zusätzlich alle `fish.shoreCatchInterval = 2` s einen Fisch, wenn er am Wasser untätig ist. Im Winter und Frühling gelingt jeder Fang nur mit 50 % (`seasonFishCatchMultiplier`).
 
 **2. Befehl `harvest`** (Klick auf ein Objekt): die Person läuft auf oder neben die Kachel (8 Nachbarn), dann alle `harvest.intervalSec = 1,2` s ein Hieb, bis der Vorrat des Objekts erschöpft ist oder der Stamm voll ist:
 
@@ -232,7 +232,7 @@ Neun Arten (`AnimalKind`). Zahlen aus `ANIMAL_DEFAULTS` (`server/balancing.ts`) 
 - **Wanderung:** alle 2–7 s mit 50 % ein Ziel im `wanderRadius` (5–14 Tiles) um das Heimat-Tile, mit 0,5 · Tempo.
 - **Wolfsrudel:** Wölfe entstehen als Rudel von 2–4 Tieren (`spawnWolfPackAround`); wird ein Wolf aggressiv, ziehen alle Wölfe im Radius 8 mit (`alertWolfPack`). **Vollmond** (Tagindex % 4 = 0, nur nachts): Sicht, Schaden und Aggro-Dauer der Wölfe ×1,25 und Rudelradius 16.
 - **Alligatoren** leben im Wasser plus einen Uferstreifen von 3 Tiles (`amphibianRange`).
-- **Vermehrung:** reife Tiere derselben Art im Abstand < 2,5 Tiles sammeln `gestationSec`, dann ein Junges (Höchstzahl je Art `max(20, ⌈Anfangsbestand · 2⌉)`). **Nachschub:** unter den Anfangsbestand gefallene Arten werden alle 0,5 s an zufälligen Orten ≥ 12 Tiles von Menschen ergänzt (Budget 140 Versuche, mal Jahreszeit-Faktor).
+- **Vermehrung:** reife Tiere derselben Art im Abstand < 2,5 Tiles sammeln `gestationSec`, dann ein Junges (Höchstzahl je Art `max(20, ⌈Anfangsbestand · 2⌉)`). **Nachschub:** unter den Anfangsbestand gefallene Arten werden alle 0,5 s an zufälligen Orten ≥ 12 Tiles von Menschen ergänzt (höchstens `round(140 · Jahreszeit-Faktor)` neue Tiere je Durchgang, je Tier bis zu 60 Ortsversuche; die Balancing-Beschriftung „Versuche“ ist irreführend).
 - **Alter:** Tod bei `maxAgeSec · (0,85 … 1,15)`.
 - **Sichtbarkeit:** der Server schickt einem Spieler nur Tiere und Fische im Radius `ANIMAL_VIEW_RADIUS = 10` seiner Einheiten.
 - **Fische:** Kleinfische schwimmen mit `fish.speed = 0,6` in 4,5 Tiles Heimatradius, vermehren sich ab 30 s Alter alle 55 s, sind das Fischfangziel. Haie (0,75-faches Tempo) und Wale (0,4) schwimmen nur; eine Wirkung auf Menschen steht nicht im Code.
@@ -273,25 +273,25 @@ Der Server zählt `gameTimeSec` ab 30 s (Frühling, Tag 1, Morgen) nach der echt
 |---|---|---|---|---|---|
 | Frühling | 50 / 30 / 40 / 120 | ×1,0 | ×0,8 | ×0,5 | Kräuter-Ertrag ×1,5 |
 | Sommer | 75 / 45 / 60 / 60 | ×1,6 | ×1,0 | ×1,0 | – |
-| Herbst | 50 / 30 / 40 / 120 | ×1,0 | ×1,8 | ×1,0 | Nachwuchs von Pflanzen ×0,6 der Zeit |
+| Herbst | 50 / 30 / 40 / 120 | ×1,0 | ×1,8 | ×1,0 | Nachwuchs von Büschen und Pilzen ×0,6 der Zeit |
 | Winter | 20 / 12 / 16 / 192 | ×0,8 | ×0,5 | ×0,5 | Seen und Flüsse begehbar (Eis) |
 
 Wirkungen der Tageszeit: Nacht = Tempo ×0,2, Kälteschaden ohne Fell, stärkere Räuber, Feuer brennt Holz, Sichtradius im Client 2,5 statt 5,5 Tiles; ab Nachmittag zündet sich das Feuer automatisch an; morgens erlöschen alle Feuer.
 
 ### Katastrophen
 
-Täglich einmal beim Tageswechsel (`maybeTriggerDailyCatastrophes`): die ersten 3 Tage sind frei; danach tritt mit Wahrscheinlichkeit `min(Summe der Tageschancen, 0,95)` **eine** Katastrophe ein, Typ gewichtet nach `CATASTROPHE_DAILY_CHANCE`; Schweregrad 1 (65 %), 2 (27 %), 3 (8 %); Ort zufällig.
+Täglich einmal beim Tageswechsel (`maybeTriggerDailyCatastrophes`): die ersten 3 Tage sind frei; danach tritt mit Wahrscheinlichkeit `min(Summe der Tageschancen, 0,95)` **eine** Katastrophe ein, Typ gewichtet nach `CATASTROPHE_DAILY_CHANCE`; Schweregrad 1 (65 %), 2 (27 %), 3 (8 %); Ort: ein zufälliger aktiver Stamm, dann ein passendes Tile 4–18 Tiles um seinen Häuptling (nur als Notlösung irgendwo im Bereich ±120 um den Ursprung, `pickLocationFor`).
 
 | Typ | Chance je Tag Frühling / Sommer / Herbst / Winter | Radius · Dauer (Schwere `s`) | Wirkung |
 |---|---|---|---|
 | `quake` | 0,02 überall | 4+2s · sofort | Schaden 18+22s, Bäume zerstört, Feuer gelöscht, `crack`-Kacheln (dauerhaft unpassierbar) |
 | `flood` | 0,18 / 0,01 / 0,06 / 0,02 | 5+2s · 60+60s s | Kacheln überflutet, Büsche/Pilze/Kräuter zerstört, Feuer gelöscht |
 | `drought` | 0 / 0,18 / 0,04 / 0 | 14+6s · 90+60s s | Wasserverbrauch × (1 + 0,25s), kleine Seen trocknen |
-| `freeze` | 0 / 0 / 0,03 / 0,20 | 12+5s · 80+50s s | Schaden (1+0,8s) HP/s außerhalb von Feuern, Kältefaktor 1+0,4s |
+| `freeze` | 0 / 0 / 0,03 / 0,20 | 12+5s · 80+50s s | Schaden (1+0,8s) HP/s außerhalb von Feuern; der Kältefaktor 1+0,4s wird gesetzt, aber nie gelesen (`catastropheColdMultiplier` ohne Aufrufer) |
 | `meteor` | 0,005 überall | 5+3s · Vorwarnung 6 s | Einschlag mit Flächenschaden, Krater |
 | `eruption` | 0,03 / 0,04 / 0,03 / 0,03 | 5+2s · 30+30s s | Lava-Kacheln, kann Waldbrand auslösen |
 | `wildfire` | 0,03 / 0,22 / 0,12 / 0 | 6+2s · 60+40s s | Feuer breitet sich über Bäume aus |
-| `storm` | 0,10 / 0,06 / 0,14 / 0,05 | 5+2s · 30+25s s | wandernd, Bewegungs- und Sichtstrafe |
+| `storm` | 0,10 / 0,06 / 0,14 / 0,05 | 5+2s · 30+25s s | wandernd, fällt Bäume (0,15/s) und schlägt Blitze (0,1/s); keine Bewegungs- oder Sichtstrafe |
 | `lightning` | 0,04 / 0,06 / 0,05 / 0,01 | 1,5 | Punkttreffer, zündet Bäume |
 | `locusts` | 0 / 0,06 / 0,04 / 0 | 4+2s · 60+30s s | wandernd, frisst Beeren/Pilze/Kräuter |
 | `landslide` | 0,06 / 0,02 / 0,03 / 0,02 | 3+s · 8+4s s | Spur aus Geröll, Schaden entlang des Pfads |
@@ -303,7 +303,7 @@ Täglich einmal beim Tageswechsel (`maybeTriggerDailyCatastrophes`): die ersten 
 
 | Schritt | Regel | Werte |
 |---|---|---|
-| Fliehen | gefährliches Tier näher als Aggro + 5 und HP < 70 oder tödliche Art (Mammut, Löwe, Alligator, Wolf) | Erkennungsradius Bison 4, Löwe 7, Mammut 3, Alligator 5, Wolf 8 (der Bär steht nicht in der Liste) |
+| Fliehen | gefährliches Tier näher als Erkennungsradius + 1 (gesucht wird bis + 5) und HP < 70 oder tödliche Art (Mammut, Löwe, Alligator, Wolf) | Erkennungsradius Bison 4, Löwe 7, Mammut 3, Alligator 5, Wolf 8 (der Bär steht nicht in der Liste) |
 | Sammeln | weiter als 7 Tiles vom Stammesschwerpunkt (verletzte Frauen: 4) zurück zum Schwerpunkt | `REGROUP_RADIUS = 7` |
 | Mitjagen | Beute eines Stammesmitglieds im Radius 6 jagen | HP ≥ 55 (Frauen ≥ 80) |
 | Jagen | nur sichere Tiere (Hase, Rentier, Riesenhirsch) im Radius 9, höchstens 10 vom Schwerpunkt | HP ≥ 55; Frauen nur bei HP ≥ 80 und Fleisch+Fisch < 8; nicht bei Fleisch+Fisch ≥ 30 ohne Speermaterial |
@@ -346,7 +346,7 @@ Das HUD (`#hud`, verschiebbar) zeigt für **jede der neun Ressourcen** (Reihenfo
 | 75–99 % | orange |
 | voll (100 %) | rot, Klasse `full` |
 
-Das Stammesbanner (`#tribe-banner`) zeigt Farbpunkt, Stammesname, Flagge, Chip mit 👥 Mitgliederzahl, Jahreszeit-Chip („Sommer 2/4“, `dayOfSeasonAt / SEASON_LEN_DAYS`), Uhrzeit mit Tagesphase und die **Wachstumsleiste** (Fortschritt der am weitesten fortgeschrittenen Schwangerschaft in %, mit Zuständen „Stamm voll“, „zu wenige Mitglieder“, „kein Mann/keine Frau im Stamm“, „Geburt steht bevor“ ab 80 %, „pausiert“, Zähler 🤰). Beim Beobachten eines KI-Stamms zeigt es dessen Zahlen; nachts steht dort die Mitgliederzahl als „?“.
+Das Stammesbanner (`#tribe-banner`) zeigt Farbpunkt, Stammesname, Flagge, Chip mit 👥 Mitgliederzahl, Jahreszeit-Chip („Sommer 2/4“, `dayOfSeasonAt / SEASON_LEN_DAYS`), Uhrzeit mit Tagesphase und die **Wachstumsleiste** (Fortschritt der am weitesten fortgeschrittenen Schwangerschaft in %, mit Zuständen „Stamm voll“, „zu wenige Mitglieder“, „kein Mann/keine Frau im Stamm“, „Geburt steht bevor“ ab 80 %, „pausiert“, Zähler 🤰). Beim Beobachten eines KI-Stamms zeigt der Mitglieder-Chip dessen Zahl (die Wachstumsleiste zeigt weiter den eigenen Stamm); nachts steht dort die Mitgliederzahl als „?“.
 
 Weitere Anzeigen: Toasts (Begegnung, Geburt, Tod, Teilung, Artefakt, Katastrophen), Hilfekarten (`HELP_TIPS`, z. B. Beeren, Wasser, Feuer, Speer, Wölfe, jede Katastrophe), Info-Panel `I` (Jahreszeit, Tageszeit, Überlebenszeit, Mitglieder, Männer/Frauen, Wachstum, gesammelt gesamt), Game-Over und Bestenliste.
 
@@ -367,7 +367,7 @@ Quadratisch, `MINIMAP_PX = 200` Pixel bei 4 Pixel je Tile (50 × 50 Tiles um die
 | Slots | freier Slot mit niedrigstem Index; Trennung gibt den Slot frei und löscht Einheiten und Feuer des Stammes | `joinPlayer`, `disconnect` |
 | Weltzustand | nur im Speicher; Serverneustart = neue Welt, neuer Seed | `server/index.ts` |
 | Datenbank | SQLite (`node:sqlite`), Datei `RTS_DB_PATH` (Standard `./data/rts.db`, im Docker `/app/data/rts.db`) | `server/db.ts` |
-| Tabellen | `scores` (Name, Zeit, gesammelt, Stamm, Punkte, Zeitstempel; Rang nach Punkten, dann Zeit) und `balancing` (Schlüssel/Wert der geänderten Spielwerte, beim Start geladen) | `server/db.ts` |
+| Tabellen | `scores` (Name, Zeit, gesammelt, Stamm, Punkte, Zeitstempel; Rang nach Punkten, bei Gleichstand der frühere Eintrag) und `balancing` (Schlüssel/Wert der geänderten Spielwerte, beim Start geladen) | `server/db.ts` |
 | Bestenliste | Top 50, Name auf 20 Zeichen gekürzt; die Punktzahl berechnet der Client, der Server prüft nur die Typen | `LEADERBOARD_TOP_N`, `sanitizeScore` |
 | Balancing | jeder Client darf per `setBalancing` Werte (innerhalb min/max) ändern; sie wirken sofort, werden gespeichert und an alle gesendet; `resetBalancing` setzt alles zurück | `server/balancing.ts` |
 | Deployment | Docker, Server hinter Reverse-Proxy unter `/ws`; Frontend statisch aus `dist/` | `README.md`, `docs/DEPLOYMENT.md` |
@@ -414,7 +414,7 @@ Nur Dinge, die auch im Unity-Wiki belegt sind (Seiten in Klammern).
 - **Nachwachsen nach aktiver Ernte:** `applyHarvestTick` plant nur beim Stein ein Nachwachsen ein; Bäume, Büsche, Pilze, Kakteen und Kräuter, die per `harvest` leer geerntet werden, scheinen im Code nicht zurückzukehren (nur der Auto-Pickup-Weg tut es). Absicht oder Lücke ist offen. Ebenso prüft die aktive Ernte von Büschen und Pilzen die Jahreszeit nicht.
 - **Nachtsperre:** ein Kommentar in `gatherAtCampfireStep` sagt, Befehle würden nachts abgelehnt; `cmdMove`, `cmdHarvest`, `cmdHunt` enthalten keine solche Prüfung (Handbefehle werden dort sogar ausdrücklich ausgenommen).
 - **Auto-Jagd-Radius:** `autoHuntRange` wird nur in `maybeAutoEngage` gelesen, und diese Methode wird nirgends aufgerufen; die tatsächliche Auto-Jagd läuft über `tryAutoForage` (Radius 5 um den Häuptling) und `tryEngageAnimalOnTile`.
-- **Wolfsrudel:** der Kommentar in `balancing.ts` spricht von 3–5, `spawnWolfPackAround` ergibt 2–4 Tiere.
+- **Wolfsrudel:** der Kommentar in `server/sim.ts` („Setzt 3–5 Wölfe“) spricht von 3–5, `spawnWolfPackAround` ergibt 2–4 Tiere.
 - **Haie und Wale:** werden angelegt und bewegt, im Code ist weder Fang noch Schaden zu finden.
 - **Kinder:** eine Einschränkung der Arbeit von Kindern (unter 240 s) ist im Code nicht zu finden; Alter wirkt nur auf Schwangerschaft, Frauentausch und Tod.
 - **Schwangerschaft und Nahrung:** der Hilfetext verlangt „genug Nahrung“, `growthCheck` prüft nur Gesundheit, einen reifen Mann und das Alter.

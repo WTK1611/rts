@@ -112,6 +112,8 @@ namespace Landschaft
             var namen = new List<string>(); int drin = 0;
             foreach (var sm in FindObjectsByType<Sammler>(FindObjectsSortMode.None))
                 if (sm.Zelt == ziel) { var p = sm.GetComponent<Person>(); if (p != null) { namen.Add(p.Name); if (p.ImZelt) drin++; } }
+            foreach (var b in FindObjectsByType<Begleiter>(FindObjectsSortMode.None))   // Kinder ohne Sammler bekommen ihr Zelt über den Begleiter
+                if (b.Zelt == ziel && b.GetComponent<Sammler>() == null) { var p = b.GetComponent<Person>(); if (p != null && !namen.Contains(p.Name)) { namen.Add(p.Name); if (p.ImZelt) drin++; } }
             if (namen.Count == 0) return "\nSchläft hier: niemand zugeteilt";
             return "\nSchläft hier: " + string.Join(", ", namen) + " (" + namen.Count + "/4" + (drin > 0 ? ", " + drin + " gerade drin" : "") + ")";
         }

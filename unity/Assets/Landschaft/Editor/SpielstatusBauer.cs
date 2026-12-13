@@ -55,16 +55,16 @@ namespace Landschaft.EditorTools
                 new Posten("Honig", "Honig", "Gegenstaende", "Honigwabe", 1, "Honig aus wilden Bienenstöcken; selten und wird zuletzt gegessen.\nQuelle: keine in dieser Szene.", N),
                 new Posten("Wasser", "Wasser", "", "Wasser", 12, "Trinkwasser vom Fluss. Jeder Mensch trinkt täglich.\nQuelle: Wasserträgerin, 4 je Gang.", Spielstatus.Warnung.Wasser) }),
             ("Rohstoffe", new[] {
-                new Posten("Holz", "Holz", "Lager", "Holzstapel", 24, "Brennholz aus dem Wald. Das Lagerfeuer verbrennt 8 je Tag, nachts jede Fackel 1.\nQuelle: Holzsammler mit Faustkeil, 3 je Gang.", Spielstatus.Warnung.Holz),
+                new Posten("Holz", "Holz", "Lager", "Holzstapel", 24, "Brennholz aus dem Wald. Das Lagerfeuer verbrennt 8 je Tag, nachts jede Fackel 1.\nQuelle: Totholz und Baumstümpfe sammeln, 2 je Gang; Bäume fällen mit Faustkeil, 3 je Baum.", Spielstatus.Warnung.Holz),
                 new Posten("Feuerstein", "Feuerstein", "Gegenstaende", "Feuerstein_Knolle", 7, "Feuerstein-Knollen von den Felsen.\nQuelle: Jugendliche sucht an den Felsen, 1 je Gang (nicht immer fündig)."),
                 new Posten("Fell", "Fell", "Gegenstaende", "Fellbuendel", 4, "Felle von der Jagd.\nQuelle: Jäger, 1 bei jeder zweiten Jagd."),
                 new Posten("Knochen", "Knochen", "", "Knochen", 5, "Knochen von der Jagd, für Schmuck und Werkzeug.\nQuelle: Jäger, 1 bei den meisten Jagden."),
                 new Posten("Ocker", "Ocker", "Gegenstaende", "Ocker", 2, "Ocker-Farberde von den Felsen, für Bemalung und Höhlenmalerei.\nQuelle: Jugendliche an den Felsen, selten."),
-                new Posten("Kraeuter", "Kräuter", "Pflanzen", "Kraut_01", 0, "Heilkräuter von Kraut und Farn, bisher ohne Verwendung.\nQuelle: Befehl „Kräuter sammeln“ (Rechtsklick auf Kraut oder Farn), 1 je Gang.") }),
+                new Posten("Kraeuter", "Kräuter", "Pflanzen", "Kraut_01", 0, "Heilkräuter von Kraut und Farn. Ein Schwerverletzter verbraucht eines und heilt sofort ein Stück.\nQuelle: Befehl „Kräuter sammeln“ (Rechtsklick auf Kraut oder Farn), 1 je Gang.") }),
             ("Hergestellt", new[] {
                 new Posten("Klingen", "Klingen", "Gegenstaende", "Klinge", 3, "Steinklingen, vom Handwerker aus Feuerstein geschlagen."),
                 new Posten("Speere", "Speere", "Menschen", "Speer", 4, "Speere für die Jagd. Ohne Speer bleibt der Jäger am Lager; bei jeder vierten Jagd zerbricht einer."),
-                new Posten("Faustkeile", "Faustkeile", "Gegenstaende", "Faustkeil", 2, "Faustkeile zum Hacken. Der Holzsammler braucht einen; ab und zu geht einer kaputt."),
+                new Posten("Faustkeile", "Faustkeile", "Gegenstaende", "Faustkeil", 2, "Faustkeile zum Hacken. Wer einen Baum fällt, braucht einen; ab und zu geht einer kaputt."),
                 new Posten("Koerbe", "Körbe", "Menschen", "Korb", 0, "Körbe der Sammlerinnen."),
                 new Posten("Zelte", "Zelte", "Lager", "Zelt_01", 0, "Zelte des Lagers.") }),
         };

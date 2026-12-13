@@ -39,14 +39,14 @@ Für die Arbeit direkt in Blender mit Viewport-Bildern beschreibt `unity/Docs/Mo
 |---|---|---|---|
 | Projekt im Repo öffnen | `unity/` ist ein vollständiges Unity-Projekt (ProjectSettings, Packages, Assets); in Unity Hub `~/rts/unity` öffnen, alle Modelle liegen an Ort und Stelle | – | `Modelle/README.md` |
 | `LandschaftGitSync.cs` (automatisch) | sobald Unity den Fokus bekommt, frühestens alle 45 s (`MinAbstandSek = 45`): `git fetch`, `git merge --ff-only`, `git lfs pull` im Repo, dann Import | Repo-Suche: nach oben bis `.git`; sonst EditorPrefs-Pfad; sonst `~/rts`, `/Volumes/dock/code/rts`, `~/code/rts` | `LandschaftGitSync.Holen()` |
-| Projekt außerhalb des Repos (z. B. `/Volumes/Dock/unity/staemme3d/My project (1)`) | das Skript zieht im Repo und kopiert danach `unity/Assets/Landschaft` ins Projekt; veraltete Skripte werden entfernt | `git` läuft über eine Login-Shell (Homebrew-Pfade enthalten) | |
-| `unity/Tools/sync-landschaft.sh [Ziel-Assets-Ordner]` | kopiert FBX, Farblisten und Editor-Skripte nach `<Assets>/Landschaft/`; ohne Argument Standardziel `/Volumes/Dock/unity/staemme3d/My project (1)/Assets`; bricht ab, wenn die FBX noch LFS-Zeiger sind | nur für den allerersten Abgleich oder ohne das Skript; vorher `git lfs pull` | `sync-landschaft.sh` |
+| Projekt außerhalb des Repos (z. B. `/Volumes/Dock/unity/staemme3d/My project (1)`) | das Skript zieht im Repo und kopiert danach aus `unity/Assets/Landschaft` die FBX, Farblisten (`*.farben.json`), Skripte, Shader und Bilder (PNG) ins Projekt; veraltete Skripte werden entfernt. Es wechselt dabei fest auf den Zweig `claude/grafik-diorama-prototyp` | `git` läuft über eine Login-Shell (Homebrew-Pfade enthalten) | |
+| `unity/Tools/sync-landschaft.sh [Ziel-Assets-Ordner]` | kopiert FBX, Farblisten, alle Skripte, Shader und Bilder (PNG) nach `<Assets>/Landschaft/`; ohne Argument Standardziel `/Volumes/Dock/unity/staemme3d/My project (1)/Assets`; bricht ab, wenn die FBX noch LFS-Zeiger sind | nur für den allerersten Abgleich oder ohne das Skript; vorher `git lfs pull` | `sync-landschaft.sh` |
 
 ## Menü „Landschaft → …“ in Unity
 
 | Menüpunkt | Priorität | Wirkung | Code |
 |---|---|---|---|
-| Schauszene erzeugen (neu) | 1 | baut `Assets/Landschaft/Szenen/Landschaft.unity` aus allen FBX neu (Reihen je Modell mit vier Jahreszeiten, Raster, Probelandschaft 16 × 16); läuft auch automatisch beim ersten Öffnen, bei geänderter Modellliste und nach jedem FBX-Import (`AssetPostprocessor`) | `LandschaftSzene.cs` |
+| Schauszene erzeugen (neu) | 1 | baut `Assets/Landschaft/Szenen/Landschaft.unity` aus allen FBX neu (Reihen je Modell mit vier Jahreszeiten, Raster, Probelandschaft 16 m breit, so tief wie die Modellreihen); läuft auch automatisch beim ersten Öffnen, bei geänderter Modellliste und nach jedem FBX-Import (`AssetPostprocessor`) | `LandschaftSzene.cs` |
 | Schauszene öffnen | 2 | öffnet die Schauszene | `LandschaftSzene.cs` |
 | Sammel-Testszene erzeugen (neu) | 3 | baut `Sammeltest_Gross.unity` (`Build(2f)`, 160 m × 160 m), siehe [[Welt]] | `SammeltestSzene.cs` |
 | Sammel-Testszene öffnen | 4 | öffnet sie, baut sie, wenn sie fehlt | |
@@ -55,7 +55,7 @@ Für die Arbeit direkt in Blender mit Viewport-Bildern beschreibt `unity/Docs/Mo
 | Git: automatisch beim Fokus | 51 | Schalter (Häkchen) für das automatische Holen | |
 | Git: Repo-Pfad setzen… | 52 | Ordnerdialog; der Ordner muss `.git` enthalten, sonst Meldung „Kein Git-Repo“ | |
 
-Nach dem Bau der Schauszene steht in der Konsole, wie viele Modelle je Gruppe gefunden wurden (`[Landschaft] Schauszene erzeugt: … (33 Modelle: Baeume 3, Totholz 5, Pflanzen 9 …)`); fehlt eine Gruppe, fehlen ihre FBX (`git pull && git lfs pull`, dann `sync-landschaft.sh`). Nach dem Bau der Testszene: `[Landschaft] Sammel-Testszene erzeugt (Größe S×): … (n Weltobjekte, n Tiere, n Menschen). Play drücken.`
+Nach dem Bau der Schauszene steht in der Konsole, wie viele Modelle je Gruppe gefunden wurden (`[Landschaft] Schauszene erzeugt: … (n Modelle: Baeume n, Totholz n, Pflanzen n …)`); fehlt eine Gruppe, fehlen ihre FBX (`git pull && git lfs pull`, dann `sync-landschaft.sh`). Nach dem Bau der Testszene: `[Landschaft] Sammel-Testszene erzeugt (Größe S×): … (n Weltobjekte, n Tiere, n Menschen). Play drücken.`
 
 ## Automatische Tests und Importregeln
 
@@ -75,4 +75,4 @@ So sieht die Arbeit am Spiel aus: Unity 6 (6000.6.12f1, Metal) mit der Universal
 
 `Assets/Landschaft` kompiliert auch in einem leeren Unity-Projekt, in das nur dieser Ordner kopiert wurde: Katalog, Schauszene, Testszene, Statusleiste, Minikarte und Wetterpartikel brauchen keine weiteren Skripte.
 
-Übernommen aus dem alten Webspiel, ohne dessen Regeln: die Namenspools in `Namen.cs` (erzeugt von `unity/Tools/namen_aus_webspiel.py`) und die acht gemalten Symbole unter `Assets/Landschaft/UI/Webicons/` (holz, wasser, beeren, piltze, fleisch, fische, steine, felle), siehe [[Menschen]] und [[Statusleiste]].
+Übernommen aus dem alten Webspiel, ohne dessen Regeln: die Namenspools in `Namen.cs` (einmalig aus den Namenslisten des Webspiels erzeugt; das Erzeugerskript liegt nicht im Repo) und die acht gemalten Symbole unter `Assets/Landschaft/UI/Webicons/` (holz, wasser, beeren, piltze, fleisch, fische, steine, felle), siehe [[Menschen]] und [[Statusleiste]].

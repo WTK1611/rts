@@ -4,7 +4,7 @@
 
 Dieses Wiki beschreibt die Unity-3D-Version von „Stämme – Jäger und Sammler“, so wie sie **heute im Code steht**: die Objekte, die Verhalten und die Regeln. Es ist keine Wunschliste. Zahlen (Sekunden, Meter, Mengen) stammen direkt aus den Skripten; bei jeder Regel steht, wo sie im Code liegt (Datei, ggf. Feldname), wann sie ausgelöst wird und was im Spiel daraus folgt.
 
-Das Spiel liegt im Repo `/Volumes/dock/code/rts` unter `unity/`: ein Unity-Projekt (URP) mit Low-Poly-Modellen aus Blender-Skripten. Das Editor-Skript `unity/Assets/Landschaft/Editor/SammeltestSzene.cs` baut die **Sammel-Testszene**: eine Insel mit Lager, 12 benannten Menschen und 49 Tieren, Wirtschaft mit Rezepten, Tag und Nacht, Jahreszeiten, Wetter, Statusleiste mit Füllbalken, Stammesbanner und Minikarte. Daneben gibt es die **Schauszene** mit allen Modellen in Reihen.
+Das Spiel liegt im Repo `/Volumes/dock/code/rts` unter `unity/`: ein Unity-Projekt (URP) mit Low-Poly-Modellen aus Blender-Skripten. Das Editor-Skript `unity/Assets/Landschaft/Editor/SammeltestSzene.cs` baut die **Sammel-Testszene**: eine Insel mit Lager, 12 benannten Menschen und 87 Tieren, Wirtschaft mit Rezepten, Tag und Nacht, Jahreszeiten, Wetter, Statusleiste mit Füllbalken, Stammesbanner und Minikarte. Daneben gibt es die **Schauszene** mit allen Modellen in Reihen.
 
 ## Seiten
 
@@ -23,10 +23,10 @@ Das Spiel liegt im Repo `/Volumes/dock/code/rts` unter `unity/`: ein Unity-Proje
 
 Steinzeit. Ein Stamm („Stamm der Mammuts“) aus Jägerinnen und Sammlern lebt an einem Lagerfeuer auf einer Insel und muss Nahrung, Wasser und Brennholz heranschaffen, bevor Hunger, Durst oder die Nacht ohne Feuer kommen.
 
-- Die Menschen haben feste Rollen und Namen: sie laufen von selbst zu Beerenfeldern, Pilzen, Laubbäumen, Felsen, Fluss, See, Wald und Jagdplätzen und bringen ihre Ausbeute zum Lager; ein Handwerker stellt Klingen, Faustkeile, Speere, Körbe und Zelte her; nachts schlafen alle an ihren Plätzen ([[Menschen]], [[Wirtschaft]]).
+- Die Menschen haben Namen und Startrollen, wählen aber selbst, was der Stamm am dringendsten braucht: sie laufen von selbst zu Beerenfeldern, Pilzen, Laubbäumen, Felsen, Fluss, See, Wald und Jagdplätzen und bringen ihre Ausbeute zum Lager; ein Handwerker stellt Klingen, Faustkeile, Speere, Körbe und Zelte her; abends halten Erwachsene Wache am Feuer, nachts bleiben zwei Wachen auf, die anderen schlafen im Zelt oder am Feuer ([[Menschen]], [[Wirtschaft]]).
 - Tiere streifen in Herden, fliehen vor Menschen, Wölfe jagen bis an den Rand des Feuerscheins ([[Tiere]]).
 - Ein Tag dauert 480 s, eine Jahreszeit 240 s; das Wetter wechselt zwischen Klar, Wolkig, Regen, Wind und Sturm, im Winter fällt Schnee und der See friert zu ([[Wetter-und-Zeit]], [[Effekte]]).
-- Der Spieler bewegt die Kamera, liest die Statusleiste oben (Bestand/Obergrenze mit Füllbalken je Posten), das Stammesbanner unten mittig (Menschen, Jahreszeit, Uhr, Wetter, Tagesfortschritt) und die Minikarte unten rechts mit Nebel des Unbekannten ([[Statusleiste]], [[Steuerung]]). Befehle an Figuren gibt es nicht.
+- Der Spieler bewegt die Kamera, liest die Statusleiste oben (Bestand/Obergrenze mit Füllbalken je Posten), das Stammesbanner unten mittig (Menschen, Jahreszeit, Uhr, Wetter, Tagesfortschritt) und die Minikarte unten rechts mit Nebel des Unbekannten ([[Statusleiste]], [[Steuerung]]). Mit der linken Maustaste wählt er Menschen aus, mit der rechten gibt er Befehle (hingehen, Aufgabe am angeklickten Objekt) ([[Steuerung]]).
 
 ## Wie dieses Wiki gepflegt wird
 

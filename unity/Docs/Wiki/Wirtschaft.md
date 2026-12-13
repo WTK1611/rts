@@ -29,7 +29,7 @@ Schlüssel sind die Strings, die `Sammler.Ertraege`, `Rezepte`, `Stamm` und `Spi
 | | `Nuesse` | 9 | Kind: 2 (100 %) | Platz 5 |
 | | `Honig` | 1 | keine Quelle in der Szene | Platz 6 |
 | | `Wasser` | 12 | Wasserträgerin: 4 (100 %) | Trinken |
-| Rohstoffe | `Holz` | 24 | Holzsammler: 3 (100 %), braucht Faustkeil | Lagerfeuer 8/Tag, Fackeln 1/Nacht je Fackel (6 Fackeln), Rezepte Speer, Korb, Zelt |
+| Rohstoffe | `Holz` | 24 | Holzsammler: Baum fällen per Befehl (braucht Faustkeil); selbstständig meist Holz sammeln (Totholz, Baumstümpfe): 2 (100 %) | Lagerfeuer 8/Tag, Fackeln 1/Nacht je Fackel (6 Fackeln), Rezepte Speer, Korb, Zelt |
 | | `Feuerstein` | 7 | Teen_W an den Felsen: 1 (70 %) | Rezepte Klinge, Faustkeil |
 | | `Fell` | 4 | Jäger: 1 (50 %) | Rezept Zelt |
 | | `Knochen` | 5 | Jäger: 1 (60 %) | kein Verbrauch |
@@ -54,7 +54,7 @@ Ein Spieltag ist `Tagesverlauf.TagDauer = 480` s (Fallback `Wirtschaft.TagDauer 
 | Trinken | `WasserErwachsene = 3`, `WasserKinder = 1,5` je Tag; `Nimm("Wasser", 1)` | | 31,5 Wasser je Tag; die Wasserträgerin bringt 4 je Gang |
 | Durst | Entnahme schlägt fehl → `Stamm.Durst = true` | | Wasser rot, Hinweis „Durst: das Wasser ist aufgebraucht.“ |
 | Lagerfeuer | `FeuerHolzJeTag = 8` | | 1 Holz etwa alle 60 s |
-| Fackeln | in der Dämmerung und nachts (`Nacht` oder `Tageslicht < 0,5`) `Fackeln.Length · FackelHolzJeNacht (1) · 2` je Tagesanteil (die Nacht ist knapp die Hälfte des Tages, daher ×2) | | 3 Fackeln ≈ 3 Holz je Nacht |
+| Fackeln | in der Dämmerung und nachts (`Nacht` oder `Tageslicht < 0,5`) `Fackeln.Length · FackelHolzJeNacht (1) · 2` je Tagesanteil (die Nacht ist knapp die Hälfte des Tages, daher ×2) | | 6 Fackeln ≈ 6 Holz je Nacht |
 | Brennstoff | `brennt = Holz > 0`; jede fällige Holzeinheit wird mit `Nimm("Holz", 1)` abgebucht; `Lagerfeuer.Brennstoff` und alle `Fackeln[].Brennstoff` werden auf 1 (Holz da) oder 0 gesetzt | | ohne Holz sinken Feuer und Fackeln zu Glut ([[Wetter-und-Zeit]]), der Feuerschutz vor Wölfen fällt ([[Tiere]]) |
 | Nacht | `Wirtschaft.Nacht` = `Tagesverlauf.Aktiv.Tageslicht < 0,12` | statische Eigenschaft | steuert Schlafen der Menschen; die Fackeln brennen schon ab `Tageslicht < 0,5` |
 
@@ -64,12 +64,14 @@ Es gibt keine Folge von Hunger oder Durst außer der Anzeige: niemand verliert L
 
 Jeder Gang eines Sammlers dauert Hinweg + `SammelDauer` + Rückweg + `Pause`; die Erträge werden erst beim Abladen gutgeschrieben, je Posten mit eigener Wahrscheinlichkeit (`Sammler.Abliefern()`).
 
+Startwerte aus dem Szenenbau; ab dem ersten Gang wählt jeder Sammler ohne Befehl selbst, was der Stamm am dringendsten braucht ([[Menschen]], Abschnitt „Selbstständiges Handeln“), mit Zielen aus der ganzen Tagesreichweite.
+
 | Holer | Weg | Arbeit | Ertrag |
 |---|---|---|---|
 | 2 Beerensammlerinnen | Beerenfeld 1 bzw. 2 (etwa 9 Einheiten vom Lager), Tempo 0,5 | 4 s | 2 Beeren |
 | Pilzsammlerin | Pilze der Beerenfelder, Tempo 0,4 | 5 s | 1 Pilz |
 | Kind | nächste Laubbäume, Tempo 0,42 | 4 s | 2 Nüsse |
-| Feuersteinsucherin | drei Felsen (bis 23 Einheiten entfernt), Tempo 0,48 | 6 s | 1 Feuerstein (70 %), 1 Ocker (20 %) |
+| Feuersteinsucherin | Felsen, Steine, Kiesel und Feuerstein in Reichweite des Stammes (die drei großen Felsen liegen 36–44 m vom Lager, außerhalb der Tagesreichweite von 31 m), Tempo 0,48 | 6 s | 1 Feuerstein (70 %), 1 Ocker (20 %) |
 | Wasserträgerin | Flussufer, Tempo 0,5 | 3 s (Knien) | 4 Wasser |
 | Holzsammler | 8 nächste Bäume beim Holzstapel, Tempo 0,55 | 5 s | 3 Holz; Faustkeil zu 10 % kaputt |
 | Fischer | Seeufer, Tempo 0,5 | 9 s (Stehen, Harpune) | 1 Fisch (80 %) |
@@ -100,7 +102,7 @@ Zustandsfolge: **Warten (Stehen, `Pause = 2` s) → Rezept wählen → Arbeiten 
 | Nichts machbar | 3 s warten, dann erneut | fehlt z. B. Feuerstein, bleibt er stehen |
 | Zutaten | werden beim Beginn mit `Stamm.Nimm` entnommen, nicht erst am Ende | Bilanz zeigt den Abgang sofort |
 | Ergebnis | `Stamm.Fuege(Ergebnis, Menge)` nach Ablauf | Klinge liefert 2 Stück |
-| Anzeige | `Aktuell` = Rezeptname während der Arbeit, sonst leer | Hinweis „Alt_M stellt gerade her: Speer“ im Mouse-over des Postens |
+| Anzeige | `Aktuell` = Rezeptname während der Arbeit, sonst leer | Hinweis „<Name> stellt gerade her: Speer“ (Personenname, z. B. „Karl stellt gerade her: Speer“) im Mouse-over des Postens |
 
 Es gibt genau einen Handwerker (Alt_M). Rezepte erzeugen nur Zählerstände; Körbe und Zelte werden nie verbraucht und nie als Modell in die Welt gesetzt.
 
