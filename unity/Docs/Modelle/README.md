@@ -24,7 +24,7 @@ Der Plan für alle Modelle (fertig und offen) steht in [PLAN.md](PLAN.md).
 | Größe | Wert | Herkunft |
 |---|---|---|
 | 1 Einheit (Blender = Unity) | 1 Spielfeld (Kachel) | `TerrainSampler.TileVox = 8`, Voxel 1/8 |
-| Mensch | 0,68 hoch (19 Voxel × 1/28) | `VoxelCreatures.Human` |
+| Mensch | Mann 0,68, Frau 0,64 hoch (Tabelle unten; der alte Voxel-Platzhalter 19 Voxel × 1/28) | `VoxelCreatures.Human` |
 | Nadelbaum (prozedural, Voxel) | 2,25–2,75 hoch, Ø bis 1,33 | `VoxelModels.Conifer` |
 | Laubbaum (prozedural, Voxel) | bis 2,67 hoch, Ø etwa 1,5 | `VoxelModels.Deciduous` |
 | Mammutbaum (prozedural, Voxel) | etwa 5,5 hoch, Ø bis 2,67, Stamm Ø 0,83 | `VoxelModels.Sequoia` (Raster 32×66×32 bei 1/12) |
@@ -36,7 +36,7 @@ Der Plan für alle Modelle (fertig und offen) steht in [PLAN.md](PLAN.md).
 | Vulkan (prozedural, Voxel) | Ø 5,75, 3,25 über dem Boden | `VoxelModels.Volcano` (46×34×46 bei 1/8, 8 Voxel versenkt) |
 | Mammut | 1,45 hoch, 1,30 lang | `VoxelCreatures` |
 
-Wer in Metern denkt: Ein Mensch im Spiel ist 0,68 Einheiten, also entspricht **1 Einheit etwa
+Wer in Metern denkt: Ein Mann im Spiel ist 0,68 Einheiten (1,70 m), eine Frau 0,64 (1,60 m), also entspricht **1 Einheit
 2,5 m**. Eine Kachel ist damit 2,5 m × 2,5 m und der Nadelbaum unten etwa 6,7 m hoch. Die Figuren
 sind gegenüber der Landschaft bewusst groß (Diorama-Maßstab), damit man sie in der Draufsicht
 erkennt.
@@ -328,12 +328,13 @@ Frau_02 und Alt_W weiter den Haarknoten. Frau_01 hat rund 880 Vertices und 550 F
 | Datei | Altersklasse | Höhe | Besonderheit |
 |---|---|---|---|
 | `Baby_01` | Baby | 0,22 | wird getragen; eigenes kleines Skelett (Root, Hips, Head), Clips Stehen, Liegen, Schlafen |
-| `Kleinkind_M` / `_W` | Kleinkind | 0,33 | Kopf ⅓ der Höhe, breiter Stand |
-| `Kind_M` / `_W` | Kind | 0,46 | schlank, Zöpfe bei W |
-| `Teen_M` / `_W` | Teen | 0,61 | lang und schmal, kein Bart |
-| `Mann_01` / `Frau_01` | Erwachsen | 0,69 | Grundfigur im Spielmaßstab |
-| `Mann_02` / `Frau_02` | Mittleres Alter | 0,68 | breiter, Bauch, graue Strähnen (`Haar_Grau`) |
-| `Alt_M` / `_W` | Alt | 0,67 (gebeugt 22°) | weißes Haar, langer Bart, Fellumhang |
+| `Kleinkind_M` / `_W` | Kleinkind (1–4) | 0,36 / 0,36 | Kopf ⅓ der Höhe, breiter Stand |
+| `Kind_M` / `_W` | Kind (5–11) | 0,50 / 0,49 | schlank, Zöpfe bei W |
+| `Teen_M` / `_W` | Teen (12–17) | 0,63 / 0,62 | lang und schmal, kein Bart |
+| `Mann_01` / `Frau_01` | Erwachsen (18–39) | 0,68 / 0,64 | Grundfigur im Spielmaßstab |
+| `Mann_02` / `Frau_02` | Mittleres Alter (40–49) | 0,68 / 0,64 | breiter, Bauch, graue Strähnen (`Haar_Grau`) |
+| `Mann_03` / `Frau_03` | Reif (50–62) | 0,67 / 0,63 | leicht gebeugt, grau meliert (Platzhalter) |
+| `Alt_M` / `_W` | Alt (ab 63) | 0,66 / 0,62 (gebeugt 22°) | weißes Haar, langer Bart, Fellumhang |
 
 Jede Figur hat 116–152 Flächen. Nur Materialfarben: Haut, Haut_Dunkel, Haar, Haar_Grau, Auge,
 Fell, Fell_Hell, Fell_Dunkel, Leder, Spielerfarbe (Gürtel), dazu Holz, Stein, Knochen, Feder,

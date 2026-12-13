@@ -39,6 +39,35 @@ Gleich geblieben: Knochennamen, die elf Clips (`Mann_01_Rig|<Clip>`), Steckteile
 
 Die ganze Szene hat rund 994 000 Dreiecke in 3 538 Renderern (14 358 Teilnetze); 101 Figuren mit Skelett tragen 44 000 Dreiecke bei. Der eine Meshy-Mann macht +6 000 Dreiecke (+0,6 %) und spart 12 Draw Calls. Wären alle 12 Stammesmitglieder der Testszene so gebaut: rund +72 000 Dreiecke (+7 %), aber rund 120 Draw Calls weniger und gut 8 MB Texturen; für den Rechner ist das unkritisch. Erst bei Hunderten Figuren lohnt eine Fassung mit weniger Dreiecken (Meshy-Remesh auf 2 000–3 000 oder ein LOD).
 
+## Weitere Meshy-Figuren (Dezember 2026)
+
+Nach dem Mann sind die Frau und alle männlichen Altersstufen Meshy-Modelle. Weg je Figur: ElevenLabs-Modellblatt mit vier Ansichten (vier Varianten, der Nutzer wählt eine; alle Bilder in [[Bilder]]) → `Tools/Meshy/ansichten.py` schneidet vorn/links/hinten/rechts → Meshy „Multi-Image to 3D“ (30 Credits) → `meshy_binden.py` misst die Gelenke selbst (`messe()`, siehe [[Werkzeuge]]) und bindet an das Spielskelett → Unity.
+
+| Figur | gewählte Vorlage | Dreiecke | Gelenke | Alte Fassung |
+|---|---|---|---|---|
+| `Frau_01` | Modellblatt Frau von allen Seiten | 7 969 | von Hand (`MASSE`) | `Tools/Backup/Frau_01_blender/` |
+| `Kleinkind_M` | Variante 1 | 6 000 | gemessen | `Tools/Backup/Kleinkind_M_blender/` |
+| `Kind_M` | Variante 2 | 7 000 | gemessen | `Tools/Backup/Kind_M_blender/` |
+| `Teen_M` | Variante 2 | 8 000 | gemessen | `Tools/Backup/Teen_M_blender/` |
+| `Mann_02` | Variante 1 | 8 000 | gemessen | `Tools/Backup/Mann_02_blender/` |
+| `Alt_M` | Variante 2 | 8 000 | gemessen | `Tools/Backup/Alt_M_blender/` |
+| `Baby_M` | Variante 2 | 5 000 | – (noch nicht gebunden, `Tools/Meshy/Baby_01/Baby_M_meshy.glb`) | – |
+
+Offen: Frauen (Kleinkind_W, Kind_W, Teen_W, Frau_02, Frau_03, Alt_W, Baby_W) und Mann_03 – die Vorlagen sind gemacht und warten auf die Auswahl ([[Bilder]]).
+
+![Frau_01 von vier Seiten](../Modelle/Frau_01_meshy_vier_seiten.jpg)
+![Frau_01 in allen elf Posen](../Modelle/Frau_01_meshy_posen.jpg)
+![Kleinkind_M von vier Seiten](../Modelle/Kleinkind_M_meshy_vier_seiten.jpg)
+![Kleinkind_M in allen Posen](../Modelle/Kleinkind_M_meshy_posen.jpg)
+![Kind_M von vier Seiten](../Modelle/Kind_M_meshy_vier_seiten.jpg)
+![Kind_M in allen Posen](../Modelle/Kind_M_meshy_posen.jpg)
+![Teen_M von vier Seiten](../Modelle/Teen_M_meshy_vier_seiten.jpg)
+![Teen_M in allen Posen](../Modelle/Teen_M_meshy_posen.jpg)
+![Mann_02 von vier Seiten](../Modelle/Mann_02_meshy_vier_seiten.jpg)
+![Mann_02 in allen Posen](../Modelle/Mann_02_meshy_posen.jpg)
+![Alt_M von vier Seiten](../Modelle/Alt_M_meshy_vier_seiten.jpg)
+![Alt_M in allen Posen](../Modelle/Alt_M_meshy_posen.jpg)
+
 ## Mann, dritte Fassung (Sicherung)
 
 Vorlage: Low-Poly-Höhlenmensch mit Fell, Zahnkette, Wickeln und geschnürten Sandalen. Gilt für alle männlichen Figuren ab Teen (`Teen_M`, `Mann_01`, `Mann_02`, `Alt_M`); Bart und Strähnen nur, wo die Figur sie hat.
@@ -67,15 +96,22 @@ Neue Farben: `Leder_Dunkel` #613D24, `Haar_Dunkel` #422B1A, `Muschel` #F5EDDB. S
 
 Je Figur `.fbx` (Skelett + Clips), `.obj` (Ruhepose), `.blend`, `.farben.json`. 116–152 Flächen (erste Fassung); Frau_01 rund 580 Flächen in der zweiten Fassung nach Modellblatt; Mann_01 rund 1 000 Flächen (2 008 Dreiecke) in der dritten Fassung; seit der vierten Fassung ein Meshy-Modell mit 7 971 Dreiecken und Textur (Abschnitt „Mann, vierte Fassung“).
 
-| Datei | Altersklasse | Höhe | Besonderheit | Zählung im `Stamm` |
-|---|---|---|---|---|
-| `Baby_01` | Baby | 0,22 | wird getragen; kleines Skelett (Root, Hips, Head), Clips Stehen, Liegen, Schlafen | Kinder |
-| `Kleinkind_M` / `_W` | Kleinkind | 0,33 | Kopf ⅓ der Höhe | Kinder |
-| `Kind_M` / `_W` | Kind | 0,46 | schlank, Zöpfe bei W | Kinder |
-| `Teen_M` / `_W` | Teen | 0,61 | lang und schmal, kein Bart | Männer / Frauen |
-| `Mann_01` / `Frau_01` | Erwachsen | 0,69 | Grundfigur | Männer / Frauen |
-| `Mann_02` / `Frau_02` | Mittleres Alter | 0,68 | breiter, Bauch, graue Strähnen (`Haar_Grau`) | Männer / Frauen |
-| `Alt_M` / `_W` | Alt | 0,67 (gebeugt 22°) | weißes Haar, langer Bart, Fellumhang | Männer / Frauen |
+| Datei | Altersklasse (Alter) | Höhe (1 Einheit = 2,5 m) | Modell | Besonderheit | Zählung im `Stamm` |
+|---|---|---|---|---|---|
+| `Baby_01` | Baby (0) | 0,22 (55 cm) | Blender | wird getragen; kleines Skelett (Root, Hips, Head), Clips Stehen, Liegen, Schlafen; Meshy `Baby_M` liegt bereit, `Baby_W` als Vorlage | Kinder |
+| `Kleinkind_M` / `_W` | Kleinkind (1–4) | 0,36 / 0,36 (90 cm) | Meshy / Blender | Kopf ⅓ der Höhe | Kinder |
+| `Kind_M` / `_W` | Kind (5–11) | 0,50 / 0,49 (1,25 / 1,23 m) | Meshy / Blender | schlank, Zöpfe bei W | Kinder |
+| `Teen_M` / `_W` | Teen (12–17) | 0,63 / 0,62 (1,58 / 1,55 m) | Meshy / Blender | lang und schmal, kein Bart | Männer / Frauen |
+| `Mann_01` / `Frau_01` | Erwachsen (18–39) | 0,68 / 0,64 (1,70 / 1,60 m) | Meshy / Meshy | Grundfigur | Männer / Frauen |
+| `Mann_02` / `Frau_02` | Mittleres Alter (40–49) | 0,68 / 0,64 | Meshy / Blender | breiter, Bauch, graue Strähnen | Männer / Frauen |
+| `Mann_03` / `Frau_03` | Reif (50–62), **neu** | 0,67 / 0,63 (1,68 / 1,58 m) | Blender-Platzhalter, Meshy-Vorlagen gemacht | leicht gebeugt (10°), grau meliert; noch nicht in der Szene | Männer / Frauen |
+| `Alt_M` / `_W` | Alt (ab 63) | 0,66 / 0,62 (1,65 / 1,55 m), gebeugt 22° | Meshy / Blender | weißes Haar, langer Bart, Fellumhang | Männer / Frauen |
+
+**Maßstab (seit 13.12.2026, [[Unklar]] U-06).** Vorher waren alle Erwachsenen 0,68–0,69 hoch, Frauen so groß wie Männer, Kinder zu klein (Kleinkind 0,32, Kind 0,45, Teen 0,60). Jetzt gilt eine feste Tabelle in `Tools/Blender/menschen.py`: `AGES[...]["h"]` ist die Höhe der Männer, `FRAU_FAKTOR` macht Frauen gut 6 % kleiner, `hoehe(alter, geschlecht)` liefert den Wert. Gemessen wird vom Fuß bis zum höchsten Punkt (auch Haarknoten und Federn): ragt etwas über den Scheitel, baut `menschen.py` die Figur mit einem kleineren Maß neu (`SKALA`, 0,97–0,98), Meshy-Modelle werden beim Binden genau auf die Höhe skaliert. Gemessen in Unity (gebackenes Netz, Ruhepose): Mann_01 0,680, Frau_01 0,643, Teen_M 0,630, Kind_M 0,502, Kleinkind_M 0,360; Alt_M 0,64 im Stehen (gebeugt).
+
+![Altersreihe aller Figuren im Spielmaßstab: Baby, Kleinkind M/W, Kind M/W, Teen M/W, Mann_01, Frau_01, Mann_02, Frau_02, Mann_03, Frau_03, Alt_M, Alt_W](../Modelle/Menschen_Altersreihe.jpg)
+
+*Altersreihe im Spielmaßstab (Unity, 13.12.2026). Mit Gesicht die Meshy-Modelle, kantig die Blender-Platzhalter.*
 
 **Zählregel** (`Stamm.ZaehleMenschen()`, `Stamm.cs`): Beim Start werden die Kinder des Objekts `Menschen` nach Namensanfang gezählt: `Kind`, `Kleinkind`, `Baby` → Kinder; `Mann`, `Alt_M`, `Teen_M` → Männer; `Frau`, `Alt_W`, `Teen_W` → Frauen. Folge: Teens essen und trinken wie Erwachsene (3 je Tag), siehe [[Wirtschaft]].
 
@@ -297,6 +333,5 @@ Menschen sind für `Streuner` **Beute-Scheucher und Raubtier-Opfer**: `Streuner.
 
 ## Unklar
 
-- Die Modelle-Doku nennt den Menschen „0,68 hoch“, die Figurentabelle Mann_01/Frau_01 mit 0,69.
 - Der Statusleisten-Text sagt „Kinder: sammeln Nüsse, suchen Feuerstein“, die Feuersteinsucherin ist aber `Teen_W` und zählt als Frau.
-- Der Jäger „jagt“ an festen Jagdplätzen; die Herden dort fliehen vor ihm, aber kein Tier wird getötet oder entfernt. Fleisch, Fell und Knochen entstehen allein aus den `Ertraege`-Wahrscheinlichkeiten.
+- Der Jäger „jagt“ an festen Jagdplätzen; die Herden dort fliehen vor ihm, aber kein Tier wird getötet oder entfernt. Fleisch, Fell und Knochen entstehen allein aus den `Ertraege`-Wahrscheinlichkeiten. **Entschieden 13.12.2026:** getötete Tiere kommen ins Lager und werden dort zu Fleisch, Fell, Leder … verarbeitet ([[Unklar]] U-08, noch nicht eingebaut).

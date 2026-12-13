@@ -71,6 +71,7 @@ Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf
 | Tag und Nacht | Bild abseits des Lagers, dann Lager nachts | Tagbild mit Kontrast und Farbvielfalt, Nacht unter 35 % der Taghelligkeit, im Lager Feuerschein |
 | Sonne und Mond | Mittag, ein Tag im Zeitraffer | Mittagssonne hoch und sichtbar, Mondphase rückt um 1/`Mondmonat` weiter |
 | Sichtfeld | Mensch in eine unentdeckte Ecke | Lager sichtbar, neues Gebiet wird entdeckt, Minikarte zeigt den Nebel |
+| Nebel ohne Zustand | ein Strauch wird an eine Nebelstelle gesetzt (16 Richtungen bei 0,7 · Radius, Sicht < 0,05, kein Mensch in doppelter Sichtweite), dann geerntet; Tiere im Nebel | der Strauch zeigt weiter den alten Vorrat, Tiere im Nebel sind aus und nicht wählbar, das Fenster schreibt „Außer Sicht · Zustand unbekannt“; danach steht der Strauch wieder an seinem Platz (`Sichtfeld_ImNebelKeinZustand`, vorher immer „unentschieden“, weil alle Sträucher am Lager stehen) |
 | Steuerung | simulierte Maus und Tastatur (ohne Fokus: dieselben Spielmethoden direkt) | Klick wählt den Menschen, Klick ins Leere hebt auf, Rahmen wählt mehrere (Kacheln), Klick auf die zweite Kachel holt dieses Mitglied nach vorn, Tasten 1–4 wählen Stamm, Männer, Frauen, Kinder, Escape hebt auf, Rechtsklick auf einen Strauch gibt „Beeren sammeln“, Rechtsklick auf freie Fläche schickt hin, Klick auf das Männer-Symbol wählt die Männer, Q und E drehen um 90°, Minikarte dreht mit, Mausrad zoomt |
 | Fenster | Mensch, Zelt, Feuer, Hund | Name, Tempo, Alter, Verfassung, Angebot, Porträt; Zelt mit Schlafplätzen und Bewohnern, jedes Zelt nennt alle Zugeteilten (auch Kinder mit Zelt über den Begleiter); Feuer mit Holzlage und Balken, Umriss ohne Rauch; Hund mit Tätigkeit |
 | Statusleiste | Holz 37, dann +3 | Zahl und Obergrenze; Leiste beginnt links, Einstellungsknopf endet rechts oben, ohne Lücke dazwischen, Leiste nicht höher als 10 % des Bildes, Posten ragen nicht in den Knopf; nach dem Zugang pulsiert die Bilanz „+…“ (über 1,3-fach groß) und schrumpft wieder auf 1; Banner mit Name, Uhrzeit, Jahreszeit, Wetter, Temperatur und Hinweisen |; Felsband: Gestirn und Füllung der Tagesbahn stehen bei der Tageszeit, Uhr- und Jahreszeit-Piktogramm stimmen, Mondphase im Abschnitt, nachts der Mond auf der Bahn, Hinweis für alle 6 Abschnitte, Band im Bild
@@ -87,7 +88,11 @@ Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf
 
 | Messfahrt | `Messfahrt.cs`, Kategorie `Messfahrt`, nur auf Aufruf (`Explicit`) | 3 Spieltage, Sommer, „Jeder seine Arbeit“: erzeugte und verbrauchte kcal je Lebensmittel und Person, Deckung, Vorrat, schlechteste Verfassung, Tote; Ergebnis in `Captures/Tests/messfahrt.txt` ([[Ernaehrung]]) |
 | Erholen | Mensch mit der Ablage am weitesten vom Feuer (Holzsammler), Verletzung 0,9, keine Kräuter, 16 m entfernt | geht bis auf 2,5 m ans Lagerfeuer, Verletzung sinkt dort |
-## Letzter Lauf (13.12.2026, nach Lager abbauen/aufbauen und den 3D-Knöpfen)
+## Letzter Lauf (13.12.2026, nach Nebel ohne Zustand, Meshy-Figuren und neuem Maßstab der Menschen)
+
+Voller Lauf mit 139 Tests (Logik, Szene, Simulation): **136 bestanden, 3 gescheitert**, in 288 s. Die drei sind wieder die Eingabetests mit simulierter Maus und Tastatur (`Steuerung_KlickRahmenTastenRechtsklickUndLeiste`: der Klick traf `Frau_02`, wählte aber niemanden, das Spielfenster meldete nur 1626 × 329 Punkte; `Strategie_AlleZumLagerUndZurueck`, `Strategie_AlleSammelnUndEinzelbefehl`). Einzeln wiederholt bestanden alle drei. Im Lauf davor scheiterten auf dieselbe Weise `Kamera_MindesthoeheUndGrenze` und `Geraeusche_JahreszeitWetterUndAuswahl`, einzeln ebenfalls bestanden. Diese Tests hängen an Fensterfokus und Fenstergröße ([[Unklar]] U-46).
+
+Lauf davor (nach Lager abbauen/aufbauen und den 3D-Knöpfen):
 
 Voller Lauf mit 138 Tests (Logik, Szene, Simulation): **138 bestanden**, in 231 s. Der Umzugstest fand beim ersten Durchgang einen Fehler: Arbeiteten zwei Leute an Feuerteilen, stellte der zweite das Feuer nach dem Abbau wieder auf (seither `Lagerumzug.Offen()`).
 

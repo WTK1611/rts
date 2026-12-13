@@ -16,8 +16,8 @@ QUELLE = WURZEL / "unity" / "Docs" / "Wiki"
 ZIEL = WURZEL / "public" / "wiki"
 BILDER = ZIEL / "bilder"
 
-REIHENFOLGE = ["Start", "Welt", "Objekte", "Menschen", "Ernaehrung", "Tiere", "Wirtschaft", "Lager", "Oberflaeche", "Statusleiste",
-               "Wetter-und-Zeit", "Effekte", "Steuerung", "Strategien", "Geraeusche", "Gestaltung", "Regeln-Webspiel", "Werkzeuge", "Tests"]
+REIHENFOLGE = ["Start", "Welt", "Objekte", "Menschen", "Ernaehrung", "Tiere", "Wirtschaft", "Technologie", "Lager", "Oberflaeche", "Statusleiste",
+               "Wetter-und-Zeit", "Effekte", "Steuerung", "Strategien", "Geraeusche", "Gestaltung", "Regeln-Webspiel", "Werkzeuge", "Tests", "Bilder", "Unklar"]
 
 STIL = """
 /* Gestaltung nach dem Design-System des Spiels (Gestaltung.cs): Höhlenmalerei, Ocker und Kreide auf dunklem Stein, Holz und Leder */
@@ -68,6 +68,7 @@ KARTEN_TEXT = {
     "Ernaehrung": "Kalorien je Lebensmittel, Verbrauch nach Tätigkeit, Energie, Müdigkeit, Verfassung, Verfall und Tod",
     "Tiere": "Herden, Leittier, Beute und Raubtiere, Feuerschutz, Wasser und Luft",
     "Wirtschaft": "Ressourcen, Verbrauch, Speisefolge, Rezepte, Handwerker",
+    "Technologie": "Technologiebaum, Forschungsziele, Rezepte, Jagdarten (Vorschlag)",
     "Lager": "Speicher je Rohstoff: Korb, Trockengestell, Grube, Holzstapel; Füllstand im 3D und im Fenster",
     "Oberflaeche": "Alle Flächen auf dem Schirm: Leiste, Banner, Minikarte, Auswahlfenster, Befehle",
     "Statusleiste": "Posten, Symbole, Bilanz, Mouse-over, Warnungen",
@@ -79,6 +80,8 @@ KARTEN_TEXT = {
     "Gestaltung": "Design-System: Farben, Schrift, Abstände, Bausteine, Bildregeln, Entwürfe",
     "Regeln-Webspiel": "Alle Regeln des alten Browserspiels, vollständig, zum Vergleich",
     "Werkzeuge": "Blender-Skripte, Modellblätter, Sync, Menüpunkte",
+    "Bilder": "Alle erzeugten Bilder: ElevenLabs-Vorlagen, Meshy-Ausschnitte und -Texturen, Modellbilder, Bildschirmfotos",
+    "Unklar": "Alle offenen Fragen an einer Stelle, mit Empfehlung und Feld für die Entscheidung",
     "Tests": "Automatische Tests: Logik, Szenenaufbau, Simulation im Play-Modus, Bildprüfung",
 }
 
@@ -157,6 +160,9 @@ def landing(md: str, namen) -> str:
 def main():
     if not QUELLE.exists():
         sys.exit(f"Wiki-Quelle fehlt: {QUELLE}")
+    # Seite „Bilder“ zuerst neu schreiben: jedes erzeugte Bild gehört ins Wiki
+    import subprocess
+    subprocess.run([sys.executable, str(WURZEL / "scripts" / "wiki-bilder.py")], check=True)
     ZIEL.mkdir(parents=True, exist_ok=True)
     # Icon und Favicon liegen mit im Wiki-Ordner: das eigenständige Wiki (deploy/wiki) liefert nur public/wiki aus,
     # dort gäbe es kein ../icon.png

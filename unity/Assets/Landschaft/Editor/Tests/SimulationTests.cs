@@ -594,6 +594,53 @@ namespace Landschaft.Tests
             var mk = Object.FindFirstObjectByType<Minikarte>(); Assert.AreSame(sf.Textur, mk.Nebel.texture, "Minikarte zeigt nicht das Sichtfeld");
         }
 
+        /// <summary>Im Entdeckten ohne Sicht ist der Zustand unbekannt: Tiere aus und nicht wählbar, Vorrat bleibt beim zuletzt gesehenen
+        /// Stand, das Fenster sagt „Zustand unbekannt“. Sobald wieder jemand hinsieht, stimmt alles wieder.</summary>
+        [UnityTest, Order(21)]
+        public IEnumerator Sichtfeld_ImNebelKeinZustand()
+        {
+            var sf = Sichtfeld.Aktiv; var aw = Object.FindFirstObjectByType<Auswahl>();
+            // ein Ort weit draußen, den gerade niemand sieht; ein Beerenstrauch wird für den Test dorthin gestellt
+            Vector3 ort = Vector3.zero; bool frei = false;
+            for (int i = 0; i < 16 && !frei; i++)
+            {
+                ort = Gelaende.AufBoden(Mitte + Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward * sf.Radius * 0.7f);
+                frei = sf.Sichtbar(ort) < 0.05f && Person.Alle.All(p => p == null || TestHilfen.FlachAbstand(p.transform.position, ort) > sf.Sichtweite * 2f);
+            }
+            Assume.That(frei, "kein Ort im Nebel");
+            var busch = Vorkommen.Alle.First(v => v != null); var altBusch = busch.transform.position;
+            busch.transform.position = ort;
+            var sm = Erwachsene().First(); var altSm = sm.transform.position; sm.enabled = false;
+            var tier = Streuner.Alle.First(x => x != null && x.isActiveAndEnabled && x.GetComponent<Person>() == null && !Sichtfeld.Eigener(x.transform) && x.Lebensraum == Streuner.Raum.Land && x.Hoehe <= 0f);
+            var altTier = tier.transform.position; tier.enabled = false; int altVorrat = busch.Vorrat;
+            bool TierZuSehen() => tier.GetComponentsInChildren<Renderer>(true).Any(r => r.enabled);
+            try
+            {
+                Stelle(tier, ort + Vector3.right * 1.5f); Stelle(sm, ort + Vector3.back * 1.5f);
+                yield return TestHilfen.Laufe(1.2f);
+                Assert.IsTrue(Sichtfeld.Gesehen(ort), "der Mensch sieht den Strauch nicht"); Assert.IsTrue(TierZuSehen(), "Tier neben dem Menschen unsichtbar");
+                Assert.AreEqual(busch.Vorrat, busch.Gezeigt, "Strauch zeigt im Blick nicht den Vorrat");
+                aw.WaehleAlle(new List<Auswahl.Ziel> { Auswahl.Ziel.Von(tier) }); yield return TestHilfen.Laufe(0.3f);
+                Assert.AreEqual(1, aw.Gewaehlte.Count, "Tier im Blick nicht wählbar");
+                // der Mensch geht weg: Gebiet bleibt entdeckt, der Zustand ist unbekannt
+                Stelle(sm, altSm); yield return TestHilfen.Laufe(1.2f);
+                Assert.Greater(sf.Entdeckt(ort), 0.5f, "Gebiet vergessen"); Assert.IsFalse(Sichtfeld.Gesehen(ort), "Gebiet noch im Blick");
+                Assert.IsFalse(TierZuSehen(), "Tier im Nebel zu sehen");
+                Assert.AreEqual(0, aw.Gewaehlte.Count, "Tier im Nebel bleibt gewählt");
+                yield return TestHilfen.Bildschirmfoto("nebel_ohne_tier");
+                aw.WaehleAlle(new List<Auswahl.Ziel> { Auswahl.Ziel.VonObjekt(busch.transform, TestHilfen.Umriss(busch.transform)) }); yield return TestHilfen.Laufe(0.3f);
+                StringAssert.Contains("Zustand unbekannt", aw.TaetigkeitText.text, "Fenster nennt den Zustand im Nebel");
+                aw.Waehle(null);
+                int gesehen = busch.Gezeigt; busch.Vorrat = gesehen > busch.Max / 2 ? 0 : busch.Max;   // im Nebel ändert sich der Vorrat
+                yield return TestHilfen.Laufe(1f);
+                Assert.AreEqual(gesehen, busch.Gezeigt, "Strauch zeigt im Nebel den neuen Vorrat");
+                // wieder hingehen: alles wird aktuell
+                Stelle(sm, ort + Vector3.back * 1.5f); yield return TestHilfen.Laufe(1.2f);
+                Assert.AreEqual(busch.Vorrat, busch.Gezeigt, "Strauch holt den Vorrat im Blick nicht nach"); Assert.IsTrue(TierZuSehen(), "Tier im Blick bleibt unsichtbar");
+            }
+            finally { aw.Waehle(null); Stelle(sm, altSm); sm.enabled = true; Stelle(tier, altTier); tier.enabled = true; busch.Vorrat = altVorrat; busch.transform.position = altBusch; }
+        }
+
         // ================================================================ 22 Steuerung
         [UnityTest, Order(22)]
         public IEnumerator Steuerung_KlickRahmenTastenRechtsklickUndLeiste()

@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Posenblatt einer gebundenen Figur (.blend aus meshy_binden.py): jeder Clip bei einem kennzeichnenden Frame,
 nebeneinander, mit Korb bzw. Speer wie im Posenbild von menschen.py. Ergebnis: Docs/Modelle/<name>_posen.png.
-Aufruf: Blender -b --python blender_run.py -- meshy_posen.py <datei.blend> <name>"""
+Aufruf: Blender -b --python blender_run.py -- meshy_posen.py <datei.blend> <name> [m|w]"""
 import math, os, sys
 import bpy
 from mathutils import Matrix
 blend, name = sys.argv[1], sys.argv[2]
+sex = sys.argv[3] if len(sys.argv) > 3 else "m"
 hier = os.path.dirname(os.path.abspath(__file__))
 bpy.ops.wm.open_mainfile(filepath=os.path.abspath(blend))
 sys.path.insert(0, hier)
 import lowpoly as lp, menschen as me
 rig = next(o for o in bpy.data.objects if o.type == "ARMATURE"); ob = next(o for o in bpy.data.objects if o.type == "MESH")
-d = me.figure_dims("Erwachsen", "m")
+d = me.figure_dims("Erwachsen", sex)
 show = {"Stehen": 0.0, "Laufen": 0.25, "Rennen": 0.25, "Knien": 0.0, "Liegen": 0.0, "Schlafen": 0.0,
         "Jagen": 0.40, "Springen": 0.50, "Tragen": 0.25, "Sammeln": 0.5, "Kaempfen": 0.35}
 for o in list(bpy.data.objects):

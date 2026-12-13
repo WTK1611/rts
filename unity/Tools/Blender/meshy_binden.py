@@ -8,7 +8,8 @@ Ablauf:
      ARM_REST Grad an den Körper (ganz senkrecht würden die Oberarme in die Brust schneiden), dann wird das
      Netz in dieser Haltung festgeschrieben.
   3. Das Spielskelett (Root, Hips, Spine, Chest, Neck, Head, je Seite Shoulder, UpperArm, LowerArm, Hand, UpperLeg,
-     LowerLeg, Foot) wird an die gemessenen Gelenke gelegt, Root verformt nicht; automatische Gewichte.
+     LowerLeg, Foot) wird an die gemessenen Gelenke gelegt, Root verformt nicht; automatische Gewichte. Armknochen
+     wirken danach nur auf Ecken, die in der A-Pose zum Arm gehörten (sonst hebt „Springen“ den Rocksaum mit).
   4. Clips aus menschen.py (pose_frame) und FBX-Export wie lowpoly.export. Die Textur (auf TEXTUR px verkleinert)
      liegt als <Name>_textur.png neben der FBX; das Material heißt <Name>_Meshy, Unity hängt die Textur beim Import
      an (Editor/MeshyTexturen.cs).
@@ -37,6 +38,14 @@ MASSE = {
         schulter_innen=0.03, hals=0.84, kopf=0.875, scheitel=1.0,
         huefte=0.47, becken_oben=0.60, brust_unten=0.68, bein_x=0.085,
     ),
+    "Frau_01": dict(               # Meshy aus Elemente/06-menschen/10-frau-von-allen-seiten (vorn, Seite, hinten)
+        schulter=(0.115, 0.76),
+        ellbogen=(0.19, 0.58),
+        handgelenk=(0.25, 0.45),
+        handende=(0.28, 0.36),
+        schulter_innen=0.03, hals=0.82, kopf=0.86, scheitel=1.0,
+        huefte=0.47, becken_oben=0.59, brust_unten=0.67, bein_x=0.08,
+    ),
 }
 
 
@@ -63,6 +72,86 @@ def lade(pfad, hoehe):
     bpy.ops.mesh.remove_doubles(threshold=hoehe * 0.0005)        # Nähte schließen, damit die Heat-Weights greifen
     bpy.ops.object.mode_set(mode="OBJECT")
     return ob
+
+
+def _haufen(xs, luecke):
+    """Sortierte x-Werte in Gruppen trennen, wo die Lücke größer als luecke ist: [(min, max), ...]."""
+    xs = sorted(xs); g = []
+    for x in xs:
+        if g and x - g[-1][1] <= luecke: g[-1][1] = x
+        else: g.append([x, x])
+    return g
+
+
+def messe(ob, H, d=None):
+    """Gelenke aus einem Schnittraster schätzen (für Figuren ohne Eintrag in MASSE).
+    Je Höhe z (Schritt 1 % der Höhe) werden die Ecken eines dünnen Bandes nach x in Gruppen getrennt.
+    Arme: in der A-Pose die äußeren Gruppen neben dem Rumpf; Schulter = oberste Armhöhe, Handende = unterste.
+    Hals: schmalste Stelle zwischen 75 % und 93 %; Hüfte: oberste Höhe mit zwei getrennten Beinen."""
+    co = [(v.co.x / H, v.co.z / H) for v in ob.data.vertices]
+    flaechen = [[co[i] for i in p.vertices] for p in ob.data.polygons]
+    def schnitt(z):
+        """Exakter Querschnitt in Höhe z, auf x projiziert: vereinigte Intervalle."""
+        iv = []
+        for f in flaechen:
+            zs = [p[1] for p in f]
+            if min(zs) > z or max(zs) < z: continue
+            xs = []
+            for (x0, z0), (x1, z1) in zip(f, f[1:] + f[:1]):
+                if (z0 - z) * (z1 - z) <= 0 and z0 != z1:
+                    xs.append(x0 + (x1 - x0) * (z - z0) / (z1 - z0))
+            if xs: iv.append((min(xs), max(xs)))
+        iv.sort(); g = []
+        for lo, hi in iv:
+            if g and lo <= g[-1][1] + 0.004: g[-1][1] = max(g[-1][1], hi)
+            else: g.append([lo, hi])
+        return g
+    self_schnitt = {}
+    arm = {}; breite = {}
+    for k in range(20, 98):
+        g = schnitt(k / 100.0); self_schnitt[k] = g
+        if not g: continue
+        rumpf = min(g, key=lambda a: 0 if a[0] <= 0 <= a[1] else min(abs(a[0]), abs(a[1])))
+        breite[k] = rumpf[1] - rumpf[0]
+        rechts = [a for a in g if a[0] > rumpf[1]]; links = [a for a in g if a[1] < rumpf[0]]
+        if rechts and links and k > 30:
+            arm[k] = ((rechts[0][0] + rechts[0][1] - links[-1][0] - links[-1][1]) / 4, (rumpf[1] - rumpf[0]) / 2)
+    ks = sorted(arm)
+    # längste zusammenhängende Folge von Armhöhen
+    folgen, cur = [], []
+    for k in ks:
+        if cur and k - cur[-1] > 2: folgen.append(cur); cur = []
+        cur.append(k)
+    if cur: folgen.append(cur)
+    lauf = max(folgen, key=len) if folgen else []
+    if len(lauf) < 8: return None
+    oben, unten = lauf[-1], lauf[0]
+    hand_z = unten / 100.0; achsel_z = oben / 100.0
+    # Armlinie x(z) durch die Armmitten (kleinste Quadrate), oben bis zur Rumpfkante verlängert
+    zs = [k / 100.0 for k in lauf]; xs_ = [arm[k][0] for k in lauf]
+    mz = sum(zs) / len(zs); mx = sum(xs_) / len(xs_)
+    steig = sum((z - mz) * (x - mx) for z, x in zip(zs, xs_)) / max(1e-9, sum((z - mz) ** 2 for z in zs))
+    ax = lambda z: mx + steig * (z - mz)
+    schulter_x = arm[oben][1] + 0.01
+    schulter_z = (mz + (schulter_x - mx) / steig if steig < -0.05 else achsel_z) + 0.03
+    laenge = schulter_z - hand_z
+    ell_z = schulter_z - laenge * 0.47; hg_z = hand_z + laenge * 0.19
+    kopf_anteil = me.AGES[[k for k, v in me.AGES.items() if abs(v["h"] - H) < 1e-6 or k == "Erwachsen"][0]]["head"] if d is None else d["head_h"] / H
+    lo_k, hi_k = int((1 - kopf_anteil * 1.3) * 100), int((1 - kopf_anteil * 0.7) * 100)
+    hals_k = min((k for k in breite if lo_k <= k <= hi_k), key=lambda k: breite[k], default=int((1 - kopf_anteil) * 100))
+    huefte = (d["leg"] / H) if d is not None else 0.47
+    bein_x = 0.085
+    g = [x for x in schnitt(min(0.25, huefte * 0.5)) if abs(x[0] + x[1]) / 2 < schulter_x and x[1] - x[0] > 0.02]
+    if len(g) == 2: bein_x = (g[1][0] + g[1][1] - g[0][0] - g[0][1]) / 4
+    hals = hals_k / 100.0
+    m = dict(schulter=(round(schulter_x, 3), round(schulter_z, 3)),
+             ellbogen=(round(ax(ell_z), 3), round(ell_z, 3)),
+             handgelenk=(round(ax(hg_z), 3), round(hg_z, 3)),
+             handende=(round(ax(hand_z), 3), round(hand_z, 3)),
+             schulter_innen=0.03, hals=round(hals, 3), kopf=round(hals + 0.035, 3), scheitel=1.0,
+             huefte=round(huefte, 3), becken_oben=round(huefte + (hals - huefte) * 0.33, 3),
+             brust_unten=round(huefte + (hals - huefte) * 0.57, 3), bein_x=round(bein_x, 3))
+    return m
 
 
 def y_mitte(ob, H, x0, x1, z0, z1):
@@ -93,8 +182,40 @@ def binde(ob, rig):
     return leer
 
 
+ARM_KNOCHEN = [s + t for s in ("Left", "Right") for t in ("UpperArm", "LowerArm", "Hand")]
+
+
+def armecken(ob, H, m, radius=0.06):
+    """Ecken der Arme, solange das Netz in der A-Pose ist (Arme weit weg vom Körper): Abstand zur Armlinie
+    Schulter → Ellbogen → Handgelenk → Handende in der x-z-Ebene unter radius · H. Nach dem Anlegen der Arme
+    liegen Hände und Rocksaum dicht beieinander; ohne diese Liste zögen die Arme Kleid oder Haar mit."""
+    linie = [Vector((x * H, z * H)) for x, z in (m["schulter"], m["ellbogen"], m["handgelenk"], m["handende"])]
+    def abstand(p):
+        best = 1e9
+        for a, b in zip(linie, linie[1:]):
+            ab = b - a; t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared)); best = min(best, (p - (a + ab * t)).length)
+        return best
+    return {v.index for v in ob.data.vertices if abstand(Vector((abs(v.co.x), v.co.z))) < radius * H}
+
+
+def arme_nur_an_armen(ob, arm, H):
+    """Armknochen-Gewichte nur an Armecken; übrige Ecken behalten den Rumpf (sonst Hüfte oder Brust)."""
+    gruppen = {g.index: g.name for g in ob.vertex_groups}
+    entzogen = 0
+    for v in ob.data.vertices:
+        if v.index in arm: continue
+        weg = [g.group for g in v.groups if gruppen[g.group] in ARM_KNOCHEN and g.weight > 0]
+        if not weg: continue
+        for gi in weg: ob.vertex_groups[gi].remove([v.index])
+        entzogen += 1
+        if not any(g.weight > 1e-4 for g in v.groups):
+            ob.vertex_groups["Hips" if v.co.z < 0.6 * H else "Chest"].add([v.index], 1.0, "REPLACE")
+    return entzogen
+
+
 def ruhepose(ob, H, m):
     """Arme aus der A-Pose an den Körper drehen und das Netz so festschreiben."""
+    ob["armecken"] = sorted(armecken(ob, H, m))
     yt = y_mitte(ob, H, -0.1, 0.1, 0.55, 0.8)
     knochen = [("Koerper", (0, yt, m["huefte"] * H), (0, yt, m["hals"] * H), None, False)]
     for s, sx in (("L", 1), ("R", -1)):
@@ -187,14 +308,22 @@ def main():
     ap.add_argument("--textur", type=int, default=1024)
     ap.add_argument("--out", default=os.path.join(hier, "..", "..", "Assets", "Landschaft", "Menschen"))
     ap.add_argument("--probe", action="store_true", help="nur Posenbild rendern, nichts exportieren")
+    ap.add_argument("--messen", action="store_true", help="nur die Gelenke aus dem Schnittraster ausgeben")
     a = ap.parse_args()
-    m = MASSE[a.name]; d = me.figure_dims(*a.figur); H = d["H"]
+    d = me.figure_dims(*a.figur); H = d["H"]
     lp.new_scene()
     ob = lade(os.path.abspath(a.glb), H); ob.name = a.name
+    gemessen = messe(ob, H, d)
+    print("Messung:", gemessen)
+    m = MASSE.get(a.name) or gemessen
+    if m is None: raise SystemExit("keine Arme im Schnittraster gefunden; Gelenke in MASSE eintragen")
+    if a.messen: return
     ruhepose(ob, H, m)
     rig = spielskelett(a.name + "_Rig", ob, H, m, d)
     leer = binde(ob, rig)
     print("Spielskelett: %d von %d Ecken ohne Gewicht" % (len(leer), len(ob.data.vertices)))
+    arm = set(ob["armecken"]); del ob["armecken"]
+    print("Armgewichte: %d Armecken, %d Rumpfecken von den Armen gelöst" % (len(arm), arme_nur_an_armen(ob, arm, H)))
     os.makedirs(a.out, exist_ok=True)
     textur_verkleinern(ob, a.textur, os.path.abspath(a.out) if not a.probe else os.path.dirname(os.path.abspath(a.glb)), a.name)
     me.add_clips(rig, d)

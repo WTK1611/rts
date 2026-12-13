@@ -90,6 +90,7 @@ namespace Landschaft
                 {
                     if (P != null) return P.Taetigkeit();
                     { var hd = T != null ? T.GetComponent<Hund>() : null; if (hd != null && hd.enabled) return hd.Tut; }   // der Hund des Stammes, egal wie er gewählt wurde
+                    if (Objekt && T != null && !Sichtfeld.Gesehen(Umriss.center)) return "Außer Sicht · Zustand unbekannt";
                     if (Objekt)
                     {   // was Sammler hier holen, und wie viele gerade unterwegs sind
                         string ertrag = null; int unterwegs = 0;
@@ -359,10 +360,11 @@ namespace Landschaft
         System.Collections.Generic.IEnumerable<Ziel> Kandidaten()
         {
             foreach (var p in Person.Alle) if (p != null) yield return Ziel.Von(p);
-            var sf = Sichtfeld.Aktiv;
             foreach (var s in FindObjectsByType<Streuner>(FindObjectsSortMode.None))
-                if (s != null && s.GetComponent<Person>() == null && (sf == null || sf.Sichtbar(s.transform.position) > 0.25f)) yield return Ziel.Von(s);
+                if (s != null && s.GetComponent<Person>() == null && (Sichtfeld.Eigener(s.transform) || Sichtfeld.Gesehen(s.transform.position))) yield return Ziel.Von(s);
         }
+
+        static bool AusserSicht(Ziel z) => z != null && z.S != null && z.T != null && !Sichtfeld.Eigener(z.T) && !Sichtfeld.Gesehen(z.T.position);
 
         public Ziel Naechste(Vector2 schirm)
         {
@@ -510,6 +512,7 @@ namespace Landschaft
 
         void Folge()
         {
+            if (Gewaehlte.Exists(AusserSicht)) { var rest = new System.Collections.Generic.List<Ziel>(Gewaehlte); rest.RemoveAll(AusserSicht); WaehleAlle(rest); return; }   // Tier im Nebel: Zustand unbekannt, aus der Auswahl
             var p = Gewaehlt; if (p == null || p.T == null) { WaehleAlle(new System.Collections.Generic.List<Ziel>()); return; }
             var t = p.T;
             if (Portraetkamera != null) Stelle(Portraetkamera, p);

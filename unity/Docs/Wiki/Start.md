@@ -13,6 +13,9 @@ Das Spiel liegt im Repo `/Volumes/dock/code/rts` unter `unity/`: ein Unity-Proje
 - [[Menschen]] – Altersklassen, Clips, Steckteile, Namen und Namensschilder, Rollen in der Testszene, Nacht und Schlaf, Werkzeugbedarf, Verschleiß
 - [[Tiere]] – alle Tiere mit Clips, Lebensraum, Herden, Leittier, Beute und Raubtier, Feuerschutz, Wasser- und Flugtiere
 - [[Wirtschaft]] – Ressourcen-Schlüssel, Quellen, Verbrauch je Tag, Speisefolge, Feuerholz, Rezepte, Handwerker, Hunger und Durst, Obergrenzen
+- [[Technologie]] – Technologiebaum, Forschungsziele, Rezepte und Jagdarten (Vorschlag)
+- [[Unklar]] – alle offenen Fragen an einer Stelle, mit Empfehlung und Feld für die Entscheidung
+- [[Bilder]] – alle erzeugten Bilder: ElevenLabs-Vorlagen (auch nicht gewählte), Meshy-Ausschnitte und -Texturen, Modellbilder, Bildschirmfotos
 - [[Statusleiste]] – Posten mit Symbol, Füllbalken und Obergrenze, Mouse-over-Hinweise, Warnungen, Stammesbanner mit Uhr, Jahreszeit und Wetter
 - [[Wetter-und-Zeit]] – Tagesverlauf, Mondphasen, Jahreszeiten, Wetterarten, Wind, Regenbogen, Feuer (Regeln)
 - [[Effekte]] – alle sichtbaren Effekte: Sonne und Mond, Himmelsfarben, Nebel, Wolken, Regen, Schnee, Blitze, Wind, Feuer, Regenbogen, Wasser und Eis, Jahreszeitenwechsel, Tiefenschärfe, Bloom, Schatten

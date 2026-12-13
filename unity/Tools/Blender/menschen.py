@@ -69,19 +69,35 @@ MATS = list(COLORS.keys())
 # ----------------------------------------------------------------- Figuren
 # Höhe, Kopfanteil, Beinanteil, Schulterbreite (Anteil Höhe), Hüftbreite, Bauch, Vorbeugung (Grad)
 AGES = {
-    "Kleinkind": dict(h=0.32, head=0.33, leg=0.32, shoulder=0.30, hip=0.28, belly=1.15, stoop=0),
-    "Kind":      dict(h=0.45, head=0.26, leg=0.40, shoulder=0.27, hip=0.24, belly=1.0, stoop=0),
-    "Teen":      dict(h=0.60, head=0.21, leg=0.46, shoulder=0.26, hip=0.22, belly=0.95, stoop=0),
+    "Kleinkind": dict(h=0.36, head=0.33, leg=0.32, shoulder=0.30, hip=0.28, belly=1.15, stoop=0),
+    "Kind":      dict(h=0.50, head=0.26, leg=0.40, shoulder=0.27, hip=0.24, belly=1.0, stoop=0),
+    "Teen":      dict(h=0.63, head=0.21, leg=0.46, shoulder=0.26, hip=0.22, belly=0.95, stoop=0),
     "Erwachsen": dict(h=0.68, head=0.20, leg=0.47, shoulder=0.30, hip=0.24, belly=1.0, stoop=0),
-    "Mittel":    dict(h=0.67, head=0.20, leg=0.46, shoulder=0.32, hip=0.26, belly=1.12, stoop=4),
+    "Mittel":    dict(h=0.68, head=0.20, leg=0.46, shoulder=0.32, hip=0.26, belly=1.12, stoop=4),
+    "Reif":      dict(h=0.67, head=0.20, leg=0.45, shoulder=0.31, hip=0.26, belly=1.08, stoop=10),
     "Alt":       dict(h=0.66, head=0.21, leg=0.44, shoulder=0.28, hip=0.24, belly=1.0, stoop=22),
 }
+# Maßstab: 1 Einheit = 2,5 m. Männer nach AGES["h"], Frauen gut 6 % kleiner (Tabelle in Docs/Wiki/Menschen.md).
+#   Baby 0,22 (55 cm) · Kleinkind 0,36/0,36 (90 cm) · Kind 0,50/0,49 (1,25 m) · Teen 0,63/0,62 (1,58/1,55 m)
+#   Erwachsen 0,68/0,64 (1,70/1,60 m) · Mittel 0,68/0,64 · Reif 0,67/0,63 · Alt 0,66/0,62 (1,65/1,55 m)
+FRAU_FAKTOR = {"Kleinkind": 1.0, "Kind": 0.98, "Teen": 0.984, "Erwachsen": 0.941, "Mittel": 0.941, "Reif": 0.940, "Alt": 0.939}
+
+
+SKALA = 1.0   # Korrektur beim Bauen: Haarknoten, Zopf und Federn ragen über den Scheitel, die Figur wird so weit verkleinert
+
+
+def hoehe(age, sex):
+    """Spielhöhe einer Figur in Einheiten (auf 0,01 gerundet)."""
+    return round(AGES[age]["h"] * (1.0 if sex == "m" else FRAU_FAKTOR[age]), 2) * SKALA
+
+
 FIGURES = [  # (Dateiname, Altersklasse, Geschlecht)
     ("Kleinkind_M", "Kleinkind", "m"), ("Kleinkind_W", "Kleinkind", "w"),
     ("Kind_M", "Kind", "m"), ("Kind_W", "Kind", "w"),
     ("Teen_M", "Teen", "m"), ("Teen_W", "Teen", "w"),
     ("Mann_01", "Erwachsen", "m"), ("Frau_01", "Erwachsen", "w"),
     ("Mann_02", "Mittel", "m"), ("Frau_02", "Mittel", "w"),
+    ("Mann_03", "Reif", "m"), ("Frau_03", "Reif", "w"),
     ("Alt_M", "Alt", "m"), ("Alt_W", "Alt", "w"),
 ]
 CLIPS = ["Stehen", "Laufen", "Rennen", "Knien", "Liegen", "Schlafen", "Jagen", "Springen", "Tragen", "Sammeln", "Kaempfen"]
@@ -234,7 +250,7 @@ def pendant(b, cx, cy, z, size, mat):
 # ----------------------------------------------------------------- Figur bauen
 def figure_dims(age, sex):
     a = AGES[age]
-    H = a["h"]
+    H = hoehe(age, sex)
     head_h = H * a["head"]
     leg = H * a["leg"]
     neck = H * 0.03
@@ -895,10 +911,19 @@ def main():
 
     # --- Figuren: je Figur eine frische Szene (nur ihre eigenen Aktionen landen in der FBX)
     for fname, age, sex in FIGURES:
-        if a.only and a.only not in fname: continue
+        if a.only and not any(o and o in fname for o in a.only.split(",")): continue
         if a.render_only: break
+        global SKALA
+        SKALA = 1.0
         lp.new_scene()
         ob, rig, cols, d = build_figure(fname, age, sex)
+        ziel = hoehe(age, sex)
+        oben = max((ob.matrix_world @ v.co).z for v in ob.data.vertices) - min((ob.matrix_world @ v.co).z for v in ob.data.vertices)
+        if oben > ziel * 1.005:   # zu hoch: mit kleinerem Maß neu bauen, damit die ganze Figur genau die Spielhöhe hat
+            SKALA = ziel / oben
+            lp.new_scene()
+            ob, rig, cols, d = build_figure(fname, age, sex)
+            print("%s: %.3f statt %.2f, neu gebaut mit Faktor %.3f" % (fname, oben, ziel, SKALA))
         add_clips(rig, d)
         lp.export(ob, a.out, fname, cols, save_blend=True, rig=rig)
         print(lp.stats(ob), "| Clips:", ", ".join(CLIPS))

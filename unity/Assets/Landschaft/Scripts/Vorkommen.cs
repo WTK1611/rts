@@ -7,6 +7,8 @@ namespace Landschaft
     /// Erschöpfbarer Vorrat an einem Weltobjekt (Beeren am Strauch): jeder Sammelgang nimmt Beeren, der Strauch
     /// zeigt nur noch so viele Beeren, wie übrig sind (Dreiecke des Beeren-Teilnetzes werden anteilig weggelassen),
     /// und wächst in Sommer und Herbst langsam nach. Gilt für alle vier Jahreszeiten-Varianten des Objekts.
+    /// Außer Sicht des Stammes (<see cref="Sichtfeld.Gesehen"/>) bleibt der zuletzt gesehene Vorrat stehen; erst wenn
+    /// wieder jemand hinsieht, zeigt der Strauch, was inzwischen nachgewachsen ist.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class Vorkommen : MonoBehaviour
@@ -19,7 +21,7 @@ namespace Landschaft
 
         sealed class Teil { public MeshFilter Filter; public Mesh Original; public Mesh Kopie; public int Index; public int[] Dreiecke; }
         readonly List<Teil> teile = new List<Teil>();
-        float uhr; int gezeigt = -1;
+        float uhr; int gezeigt = -1, versatz = -1;   // versatz: Prüftakt verteilt über die Sträucher
         public static readonly List<Vorkommen> Alle = new List<Vorkommen>();
 
         void OnEnable() { Alle.Add(this); Sammle(); Zeige(); }
@@ -59,20 +61,27 @@ namespace Landschaft
         /// <summary>Nimmt bis zu menge Einheiten; gibt zurück, wie viele es wirklich waren.</summary>
         public int Nimm(int menge)
         {
-            int n = Mathf.Clamp(menge, 0, Vorrat); Vorrat -= n; Zeige(); return n;
+            int n = Mathf.Clamp(menge, 0, Vorrat); Vorrat -= n; Zeige(true); return n;   // wer nimmt, steht daneben und sieht es
         }
+
+        /// <summary>Vorrat, den der Spieler gerade am Modell sieht (zuletzt gesehener Stand).</summary>
+        public int Gezeigt => gezeigt;
 
         void Update()
         {
+            if (versatz < 0) versatz = Random.Range(0, 15);
+            if (gezeigt != Vorrat && (Time.frameCount + versatz) % 15 == 0) Zeige();   // nachholen, sobald jemand hinsieht
             if (Vorrat >= Max || Nachwuchs <= 0f) return;
             var j = Jahresverlauf.Aktiv; if (j == null || (j.Jahreszeit != 1 && j.Jahreszeit != 2)) return;   // nur Sommer und Herbst
             if ((uhr += Time.deltaTime) >= Nachwuchs) { uhr -= Nachwuchs; Vorrat++; Zeige(); }
         }
 
         /// <summary>Beeren-Dreiecke anteilig zeigen: bei vollem Vorrat alle, bei leerem keine.</summary>
-        void Zeige()
+        void Zeige(bool sicher = false)
         {
-            if (Vorrat == gezeigt) return; gezeigt = Vorrat;
+            if (Vorrat == gezeigt) return;
+            if (!sicher && gezeigt >= 0 && Application.isPlaying && !Sichtfeld.Gesehen(transform.position)) return;   // außer Sicht: Stand bleibt
+            gezeigt = Vorrat;
             float anteil = Max > 0 ? Mathf.Clamp01((float)Vorrat / Max) : 1f;
             foreach (var t in teile)
             {
