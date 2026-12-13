@@ -24,7 +24,7 @@ Aufruf: python3 menschen.py [--render]
 """
 import argparse, math, os, sys
 import bpy, bmesh
-from mathutils import Vector, Quaternion, Matrix
+from mathutils import Vector, Quaternion, Matrix, geometry
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lowpoly as lp
 from kleinpflanzen import Builder, ORDER, GROUND
@@ -36,17 +36,20 @@ COLORS = {
     "Haut":          (0.88, 0.65, 0.47),   # Hautton 0 (Unity: 4 Stufen aus HumanLook)
     "Haut_Dunkel":   (0.76, 0.52, 0.36),
     "Haar":          (0.35, 0.23, 0.13),   # Haarfarbe aus HumanLook (schwarz, braun, rot, blond)
+    "Haar_Dunkel":   (0.26, 0.17, 0.10),   # Schattenstränen in Bart und Haar
     "Haar_Grau":     (0.72, 0.70, 0.67),
     "Auge":          (0.14, 0.11, 0.09),
     "Fell":          (0.60, 0.42, 0.24),   # Fellkleidung Sommer
     "Fell_Hell":     (0.73, 0.54, 0.34),
     "Fell_Dunkel":   (0.49, 0.33, 0.19),
     "Leder":         (0.54, 0.35, 0.20),
+    "Leder_Dunkel":  (0.38, 0.24, 0.14),   # Wickel, Schnürung, Beutel
     "Spielerfarbe":  (0.85, 0.20, 0.16),   # Gürtel, Haarband; Unity ersetzt je Spieler
     "Holz":          (0.55, 0.38, 0.22),
     "Holz_Dunkel":   (0.40, 0.27, 0.15),
     "Stein":         (0.52, 0.52, 0.50),
     "Knochen":       (0.90, 0.86, 0.76),
+    "Muschel":       (0.96, 0.93, 0.86),
     "Feder":         (0.92, 0.90, 0.84),
     "Flamme":        (1.00, 0.60, 0.15),
     "Flamme_Hell":   (1.00, 0.88, 0.35),
@@ -100,8 +103,9 @@ class RigBuilder(Builder):
 
     def face(self, verts, mat, two_sided=False):
         f = self.bm.faces.new(verts); self.faces.append((f, self.mats.index(mat)))
-        if two_sided:   # Rückseite mit eigenen Vertices, die zum selben Knochen gehören
-            back = [self.v(*v.co) for v in reversed(verts)]
+        if two_sided:   # Rückseite mit eigenen Vertices, die zum selben Knochen gehören, 1 mm nach innen versetzt (kein Flimmern)
+            nrm = geometry.normal([v.co for v in verts])
+            back = [self.v(*(v.co - nrm * 0.001)) for v in reversed(verts)]
             g = self.bm.faces.new(back); self.faces.append((g, self.mats.index(mat)))
 
 
@@ -156,7 +160,7 @@ def stack(b, cx, cy, profiles, mat, n=8, cap_bottom=True, cap_top=True, mat_fn=N
     return rings
 
 
-def strip(b, cx, cy, profiles, mat, n=8, a0=0.0, a1=math.pi, jag=0.0, two_sided=True):
+def strip(b, cx, cy, profiles, mat, n=8, a0=0.0, a1=math.pi, jag=0.0, two_sided=True, mat_fn=None):
     """Offener Ringausschnitt (Haar hinten, Bart vorn, Tunika schräg): Winkel a0..a1, -Y ist vorn (Winkel 1.5π)."""
     rings = []
     k_n = max(2, int(round(n * (a1 - a0) / (2 * math.pi))) + 1)
@@ -171,8 +175,23 @@ def strip(b, cx, cy, profiles, mat, n=8, a0=0.0, a1=math.pi, jag=0.0, two_sided=
     for k in range(len(rings) - 1):
         a, t = rings[k], rings[k + 1]
         for i in range(k_n - 1):
-            b.face((a[i], a[i + 1], t[i + 1], t[i]), mat, two_sided=two_sided)
+            b.face((a[i], a[i + 1], t[i + 1], t[i]), (mat_fn(k, i) if mat_fn else None) or mat, two_sided=two_sided)
     return rings
+
+
+def fell(seg, i):
+    """Fellflächen in senkrechten Strähnen hell und dunkel: wirkt wie Fell, ohne Textur."""
+    h = (i * 3) % 7   # senkrechte Strähnen über alle Ringe
+    return "Fell_Hell" if h == 0 else "Fell_Dunkel" if h == 4 else None
+
+
+def zacken(b, cx, cy, z, w, d, n, laenge, mat, a0=0.0, a1=2 * math.pi, rand=0.0):
+    """Fellbüschel: n flache Dreieckszacken auf einem Ellipsenring, Spitze nach unten (laenge) und leicht nach außen."""
+    for i in range(n):
+        a = a0 + (a1 - a0) * (i + 0.5) / n; da = (a1 - a0) / n * 0.55
+        p = lambda ang, zz, s=1.0: (cx + w / 2 * s * math.cos(ang), cy + d / 2 * s * math.sin(ang), zz)
+        l = laenge * (1.0 + rand * ((i * 37) % 7 - 3) / 6.0)
+        b.face((b.v(*p(a - da, z)), b.v(*p(a + da, z)), b.v(*p(a, z - l, 1.08))), mat, two_sided=True)
 
 
 def band(b, p_from, p_to, width, mat, depth_fn, steps=5, front=True):
@@ -262,6 +281,12 @@ def build_figure(name, age, sex, x=0.0):
         if man or woman:   # Sandalenriemen um den Knöchel
             stack(b, lx, 0, [(fz + lo_len * 0.05, leg_w * 0.72, leg_w * 0.78), (fz + lo_len * 0.16, leg_w * 0.74, leg_w * 0.8)],
                   "Leder", cap_bottom=False, cap_top=False)
+        if man:   # Schnürung bis unter die Wade: drei schmale Riemen, vorn ein senkrechter Strang
+            for k, zf in enumerate((0.26, 0.38, 0.5)):
+                ww = 0.84 + 0.06 * k
+                stack(b, lx, 0, [(fz + lo_len * zf, leg_w * ww, leg_w * (ww + 0.08)), (fz + lo_len * (zf + 0.04), leg_w * (ww + 0.01), leg_w * (ww + 0.09))],
+                      "Leder_Dunkel", cap_bottom=False, cap_top=False)
+            box(b, lx, -leg_w * 0.53, fz + lo_len * 0.1, fz + lo_len * 0.55, leg_w * 0.1, leg_w * 0.04, leg_w * 0.1, leg_w * 0.04, "Leder_Dunkel", yoff1=-leg_w * 0.04)
         b.part(side + "Foot")
         if man or woman:
             box(b, lx, -leg_w * 0.25, 0.0, foot_h * 0.45, leg_w * 0.95, leg_w * 1.75, leg_w * 0.95, leg_w * 1.75, "Leder")   # Sohle
@@ -278,13 +303,24 @@ def build_figure(name, age, sex, x=0.0):
     if man:
         # Lendenschurz / Fellrock mit Zackensaum, über dem Hüftring
         stack(b, 0, 0, [(hip_z + hips_h * 0.1, hip * 0.98, hip * 0.66 * belly), (cz, hip * 1.0, hip * 0.66 * belly)], "Fell")
-        strip(b, 0, 0, [(hip_z - up_len * 0.55, hip * 1.25, hip * 0.95 * belly), (hip_z + hips_h * 0.55, hip * 1.06, hip * 0.72 * belly)],
-              "Fell", n=12, a0=0.0, a1=2 * math.pi, jag=up_len * 0.18)
+        strip(b, 0, 0, [(hip_z - up_len * 0.55, hip * 1.25, hip * 0.95 * belly), (hip_z - up_len * 0.1, hip * 1.16, hip * 0.86 * belly),
+                        (hip_z + hips_h * 0.55, hip * 1.06, hip * 0.72 * belly)],
+              "Fell", n=16, a0=0.0, a1=2 * math.pi, jag=up_len * 0.2, mat_fn=fell)
+        zacken(b, 0, 0, hip_z - up_len * 0.5, hip * 1.27, hip * 0.97 * belly, 16, up_len * 0.14, "Fell_Hell", a0=0.2, rand=0.8)
         # Gürtel in Spielerfarbe mit Anhängern
         stack(b, 0, 0, [(hip_z + hips_h * 0.55, hip * 1.1, hip * 0.76 * belly), (hip_z + hips_h * 0.78, hip * 1.1, hip * 0.76 * belly)],
               "Spielerfarbe", cap_bottom=False, cap_top=False)
-        pendant(b, -hip * 0.22, -hip * 0.40 * belly, hip_z + hips_h * 0.52, H * 0.018, "Knochen")
-        pendant(b, hip * 0.30, -hip * 0.36 * belly, hip_z + hips_h * 0.52, H * 0.022, "Knochen")
+        gz = hip_z + hips_h * 0.52; gy = -hip * 0.39 * belly
+        pendant(b, -hip * 0.22, gy - 0.002, gz, H * 0.018, "Knochen")
+        pendant(b, hip * 0.30, gy + hip * 0.03, gz, H * 0.022, "Knochen")
+        pendant(b, hip * 0.40, gy + hip * 0.09, gz, H * 0.016, "Muschel")
+        # Knoten vorn mit zwei Enden, Beutel aus Leder an der rechten Hüfte
+        box(b, hip * 0.05, gy - 0.004, gz + hips_h * 0.02, gz + hips_h * 0.24, H * 0.03, H * 0.02, H * 0.026, H * 0.018, "Spielerfarbe")
+        for ex, ew in ((0.0, 1.0), (0.1, 0.8)):
+            box(b, hip * ex, gy - 0.005, gz - hips_h * 0.32, gz + hips_h * 0.04, H * 0.012 * ew, H * 0.008, H * 0.016 * ew, H * 0.01, "Spielerfarbe")
+        bx = -hip * 0.52; by = -hip * 0.08
+        box(b, bx, by, gz - hips_h * 0.55, gz + hips_h * 0.05, H * 0.03, H * 0.045, H * 0.036, H * 0.05, "Leder")
+        box(b, bx, by, gz + hips_h * 0.05, gz + hips_h * 0.16, H * 0.024, H * 0.035, H * 0.02, H * 0.03, "Leder_Dunkel")
     else:
         stack(b, 0, 0, [(hip_z, hip * 0.95, hip * 0.62 * belly), (cz, hip * 1.0, hip * 0.66 * belly)], "Fell")
         if woman:   # Kleid: leicht ausgestellter Rock bis über das Knie, Zackensaum (Modellblatt)
@@ -301,11 +337,12 @@ def build_figure(name, age, sex, x=0.0):
         # Oberkörper: Haut, darüber einschultrige Tunika (linke Schulter bedeckt, rechte frei)
         def tunic(seg, i, cx_, cy_):
             # Tunika bedeckt Bauch und linke Seite; rechte Schulter und rechte obere Brust bleiben frei (schräger Schnitt)
-            if seg == 0: return "Fell"
-            if seg == 1: return "Haut" if cx_ < -0.75 else "Fell"
-            return "Haut" if cx_ < -0.05 else "Fell"
-        prof = [(cz, hip * 0.98, hip * 0.66 * belly), (cz + chest_h * 0.45, hip * 1.04, hip * 0.66 * belly),
-                (cz + chest_h * 0.8, sh * 1.1, hip * 0.70), (cz + chest_h, sh * 1.12, hip * 0.62)]
+            if seg == 0: return fell(seg, i) or "Fell"
+            if seg == 1: return "Haut" if cx_ < -0.75 else (fell(seg, i) or "Fell")
+            return "Haut" if cx_ < -0.05 else (fell(seg, i) or "Fell")
+        # Brust mit Schulterschräge zum Hals hin (Trapez), damit Schulter und Oberarm ineinander übergehen
+        prof = [(cz, hip * 1.0, hip * 0.66 * belly), (cz + chest_h * 0.45, hip * 1.16, hip * 0.68 * belly),
+                (cz + chest_h * 0.8, sh * 1.1, hip * 0.74), (cz + chest_h * 0.93, sh * 1.12, hip * 0.66), (cz + chest_h * 1.02, sh * 0.7, hip * 0.5)]
         stack(b, 0, 0, prof, "Haut", mat_fn=tunic)
         def depth_at(z):
             for (z0, _, d0), (z1, _, d1) in zip(prof, prof[1:]):
@@ -318,12 +355,21 @@ def build_figure(name, age, sex, x=0.0):
         band(b, (sh * 0.5, cz + chest_h * 1.04), (sh * 0.1, cz + chest_h * 0.82), hip * 0.3, "Fell_Hell", depth_at, steps=2, front=False)
         # Fellsaum der Tunika hängt über den Gürtel
         strip(b, 0, 0, [(cz - hips_h * 0.1, hip * 1.12, hip * 0.78 * belly), (cz + chest_h * 0.12, hip * 1.06, hip * 0.70 * belly)],
-              "Fell_Dunkel", n=12, a0=0.0, a1=2 * math.pi, jag=hips_h * 0.14)
-        # Halskette mit Zähnen
-        stack(b, 0, 0, [(cz + chest_h * 0.86, sh * 0.62, hip * 0.58), (cz + chest_h * 0.9, sh * 0.62, hip * 0.58)],
-              "Schnur", cap_bottom=False, cap_top=False)
-        for k, px in enumerate((-0.14, 0.0, 0.14)):
-            pendant(b, sh * px, -hip * 0.30, cz + chest_h * (0.84 if k == 1 else 0.86), H * (0.02 if k == 1 else 0.015), "Knochen")
+              "Fell_Dunkel", n=12, a0=0.0, a1=2 * math.pi, jag=hips_h * 0.14, mat_fn=lambda k, i: "Fell" if i % 3 == 1 else None)
+        # Fellbüschel am Tunikasaum und an der linken Schulter
+        zacken(b, 0, 0, cz - hips_h * 0.06, hip * 1.16, hip * 0.82 * belly, 14, hips_h * 0.22, "Fell_Dunkel", rand=0.6)
+        # Halskette: Lederschnur in V-Form auf der Brust, fünf Zähne, in der Mitte ein großer Reißzahn
+        kz0, kz1 = cz + chest_h * 0.99, cz + chest_h * 0.74
+        for sx in (-1, 1):
+            band(b, (sx * sh * 0.24, kz0), (0.0, kz1), H * 0.007, "Leder_Dunkel", depth_at, steps=4, front=True)
+        for k, t in enumerate((-0.75, -0.4, 0.0, 0.4, 0.75)):
+            px = t * sh * 0.24; pz = kz1 + abs(t) * (kz0 - kz1) * 0.98
+            gross = k == 2
+            pendant(b, px, -depth_at(pz) * 0.5 * 1.04 - 0.002, pz, H * (0.026 if gross else 0.016), "Knochen")
+            # Perle aus Muschel zwischen den Zähnen
+            if k < 4:
+                qx = (t + 0.2) * sh * 0.24; qz = kz1 + abs(t + 0.2) * (kz0 - kz1) * 0.98
+                box(b, qx, -depth_at(qz) * 0.5 * 1.03 - 0.002, qz - H * 0.005, qz + H * 0.005, H * 0.009, H * 0.006, H * 0.008, H * 0.005, "Muschel")
     elif woman:
         # Ärmelloses Fellkleid: Taille, Brust, Schultern; darüber heller Fellkragen mit Zackenkante (V-Ausschnitt-Wirkung)
         stack(b, 0, 0, [(cz, hip * 1.0, hip * 0.66 * belly), (cz + chest_h * 0.30, hip * 0.86, hip * 0.58 * belly),
@@ -367,7 +413,8 @@ def build_figure(name, age, sex, x=0.0):
         low = hz - head_h * (0.60 if woman else 0.35 if sex == "w" else 0.22)
         if child: low = hz + head_h * 0.1
         strip(b, 0, hd * 0.02, [(low, hw * 1.0, hd * 1.0), (hz + head_h * 0.3, hw * 1.12, hd * 1.12), (cap0 + 0.004, hw * 1.1, hd * 1.1)],
-              hair_mat, n=12, a0=0.05, a1=math.pi - 0.05, jag=head_h * 0.08)
+              hair_mat, n=12, a0=0.05, a1=math.pi - 0.05, jag=head_h * (0.14 if man else 0.08),
+              mat_fn=(lambda k, i: "Haar_Dunkel" if (i + k) % 3 == 0 else None) if (man and not old) else None)
         if (child or teen) and sex == "w":
             for sx in (-1, 1):
                 box(b, sx * hw * 0.52, hd * 0.05, hz - head_h * 0.25, hz + head_h * 0.75, head_h * 0.14, head_h * 0.16, head_h * 0.12, head_h * 0.14, hair_mat)
@@ -381,38 +428,61 @@ def build_figure(name, age, sex, x=0.0):
                   "Schnur", n=6, cap_bottom=False, cap_top=False)
         if sex == "w" and age in ("Mittel", "Alt"):  # hochgesteckt: Knoten
             box(b, 0, hd * 0.35, cap0 + head_h * 0.2, cap0 + head_h * 0.45, hw * 0.4, hd * 0.4, hw * 0.3, hd * 0.3, hair_mat)
-        if adult or teen:  # Stirnband in Spielerfarbe
-            stack(b, 0, 0, [(cap0 - head_h * 0.04, hw * 1.14, hd * 1.14), (cap0 + head_h * 0.06, hw * 1.14, hd * 1.14)],
-                  "Spielerfarbe", cap_bottom=False, cap_top=False)
+        if adult or teen:  # Stirnband in Spielerfarbe: zwölfeckig (deckt die Haarkanten), hinten geknotet mit zwei Enden
+            stack(b, 0, hd * 0.02, [(cap0 - head_h * 0.04, hw * 1.17, hd * 1.17), (cap0 + head_h * 0.06, hw * 1.17, hd * 1.17)],
+                  "Spielerfarbe", n=12, cap_bottom=False, cap_top=False)
+            if man:
+                ky = hd * 0.02 + hd * 1.17 / 2
+                box(b, 0, ky, cap0 - head_h * 0.05, cap0 + head_h * 0.07, head_h * 0.12, head_h * 0.06, head_h * 0.1, head_h * 0.05, "Spielerfarbe")
+                for sx in (-1, 1):
+                    box(b, sx * head_h * 0.05, ky + head_h * 0.03, cap0 - head_h * 0.42, cap0 - head_h * 0.02,
+                        head_h * 0.05, head_h * 0.02, head_h * 0.07, head_h * 0.025, "Spielerfarbe", rot=sx * 0.25)
     else:
         strip(b, 0, hd * 0.02, [(hz + head_h * 0.35, hw * 1.0, hd * 1.0), (cap0 + 0.004, hw * 1.1, hd * 1.1)], hair_mat, n=12, a0=0.1, a1=math.pi - 0.1)
     if age == "Mittel":  # graue Strähnen an den Schläfen
         for sx in (-1, 1):
             box(b, sx * hw * 0.52, 0, hz + head_h * 0.55, cap0 + 0.002, head_h * 0.10, hd * 0.5, head_h * 0.08, hd * 0.5, "Haar_Grau")
     if sex == "m" and adult:  # Vollbart: vorn um Kinn und Wangen, unten spitz zulaufend
-        bl = {"Erwachsen": 0.30, "Mittel": 0.42, "Alt": 0.64}[age]
-        strip(b, 0, 0, [(hz - head_h * bl, hw * 0.45, hd * 0.55, -hd * 0.05), (hz + head_h * 0.02, hw * 0.95, hd * 1.02, -hd * 0.02),
-                        (hz + head_h * 0.36, hw * 1.06, hd * 1.06)], hair_mat, n=12, a0=math.pi + 0.15, a1=2 * math.pi - 0.15, jag=head_h * 0.06)
-        # Schnurrbart
+        bl = {"Erwachsen": 0.36, "Mittel": 0.46, "Alt": 0.64}[age]
+        bart_fn = (lambda k, i: "Haar_Dunkel" if (i * 5 + k) % 4 == 0 else None) if not old else None
+        strip(b, 0, 0, [(hz - head_h * bl, hw * 0.42, hd * 0.52, -hd * 0.07), (hz - head_h * bl * 0.4, hw * 0.78, hd * 0.86, -hd * 0.05),
+                        (hz + head_h * 0.06, hw * 0.98, hd * 1.04, -hd * 0.02), (hz + head_h * 0.38, hw * 1.06, hd * 1.06)],
+              hair_mat, n=14, a0=math.pi + 0.12, a1=2 * math.pi - 0.12, jag=head_h * 0.1, mat_fn=bart_fn)
+        # Kinnbüschel: zwei Zacken unter dem Bart
+        for sx in (-1, 1):
+            zx = sx * hw * 0.09; zy = -hd * 0.07 - hd * 0.26
+            b.face((b.v(zx - hw * 0.08, zy, hz - head_h * bl + 0.002), b.v(zx + hw * 0.08, zy, hz - head_h * bl + 0.002),
+                    b.v(zx, zy - hd * 0.02, hz - head_h * (bl + 0.1))), hair_mat, two_sided=True)
+        # Schnurrbart: Mittelstück und zwei hängende Enden
         box(b, 0, ny - head_h * 0.01, hz + head_h * 0.33, hz + head_h * 0.40, hw * 0.5, head_h * 0.06, hw * 0.42, head_h * 0.05, hair_mat)
+        for sx in (-1, 1):
+            box(b, sx * hw * 0.25, ny - head_h * 0.005, hz + head_h * 0.18, hz + head_h * 0.36, hw * 0.08, head_h * 0.05, hw * 0.12, head_h * 0.05, hair_mat)
 
     # --- Arme (achteckig; bei Männern nackt mit Armband und Handgelenkwickel)
     arm_len = torso * 1.25 + neck_h
     ua = arm_len * 0.48; la = arm_len * 0.40; hand = arm_len * 0.12
-    aw = H * (0.062 if man else 0.055)
+    aw = H * (0.068 if man else 0.055)
     sz = nz - chest_h * 0.08   # Schulterhöhe
     for side, sx in (("Left", 1), ("Right", -1)):
-        ax = sx * (sh * (0.56 if man else 0.5) + aw * 0.6)
+        ax = sx * (sh * (0.52 if man else 0.5) + aw * 0.6)
         ez = sz - ua; wz = ez - la
         b.part(side + "UpperArm")
         ua_mat = "Haut" if (man or woman) else ("Fell" if sex == "m" or child else "Fell_Dunkel")
         stack(b, ax, 0, [(ez, aw * 0.85, aw * 0.85), (ez + ua * 0.4, aw * 1.15, aw * 1.15), (ez + ua * 0.8, aw * 1.25, aw * 1.2),
-                         (sz + aw * 0.15, aw * 1.32, aw * 1.25)], ua_mat)
+                         (sz + aw * 0.15, aw * 1.32, aw * 1.25), (sz + aw * 0.32, aw * 1.05, aw * 1.0), (sz + aw * 0.42, aw * 0.5, aw * 0.5)], ua_mat)   # Schulterkuppe
+        if man and side == "Left":   # Fellpolster über der linken Schulter, gehört zum Oberarm (bewegt sich mit)
+            strip(b, ax, 0, [(ez + ua * 0.62, aw * 1.62, aw * 1.52), (sz + aw * 0.2, aw * 1.52, aw * 1.45), (sz + aw * 0.5, aw * 0.95, aw * 0.9),
+                             (sz + aw * 0.6, aw * 0.02, aw * 0.02)],   # oben zu einer Spitze geschlossen
+                  "Fell", n=10, a0=0.0, a1=2 * math.pi, jag=ua * 0.14, mat_fn=fell)
         if (man or woman) and side == "Left":   # Armband
             stack(b, ax, 0, [(ez + ua * 0.62, aw * 1.12, aw * 1.08), (ez + ua * 0.76, aw * 1.12, aw * 1.08)], "Leder", cap_bottom=False, cap_top=False)
         b.part(side + "LowerArm")
         stack(b, ax, 0, [(wz, aw * 0.62, aw * 0.62), (wz + la * 0.4, aw * 0.95, aw * 0.92), (ez, aw * 0.82, aw * 0.8)], "Haut")
-        if man or (woman and side == "Right"):   # Handgelenkwickel
+        if man:   # Unterarmwickel: drei Lederbinden übereinander, die mittlere dunkler, dazu ein Riemen
+            dicke = lambda f: (0.62 + 0.33 * f / 0.4 if f < 0.4 else 0.95 - 0.13 * (f - 0.4) / 0.6) + 0.07   # Armdicke an der Stelle plus Binde
+            for k, (z0, z1, m) in enumerate(((0.04, 0.2, "Leder"), (0.24, 0.38, "Leder_Dunkel"), (0.42, 0.56, "Leder"))):
+                stack(b, ax, 0, [(wz + la * z0, aw * dicke(z0), aw * dicke(z0) * 0.97), (wz + la * z1, aw * dicke(z1), aw * dicke(z1) * 0.97)], m, n=8, cap_bottom=False, cap_top=False)
+        elif woman and side == "Right":   # Handgelenkwickel
             stack(b, ax, 0, [(wz + la * 0.04, aw * 0.72, aw * 0.72), (wz + la * 0.22, aw * 0.76, aw * 0.76)], "Leder", cap_bottom=False, cap_top=False)
         b.part(side + "Hand")
         if adult or teen: build_hand(b, ax, wz, hand, aw, sx)
@@ -459,7 +529,7 @@ def build_armature(name, d, sz, ua, la, hand, up_len, lo_len, foot_h, hip, sh, a
     bone("Neck", (0, 0, nz), (0, 0, hz), "Chest", True)
     bone("Head", (0, 0, hz), (0, 0, hz + head_h), "Neck", True)
     for side, sx in (("Left", 1), ("Right", -1)):
-        ax = sx * (sh * (0.56 if d.get("man") else 0.5) + aw * 0.6)
+        ax = sx * (sh * (0.52 if d.get("man") else 0.5) + aw * 0.6)
         bone(side + "Shoulder", (sx * sh * 0.15, 0, sz), (ax, 0, sz), "Chest")
         bone(side + "UpperArm", (ax, 0, sz), (ax, 0, sz - ua), side + "Shoulder")
         bone(side + "LowerArm", (ax, 0, sz - ua), (ax, 0, sz - ua - la), side + "UpperArm", True)

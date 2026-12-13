@@ -311,6 +311,10 @@ nackte Arme und Beine. Kopf: Vollbart und Schnurrbart als Strip vorn, schulterla
 Zackenkante, Brauen, Stirnband in Spielerfarbe. Frauen und Kinder nutzen dieselben Ringstapel mit ihrer bisherigen
 Kleidung (Kleid bis zum Knie, Zöpfe, Knoten). Skelett und Clips sind unverändert.
 
+**Dritte Fassung Mann** (alle männlichen Figuren ab Teen, rund 1 000 Flächen): Fell in Strähnen, Fellzotteln am Saum, Schulterkuppel und Fell-Schulterpolster, Zahnkette auf der Brust, Gürtelknoten und Beutel, Stirnbandknoten, längerer Bart mit Strähnen, drei Unterarmwickel, geschnürte Sandalen; zweiseitige Flächen ohne Z-Fighting. Details: Wiki-Seite Menschen.
+
+![Mann nah](Mann_01_nah.png)
+
 **Frau nach dem Modellblatt** `Docs/Elemente/06-menschen/10-frau-von-allen-seiten.png` (Frau_01, Frau_02, Alt_W, Teen_W):
 ärmelloses Fellkleid mit Taille, hellem Fellkragen mit Zackenkante (`strip` mit `jag`) und leicht ausgestelltem Rock
 bis über das Knie mit Zackensaum, Gürtel in Spielerfarbe in der Taille mit Muschelanhänger, Halskette mit Muscheln

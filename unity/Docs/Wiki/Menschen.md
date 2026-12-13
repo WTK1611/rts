@@ -11,9 +11,32 @@ Die Menschen der Unity-Szene sind FBX-Figuren aus `unity/Tools/Blender/menschen.
 *Modellblätter (Vorlagen):* ![Mann](../Elemente/06-menschen/09-mann-von-allen-seiten.png) ![Frau](../Elemente/06-menschen/10-frau-von-allen-seiten.png)
 *Konzept Tätigkeiten:* ![Sammeln](../Elemente/06-menschen/04-sammeln.png) ![Pirsch](../Elemente/06-menschen/03-pirsch.png) ![Fischen](../Elemente/06-menschen/05-fischen.png) ![Feuerstein schlagen](../Elemente/06-menschen/02-feuerstein-schlagen.png)
 
+## Mann, dritte Fassung
+
+Vorlage: Low-Poly-Höhlenmensch mit Fell, Zahnkette, Wickeln und geschnürten Sandalen. Gilt für alle männlichen Figuren ab Teen (`Teen_M`, `Mann_01`, `Mann_02`, `Alt_M`); Bart und Strähnen nur, wo die Figur sie hat.
+
+![Mann nah](../Modelle/Mann_01_nah.png)
+![Mann im Spiel](../Modelle/Mann_01_im_Spiel.png)
+![Mann vorher](../Modelle/Mann_01_vier_seiten_vorher.png)
+
+| Teil | Neu |
+|---|---|
+| Fell | Tunika, Lendenrock und Schulterpolster in senkrechten Strähnen Fell / Fell_Hell / Fell_Dunkel (`fell()`); Fellzotteln am Saum (`zacken()`) |
+| Rumpf | breiter Brustkorb mit Schulterschräge, kräftigere Arme näher am Körper (Armbreite 0,068 · H) |
+| Schulter | Schulterkuppel am Oberarm (keine Lücke mehr im Stehen); links ein Fell-Schulterpolster, oben geschlossen |
+| Kette | V-förmiges Lederband auf der Brust mit fünf Zähnen (der mittlere größer) und Muschelperlen; vorher im Brustkorb versteckt |
+| Gürtel | Knoten mit zwei hängenden Enden in Spielerfarbe, zusätzlicher Muschelanhänger, Lederbeutel an der rechten Hüfte |
+| Kopf | Stirnband aus 12 Flächen (keine Kerben mehr), hinten Knoten mit zwei Bändern; Haar hinten mit dunklen Strähnen |
+| Bart | länger (Erwachsen 0,36, Mittel 0,46), zackige Kante, dunkle Strähnen, zwei Kinnzotteln, Schnurrbart mit hängenden Enden |
+| Arme | drei Unterarmwickel Leder / Leder_Dunkel / Leder, die der Armdicke folgen |
+| Beine | Sandalen mit drei Schnürringen am Schienbein und Riemen vorn |
+| Flimmern | zweiseitige Flächen (Bart, Haar, Bänder) haben die Rückseite 1 mm nach innen versetzt; die Sprenkel durch Z-Fighting sind weg (gilt für alle Figuren) |
+
+Neue Farben: `Leder_Dunkel` #613D24, `Haar_Dunkel` #422B1A, `Muschel` #F5EDDB. Skelett, Clips und Steckteile sind unverändert; alle elf Posen laufen mit der neuen Geometrie.
+
 ## Altersklassen und Figuren
 
-Je Figur `.fbx` (Skelett + Clips), `.obj` (Ruhepose), `.blend`, `.farben.json`. 116–152 Flächen (erste Fassung); Mann_01 rund 500, Frau_01 rund 550 Flächen in der zweiten Fassung nach Modellblatt.
+Je Figur `.fbx` (Skelett + Clips), `.obj` (Ruhepose), `.blend`, `.farben.json`. 116–152 Flächen (erste Fassung); Frau_01 rund 580 Flächen in der zweiten Fassung nach Modellblatt; Mann_01 rund 1 000 Flächen (2 008 Dreiecke) in der dritten Fassung (Abschnitt „Mann, dritte Fassung“).
 
 | Datei | Altersklasse | Höhe | Besonderheit | Zählung im `Stamm` |
 |---|---|---|---|---|
@@ -27,7 +50,7 @@ Je Figur `.fbx` (Skelett + Clips), `.obj` (Ruhepose), `.blend`, `.farben.json`. 
 
 **Zählregel** (`Stamm.ZaehleMenschen()`, `Stamm.cs`): Beim Start werden die Kinder des Objekts `Menschen` nach Namensanfang gezählt: `Kind`, `Kleinkind`, `Baby` → Kinder; `Mann`, `Alt_M`, `Teen_M` → Männer; `Frau`, `Alt_W`, `Teen_W` → Frauen. Folge: Teens essen und trinken wie Erwachsene (3 je Tag), siehe [[Wirtschaft]].
 
-Materialien: Haut, Haut_Dunkel, Haar, Haar_Grau, Auge, Fell, Fell_Hell, Fell_Dunkel, Leder, Spielerfarbe (Gürtel, Stirnband), dazu Holz, Stein, Knochen, Feder, Flamme, Schnur, Korb für die Steckteile. Jahreszeiten nur über Kleidung: `Menschen_Jahreszeiten.farben.json` (Winter heller, dichter), im Winter das Steckteil Umhang. In der Testszene wird dieser Kleidungswechsel **nicht** angewendet (Menschen sind Einzelmodelle ohne Jahreszeiten-Halter).
+Materialien: Haut, Haut_Dunkel, Haar, Haar_Dunkel, Haar_Grau, Auge, Fell, Fell_Hell, Fell_Dunkel, Leder, Leder_Dunkel, Muschel, Spielerfarbe (Gürtel, Stirnband), dazu Holz, Stein, Knochen, Feder, Flamme, Schnur, Korb für die Steckteile. Jahreszeiten nur über Kleidung: `Menschen_Jahreszeiten.farben.json` (Winter heller, dichter), im Winter das Steckteil Umhang. In der Testszene wird dieser Kleidungswechsel **nicht** angewendet (Menschen sind Einzelmodelle ohne Jahreszeiten-Halter).
 
 ## Skelett
 
