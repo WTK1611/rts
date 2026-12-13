@@ -4,7 +4,8 @@ using UnityEngine.UI;
 namespace Landschaft.EditorTools
 {
     /// <summary>
-    /// Baut das <see cref="Einstellungsfenster"/> (unter dem Steinknopf oben rechts): Titel, Schließkreuz, je Lautstärke eine Zeile mit
+    /// Baut das <see cref="Einstellungsfenster"/> (unter dem Steinknopf oben rechts): Titel, Schließkreuz, die Zeile „Modelle“ mit
+    /// den Knöpfen Low-Poly und Meshy (<see cref="Modellstil"/>), je Lautstärke eine Zeile mit
     /// Name, Prozentzahl und Regler (Spur, goldene Füllung, Steingriff) und unten „Standard“. Natürliche Größe 330 breit; zur Laufzeit
     /// so groß wie die Kopfleiste (Spielstatus.Skala).
     /// </summary>
@@ -15,13 +16,13 @@ namespace Landschaft.EditorTools
         public static Einstellungsfenster Baue(Transform leinwand, Font font, Spielstatus status)
         {
             int n = Einstellungsfenster.Schluessel.Length;
-            float hoehe = Rand + 30f + n * Zeile + 40f + Rand;
+            float hoehe = Rand + 30f + Zeile + n * Zeile + 40f + Rand;
             var fenster = SpielstatusBauer.Bild(leinwand, "Einstellungsfenster", Gestaltung.Hinweisgrund); fenster.raycastTarget = true;
             var frt = fenster.rectTransform; frt.anchorMin = frt.anchorMax = frt.pivot = Vector2.one; frt.sizeDelta = new Vector2(Breite, hoehe);
             var linie = SpielstatusBauer.Bild(fenster.transform, "Linie", Gestaltung.Gold);
             var lrt = linie.rectTransform; lrt.anchorMin = new Vector2(0f, 1f); lrt.anchorMax = Vector2.one; lrt.pivot = new Vector2(0.5f, 1f); lrt.sizeDelta = new Vector2(0f, 2f); lrt.anchoredPosition = Vector2.zero;
 
-            var titel = SpielstatusBauer.Schrift(fenster.transform, "Einstellungen · Ton", font, Gestaltung.Titel, FontStyle.Bold);
+            var titel = SpielstatusBauer.Schrift(fenster.transform, "Einstellungen", font, Gestaltung.Titel, FontStyle.Bold);
             Oben(titel.rectTransform, Rand, Rand, Breite - 2f * Rand - 30f, 24f);
 
             var kreuz = SpielstatusBauer.Bild(fenster.transform, "Schliessen", new Color(1f, 1f, 1f, 0.06f));
@@ -29,11 +30,27 @@ namespace Landschaft.EditorTools
             var x = SpielstatusBauer.Schrift(kreuz.transform, "×", font, Gestaltung.Text, FontStyle.Bold); x.alignment = TextAnchor.MiddleCenter;
             SpielstatusBauer.Fuellen(x.rectTransform, 0f);
 
+            // Modellstil: zwei Knöpfe nebeneinander, der geltende golden umrandet und hell (Modellstil, Einstellungsfenster.Zeige)
+            var stil = new GameObject("Modellstil", typeof(RectTransform)); stil.transform.SetParent(fenster.transform, false);
+            var strz = (RectTransform)stil.transform; Oben(strz, Rand, Rand + 30f, Breite - 2f * Rand, Zeile);
+            var stilName = SpielstatusBauer.Schrift(stil.transform, "Modelle", font, Gestaltung.Text, FontStyle.Bold);
+            Oben(stilName.rectTransform, 0f, 10f, 90f, 22f);
+            Image StilKnopf(string name, string text, float links)
+            {
+                var k = SpielstatusBauer.Bild(stil.transform, name, new Color(0.36f, 0.3f, 0.25f, 1f)); k.sprite = StrategieBauer.Flaeche();
+                Oben(k.rectTransform, links, 6f, 100f, 28f);
+                var kk = SpielstatusBauer.Bild(k.transform, "Kante", Color.white); kk.sprite = StrategieBauer.Kante(false); SpielstatusBauer.Fuellen(kk.rectTransform, 0f);
+                var kt = SpielstatusBauer.Schrift(k.transform, text, font, Gestaltung.Text, FontStyle.Bold); kt.alignment = TextAnchor.MiddleCenter; SpielstatusBauer.Fuellen(kt.rectTransform, 0f);
+                return k;
+            }
+            var lowPoly = StilKnopf("LowPoly", "Low-Poly", Breite - 2f * Rand - 206f);
+            var meshy = StilKnopf("Meshy", "Meshy", Breite - 2f * Rand - 100f);
+
             var regler = new Einstellungsfenster.Schieber[n];
             for (int i = 0; i < n; i++)
             {
                 var zeile = new GameObject("Regler_" + Einstellungsfenster.Schluessel[i], typeof(RectTransform)); zeile.transform.SetParent(fenster.transform, false);
-                var zrt = (RectTransform)zeile.transform; Oben(zrt, Rand, Rand + 30f + i * Zeile, Breite - 2f * Rand, Zeile);
+                var zrt = (RectTransform)zeile.transform; Oben(zrt, Rand, Rand + 30f + Zeile + i * Zeile, Breite - 2f * Rand, Zeile);
                 var name = SpielstatusBauer.Schrift(zeile.transform, Einstellungsfenster.Titel[i], font, i == 0 ? Gestaltung.Text : Gestaltung.TextGedaempft, i == 0 ? FontStyle.Bold : FontStyle.Normal);
                 Oben(name.rectTransform, 0f, 2f, Breite - 2f * Rand - 60f, 20f);
                 var wert = SpielstatusBauer.Schrift(zeile.transform, "", font, Gestaltung.Text, FontStyle.Normal); wert.alignment = TextAnchor.MiddleRight;
@@ -58,6 +75,7 @@ namespace Landschaft.EditorTools
 
             var ef = leinwand.gameObject.AddComponent<Einstellungsfenster>();
             ef.Fenster = frt; ef.Schliessen = krt; ef.Standard = strt; ef.Status = status; ef.Regler = regler;
+            ef.StilLowPoly = lowPoly; ef.StilMeshy = meshy;
             fenster.gameObject.SetActive(false);
             return ef;
         }

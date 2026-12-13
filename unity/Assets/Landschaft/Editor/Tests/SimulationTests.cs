@@ -1083,6 +1083,37 @@ namespace Landschaft.Tests
         }
 
         [UnityTest, Order(40)]
+        public IEnumerator Modellstil_SchalterWechseltBaeumeUndZelte()
+        {
+            var ef = Einstellungsfenster.Aktiv; Assert.IsNotNull(ef, "kein Einstellungsfenster");
+            Assert.IsNotNull(ef.StilLowPoly, "kein Knopf Low-Poly"); Assert.IsNotNull(ef.StilMeshy, "kein Knopf Meshy");
+            var stile = Modellstil.Alle.Where(m => m != null).ToList();
+            Assert.IsTrue(stile.Any(m => m.name.StartsWith("Laubbaum")), "kein umschaltbarer Laubbaum");
+            Assert.IsTrue(stile.Any(m => m.name.StartsWith("Nadelbaum")), "kein umschaltbarer Nadelbaum");
+            Assert.AreEqual(3, stile.Count(m => m.name.StartsWith("Zelt")), "nicht alle drei Zelte umschaltbar");
+            bool vorher = Modellstil.MeshyAn; Einstellungsfenster.Merken = false;
+            try
+            {
+                foreach (var meshy in new[] { false, true })
+                {
+                    Modellstil.Setze(meshy); yield return TestHilfen.Laufe(0.2f);
+                    foreach (var m in stile)
+                    {
+                        Assert.AreEqual(meshy, m.Meshy.activeSelf, m.name + ": Meshy-Gruppe falsch bei " + Modellstil.Name(meshy));
+                        Assert.AreEqual(!meshy, m.LowPoly.activeSelf, m.name + ": Low-Poly-Gruppe falsch bei " + Modellstil.Name(meshy));
+                        Assert.IsTrue(m.GetComponentsInChildren<Renderer>().Any(r => r.enabled), m.name + " ist bei " + Modellstil.Name(meshy) + " unsichtbar");
+                    }
+                    ef.Oeffne(); ef.Zeige();
+                    Assert.Greater((meshy ? ef.StilMeshy : ef.StilLowPoly).color.r, (meshy ? ef.StilLowPoly : ef.StilMeshy).color.r, "der gewählte Knopf ist nicht hervorgehoben");
+                    var baum = stile.First(m => m.name.StartsWith("Laubbaum"));
+                    StelleKamera(baum.transform.position, 9f, 35f); ef.Schliesse(); yield return TestHilfen.Laufe(0.3f);
+                    yield return TestHilfen.Bildschirmfoto(meshy ? "modellstil_meshy" : "modellstil_lowpoly");
+                }
+            }
+            finally { Modellstil.Setze(vorher); Einstellungsfenster.Merken = true; ef.Schliesse(); }
+        }
+
+        [UnityTest, Order(40)]
         public IEnumerator Einstellungen_SteinknopfOeffnetReglerFenster()
         {
             var st = Object.FindFirstObjectByType<Spielstatus>(); var ef = Einstellungsfenster.Aktiv; var g = Geraeusche.Aktiv;

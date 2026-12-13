@@ -107,7 +107,7 @@ namespace Landschaft.Tests
             var winkel = baeume.Select(b => b.eulerAngles.y).ToList(); float m = winkel.Average();
             float streu = Mathf.Sqrt(winkel.Select(w => (w - m) * (w - m)).Average());
             Assert.Greater(streu, 60f, "Bäume sind nicht zufällig gedreht");
-            int mitVarianten = baeume.Count(b => Jahresverlauf.Namen.All(n => b.Find(n) != null));
+            int mitVarianten = baeume.Count(b => Jahresverlauf.Namen.All(n => b.Find(n) != null || b.Find("LowPoly/" + n) != null && b.Find("Meshy/" + n) != null));
             Assert.GreaterOrEqual(mitVarianten, baeume.Count * 9 / 10, "Bäume ohne die vier Jahreszeiten-Varianten");
             var skal = baeume.Select(b => b.localScale.y).ToList(); Assert.Greater(skal.Max() - skal.Min(), 0.1f, "alle Bäume gleich groß");
         }
@@ -132,6 +132,8 @@ namespace Landschaft.Tests
             CollectionAssert.AreEquivalent(new[] { "Zelt_Stangen", "Zelt_Mammut", "Zelt_Kuppel" }, zelte.Select(z => z.name).ToArray(), "je ein Stangenzelt, eine Mammutknochenhütte, eine Kuppelhütte");
             foreach (var z in zelte)
             {
+                var ms = z.GetComponent<Modellstil>(); Assert.IsNotNull(ms, z.name + " lässt sich nicht auf Low-Poly umschalten");
+                Assert.IsTrue(ms.LowPoly != null && ms.Meshy != null && ms.LowPoly.transform.childCount == 4 && ms.Meshy.transform.childCount == 4, z.name + ": Gruppen LowPoly/Meshy mit je vier Jahreszeiten erwartet");
                 var zb = z.GetComponent<Zeltbau>(); Assert.IsNotNull(zb, z.name + " hat keinen Auf- und Abbau");
                 Assert.AreEqual(3, zb.Stufen.Length, z.name + ": drei Baustufen erwartet");
                 Assert.IsTrue(zb.Stufen.All(x => x != null && !x.activeSelf && x.GetComponentInChildren<MeshRenderer>(true) != null), z.name + ": Baustufen fehlen oder sind zu sehen");

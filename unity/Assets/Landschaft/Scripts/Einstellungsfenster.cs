@@ -5,7 +5,8 @@ using UnityEngine.UI;
 namespace Landschaft
 {
     /// <summary>
-    /// Einstellungsfenster unter dem Steinknopf oben rechts (Spielstatus): sechs Regler für die Lautstärke – Gesamt, Umgebung,
+    /// Einstellungsfenster unter dem Steinknopf oben rechts (Spielstatus): oben der Modellstil (Knöpfe Low-Poly und Meshy,
+    /// <see cref="Modellstil"/>), darunter sechs Regler für die Lautstärke – Gesamt, Umgebung,
     /// Wetter, Tierrufe, Donner und Auswahllaute. Ein Klick auf den Knopf öffnet und schließt es, Escape oder ein Klick daneben
     /// schließt es. Die Werte gelten sofort (Geraeusche, Tierrufe, Gewitter) und bleiben über PlayerPrefs „Staemme.Ton.&lt;Schlüssel&gt;“
     /// erhalten; „Standard“ setzt alle auf die Vorgaben aus <see cref="Gestaltung"/> zurück.
@@ -28,6 +29,7 @@ namespace Landschaft
         }
 
         public RectTransform Fenster, Schliessen, Standard;
+        [Tooltip("Knöpfe des Modellstils")] public Image StilLowPoly, StilMeshy;
         public Spielstatus Status;
         public Schieber[] Regler = new Schieber[0];
         int ziehen = -1;
@@ -135,6 +137,9 @@ namespace Landschaft
                     if (ziehen < 0)
                     {
                         if (In(Schliessen, pos)) { Schliesse(); return; }
+                        if (StilLowPoly != null && In(StilLowPoly.rectTransform, pos)) Modellstil.Setze(false);
+                        else if (StilMeshy != null && In(StilMeshy.rectTransform, pos)) Modellstil.Setze(true);
+                        else
                         if (In(Standard, pos)) Zuruecksetzen();
                         else if (!In(Fenster, pos) && !(Status != null && In(Status.Einstellungen, pos))) { Schliesse(); return; }   // Klick daneben
                     }
@@ -158,9 +163,19 @@ namespace Landschaft
             Fenster.position = new Vector3(ek[3].x - 8f * sf, ek[3].y - 6f * sf, 0f);
         }
 
+        /// <summary>Gewählter Stilknopf hell mit goldener Kante, der andere gedämpft.</summary>
+        static void Stilknopf(Image k, bool an)
+        {
+            if (k == null) return;
+            k.color = an ? new Color(0.62f, 0.5f, 0.3f, 1f) : new Color(0.3f, 0.26f, 0.22f, 1f);
+            var kante = k.transform.Find("Kante"); if (kante != null) kante.GetComponent<Image>().color = an ? Gestaltung.Gold : new Color(1f, 1f, 1f, 0.35f);
+            var t = k.GetComponentInChildren<Text>(); if (t != null) t.color = an ? Gestaltung.Text : Gestaltung.TextGedaempft;
+        }
+
         /// <summary>Füllung, Griff und Prozentzahl jedes Reglers nach dem geltenden Wert.</summary>
         public void Zeige()
         {
+            Stilknopf(StilMeshy, Modellstil.MeshyAn); Stilknopf(StilLowPoly, !Modellstil.MeshyAn);
             foreach (var r in Regler)
             {
                 float v = Aktuell(r.Schluessel);

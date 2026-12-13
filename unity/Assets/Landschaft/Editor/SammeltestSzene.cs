@@ -1194,17 +1194,53 @@ namespace Landschaft.EditorTools
             }
             var halter = new GameObject(m.Name); halter.transform.SetParent(parent);
             halter.transform.position = pos; halter.transform.rotation = rot; halter.transform.localScale = ls;
+            var (low, meshy) = Paar(m);
+            if (low != null && meshy != null)
+            {   // umschaltbar (Einstellungen): beide Stile als Gruppen mit je vier Jahreszeiten
+                var ms = halter.AddComponent<Modellstil>();
+                ms.LowPoly = new GameObject("LowPoly"); ms.LowPoly.transform.SetParent(halter.transform, false); Jahreszeiten(ms.LowPoly.transform, low);
+                ms.Meshy = new GameObject("Meshy"); ms.Meshy.transform.SetParent(halter.transform, false); Jahreszeiten(ms.Meshy.transform, meshy);
+                ms.Wende();
+                return halter;
+            }
+            Jahreszeiten(halter.transform, m);
+            return halter;
+        }
+
+        /// <summary>Vier Jahreszeiten-Varianten eines Modells als Kinder (Fruehling … Winter), beim Jahresverlauf angemeldet.</summary>
+        static void Jahreszeiten(Transform halter, LandschaftSzene.Model m)
+        {
             var satz = new Jahresverlauf.Satz();
             for (int s = 0; s < 4; s++)
             {
-                var src = m.Variants[s] ?? m.Variants[1] ?? m.Variants.First(v => v != null);
+                var src = m.Variants[s] ?? m.Variants[1] ?? m.Variants.FirstOrDefault(v => v != null) ?? m.Single;
+                if (src == null) continue;
                 var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
-                inst.name = Jahresverlauf.Namen[s]; inst.transform.SetParent(halter.transform, false);
+                inst.name = Jahresverlauf.Namen[s]; inst.transform.SetParent(halter, false);
                 inst.transform.localPosition = Vector3.zero; inst.transform.localRotation = Quaternion.identity; inst.transform.localScale = Vector3.one;
                 inst.SetActive(s == jahr.Jahreszeit); satz.Varianten[s] = inst;
             }
             jahr.Objekte.Add(satz);
-            return halter;
+        }
+
+        /// <summary>Meshy-Zelte; ihr Low-Poly-Gegenstück ist Zelt_01.</summary>
+        static readonly string[] MeshyZelte = { "Zelt_Stangen", "Zelt_Mammut", "Zelt_Kuppel" };
+
+        /// <summary>Low-Poly- und Meshy-Fassung eines Modells, wenn es beide gibt (sonst null, null): Bäume aus Baeume/ und
+        /// Baeume_Meshy/ mit gleichem Namen, die Meshy-Zelte mit Zelt_01.</summary>
+        static (LandschaftSzene.Model low, LandschaftSzene.Model meshy) Paar(LandschaftSzene.Model m)
+        {
+            if (m.Group == "Baeume")
+            {
+                var z = models.FirstOrDefault(x => x.Group == "Baeume_Meshy" && x.Name == m.Name);
+                return z != null ? (m, z) : (null, null);
+            }
+            if (m.Group == "Lager" && MeshyZelte.Contains(m.Name))
+            {
+                var z = models.FirstOrDefault(x => x.Group == "Lager" && x.Name == "Zelt_01");
+                return z != null ? (z, m) : (null, null);
+            }
+            return (null, null);
         }
 
         /// <summary>Bäume und Gräser wiegen sich im Wind: nicht statisch, beim Wetter angemeldet.</summary>

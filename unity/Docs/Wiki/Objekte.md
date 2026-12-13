@@ -32,11 +32,19 @@ Aus der Vorderansicht jeder Tafel (`Tools/Meshy/baeume/vorlagen/<Baum>_vorn.png`
 
 1. **Ausrichten:** Normalen nach außen (Meshy liefert sie teils nach innen, dann wählte die Färbung die falsche Ansicht), Bodenplatte und kleine lose Teile am Boden weg, Stammfuß auf den Nullpunkt, Höhe 2,5 (Eiche) bis 5,4 (Mammutbaum).
 2. **Färben** wie die Zelte, aber: verdeckte Flächen im Inneren der Krone nehmen die beste Ansicht leicht abgedunkelt (statt schwarz), Proben auf dem Bildhintergrund zählen nicht, die Bildbreite wird oberhalb des Bodenschattens gemessen. **Laub und Holz** werden nach dem Farbton getrennt (Grün: Farbton 0,13–0,50, Sättigung über 0,12) und getrennt auf 6 und 4 Töne verdichtet, sonst mischt sich dunkles Grün mit Rinde zu Grau. Laub wird etwas kräftiger. Helles Grau ganz unten (mitgefärbter Bodenschatten) nimmt den Rindenton.
-3. **Jahreszeiten:** Laubbaum: Frühling hell gelbgrün mit wenigen weiß-rosa Blüten, Sommer ein helles, kräftiges Grün (Farbton zum reinen Grün verschoben, Sättigung mindestens 0,62, Helligkeit × 1,45; die Vorlage war zu oliv und dunkel), Herbst je Laubbüschel (Raster 0,35) rot, orange oder gold, Winter das kahle Modell aus der Wintertafel. Bis es da ist, wird das Laub gelöscht und nur behalten, was am Stamm hängt; weil Meshy die Äste im Inneren der Krone nicht baut, bleibt dann nur ein Stamm mit kurzen Aststümpfen. Nadelbaum und Mammutbaum: Frühling hellere Triebe oben, Herbst etwas oliv, Winter Schnee auf allen Flächen nach oben.
+3. **Jahreszeiten:** Laubbaum: Frühling hell gelbgrün mit wenigen weiß-rosa Blüten, Sommer ein helles, kräftiges Grün (Farbton zum reinen Grün verschoben, Sättigung mindestens 0,62, Helligkeit × 1,45; die Vorlage war zu oliv und dunkel), Herbst je Laubbüschel (Raster 0,35) rot, orange oder gold, Winter das kahle Modell aus der Wintertafel. Bis es da ist, wird das Laub gelöscht und nur behalten, was am Stamm hängt; weil Meshy die Äste im Inneren der Krone nicht baut, bleibt dann nur ein Stamm mit kurzen Aststümpfen. Helle graue Glanzflecken mitten im Laub, die die Projektion als Holz las, werden Laub, wenn mehr als die Hälfte der Nachbarflächen Laub ist. Nadelbaum und Mammutbaum: Nadeln ein kräftiges, kühles Grün (`nadelgruen`: Farbton zu 0,37, Sättigung mindestens 0,5; die Vorlage wirkte im Spiellicht grau-silbern), Frühling hellere Triebe oben, Herbst etwas oliv, Winter Schnee auf allen Flächen nach oben.
 
 ![Meshy-Eiche und -Fichte in Frühling, Sommer, Herbst, Winter](../Modelle/Baeume_Meshy_Jahreszeiten.jpg)
 
-Im Spiel stehen noch die Low-Poly-Bäume; die Meshy-Bäume kommen über den geplanten Schalter in den Einstellungen dazu.
+### Modellstil umschalten: Low-Poly oder Meshy (seit 13.12.2026)
+
+Im [[Oberflaeche|Einstellungsfenster]] wählt die Zeile **„Modelle“** zwischen **Low-Poly** und **Meshy** (Vorgabe Meshy). Der Wechsel gilt sofort für alle umschaltbaren Objekte und bleibt gespeichert (PlayerPrefs `Staemme.Modelle` = `Meshy` oder `LowPoly`).
+
+- **Wie es gebaut ist:** Gibt es zu einem Modell eine Meshy-Fassung, legt der Szenenbau (`SammeltestSzene.Instanz` → `Paar`) unter das Objekt zwei Gruppen `LowPoly` und `Meshy`, jede mit ihren vier Jahreszeiten (beim Jahresverlauf angemeldet). Die Komponente `Modellstil` zeigt die Gruppe des geltenden Stils; Lage, Größe, Hindernis, Fällen und Wind hängen am Objekt selbst und gelten für beide.
+- **Paare:** Bäume aus `Baeume/` und `Baeume_Meshy/` mit gleichem Namen (derzeit Laubbaum_01 = Eiche und Nadelbaum_01 = Fichte, 186 von 574 Bäumen der großen Welt); die drei Meshy-Zelte mit `Zelt_01` als Low-Poly-Gegenstück. Auf- und Abbaustufen der Zelte gibt es nur in der Meshy-Fassung.
+- **Neue Paare:** ein Meshy-Modell mit gleichem Namen in `<Gruppe>_Meshy/` ablegen; für andere Gruppen als Bäume muss `Paar()` die Gruppe kennen.
+
+![Dieselbe Waldstelle mit Low-Poly- und Meshy-Bäumen](../Modelle/Modellstil_Vergleich.jpg)
 
 ## Pflanzen (`Assets/Landschaft/Pflanzen/`)
 
@@ -127,7 +135,7 @@ Totholz und Baumstümpfe sind Ziele der Aufgabe „Holz sammeln“ (2 Holz je Ga
 | Zelt_Stangen | `Zelt_Stangen_<Jz>` (Meshy) | Ø 1,6, 1,2 hoch | Winter Schnee auf den Fellen | Zelt bei 90° (Radius 3,4, Eingang zum Feuer); mit Baustufen `Bau_Zelt_Stangen_1–3`; Hindernis |
 | Zelt_Mammut | `Zelt_Mammut_<Jz>` (Meshy) | Ø 2,0, 0,9 hoch | Winter Schnee auf dem Dach | Zelt bei 210°; Baustufen `Bau_Zelt_Mammut_1–3` |
 | Zelt_Kuppel | `Zelt_Kuppel_<Jz>` (Meshy) | Ø 1,7, 1,0 hoch | Winter Schnee auf der Kuppel | Zelt bei 330°; Baustufen `Bau_Zelt_Kuppel_1–3` |
-| Zelt_01 | `Zelt_01_<Jz>` | Ø 1,6, 1,5 hoch | Winter Schnee | früheres Zelt aus `lager.py`; Ersatz, falls die Meshy-Zelte fehlen, und Symbol des Postens „Zelte“ (startet mit 3) |
+| Zelt_01 | `Zelt_01_<Jz>` | Ø 1,6, 1,5 hoch | Winter Schnee | früheres Zelt aus `lager.py`; Low-Poly-Fassung der drei Meshy-Zelte (Schalter „Modelle“ im Einstellungsfenster), Ersatz, falls die Meshy-Zelte fehlen, und Symbol des Postens „Zelte“ (startet mit 3) |
 | Windschirm | `Windschirm_<Jz>` | 1,4 breit | | nur Schauszene |
 | Holzstapel | `Holzstapel_<Jz>` | 1,0 × 0,42 × 0,67 | | 4,2 @ 150° zwischen zwei Zelten; **Speicher für Holz**; Symbol für „Holz“; **wächst und schrumpft mit dem Holzvorrat** (`Speicher.Wachsen`: Maßstab 0,6 … 1,25, leer unsichtbar; [[Lager]]) |
 | Trockengestell | `Trockengestell_<Jz>` | 1,3 × 0,9 × 0,54 | Winter Schneehaube | 4,1 @ 270°; **leer gebaut** mit zwei Stangen (oben 0,88 m, unten 0,5 m) und Schnürung; **Speicher für Fleisch, Fisch und Fell**, die je nach Vorrat daran hängen; ein zweites mit Maßstab 0,6 ist das **Kräutergestell** (4,4 @ 0°) ([[Lager]]) |

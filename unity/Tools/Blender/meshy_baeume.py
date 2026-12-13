@@ -15,7 +15,7 @@ Eingabe: `Tools/Meshy/baeume/modelle/<Baum>.glb` (Meshy smart-topology, ohne Tex
      Herbst je Laubbüschel rot, orange oder gold (Helligkeit vom Sommerton); Winter das kahle Modell mit Schnee
      aus der Vorlage und auf den Flächen nach oben. Fehlt das Wintermodell: das Laub wird gelöscht, Stamm und Äste
      bleiben, Schnee auf den Ästen nach oben.
-   - Nadelbaum, Mammutbaum: Frühling hellere Triebe auf den Flächen nach oben, Herbst etwas oliv,
+   - Nadelbaum, Mammutbaum: kräftiges kühles Grün (`nadelgruen`), Frühling hellere Triebe auf den Flächen nach oben, Herbst etwas oliv,
      Winter Schnee auf allen Flächen nach oben (Normale z > 0,45).
 4. Ausgabe nach Assets/Landschaft/Baeume_Meshy/<Name>_<Jz>.fbx, gleiche Namen wie die Low-Poly-Bäume in
    Assets/Landschaft/Baeume, damit das Spiel zwischen beiden umschalten kann.
@@ -112,6 +112,18 @@ def toene_baum(ob, farben, winter=False):
     kräftiger. Helle graue Flächen ganz unten sind mitgefärbter Bodenschatten: sie nehmen den Rindenton."""
     me = ob.data; H = max(v.co.z for v in me.vertices)
     laub = [ist_laub(c) and not ist_schnee(c) for c in farben]
+    if not winter:   # helle graue Glanzlichter mitten im Laub sind Laub: mehrheitlich von Laub umgeben → Laub, Ton des Nachbarn
+        nachbarn = [[] for _ in me.polygons]; kanten = {}
+        for f in me.polygons:
+            for ek in f.edge_keys: kanten.setdefault(ek, []).append(f.index)
+        for fs in kanten.values():
+            for i in fs: nachbarn[i] += [j for j in fs if j != i]
+        for _ in range(3):
+            for f in me.polygons:
+                i = f.index; c = farben[i]; h_, sat, v = colorsys.rgb_to_hsv(*c)
+                if laub[i] or sat > 0.18 or v < 0.4 or not nachbarn[i]: continue
+                gruen = [j for j in nachbarn[i] if laub[j]]
+                if len(gruen) * 2 > len(nachbarn[i]): laub[i] = True; farben[i] = farben[gruen[0]]
     holz = [c for c, l in zip(farben, laub) if not l and not ist_schnee(c)] or [(0.3, 0.22, 0.15)]
     rinde = tuple(sorted(c[i] for c in holz)[len(holz) // 2] for i in range(3))
     for f in me.polygons:
@@ -132,7 +144,13 @@ def sattgruen(c):
     """Sommerlaub der Laubbäume: frisches, helles, kräftiges Grün. Farbton zum reinen Grün hin (0,29), Sättigung
     mindestens 0,62, Helligkeit × 1,45 (dunkle Töne bleiben dunkler als helle, die Facetten bleiben lesbar)."""
     h, sat, v = colorsys.rgb_to_hsv(*c)
-    return colorsys.hsv_to_rgb(h + (0.29 - h) * 0.6, max(0.62, min(0.9, sat * 1.4)), min(0.92, v * 1.45 + 0.04))
+    return colorsys.hsv_to_rgb(h + (0.29 - h) * 0.6, max(0.62, min(0.9, sat * 1.4)), min(0.92, v * 1.6 + 0.06))
+
+
+def nadelgruen(c):
+    """Nadeln: kräftiges, kühles Grün; die Vorlage wirkt im Spiellicht sonst grau-silbern."""
+    h, sat, v = colorsys.rgb_to_hsv(*c)
+    return colorsys.hsv_to_rgb(h + (0.37 - h) * 0.6, max(0.5, min(0.85, sat * 1.6)), min(0.8, v * 1.25 + 0.03))
 
 
 def kraeftiger(c, faktor=1.3):
@@ -202,6 +220,7 @@ def baue(name, a):
                     elif jz == "Winter":   # kein Wintermodell: Laub fällt weg (unten), Schnee auf den Ästen
                         c = None if laub else (SCHNEE if (oben > 0.5 and f.center.z > H * 0.3) else c)
                 else:
+                    if laub: c = nadelgruen(c)
                     if jz == "Fruehling" and laub and oben > 0.3: c = mische(c, (0.50, 0.70, 0.26), 0.35)
                     elif jz == "Herbst" and laub: c = mische(c, (0.40, 0.42, 0.20), 0.20)
                     elif jz == "Winter" and oben > 0.45 and f.center.z > H * 0.15: c = SCHNEE

@@ -522,6 +522,8 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 
 ![Minikarte konzept elevenlabs](../Modelle/Minikarte_konzept_elevenlabs.png)
 
+![Modellstil Vergleich](../Modelle/Modellstil_Vergleich.jpg)
+
 ![Nadelbaum 01 Jahreszeiten](../Modelle/Nadelbaum_01_Jahreszeiten.png)
 
 ![Nadelbaum 02 Jahreszeiten](../Modelle/Nadelbaum_02_Jahreszeiten.png)
