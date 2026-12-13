@@ -192,6 +192,26 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 
 ![Teen_W: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Teen_W_ansichten.jpg)
 
+![Birke_Winter: vorn](../Modelle/Vorlagen/Ansichten/Birke_Winter_ansichten.jpg)
+
+![Birke: vorn](../Modelle/Vorlagen/Ansichten/Birke_ansichten.jpg)
+
+![Buche_Winter: vorn](../Modelle/Vorlagen/Ansichten/Buche_Winter_ansichten.jpg)
+
+![Buche: vorn](../Modelle/Vorlagen/Ansichten/Buche_ansichten.jpg)
+
+![Eiche_Winter: vorn](../Modelle/Vorlagen/Ansichten/Eiche_Winter_ansichten.jpg)
+
+![Eiche: vorn](../Modelle/Vorlagen/Ansichten/Eiche_ansichten.jpg)
+
+![Fichte: vorn](../Modelle/Vorlagen/Ansichten/Fichte_ansichten.jpg)
+
+![Kiefer: vorn](../Modelle/Vorlagen/Ansichten/Kiefer_ansichten.jpg)
+
+![Mammutbaum: vorn](../Modelle/Vorlagen/Ansichten/Mammutbaum_ansichten.jpg)
+
+![Tanne: vorn](../Modelle/Vorlagen/Ansichten/Tanne_ansichten.jpg)
+
 ![Biber_Jung: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Biber_Jung_ansichten.jpg)
 
 ![Biber_M: vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Biber_M_ansichten.jpg)
@@ -405,6 +425,8 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 ![Baby M meshy vier seiten](../Modelle/Baby_M_meshy_vier_seiten.jpg)
 
 ![Baby W meshy vier seiten](../Modelle/Baby_W_meshy_vier_seiten.jpg)
+
+![Baeume Meshy Jahreszeiten](../Modelle/Baeume_Meshy_Jahreszeiten.jpg)
 
 ![Bauten Jahreszeiten](../Modelle/Bauten_Jahreszeiten.png)
 

@@ -107,9 +107,9 @@ def eingang_nach_vorn(ob):
 
 
 # ----------------------------------------------------------------- Färben aus der Ansichtstafel
-def ansichten(vorlage):
+def ansichten(vorlage, ordner=None):
     """Vier Ansichten der Tafel: (Bild, Blickrichtung zur Kamera, u-Achse, Objektrahmen im Bild)."""
-    img = bpy.data.images.load(os.path.join(VORLAGEN, vorlage + ".jpg"))
+    img = bpy.data.images.load(os.path.join(ordner or VORLAGEN, vorlage + ".jpg"))
     w, h = img.size
     px = list(img.pixels)   # RGBA, Zeilen von unten
     def pixel(x, y):
@@ -128,13 +128,18 @@ def ansichten(vorlage):
             for x in range(x0 + 2, x0 + w // 2 - 2, 2):
                 c = pixel(x, y)
                 if sum(abs(c[i] - grund[i]) for i in range(3)) > 0.12: xs.append(x); ys.append(y)
-        # Kontaktschatten unten ignorieren: unterste 3 % der Objekthöhe abschneiden
-        rahmen = (min(xs), max(xs), min(ys), max(ys))
-        out[n] = (pixel, achsen[n][0], achsen[n][1], rahmen)
+        # Kontaktschatten unten: die Breite nur oberhalb der untersten 6 % der Objekthöhe messen
+        y_lo, y_hi = min(ys), max(ys); grenze = y_lo + (y_hi - y_lo) * 0.06
+        xo = [x for x, y in zip(xs, ys) if y > grenze] or xs
+        rahmen = (min(xo), max(xo), y_lo, y_hi)
+        out[n] = (pixel, achsen[n][0], achsen[n][1], rahmen, grund)
     return out
 
 
-def faerbe(ob, views):
+def faerbe(ob, views, verdeckt_dunkel=True):
+    """Farbe je Fläche aus der Ansicht, in die die Normale am meisten zeigt. Verdeckte Flächen nehmen die nächstbeste
+    Ansicht; ganz verdeckte werden dunkel (Zelte: Innenraum) oder bekommen die beste Ansicht etwas abgedunkelt (Bäume:
+    Flächen im Inneren der Krone). Proben auf dem Bildhintergrund zählen nicht."""
     me = ob.data
     vs = [v.co for v in me.vertices]
     mn = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))
@@ -144,11 +149,11 @@ def faerbe(ob, views):
     for f in me.polygons:
         c = f.center; nrm = f.normal
         reihe = sorted(views.items(), key=lambda kv: -nrm.dot(kv[1][1]))
-        farbe = None
-        for n, (pixel, zur_kamera, u_achse, (x0, x1, y0, y1)) in reihe:
+        farbe = None; notfall = None
+        for n, (pixel, zur_kamera, u_achse, (x0, x1, y0, y1), grund) in reihe:
             if nrm.dot(zur_kamera) < -0.2: break
             treffer = bvh.ray_cast(c + zur_kamera * 0.01, zur_kamera, 10.0)
-            if treffer[0] is not None: continue   # verdeckt
+            if treffer[0] is not None and verdeckt_dunkel: continue   # verdeckt
             umin = min(mn.dot(u_achse), mx.dot(u_achse)); umax = max(mn.dot(u_achse), mx.dot(u_achse))
             u = (c.dot(u_achse) - umin) / max(1e-6, umax - umin)
             v = (c.z - mn.z) / max(1e-6, mx.z - mn.z)
@@ -156,7 +161,14 @@ def faerbe(ob, views):
             # über die Fläche im Bild mitteln (Halbmesser aus der Flächengröße, 2–7 Pixel), Median gegen Kanten
             rad = int(max(2, min(7, math.sqrt(f.area) / max(1e-6, umax - umin) * (x1 - x0) * 0.5)))
             proben = [pixel(min(max(x + dx, 0), 10 ** 6), y + dy) for dy in range(-rad, rad + 1, 2) for dx in range(-rad, rad + 1, 2)]
-            farbe = tuple(sorted(p[i] for p in proben)[len(proben) // 2] for i in range(3)); break
+            proben = [p for p in proben if sum(abs(p[i] - grund[i]) for i in range(3)) > 0.12]
+            if not proben: continue   # nur Hintergrund getroffen (Rand des Umrisses)
+            wert = tuple(sorted(p[i] for p in proben)[len(proben) // 2] for i in range(3))
+            if treffer[0] is not None:   # nur ohne verdeckt_dunkel: merken, falls keine freie Ansicht kommt
+                if notfall is None: notfall = tuple(x * 0.7 for x in wert)
+                continue
+            farbe = wert; break
+        if farbe is None: farbe = notfall
         farben.append(farbe if farbe is not None else (0.06, 0.05, 0.05))
     return glaette(me, farben)
 

@@ -1,0 +1,52 @@
+{
+ "flow": "y7YvIRoEZTZm6zcNqkF0",
+ "modell": "gpt-image-2.5-sunburst, 16:9, 1K, high; 190 Credits je Bild",
+ "sommer": {
+  "Eiche": {
+   "knoten": "n2czF4qWfODmcJHlmNUP",
+   "generation": "04kNES8rmTxhZmz6AE5D"
+  },
+  "Buche": {
+   "knoten": "i5KvFM5hnKxTMjwdSJoG",
+   "generation": "GR56vX8uoY0Ye7RI9MN6"
+  },
+  "Birke": {
+   "knoten": "Ci3bTjcU3gMXSVHM4Ftz",
+   "generation": "Qp7KqVJBN8I0G90PuZGd"
+  },
+  "Fichte": {
+   "knoten": "xwK7D0yVL6seGPt3mJqX",
+   "generation": "LWc8zWCFekyb9JxH5Z8z"
+  },
+  "Kiefer": {
+   "knoten": "sfJ4518f5fYntRSKSU03",
+   "generation": "rfKu2wzB1htwwIG2FUyl"
+  },
+  "Tanne": {
+   "knoten": "PZ5a2FMGLhoafipi9Hi8",
+   "generation": "jkDWfgXJH7SEyX9dZh1O"
+  },
+  "Mammutbaum": {
+   "knoten": "oLoEV7RkLobNkzKcNR79",
+   "generation": "NSKnOtQhp51eQJxU6VJR"
+  }
+ },
+ "winter": {
+  "Eiche_Winter": {
+   "knoten": "qljPoVYmxr3eOFpU05NP",
+   "generation": "N3xFS2qfycysXnQidn2n",
+   "aus": "Eiche"
+  },
+  "Buche_Winter": {
+   "knoten": "GRxuIXt98uZxLq6itACy",
+   "generation": "BOmHGG1I2F5X8oVTaxRr",
+   "aus": "Buche"
+  },
+  "Birke_Winter": {
+   "knoten": "9TZIASi7fLFL1JqSRK7l",
+   "generation": "ai43Y8l75Aslm8UReqwI",
+   "aus": "Birke"
+  }
+ },
+ "kosten": "7 Sommerbilder je 190, 3 Winterbilder (Bearbeitung mit Vorlage) je 433: 2.629 Credits"
+}

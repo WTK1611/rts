@@ -18,6 +18,26 @@ Alle Weltobjekte der Unity-Szenen sind Low-Poly-FBX-Modelle, die Blender-Skripte
 | Laubbaum_02 / _03 | Seeds 2, 3 | andere Astverteilung | wie _01 | wie _01 |
 | Mammutbaum_01 | `Mammutbaum_01_<Jz>.fbx`, Skript `mammutbaum.py` | Höhe 5,40, Krone Ø 2,44, Stamm Ø 0,80 | nur Farben; Polsterkuppen und Spitze als `Nadeln_Spitze` | 2 Stück auf dem Nordosthügel bei (15, 15) und (18, 10) |
 
+### Baumvorlagen für Meshy (13.12.2026)
+
+Die Bäume sollen wie die Zelte aus Meshy neu entstehen, low-poly, je in vier Jahreszeiten: drei Laubbäume (Eiche, Buche, Birke), drei Nadelbäume (Fichte, Waldkiefer, Weißtanne) und ein Mammutbaum. Je Baum eine Ansichtstafel (2 × 2: vorn, links, hinten, rechts), für die Laubbäume dazu eine Wintertafel, die aus dem Sommerbild bearbeitet ist (gleicher Stamm, gleiche Äste, kahl mit etwas Schnee), damit Sommer- und Wintermodell zusammenpassen. Frühling und Herbst entstehen später in Blender durch Umfärben des Laubs, die Nadelbäume bekommen im Winter Schnee auf die Flächen nach oben. Dateien `unity/Docs/Modelle/Vorlagen/Baeume/<Baum>.jpg`, Erzeugungs-IDs in `unity/Tools/Meshy/baeume/vorlagen/generationen.json`. Kosten bei ElevenLabs: 7 Sommerbilder × 190 und 3 Winterbilder (Bearbeitung mit Vorlage) × 433 = 2.629 Credits. Freigegeben am 13.12.2026.
+
+![Baumvorlagen: Eiche, Buche, Birke im Sommer und Winter; Fichte, Kiefer, Tanne; Mammutbaum](../Modelle/Vorlagen/Baeume/uebersicht_baeume.jpg)
+
+### Bäume aus Meshy (`Assets/Landschaft/Baeume_Meshy/`, vier Jahreszeiten)
+
+Aus der Vorderansicht jeder Tafel (`Tools/Meshy/baeume/vorlagen/<Baum>_vorn.png`, 1024² auf Cremegrund) baut Meshy „Image to 3D“ das Modell: meshy-t2, Smart-Topology, 3 000 Flächen, ohne Textur, je 5 Credits. Bisher fertig: **Eiche** und **Fichte** (10 Credits, danach war das Guthaben beim Meshy-Zugang leer). Auftrags-IDs in `Tools/Meshy/baeume/vorlagen/meshy_aufgaben.json`, GLB in `Tools/Meshy/baeume/modelle/`. Es fehlen noch Buche, Birke, Kiefer, Tanne, Mammutbaum und die drei kahlen Wintermodelle (8 Aufträge, 40 Credits).
+
+`Tools/Blender/meshy_baeume.py` macht daraus Spielmodelle mit **denselben Namen** wie die Low-Poly-Bäume aus `Assets/Landschaft/Baeume/` (Laubbaum_01 = Eiche, _02 Buche, _03 Birke; Nadelbaum_01 = Fichte, _02 Kiefer, _03 Tanne; Mammutbaum_01). Beide Sätze bleiben erhalten, damit das Spiel zwischen ihnen umschalten kann.
+
+1. **Ausrichten:** Normalen nach außen (Meshy liefert sie teils nach innen, dann wählte die Färbung die falsche Ansicht), Bodenplatte und kleine lose Teile am Boden weg, Stammfuß auf den Nullpunkt, Höhe 2,5 (Eiche) bis 5,4 (Mammutbaum).
+2. **Färben** wie die Zelte, aber: verdeckte Flächen im Inneren der Krone nehmen die beste Ansicht leicht abgedunkelt (statt schwarz), Proben auf dem Bildhintergrund zählen nicht, die Bildbreite wird oberhalb des Bodenschattens gemessen. **Laub und Holz** werden nach dem Farbton getrennt (Grün: Farbton 0,13–0,50, Sättigung über 0,12) und getrennt auf 6 und 4 Töne verdichtet, sonst mischt sich dunkles Grün mit Rinde zu Grau. Laub wird etwas kräftiger. Helles Grau ganz unten (mitgefärbter Bodenschatten) nimmt den Rindenton.
+3. **Jahreszeiten:** Laubbaum: Frühling hell gelbgrün mit wenigen weiß-rosa Blüten, Sommer wie die Vorlage, Herbst je Laubbüschel (Raster 0,35) rot, orange oder gold, Winter das kahle Modell aus der Wintertafel (bis es da ist: welkes Laub mit Schnee obenauf). Nadelbaum und Mammutbaum: Frühling hellere Triebe oben, Herbst etwas oliv, Winter Schnee auf allen Flächen nach oben.
+
+![Meshy-Eiche und -Fichte in Frühling, Sommer, Herbst, Winter](../Modelle/Baeume_Meshy_Jahreszeiten.jpg)
+
+Im Spiel stehen noch die Low-Poly-Bäume; die Meshy-Bäume kommen über den geplanten Schalter in den Einstellungen dazu.
+
 ## Pflanzen (`Assets/Landschaft/Pflanzen/`)
 
 ![Büsche](../Modelle/Busch_01_Jahreszeiten.png)
