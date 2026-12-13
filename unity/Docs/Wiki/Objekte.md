@@ -187,6 +187,3 @@ Sie stehen als Gruppe „Boden“ in einer eigenen Reihe am Ende der Schauszene 
 ## Modellkatalog für das Spiel
 
 `unity/Assets/Landschaft/Scripts/LandschaftModelle.cs` ist ein ScriptableObject (`Assets/Landschaft/Resources/LandschaftModelle.asset`, Menü **Landschaft → Modellkatalog für das Spiel erzeugen**), das je Modellname die vier Jahreszeiten-Prefabs (0 Frühling … 3 Winter) oder ein Einzelmodell hält (`Get(name, jahreszeit)`). Die Sammel-Testszene liest die Modelle direkt über `LandschaftSzene.FindModels()`; der Katalog ist für spätere Spielszenen gedacht.
-
-## Unklar
-
