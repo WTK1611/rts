@@ -14,10 +14,14 @@ Modelle (je vier Jahreszeiten, nur Farben, gleiche Form):
   Boden_Kies     Kiesbett aus vielen kleinen Steinen
   Boden_Wasser   Wasser mit flachen Wellen (Winter: Eis)
   Boden_Moos     Moosiger Waldboden mit Pilzen
+  Boden_Eis      Inlandeis und Gletscher mit Spalten und Eisbrocken (Erdball: Eisschilde der Eiszeit)
+  Boden_Tundra   Tundra mit Flechten, Zwergsträuchern und Steinchen
+  Boden_Steppe   trockenes Grasland (Mammutsteppe, Savanne) mit hohen Grasbüscheln
+  Boden_Regenwald  Regenwaldboden mit großen Blättern, Farnen und Blüten
 
 Maßstab (siehe unity/Docs/Modelle/README.md): 1 Einheit = 1 Kachel, Mensch 0,68.
 
-Aufruf:  Blender -b --python blender_run.py -- bodenplatten.py [--out DIR] [--seed N] [--render]
+Aufruf:  Blender -b --python blender_run.py -- bodenplatten.py [--out DIR] [--seed N] [--only Eis,Tundra] [--render]
 """
 import argparse, math, random
 import bpy, bmesh
@@ -26,8 +30,9 @@ import lowpoly as lp
 
 ORDER = ["Fruehling", "Sommer", "Herbst", "Winter"]
 N = 12                                   # Felder je Seite
-KINDS = ["Gras", "Erde", "Sand", "Stein", "Kies", "Wasser", "Moos"]
-RELIEF = {"Gras": 0.035, "Erde": 0.03, "Sand": 0.022, "Stein": 0.07, "Kies": 0.03, "Wasser": 0.012, "Moos": 0.04}
+KINDS = ["Gras", "Erde", "Sand", "Stein", "Kies", "Wasser", "Moos", "Eis", "Tundra", "Steppe", "Regenwald"]
+RELIEF = {"Gras": 0.035, "Erde": 0.03, "Sand": 0.022, "Stein": 0.07, "Kies": 0.03, "Wasser": 0.012, "Moos": 0.04,
+          "Eis": 0.045, "Tundra": 0.03, "Steppe": 0.028, "Regenwald": 0.04}
 
 # Drei Töne je Platte und Jahreszeit (sRGB): Dunkel, Mittel, Hell; dazu Aufbauten.
 FARBEN = {
@@ -72,6 +77,31 @@ FARBEN = {
         "Sommer":    {"Dunkel": (0.22, 0.42, 0.20), "Mittel": (0.30, 0.52, 0.25), "Hell": (0.40, 0.62, 0.31), "Pilzhut": (0.60, 0.36, 0.18), "Pilzstiel": (0.92, 0.86, 0.75)},
         "Herbst":    {"Dunkel": (0.36, 0.40, 0.18), "Mittel": (0.46, 0.48, 0.22), "Hell": (0.58, 0.56, 0.28), "Pilzhut": (0.82, 0.21, 0.17), "Pilzstiel": (0.92, 0.88, 0.80)},
         "Winter":    {"Dunkel": (0.78, 0.82, 0.84), "Mittel": (0.88, 0.91, 0.94), "Hell": (0.95, 0.97, 0.99), "Pilzhut": (0.50, 0.32, 0.18), "Pilzstiel": (0.80, 0.78, 0.70)},
+    },
+    # Neu für den Erdball (Dezember 2026): Eiszeit-Landschaften
+    "Eis": {   # Inlandeis: im Sommer etwas blauer (nasse Oberfläche), im Winter frischer Schnee
+        "Fruehling": {"Dunkel": (0.70, 0.80, 0.88), "Mittel": (0.84, 0.91, 0.96), "Hell": (0.95, 0.98, 1.00), "Spalte": (0.40, 0.58, 0.72), "Firn": (0.98, 0.99, 1.00)},
+        "Sommer":    {"Dunkel": (0.62, 0.76, 0.86), "Mittel": (0.78, 0.88, 0.95), "Hell": (0.92, 0.96, 0.99), "Spalte": (0.34, 0.54, 0.70), "Firn": (0.96, 0.98, 1.00)},
+        "Herbst":    {"Dunkel": (0.68, 0.79, 0.87), "Mittel": (0.82, 0.90, 0.95), "Hell": (0.94, 0.97, 1.00), "Spalte": (0.38, 0.56, 0.71), "Firn": (0.97, 0.98, 1.00)},
+        "Winter":    {"Dunkel": (0.80, 0.86, 0.92), "Mittel": (0.90, 0.94, 0.98), "Hell": (0.97, 0.99, 1.00), "Spalte": (0.50, 0.64, 0.76), "Firn": (1.00, 1.00, 1.00)},
+    },
+    "Tundra": {   # Flechten und Zwergsträucher; Herbst rot-braun, Winter Schnee
+        "Fruehling": {"Dunkel": (0.48, 0.50, 0.32), "Mittel": (0.57, 0.58, 0.37), "Hell": (0.66, 0.65, 0.44), "Flechte": (0.80, 0.82, 0.66), "Strauch": (0.40, 0.36, 0.24), "Steinchen": (0.58, 0.57, 0.55)},
+        "Sommer":    {"Dunkel": (0.42, 0.52, 0.29), "Mittel": (0.51, 0.60, 0.34), "Hell": (0.61, 0.67, 0.40), "Flechte": (0.82, 0.84, 0.68), "Strauch": (0.32, 0.42, 0.22), "Steinchen": (0.60, 0.59, 0.56)},
+        "Herbst":    {"Dunkel": (0.58, 0.34, 0.21), "Mittel": (0.69, 0.44, 0.25), "Hell": (0.77, 0.56, 0.31), "Flechte": (0.80, 0.80, 0.64), "Strauch": (0.62, 0.20, 0.16), "Steinchen": (0.58, 0.56, 0.53)},
+        "Winter":    {"Dunkel": (0.82, 0.85, 0.89), "Mittel": (0.91, 0.93, 0.96), "Hell": (0.97, 0.98, 1.00), "Flechte": (0.86, 0.88, 0.90), "Strauch": (0.42, 0.34, 0.26), "Steinchen": (0.62, 0.62, 0.62)},
+    },
+    "Steppe": {   # trockenes Gras: Frühling grün-gelb, Sommer strohgelb, Winter Schnee mit Halmen
+        "Fruehling": {"Dunkel": (0.60, 0.64, 0.34), "Mittel": (0.69, 0.72, 0.41), "Hell": (0.77, 0.79, 0.49), "Halm": (0.68, 0.73, 0.38), "Bluete": (0.82, 0.70, 0.90)},
+        "Sommer":    {"Dunkel": (0.72, 0.66, 0.37), "Mittel": (0.81, 0.75, 0.44), "Hell": (0.88, 0.83, 0.54), "Halm": (0.84, 0.76, 0.42), "Bluete": (0.94, 0.86, 0.40)},
+        "Herbst":    {"Dunkel": (0.66, 0.54, 0.31), "Mittel": (0.75, 0.63, 0.37), "Hell": (0.83, 0.72, 0.45), "Halm": (0.78, 0.64, 0.36), "Bluete": (0.70, 0.50, 0.30)},
+        "Winter":    {"Dunkel": (0.80, 0.80, 0.78), "Mittel": (0.90, 0.91, 0.92), "Hell": (0.96, 0.97, 0.98), "Halm": (0.76, 0.68, 0.46), "Bluete": (0.80, 0.76, 0.64)},
+    },
+    "Regenwald": {   # immergrün, das ganze Jahr kaum Wechsel
+        "Fruehling": {"Dunkel": (0.10, 0.30, 0.14), "Mittel": (0.16, 0.40, 0.18), "Hell": (0.24, 0.50, 0.22), "Blatt": (0.20, 0.52, 0.20), "Bluete": (0.92, 0.30, 0.45)},
+        "Sommer":    {"Dunkel": (0.09, 0.29, 0.13), "Mittel": (0.15, 0.39, 0.17), "Hell": (0.23, 0.49, 0.21), "Blatt": (0.19, 0.50, 0.19), "Bluete": (0.96, 0.62, 0.18)},
+        "Herbst":    {"Dunkel": (0.11, 0.30, 0.13), "Mittel": (0.17, 0.40, 0.17), "Hell": (0.26, 0.49, 0.21), "Blatt": (0.22, 0.50, 0.19), "Bluete": (0.88, 0.26, 0.30)},
+        "Winter":    {"Dunkel": (0.12, 0.31, 0.15), "Mittel": (0.18, 0.41, 0.19), "Hell": (0.26, 0.50, 0.23), "Blatt": (0.22, 0.50, 0.21), "Bluete": (0.92, 0.88, 0.80)},
     },
 }
 
@@ -139,6 +169,7 @@ def platte(kind, season, rng_form):
         if kind == "Sand":  h += math.sin((u * 2.2 + v * 0.8) * 2 * math.pi * 2.0) * 0.008   # Rippen
         if kind == "Wasser": h = math.sin(u * 2 * math.pi * 1.0 + 0.8) * math.cos(v * 2 * math.pi * 1.0) * relief
         if kind == "Wasser" and season == "Winter": h *= 0.25
+        if kind == "Eis": h = abs(h) * 1.3 - relief * 0.3                                   # Wellen und Buckel im Eis
         return h * fade
 
     grid = [[bm.verts.new((x / N - 0.5, y / N - 0.5, hoehe(x, y))) for y in range(N + 1)] for x in range(N + 1)]
@@ -207,6 +238,54 @@ def platte(kind, season, rng_form):
             fuege_mesh(bm, v, f, idx["Pilzstiel"], Matrix.Translation((px, py, boden_z(px, py) + h * 0.45)) @ Matrix.Scale(h / 0.024, 4, (0, 0, 1)))
             v, f = kugel(rng.uniform(0.025, 0.04), 1, 0.45)
             fuege_mesh(bm, v, f, idx["Pilzhut"], Matrix.Translation((px, py, boden_z(px, py) + h)))
+    elif kind == "Eis":
+        for _ in range(3):                                                                   # Spalten: lange, schmale dunkle Rinnen
+            px, py = frei(0.18); r = rng.uniform(0.10, 0.16)
+            v, f = kugel(r, 0, 0.05)
+            fuege_mesh(bm, v, f, idx["Spalte"], Matrix.Translation((px, py, boden_z(px, py) + 0.003)) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, "Z") @ Matrix.Scale(0.12, 4, (0, 1, 0)))
+        for _ in range(4):                                                                   # Eisbrocken (Séracs)
+            px, py = frei(0.1); r = rng.uniform(0.025, 0.05)
+            v, f = kugel(r, 0, 0.8)
+            fuege_mesh(bm, v, f, idx["Firn" if rng.random() < 0.6 else "Hell"], Matrix.Translation((px, py, boden_z(px, py) + r * 0.3)) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, "Z"))
+    elif kind == "Tundra":
+        for _ in range(6):                                                                   # Flechtenflecken
+            px, py = frei(0.08)
+            v, f = kugel(rng.uniform(0.025, 0.045), 0, 0.1)
+            fuege_mesh(bm, v, f, idx["Flechte"], Matrix.Translation((px, py, boden_z(px, py) + 0.003)))
+        for _ in range(5):                                                                   # Zwergsträucher (Weide, Birke, Beere)
+            px, py = frei(0.1); r = rng.uniform(0.02, 0.035)
+            v, f = kugel(r, 1, 0.55)
+            fuege_mesh(bm, v, f, idx["Strauch"], Matrix.Translation((px, py, boden_z(px, py) + r * 0.25)))
+        for _ in range(3):
+            px, py = frei(0.06); r = rng.uniform(0.012, 0.022)
+            v, f = kugel(r, 0, 0.6)
+            fuege_mesh(bm, v, f, idx["Steinchen"], Matrix.Translation((px, py, boden_z(px, py) + r * 0.3)))
+    elif kind == "Steppe":
+        for _ in range(10):                                                                  # hohe, dichte Grasbüschel (Federgras)
+            px, py = frei()
+            for _ in range(rng.randint(5, 8)):
+                v, f = halm(rng.uniform(0.10, 0.18), rng.uniform(0.005, 0.009))
+                m = Matrix.Translation((px + rng.uniform(-0.025, 0.025), py + rng.uniform(-0.025, 0.025), boden_z(px, py) - 0.005)) @ Matrix.Rotation(rng.uniform(0, 6.28), 4, "Z") @ Matrix.Rotation(rng.uniform(-0.45, 0.45), 4, "X")
+                fuege_mesh(bm, v, f, idx["Halm"], m)
+        for _ in range(2):
+            px, py = frei()
+            v, f = kugel(0.011, 0, 1.0)
+            fuege_mesh(bm, v, f, idx["Bluete"], Matrix.Translation((px, py, boden_z(px, py) + 0.05)))
+    elif kind == "Regenwald":
+        for _ in range(8):                                                                   # große Blätter in Rosetten
+            px, py = frei(0.1)
+            for k in range(rng.randint(3, 5)):
+                v, f = halm(rng.uniform(0.07, 0.12), rng.uniform(0.02, 0.035))
+                m = Matrix.Translation((px, py, boden_z(px, py) - 0.004)) @ Matrix.Rotation(k * 1.4 + rng.uniform(0, 0.6), 4, "Z") @ Matrix.Rotation(rng.uniform(0.6, 1.0), 4, "X")
+                fuege_mesh(bm, v, f, idx["Blatt"], m)
+        for _ in range(3):
+            px, py = frei(0.1); r = rng.uniform(0.035, 0.055)
+            v, f = kugel(r, 1, 0.6)
+            fuege_mesh(bm, v, f, idx["Hell"], Matrix.Translation((px, py, boden_z(px, py))))   # Polster
+        for _ in range(3):
+            px, py = frei(0.1)
+            v, f = kugel(0.014, 0, 1.0)
+            fuege_mesh(bm, v, f, idx["Bluete"], Matrix.Translation((px, py, boden_z(px, py) + 0.06)))
     # Sand und Wasser: nur Relief
 
     bm.normal_update()
@@ -214,11 +293,15 @@ def platte(kind, season, rng_form):
 
 
 def main():
-    a = lp.default_args(argparse.ArgumentParser(), "Boden").parse_args()
+    ap = lp.default_args(argparse.ArgumentParser(), "Boden")
+    ap.add_argument("--only", default="", help="nur diese Arten bauen, z. B. Eis,Tundra")
+    a = ap.parse_args()
+    nur = [k for k in a.only.split(",") if k]
     lp.new_scene()
     random.seed(a.seed)
     alle = []
     for kind in KINDS:
+        if nur and kind not in nur: continue
         rng_form = a.seed * 100 + KINDS.index(kind)
         for k, season in enumerate(ORDER):
             bm, mat_names, colors = platte(kind, season, rng_form)
@@ -230,7 +313,7 @@ def main():
         # Übersicht: eine Reihe je Jahreszeit (vorn Frühling), je Spalte eine Bodenart
         objs = []; grounds = []
         for k, season in enumerate(ORDER):
-            for kind in KINDS:
+            for kind in [k for k in KINDS if not nur or k in nur]:
                 ob = next(o for o, _, s in alle if s == season and o.name == f"Boden_{kind}_{season}")
                 ob.location.y = k * 1.25; ob.location.z = RELIEF[kind] + 0.004      # Senken nicht unter den Streifen
                 objs.append(ob); grounds.append((0.55, 0.60, 0.40))

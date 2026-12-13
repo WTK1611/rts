@@ -121,6 +121,8 @@ Der Stamm sieht nur, was seine Mitglieder gerade sehen; was er einmal gesehen ha
 | Lager | das Lager sieht im `Lagerradius` nur, solange sein Feuer steht, und dort, wo es gerade steht: beim Umzug (Taste U, [[Strategien]]) sieht es nichts, bis es am neuen Platz aufgebaut ist | | `Lagerumzug.Mitte`, `Lagerumzug.Gepackt` |
 | Abfragen | `Entdeckt(welt)` und `Sichtbar(welt)` 0 … 1 für Auswahl und Minikarte | | |
 
+Die **ganze Erde** zur Zeit der Jäger und Sammler (vor 21 000 Jahren, mit Eiszeit, Klimazonen und Wetter) zeigt eine eigene Szene: [[Erdball]].
+
 ## Bodenplatten
 
 Die Bodenplatten (`Boden_<Art>_<Jahreszeit>.fbx`, sieben Arten) sind Modelle für die Schauszene und den Katalog, siehe [[Objekte]]. Die Sammel-Testszene benutzt sie **nicht**; ihr Boden ist das oben beschriebene Höhenfeld-Mesh.

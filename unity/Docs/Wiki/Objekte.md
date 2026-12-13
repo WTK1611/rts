@@ -256,8 +256,14 @@ Skript `bodenplatten.py`: je Bodenart eine Kachel 1 × 1 mit 12 × 12 Feldern (2
 | Kies | `Boden_Kies_<Jz>.fbx` | | 26 Kiesel in zwei Tönen | wie oben |
 | Wasser | `Boden_Wasser_<Jz>.fbx` | flache Wellen | keine | Winter Eis: blasse Fläche, Wellen auf ein Viertel |
 | Moos | `Boden_Moos_<Jz>.fbx` | | Kissen und zwei Pilze | wie oben |
+| Eis (neu 13.12.2026) | `Boden_Eis_<Jz>.fbx` | 4,5 cm, Schollen | Spalten (blau), Firnflecken | immer weiß-blau, Winter frischer Schnee |
+| Tundra (neu) | `Boden_Tundra_<Jz>.fbx` | 3 cm, Bülten | Flechten, Zwergsträucher, Steinchen | Frühling fahl, Sommer grün-oliv, Herbst rot-braun, Winter Schnee |
+| Steppe (neu) | `Boden_Steppe_<Jz>.fbx` | 2,8 cm | Grasbüschel (Halme), Blüten | Frühling grün, Sommer strohgelb, Herbst braun, Winter Schnee |
+| Regenwald (neu) | `Boden_Regenwald_<Jz>.fbx` | 4 cm | große Blätter, Blüten | immer satt dunkelgrün (die Jahreszeiten unterscheiden sich kaum) |
 
-Sie stehen als Gruppe „Boden“ in einer eigenen Reihe am Ende der Schauszene (`LandschaftSzene.FindModels()`); die Sammel-Testszene verwendet sie nicht.
+Sie stehen als Gruppe „Boden“ in einer eigenen Reihe am Ende der Schauszene (`LandschaftSzene.FindModels()`); die Sammel-Testszene verwendet sie nicht. Der [[Erdball]] färbt jede Klimazone mit den Farben einer Bodenplatte (`farben.json`: Dunkel, Mittel, Hell je Jahreszeit); dafür kamen Eis, Tundra, Steppe und Regenwald dazu (`bodenplatten.py --only Eis,Tundra,Steppe,Regenwald --render`).
+
+![Neue Bodenplatten für den Erdball: Eis, Tundra, Steppe, Regenwald in vier Jahreszeiten](../Modelle/Boden_Erdball_Jahreszeiten.jpg)
 
 ## Modellkatalog für das Spiel
 

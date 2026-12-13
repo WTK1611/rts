@@ -1,0 +1,130 @@
+# Erdball (die Erde vor 21 000 Jahren)
+
+Eine eigene Unity-Szene zeigt die ganze Erde zur Zeit der Jäger und Sammler auf dem **Höhepunkt der letzten Eiszeit** (Letztes Glaziales Maximum, vor rund 21 000 Jahren) als drehbare Low-Poly-Kugel: echte Geografie mit Bergen, Flüssen, Seen und Meeresboden, Eisschilde und Polkappen, Klimazonen, Jahreszeiten je Halbkugel, Sonne mit Achsneigung, Mond, Sterne, Lufthülle, Wolken und Wetter. Szene `Assets/Landschaft/Szenen/Erdball_Eiszeit.unity`, gebaut von `ErdballSzene.cs` (Menü **Landschaft → Erdball (Eiszeit) bauen**). Seit 13.12.2026.
+
+![Europa im Sommer vor 21 000 Jahren: Eisschild über Skandinavien und Britannien, Doggerland, Mammutsteppe, Schwarzes Meer als See](../Erde/Erdball_Europa_Sommer.jpg)
+
+## Maßstab
+
+Erster Erdball **10 × kleiner** als später geplant: Radius **64 Einheiten** (1 Einheit = 100 km; die Erde hat 6 371 km Radius). Ein späterer Ausbau auf Radius 637 (1 Einheit = 10 km) ist nur eine Zahl im Bau (`ErdballSzene.Build(radius, aufloesung)`). Höhen sind **überhöht**, sonst wäre der Mount Everest auf dieser Kugel 0,09 Einheiten hoch: an Land × 25 (Everest gut 2 Einheiten), im Meer × 8 (Marianengraben knapp 1 Einheit tief).
+
+Die Kugel ist eine Würfelkugel aus 6 × 256 × 256 Vierecken (gut 393 000, je rund 39 km), flach schattiert wie alle Modelle des Spiels. Sie wird beim Laden aus den Daten gebaut (auch im Editor), nichts davon liegt als Mesh im Projekt.
+
+## Daten (`Tools/Erde/erde_eiszeit.py`)
+
+Das Python-Skript (numpy, scipy, Pillow) rechnet die Eiszeit-Erde auf ein Raster von 0,25° (1 440 × 720 Zellen) und schreibt nach `Assets/Landschaft/Erde/`:
+
+| Datei | Inhalt |
+|---|---|
+| `Erde_Eiszeit.bytes` | gzip: je Zelle Höhe (int16, m über dem heutigen Meer, mit Eis), Zone (uint8), Meereis (0 / 1 Winter / 2 ganzjährig) |
+| `Erde_Eiszeit_Fluesse.json` | 1 063 Flussläufe als Punktketten (Länge, Breite) mit Rang 0–7 |
+| `Erde_Eiszeit_Seen.json` | 585 Seen als Dreiecke mit Spiegelhöhe |
+| `Erde_Eiszeit_Namen.json` | Beschriftungen (Gebirge, Eisschilde, Landbrücken, Seen, Meere) und 22 Fundorte der Menschen |
+| `Erde_Eiszeit.json` | Zonen mit Bodenplatte, Seen, Land- und Zonenanteile, Quellen |
+
+**Quellen** (Rohdaten nicht im Repo; das Skript lädt sie, wenn sie fehlen):
+- **Höhen:** NOAA ETOPO5 (5 Bogenminuten, Land und Meeresboden, 18,7 MB). Je 3 × 3 Werte ergeben eine Zelle; an Land zählt der höchste Wert zu 55 % mit, damit Gipfel und Grate nicht weggemittelt werden (Everest-Zelle 6 109 m, Altiplano 3 700–4 000 m).
+- **Seen und Flüsse:** Natural Earth 1 : 10 Mio. (gemeinfrei): `ne_10m_lakes`, `ne_10m_lakes_pluvial` (eiszeitliche Seen des Großen Beckens), `ne_10m_rivers_lake_centerlines`, `ne_10m_geography_regions_points`, zusammen 13 MB.
+
+**So wird aus der heutigen Erde die Eiszeit-Erde:**
+
+| Schritt | Regel |
+|---|---|
+| Meeresspiegel | **120 m tiefer** als heute. Was zwischen −120 m und 0 m liegt, ist trockenes Land: **Beringia** (Sibirien–Alaska), **Doggerland** (Nordsee), **Sundaland** (Malaysia–Indonesien), **Sahul** (Australien–Neuguinea–Tasmanien), Persischer Golf, Patagonischer Schelf. Meer ist nur, was mit dem Weltmeer zusammenhängt (über die Datumsgrenze hinweg); Rotes Meer und Mittelmeer bleiben über Bab el-Mandeb und Gibraltar verbunden. |
+| Seen | Abgeschlossene Becken: **Neuer Euxinischer See** (das Schwarze Meer war ein Süßwassersee bei −110 m), **Kaspisches Meer**, **Lake Carpentaria** (zwischen Australien und Neuguinea). Dazu alle Seen aus Natural Earth außer Stauseen, Salzpfannen der Trockengebiete und Seen, die damals **trocken** waren (Victoriasee, Tschadsee, Aralsee, Eyresee, Great Salt Lake, Turkana) oder **unter dem Eis** lagen (Große Seen, Ladoga). Die Eiszeitseen **Bonneville** und **Lahontan** kommen aus `ne_10m_lakes_pluvial`. |
+| Eisschilde | Umrisse nach Ehlers & Gibbard (2011), Dyke (2004), Hughes u. a. (2016): **Laurentidisch** und **Kordilleren** (Nordamerika bis New York, Ohio und Seattle), **Eurasisch** (Britisch-Irisch, Fennoskandisch, Barents-Kara; bis Berlin, Warschau, Moskauer Gebiet nicht ganz), **Grönland**, **Antarktis** und **Island** bis an die Schelfkante, **Alpen**, **Patagonien**. Dicke als Kuppel aus plastischem Eis: h = √(13,3 · Abstand zum Rand in m), über der Hudson Bay gut 3 km. |
+| Gebirgsgletscher | Über der eiszeitlichen Schneegrenze (je nach Breite 0–4 300 m, rund 1 000 m tiefer als heute); im trockenen Landesinneren bis 1 900 m höher, deshalb bleiben **Sibirien und Beringia eisfrei**, wie es war. Tibet (5 600 m) und Altiplano (5 100 m) tragen nur Gletscher auf den höchsten Ketten. |
+| Klimazonen | Breitengürtel und Regionen nach der LGM-Vegetationskarte (Ray & Adams 2001, BIOME 6000), Ränder mit Rauschen verzerrt. Höhe: Waldgrenze → Tundra, Felsgrenze → Gebirge, steile Hänge (5 Zellen > 1 800 m Unterschied) → Gebirge. Am Eisrand Kies (Sander, Moränen) und Tundra. |
+| Flüsse | Läufe aus Natural Earth, ohne die Teile unter dem Eis. Wo ein Fluss heute ins Meer mündet, fließt er weiter über den trockenen Schelf bis zur eiszeitlichen Küste; die Richtung kommt aus dem Gelände (Priority-Flood): so wird der Rhein mit der Themse zum **Fleuve Manche** im Ärmelkanal. |
+| Meereis | Ganzjährig im Nordpolarmeer und um die Antarktis; im Winter im Nordatlantik bis etwa 45–50° N, im Beringmeer, Ochotsk- und Japanischen Meer, im Süden bis rund 47° S (nach CLIMAP, GLAMAP, MARGO). |
+
+**Anteile an der Landfläche** (Land 34,8 % der Erde, heute 29 %): Eis 24 %, Mammutsteppe 16 %, Wüste 15 %, Savanne 13 %, Tundra 7 %, Regenwald 5 %, Trockenwald 4 %, Halbwüste 4 %, Gebirge 4 %, Wald 3 %, Taiga 2 %, Seen 1 %, Polarwüste 1 %.
+
+![Karte der Eiszeit-Erde: Zonen, Eis, Meereis im Winter (hellblau), Flüsse und Seen](../Erde/Erde_Eiszeit_Karte.jpg)
+
+## Klimazonen und Bodenplatten
+
+Jede Zone zeigt die Farben einer Bodenplatte (Dunkel, Mittel, Hell in Flecken wie auf der Kachel) in der passenden Jahreszeit. Dafür kamen **vier neue Bodenplatten** dazu: Eis, Tundra, Steppe, Regenwald (siehe [[Objekte]]); die sieben vorhandenen werden weiter genutzt.
+
+| Zone | Bodenplatte | Wo vor 21 000 Jahren |
+|---|---|---|
+| Meer, See | Wasser | Meeresgrund nach Tiefe abgedunkelt (Tiefsee, Hang, Schelf), darüber halbdurchsichtige Meeresoberfläche mit Sonnenglanz |
+| Eis | Eis (neu) | Eisschilde, Gletscher, Meereis |
+| Polarwüste | Kies | Eisrand (Sander, Moränen), nördlich 76° |
+| Tundra | Tundra (neu) | am Eis, Hochlagen, Südspitze Südamerikas |
+| Mammutsteppe | Steppe (neu) | von Frankreich über Kasachstan bis Alaska, dazu Prärie und Pampa |
+| Taiga | Moos | nur kleine Rückzugsgebiete (Appalachen, Japan, Mandschurei) |
+| Wald | Gras | Südosten der USA, Südchina, Balkan, Kaukasus, Südostbrasilien, Ostaustralien |
+| Savanne | Steppe (Sommerkleid) | Sahel, Ostafrika, Indien, Cerrado, Nordaustralien |
+| Halbwüste | Erde | Iran, Arabien-Rand, Kalahari-Rand, Patagonien-Vorland, Australien |
+| Wüste | Sand | **Sahara bis 14° N**, Arabien, Thar, Taklamakan, Gobi, Atacama, Inneraustralien |
+| Regenwald | Regenwald (neu) | nur Rückzugsgebiete: Amazonas-Kern, Kongobecken, Westafrika, Sundaland, Neuguinea |
+| Gebirge | Stein | Hochgebirge über der Felsgrenze und steile Ketten |
+| Trockenwald | Gras (Sommerkleid) | Mittelamerika, Zentralafrika, Indochina |
+
+## Jahreszeiten je Halbkugel
+
+Die Uhr ist der vorhandene `Jahresverlauf` (45 s je Jahreszeit; Jahreszeit = Nordhalbkugel). Der **Süden hat die Gegenjahreszeit**. In den Tropen (zwischen den Wendekreisen) und in warmen Zonen (Savanne, Halbwüste, Wüste, Regenwald, Trockenwald) bleibt das Sommerkleid. **Schnee** nur, wo es kalt ist (Eis, Tundra, Polarwüste, Taiga, Gebirge, polwärts von 42° oder über 1 800 m); milde Winter zeigen Herbstfarben. Das **Meereis** wächst im Winter und Frühling der jeweiligen Halbkugel und schmilzt im Sommer zurück.
+
+![Europa im Winter: Schnee bis ans Mittelmeer, Wintereis im Nordatlantik](../Erde/Erdball_Europa_Winter.jpg)
+
+## Himmel, Sonne, Mond, Sterne
+
+`ErdballHimmel.cs`: Die Erde dreht sich in **24 s** einmal von West nach Ost (Tag- und Nachtgrenze wandert). Die Sonne steht fest im Raum; ihre Höhe folgt der **Achsneigung 23,44°**: Frühlingsanfang über dem Äquator, Sommeranfang über dem nördlichen Wendekreis, Winteranfang über dem südlichen. Am Nordpol herrscht dann Polarnacht. Sonnenscheibe und Sterne nutzen den Shader `Landschaft/Himmel` der Sammel-Testszene; 2 600 Sterne in verschiedenen Größen und ein Band aus 5 000 schwachen Sternen als **Milchstraße**. Der **Mond** ist eine Low-Poly-Kugel mit Kratern, umläuft die Erde in 29,5 Tagen mit 5° Bahnneigung und zeigt immer dieselbe Seite; seine **Phasen** entstehen von selbst durch das Sonnenlicht. Eine **Lufthülle** (Shader `Landschaft/Atmosphaere`) leuchtet blau am Rand der Tagseite. Die Nachtseite ist dunkel; nur die **Lagerfeuer** an den Fundorten leuchten orange.
+
+## Wolken und Wetter
+
+`ErdballWetter.cs`: 260 Wolken aus Icosphere-Klumpen wie in der Sammel-Testszene, mit der Erde drehend. Sie entstehen nach dem Klima:
+- in der **innertropischen Konvergenzzone** (wandert mit der Sonne: halbe Deklination + 2°), dort viel Regen und **Gewitter mit Blitzen**;
+- an den **Sturmbahnen** der mittleren Breiten (um 44° N und 48° S), Regen, im kalten Winter **Schnee**, Stürme;
+- über den Polen; kaum über den **Wüsten** der Wendekreise.
+
+Sie ziehen mit den **Windgürteln**: Passat nach Westen, Westwinddrift nach Osten, polare Ostwinde. **Wirbelstürme** (Wetter.Art Sturm) entstehen über warmem Meer zwischen 9° und 25° im Sommer der Halbkugel, drehen sich (Nord gegen, Süd mit dem Uhrzeigersinn) und ziehen polwärts. Regenwolken sind dunkler und haben Regenstriche bis zum Boden, über kaltem Land Schneeflocken. Die Arten sind dieselben wie im Spiel (`Wetter.Art`: Klar, Wolkig, Regen, Wind, Sturm, Gewitter). Jede Wolke lebt 25–75 s, dann entsteht anderswo eine neue.
+
+## Wo lebten die Menschen in der Steinzeit?
+
+Vor 21 000 Jahren lebten alle Menschen als **Jäger und Sammler**, weltweit vermutlich nur einige Hunderttausend bis wenige Millionen. Sie mieden das Eis und die kältesten Steppen und drängten sich in **Rückzugsgebiete** mit Wasser, Wild und Brennholz: Südwestfrankreich und Nordspanien, die Ukraine und der Don, das Niltal, die Levante, Süd- und Ostafrika, Südasien, Sundaland, Sahul. Weil das Meer 120 m tiefer lag, liefen sie über Landbrücken: von Asien nach Australien fehlten nur kurze Meeresstraßen, Tasmanien und Neuguinea hingen an Australien, Beringia verband Sibirien mit Alaska. Viele Küstenlager von damals liegen heute unter Wasser.
+
+Die Szene markiert **22 Fundorte** (▲ und Lagerfeuer, Taste M springt von einem zum nächsten):
+
+| Gegend | Fundorte |
+|---|---|
+| Europa (Eiszeitkunst, Mammutjäger) | Lascaux und Dordogne (Solutréen), Altamira und Kantabrien, Parpalló, Dolní Věstonice, Kostenki (Don), Mesyn und Meschyritsch (Hütten aus Mammutknochen), Sungir |
+| Sibirien, Ostasien | Mal'ta am Baikal (Verwandte der ersten Amerikaner), Yana jenseits des Polarkreises, Zhoukoudian, Xianrendong (älteste Tonscherben), Japan |
+| Afrika, Levante | Ohalo II am See Genezareth (Grashütten, Wildgetreide), Wadi Kubbaniya am Nil, Ishango, Border Cave |
+| Sundaland, Sahul | Niah-Höhle (Borneo), Lake Mungo, Ivane-Tal (Neuguinea), Warreen-Höhle (Tasmanien) |
+| Amerika | White Sands (Fußspuren genau aus dem Kältemaximum), Bluefish-Höhlen in Beringia (umstritten) |
+
+Einige Fundorte sind etwas älter oder jünger als 21 000 Jahre; die Liste mit Alter und Fund steht in `Erde_Eiszeit_Namen.json`.
+
+![Europa aus der Nähe: Fundorte, Gebirge, Flüsse, Eisschild](../Erde/Erdball_Europa_Nah.jpg)
+
+## Bedienung
+
+`ErdballKamera.cs` (Input System): **linke Maustaste ziehen** dreht, **Mausrad** (oder Bild ↑/↓) zoomt von gut 5 Erdradien bis knapp über die Berge, **Pfeiltasten** drehen. **1–4** Jahreszeit (Nord: Frühling … Winter), **Leertaste** Zeit anhalten, **+ / −** Zeitraffer (× 0,25 bis × 16), **N** Namen ein/aus, **M** nächster Fundort, **S** mit der Sonne mitdrehen (Tagseite bleibt vorn), **H** Anzeige aus. Oben links stehen Tag, Uhrzeit in Greenwich, Sonnenstand, Jahreszeiten beider Halbkugeln, Zahl der Regen-, Gewitter- und Sturmwolken und was unter der Bildmitte liegt (Zone, Höhe). Namen erscheinen je nach Abstand: Meere und Eisschilde von weit, Gebirge, Länder und Seen näher, Fundorte aus der Nähe.
+
+![Beringia: die Landbrücke zwischen Sibirien und Alaska, eisfrei, Kordilleren-Eisschild](../Erde/Erdball_Beringia.jpg)
+![Nordpol im Sommer: Eisschilde, ganzjähriges Meereis](../Erde/Erdball_Nordpol.jpg)
+![Amerika: Laurentidischer Eisschild bis an die Großen Seen, Lake Bonneville](../Erde/Erdball_Amerika.jpg)
+![Afrika: Sahara bis 14° N, Regenwald nur im Kongobecken und in Westafrika](../Erde/Erdball_Afrika.jpg)
+![Südostasien und Australien: Sundaland, Sahul, Lake Carpentaria](../Erde/Erdball_Asien_Australien.jpg)
+![Nachtseite mit Lagerfeuern](../Erde/Erdball_Nacht_Feuer.jpg)
+
+## Dateien
+
+| Datei | Aufgabe |
+|---|---|
+| `Tools/Erde/erde_eiszeit.py` | Daten rechnen (Aufruf `python3 erde_eiszeit.py`, gut 4 s) |
+| `Scripts/Erdball.cs` | Kugel, Meer, Meereis, Seen, Flüsse, Lufthülle, Beschriftung, Jahreszeitenfarben; Abfragen `HoeheBei`, `ZoneBei`, `MeereisBei`, `Punkt` |
+| `Scripts/ErdballHimmel.cs` | Erddrehung, Sonne mit Achsneigung, Mond, Sterne |
+| `Scripts/ErdballWetter.cs` | Wolken, Windgürtel, Regen, Schnee, Gewitter, Wirbelstürme |
+| `Scripts/ErdballKamera.cs` | Drehen, Zoomen, Tasten, Anzeige |
+| `Editor/ErdballSzene.cs` | Szene bauen, Farben aus den Bodenplatten lesen (`Palette()`) |
+| `Shader/Vertexfarbe.shader`, `Shader/Atmosphaere.shader` | Erde (Vertexfarben, Sonne, dunkle Nacht), Lufthülle |
+| `Editor/Tests/ErdballTests.cs` | Tests (siehe [[Tests]]) |
+
+## Noch offen
+
+- Die Kacheln selbst (Halme, Kiesel, Spalten) sind bei 39 km je Viereck nicht zu sehen; erst ein näherer Erdball (Radius 637 oder Ausschnitte) kann die Bodenplatten als Modelle zeigen.
+- Die Eisumrisse sind von Hand nach Karten gesetzt (rund 50 Punkte je Schild), keine Modellrechnung.
+- Die Wolken zeigen das Klima, kein gerechnetes Wetter.

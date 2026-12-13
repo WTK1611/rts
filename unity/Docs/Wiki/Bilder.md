@@ -430,6 +430,8 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 
 ![Bauten Jahreszeiten](../Modelle/Bauten_Jahreszeiten.png)
 
+![Boden Erdball Jahreszeiten](../Modelle/Boden_Erdball_Jahreszeiten.jpg)
+
 ![Boden Jahreszeiten](../Modelle/Boden_Jahreszeiten.png)
 
 ![Busch 01 Jahreszeiten](../Modelle/Busch_01_Jahreszeiten.png)

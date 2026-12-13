@@ -1,0 +1,50 @@
+{
+  "Boden_Tundra_Dunkel": {
+    "srgb": [
+      0.58,
+      0.34,
+      0.21
+    ],
+    "hex": "#945736"
+  },
+  "Boden_Tundra_Mittel": {
+    "srgb": [
+      0.69,
+      0.44,
+      0.25
+    ],
+    "hex": "#B07040"
+  },
+  "Boden_Tundra_Hell": {
+    "srgb": [
+      0.77,
+      0.56,
+      0.31
+    ],
+    "hex": "#C48F4F"
+  },
+  "Boden_Tundra_Flechte": {
+    "srgb": [
+      0.8,
+      0.8,
+      0.64
+    ],
+    "hex": "#CCCCA3"
+  },
+  "Boden_Tundra_Strauch": {
+    "srgb": [
+      0.62,
+      0.2,
+      0.16
+    ],
+    "hex": "#9E3329"
+  },
+  "Boden_Tundra_Steinchen": {
+    "srgb": [
+      0.58,
+      0.56,
+      0.53
+    ],
+    "hex": "#948F87"
+  }
+}

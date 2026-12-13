@@ -1,0 +1,454 @@
+{
+"namen": [
+{
+"art": "Gebirge",
+"name": "Alpen",
+"laenge": 10,
+"breite": 46.3
+},
+{
+"art": "Gebirge",
+"name": "Pyrenäen",
+"laenge": 0.5,
+"breite": 42.7
+},
+{
+"art": "Gebirge",
+"name": "Kaukasus",
+"laenge": 44,
+"breite": 42.7
+},
+{
+"art": "Gebirge",
+"name": "Himalaya",
+"laenge": 84,
+"breite": 28.3
+},
+{
+"art": "Gebirge",
+"name": "Karakorum",
+"laenge": 76.5,
+"breite": 35.8
+},
+{
+"art": "Gebirge",
+"name": "Hindukusch",
+"laenge": 70,
+"breite": 35.8
+},
+{
+"art": "Gebirge",
+"name": "Tian Shan",
+"laenge": 80,
+"breite": 42
+},
+{
+"art": "Gebirge",
+"name": "Altai",
+"laenge": 89,
+"breite": 49.5
+},
+{
+"art": "Gebirge",
+"name": "Ural",
+"laenge": 59,
+"breite": 60
+},
+{
+"art": "Gebirge",
+"name": "Zagros",
+"laenge": 49,
+"breite": 32.5
+},
+{
+"art": "Gebirge",
+"name": "Atlas",
+"laenge": -4,
+"breite": 31.5
+},
+{
+"art": "Gebirge",
+"name": "Äthiopisches Hochland",
+"laenge": 39,
+"breite": 10
+},
+{
+"art": "Gebirge",
+"name": "Hochland von Tibet",
+"laenge": 88,
+"breite": 33
+},
+{
+"art": "Gebirge",
+"name": "Rocky Mountains",
+"laenge": -108,
+"breite": 40
+},
+{
+"art": "Gebirge",
+"name": "Sierra Madre",
+"laenge": -104,
+"breite": 23
+},
+{
+"art": "Gebirge",
+"name": "Appalachen",
+"laenge": -80,
+"breite": 37.5
+},
+{
+"art": "Gebirge",
+"name": "Anden",
+"laenge": -68,
+"breite": -22
+},
+{
+"art": "Gebirge",
+"name": "Great Dividing Range",
+"laenge": 148,
+"breite": -30
+},
+{
+"art": "Gebirge",
+"name": "Drakensberge",
+"laenge": 29.5,
+"breite": -29.5
+},
+{
+"art": "Gebirge",
+"name": "Karpaten",
+"laenge": 24,
+"breite": 47.5
+},
+{
+"art": "Gebirge",
+"name": "Werchojansker Gebirge",
+"laenge": 128,
+"breite": 66
+},
+{
+"art": "Gebirge",
+"name": "Neuguinea-Hochland",
+"laenge": 141,
+"breite": -5
+},
+{
+"art": "Gebirge",
+"name": "Neuseeländische Alpen",
+"laenge": 170.5,
+"breite": -43.5
+},
+{
+"art": "Eis",
+"name": "Laurentidischer Eisschild",
+"laenge": -85,
+"breite": 60
+},
+{
+"art": "Eis",
+"name": "Kordilleren-Eisschild",
+"laenge": -126,
+"breite": 55
+},
+{
+"art": "Eis",
+"name": "Fennoskandischer Eisschild",
+"laenge": 20,
+"breite": 64
+},
+{
+"art": "Eis",
+"name": "Britisch-Irischer Eisschild",
+"laenge": -4,
+"breite": 56
+},
+{
+"art": "Eis",
+"name": "Barents-Kara-Eisschild",
+"laenge": 50,
+"breite": 76
+},
+{
+"art": "Eis",
+"name": "Grönland",
+"laenge": -40,
+"breite": 73
+},
+{
+"art": "Eis",
+"name": "Antarktis",
+"laenge": 0,
+"breite": -80
+},
+{
+"art": "Eis",
+"name": "Patagonischer Eisschild",
+"laenge": -72.5,
+"breite": -47
+},
+{
+"art": "Land",
+"name": "Beringia",
+"laenge": -170,
+"breite": 64
+},
+{
+"art": "Land",
+"name": "Doggerland",
+"laenge": 3.5,
+"breite": 53
+},
+{
+"art": "Land",
+"name": "Sundaland",
+"laenge": 108,
+"breite": 2
+},
+{
+"art": "Land",
+"name": "Sahul",
+"laenge": 135,
+"breite": -10
+},
+{
+"art": "Land",
+"name": "Mammutsteppe",
+"laenge": 75,
+"breite": 56
+},
+{
+"art": "Land",
+"name": "Sahara",
+"laenge": 10,
+"breite": 23
+},
+{
+"art": "Land",
+"name": "Amazonien",
+"laenge": -62,
+"breite": -4
+},
+{
+"art": "Land",
+"name": "Kongobecken",
+"laenge": 21,
+"breite": 0
+},
+{
+"art": "See",
+"name": "Lake Bonneville",
+"laenge": -113,
+"breite": 40.5
+},
+{
+"art": "See",
+"name": "Neuer Euxinischer See",
+"laenge": 34,
+"breite": 43.5
+},
+{
+"art": "See",
+"name": "Kaspisches Meer",
+"laenge": 51,
+"breite": 42
+},
+{
+"art": "See",
+"name": "Baikalsee",
+"laenge": 108,
+"breite": 53.5
+},
+{
+"art": "See",
+"name": "Lake Carpentaria",
+"laenge": 139,
+"breite": -14
+},
+{
+"art": "Meer",
+"name": "Pazifik",
+"laenge": -150,
+"breite": 5
+},
+{
+"art": "Meer",
+"name": "Atlantik",
+"laenge": -35,
+"breite": 25
+},
+{
+"art": "Meer",
+"name": "Indischer Ozean",
+"laenge": 75,
+"breite": -20
+},
+{
+"art": "Meer",
+"name": "Nordpolarmeer",
+"laenge": 0,
+"breite": 86
+},
+{
+"art": "Meer",
+"name": "Mittelmeer",
+"laenge": 18,
+"breite": 35
+}
+],
+"menschen": [
+{
+"name": "Lascaux und Dordogne (Solutréen)",
+"laenge": 1.2,
+"breite": 45.0,
+"alter": 20000,
+"fund": "Höhlenmalerei, Lorbeerblattspitzen; Rückzugsgebiet Südwestfrankreich"
+},
+{
+"name": "Altamira und Kantabrien",
+"laenge": -4.1,
+"breite": 43.4,
+"alter": 18500,
+"fund": "Höhlenmalerei; Rückzugsgebiet Nordspanien"
+},
+{
+"name": "Parpalló (Valencia)",
+"laenge": -0.2,
+"breite": 39.0,
+"alter": 21000,
+"fund": "tausende bemalte Steinplatten"
+},
+{
+"name": "Dolní Věstonice (Mähren)",
+"laenge": 16.6,
+"breite": 48.9,
+"alter": 26000,
+"fund": "Mammutjäger, Venusfigur aus gebranntem Ton (kurz vor dem Kältemaximum)"
+},
+{
+"name": "Kostenki (Don)",
+"laenge": 39.0,
+"breite": 51.4,
+"alter": 22000,
+"fund": "Mammutknochen-Hütten, Venusfiguren"
+},
+{
+"name": "Mesyn und Meschyritsch (Ukraine)",
+"laenge": 31.0,
+"breite": 49.8,
+"alter": 18000,
+"fund": "Hütten aus Mammutknochen"
+},
+{
+"name": "Sungir (bei Wladimir)",
+"laenge": 40.4,
+"breite": 56.2,
+"alter": 32000,
+"fund": "Gräber mit tausenden Elfenbeinperlen (vor dem Kältemaximum)"
+},
+{
+"name": "Mal'ta (Baikal)",
+"laenge": 103.0,
+"breite": 52.9,
+"alter": 24000,
+"fund": "Mammutjäger, Elfenbeinfiguren; Verwandte der ersten Amerikaner"
+},
+{
+"name": "Yana (Nordsibirien)",
+"laenge": 135.4,
+"breite": 70.7,
+"alter": 32000,
+"fund": "Lager weit nördlich des Polarkreises (vor dem Kältemaximum)"
+},
+{
+"name": "Ohalo II (See Genezareth)",
+"laenge": 35.6,
+"breite": 32.7,
+"alter": 23000,
+"fund": "Grashütten, älteste Sammelnutzung von Wildgetreide"
+},
+{
+"name": "Wadi Kubbaniya (Nil)",
+"laenge": 32.8,
+"breite": 24.1,
+"alter": 19000,
+"fund": "Fischer und Knollensammler im Niltal"
+},
+{
+"name": "Ishango (Kongo, Edwardsee)",
+"laenge": 29.6,
+"breite": -0.1,
+"alter": 20000,
+"fund": "Knochenwerkzeuge mit Kerben, Fischfang"
+},
+{
+"name": "Border Cave und Südafrika",
+"laenge": 31.9,
+"breite": -27.0,
+"alter": 24000,
+"fund": "Werkzeuge der Jäger und Sammler"
+},
+{
+"name": "Zhoukoudian, Obere Höhle",
+"laenge": 115.9,
+"breite": 39.7,
+"alter": 30000,
+"fund": "Gräber, Schmuck aus Muscheln (vor dem Kältemaximum)"
+},
+{
+"name": "Xianrendong (China)",
+"laenge": 117.0,
+"breite": 28.7,
+"alter": 20000,
+"fund": "älteste bekannte Tonscherben der Welt"
+},
+{
+"name": "Japan (Paläolithikum)",
+"laenge": 138.0,
+"breite": 36.0,
+"alter": 21000,
+"fund": "geschliffene Steinbeile, Fallgruben"
+},
+{
+"name": "Niah-Höhle (Borneo)",
+"laenge": 113.8,
+"breite": 3.8,
+"alter": 30000,
+"fund": "Jäger im Regenwald von Sundaland"
+},
+{
+"name": "Lake Mungo (Australien)",
+"laenge": 143.0,
+"breite": -33.7,
+"alter": 21000,
+"fund": "Fußspuren am See, Feuerstellen; Sahul"
+},
+{
+"name": "Neuguinea-Hochland (Ivane-Tal)",
+"laenge": 147.1,
+"breite": -8.2,
+"alter": 20000,
+"fund": "Pandanus-Nüsse, Yams"
+},
+{
+"name": "Tasmanien (Warreen-Höhle)",
+"laenge": 146.3,
+"breite": -42.7,
+"alter": 21000,
+"fund": "südlichste Menschen der Eiszeit, über Land von Australien erreicht"
+},
+{
+"name": "White Sands (New Mexico)",
+"laenge": -106.4,
+"breite": 32.9,
+"alter": 22000,
+"fund": "Fußspuren am Eiszeitsee Otero: Menschen in Amerika schon zum Kältemaximum"
+},
+{
+"name": "Bluefish-Höhlen (Yukon, Beringia)",
+"laenge": -140.8,
+"breite": 67.1,
+"alter": 24000,
+"fund": "geschnittene Knochen in Beringia (umstritten)"
+}
+]
+}

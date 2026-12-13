@@ -1,0 +1,42 @@
+{
+  "Boden_Regenwald_Dunkel": {
+    "srgb": [
+      0.12,
+      0.31,
+      0.15
+    ],
+    "hex": "#1F4F26"
+  },
+  "Boden_Regenwald_Mittel": {
+    "srgb": [
+      0.18,
+      0.41,
+      0.19
+    ],
+    "hex": "#2E6930"
+  },
+  "Boden_Regenwald_Hell": {
+    "srgb": [
+      0.26,
+      0.5,
+      0.23
+    ],
+    "hex": "#42803B"
+  },
+  "Boden_Regenwald_Blatt": {
+    "srgb": [
+      0.22,
+      0.5,
+      0.21
+    ],
+    "hex": "#388036"
+  },
+  "Boden_Regenwald_Bluete": {
+    "srgb": [
+      0.92,
+      0.88,
+      0.8
+    ],
+    "hex": "#EBE0CC"
+  }
+}

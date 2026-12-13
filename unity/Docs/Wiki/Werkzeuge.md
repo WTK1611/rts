@@ -20,7 +20,7 @@ Gemeinsame Bausteine in `lowpoly.py`: Materialien aus sRGB-Farbe (`make_material
 | `lager.py` | Flammen, Lagerfeuer, Totem_01–03, Zelt, Windschirm, Holzstapel, Trockengestell, Kochgrube, Vorratsgrube, Einbaum, Mammutknochenhütte, Grubenhaus, Langhaus, Höhleneingang, Abri | `Lager/` | `--only Trockengestell_01,Vorratsgrube_01` baut nur diese (genaue Namen, alle Jahreszeiten); Trockengestell leer, Vorratsgrube offen ([[Lager]]); Material `Spielerfarbe` zum Ersetzen pro Spieler |
 | `gegenstaende.py` | Werkzeuge, Waffen, Rohstoffe und Speicherteile (Korb_Leer, Fuellung_Beeren/Pilze, Knochen, Kraeuterbuendel, Fell_Haut, Fleischstreifen) | `Gegenstaende/` | ohne Jahreszeiten; `--only Name1,Name2` (genaue Namen) |
 | `heilig.py` | Steinkreis, Monolith, Stonehenge, Opferstein, Heiliges Feuer, Höhlenmalerei, Hünengrab, Menhirreihe | `Heilig/` | |
-| `bodenplatten.py` | Boden_<Art>_<Jahreszeit> für Gras, Erde, Sand, Stein, Kies, Wasser, Moos | `Boden/` | Aufruf: `Blender -b --python blender_run.py -- bodenplatten.py [--out DIR] [--seed N] [--render]` |
+| `bodenplatten.py` | Boden_<Art>_<Jahreszeit> für Gras, Erde, Sand, Stein, Kies, Wasser, Moos, Eis, Tundra, Steppe, Regenwald | `Boden/` | Aufruf: `Blender -b --python blender_run.py -- bodenplatten.py [--out DIR] [--seed N] [--only Eis,Tundra] [--render]`; `--only` baut nur die genannten Arten |
 | `menschen.py` | 15 Figuren (`FIGURES`: Kleinkind_M/W, Kind_M/W, Teen_M/W, Mann_01, Frau_01, Mann_02, Frau_02, Mann_03, Frau_03, Alt_M, Alt_W, dazu Baby_01; Höhen aus `hoehe(alter, geschlecht)`, siehe [[Menschen]]; `--only` nimmt eine Liste mit Kommas) mit Skelett und 11 Clips, Steckteile, `Menschen_Jahreszeiten.farben.json` | `Menschen/` | `--only <Figur>`, `--render`, `--render-only` |
 | `tiere.py` | 18 Vierbeiner (`QUADS`) und 3 Vögel (`BIRDS`) mit Skelett und Clips, `Tiere_Jahreszeiten.farben.json` (Winterfell) | `Tiere/` | `--only <Tier>`, `--render`, `--render-only` |
 | `szene_vorschau.py` | Vorschau der Schauszene ohne Unity: importiert alle FBX, stellt sie wie `LandschaftSzene.cs` auf, rendert `Szene_Landschaft.png` und `Szene_Landschaft_<Gruppe>.png` | `Docs/Modelle/` | `--gruppe Baeume`, `--samples 32` |
@@ -44,6 +44,10 @@ Vorhandene Modellblätter: `Mann_01_meshy_vier_seiten.jpg` (aktueller Mann), `Ma
 
 Für die Arbeit direkt in Blender mit Viewport-Bildern beschreibt `unity/Docs/Modelle/BLENDER-MCP.md` die Blender-MCP-Anbindung; der Plan aller Modelle (fertig und offen) steht in `unity/Docs/Modelle/PLAN.md`.
 
+## Erdball-Daten (`Tools/Erde/erde_eiszeit.py`)
+
+Rechnet die Erde vor 21 000 Jahren für den [[Erdball]]: ETOPO5-Höhen, Meer 120 m tiefer, Eisschilde, Gletscher, Klimazonen, Meereis, Flüsse und Seen aus Natural Earth, Fundorte der Menschen. Aufruf `python3 erde_eiszeit.py` (numpy, scipy, Pillow; gut 4 s). Fehlen die Rohdaten (`ETOPO5.DAT`, 18,7 MB, und vier `ne_10m_*.geojson`, 13 MB; nicht im Repo, siehe `.gitignore`), lädt das Skript sie von NOAA bzw. GitHub (natural-earth-vector). Ausgabe nach `Assets/Landschaft/Erde/` und die Prüfkarte `Docs/Erde/Erde_Eiszeit_Karte.jpg`. Danach in Unity **Landschaft → Erdball (Eiszeit) bauen**.
+
 ## Sync ins Unity-Projekt
 
 | Weg | Was passiert | Werte | Code |
@@ -61,6 +65,7 @@ Für die Arbeit direkt in Blender mit Viewport-Bildern beschreibt `unity/Docs/Mo
 | Schauszene öffnen | 2 | öffnet die Schauszene | `LandschaftSzene.cs` |
 | Sammel-Testszene erzeugen (neu) | 3 | baut `Sammeltest_Gross.unity` (`Build(2f)`, 160 m × 160 m), siehe [[Welt]] | `SammeltestSzene.cs` |
 | Sammel-Testszene öffnen | 4 | öffnet sie, baut sie, wenn sie fehlt | |
+| Erdball (Eiszeit) bauen | – | baut `Erdball_Eiszeit.unity` (Radius 64, 256 Vierecke je Würfelseite), siehe [[Erdball]] | `ErdballSzene.cs` |
 | Modellkatalog für das Spiel erzeugen | 10 | schreibt `Assets/Landschaft/Resources/LandschaftModelle.asset` aus allen FBX (je Name vier Jahreszeiten-Prefabs oder Einzelmodell); läuft auch mit der Schauszene mit | `LandschaftModelleBauer.cs`, `LandschaftModelle.cs` |
 | Git: jetzt holen | 50 | sofort `fetch`, `merge --ff-only`, `lfs pull`, Import | `LandschaftGitSync.cs` |
 | Git: automatisch beim Fokus | 51 | Schalter (Häkchen) für das automatische Holen | |
