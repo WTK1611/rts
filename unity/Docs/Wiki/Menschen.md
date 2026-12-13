@@ -87,7 +87,7 @@ Namen haben keine Spielwirkung: Rollen, Verbrauch und Zählung hängen weiterhin
 | Mann_02 (170°) | Jäger | `Sammler` | 3 Jagdplätze (Rentiere, Wildpferde, Wildschweine) | Jagen | 7 s | 0,6 | Fleisch 2, 100 %; Fell 1, 50 %; Knochen 1, 60 % | Ablage | `Speere`, 25 % | Speer (RightHand) |
 | Alt_M | Handwerker | `Handwerker` | – (sitzt bei (−1,3, 0,9), Blick zum Feuer) | Knien | je Rezept | – | Rezepte, siehe [[Wirtschaft]] | – | – | – |
 | Kleinkind_W | steht am Feuer | nur `ClipSpieler` | – (bei (1,5, −0,7)) | Stehen | – | – | – | – | – | – |
-| Kind_W | spielendes Kind | `Streuner` | Kreis Radius 2,2 um (−2,6, −1,6) | Ruhe: Stehen, Springen (1–3 s) | – | 0,45 | – | – | – | – |
+| Kind_W | spielendes Kind | `Streuner` (zählt nicht als Wildtier: der Fackelring lässt es ins Lager, bis 13.12.2026 sperrte er es aus) | Kreis Radius 2,2 um (−2,6, −1,6) | Ruhe: Stehen, Springen (1–3 s) | – | 0,45 | – | – | – | – |
 
 Stammeszählung daraus: 4 Männer (Mann_01, Mann_02, Alt_M, Teen_M), 5 Frauen (2× Frau_01, Frau_02, Alt_W, Teen_W), 3 Kinder (Kind_M, Kind_W, Kleinkind_W).
 
@@ -172,7 +172,7 @@ Die Zelte werden Kindern zuerst zugeteilt, dann Frauen, dann Männern (bis 4 je 
 |---|---|---|---|
 | Kinder abends ins Lager | ab der Abenddämmerung (`Tageslicht < 0,5`) bricht jedes Kind unter 12 seinen Gang ab (außer Heimweg und Abladen) und geht zum Schlafplatz, am besten ins Zelt; es schläft, bis es morgens wieder hell ist (`Tageslicht ≥ 0,5`) | | `Kind`, `Abend` |
 | Erwachsene halten abends Wache | Erwachsene (≥ 18) ohne Befehl beginnen am Abend keinen neuen Gang, sondern gehen zum Lager und stehen Wache: Ring 1,4–2,0 m um das Feuer, Blick nach außen, Speer in der Hand, Clip Stehen | | `ZurWache()`, Zustand `Wache` |
-| Nachtwache | bei Einbruch der Nacht bleiben `Nachtwachen = 2` Erwachsene (Männer zuerst, dann nach Namen) die ganze Nacht am Feuer; alle anderen gehen schlafen. Morgens nimmt die Wache die Arbeit wieder auf | 2 Wächter | `Wachen()`, `Waechter` |
+| Nachtwache | bei Einbruch der Nacht bleiben `Nachtwachen = 2` Erwachsene (Männer zuerst, dann nach Namen) die ganze Nacht am Feuer; alle anderen gehen schlafen. Der Wachplatz ist immer der Ring 1,4–2,0 m um das Lagerfeuer, auch für den Holzsammler, dessen Ablageplatz der Holzstapel ist (bis 13.12.2026 hielt er dort Wache, 5,5 m vom Feuer und damit außerhalb des Feuerschutzes). Wer als Wache eingeteilt ist, geht auch dann ans Feuer, wenn ihn die Nacht stehend, gehend oder schon schlafend antrifft (bis 13.12.2026 schlief er dann die ganze Nacht). Wer nachts ohne Befehl noch auf dem Hinweg zu einem Strauch, Baum oder Jagdplatz ist, bricht ab und geht ans Feuer (Wache) oder schlafen. Heimkehrer mit Beute laden erst ab. Morgens nimmt die Wache die Arbeit wieder auf | 2 Wächter | `Wachen()`, `Waechter` |
 | Befohlene | wer einen Befehl hat, arbeitet bis zur Nacht weiter (wie bisher) | | `Befohlen` |
 
 ## Selbstständiges Handeln (`Sammler.WaehleSelbst()`, `Stamm.Zentrum`)

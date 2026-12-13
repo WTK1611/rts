@@ -23,23 +23,34 @@ namespace Landschaft
         public static readonly List<Vorkommen> Alle = new List<Vorkommen>();
 
         void OnEnable() { Alle.Add(this); Sammle(); Zeige(); }
-        void OnDisable() { Alle.Remove(this); foreach (var t in teile) if (t.Filter != null && t.Original != null) t.Filter.sharedMesh = t.Original; teile.Clear(); gezeigt = -1; }
+        void OnDisable()
+        {
+            Alle.Remove(this);
+            foreach (var t in teile) if (t.Filter != null && t.Original != null) t.Filter.sharedMesh = t.Original;
+            foreach (var k in kopien) if (k != null) Entsorge(k);
+            teile.Clear(); kopien.Clear(); gezeigt = -1;
+        }
 
-        /// <summary>Teilnetze mit dem Vorratsmaterial in allen Kind-Renderern (alle Jahreszeiten) finden.</summary>
+        readonly List<Mesh> kopien = new List<Mesh>();
+        static void Entsorge(Mesh m) { if (Application.isPlaying) UnityEngine.Object.Destroy(m); else UnityEngine.Object.DestroyImmediate(m); }
+
+        /// <summary>Teilnetze mit dem Vorratsmaterial in allen Kind-Renderern (alle Jahreszeiten) finden. Je Mesh genau eine Kopie,
+        /// auch wenn mehrere Teilnetze Beeren tragen (Frühling: Blüten und Beeren); gelesen wird immer aus dem Original.</summary>
         void Sammle()
         {
-            teile.Clear();
+            teile.Clear(); kopien.Clear();
             foreach (var mr in GetComponentsInChildren<MeshRenderer>(true))
             {
                 var mf = mr.GetComponent<MeshFilter>(); if (mf == null || mf.sharedMesh == null) continue;
-                var mats = mr.sharedMaterials;
-                for (int i = 0; i < mats.Length && i < mf.sharedMesh.subMeshCount; i++)
+                var original = mf.sharedMesh; var mats = mr.sharedMaterials; Mesh kopie = null;
+                for (int i = 0; i < mats.Length && i < original.subMeshCount; i++)
                 {
                     if (mats[i] == null || !mats[i].name.Contains(Materialteil)) continue;
-                    var kopie = Instantiate(mf.sharedMesh); kopie.name = mf.sharedMesh.name + " (Vorrat)";
-                    teile.Add(new Teil { Filter = mf, Original = mf.sharedMesh, Kopie = kopie, Index = i, Dreiecke = mf.sharedMesh.GetTriangles(i) });
-                    mf.sharedMesh = kopie;
+                    if (!original.isReadable) { Debug.LogWarning($"[Vorkommen] {name}: Mesh {original.name} ist nicht lesbar (Read/Write im Import aktivieren), Vorrat wird nicht am Modell gezeigt."); break; }
+                    if (kopie == null) { kopie = Instantiate(original); kopie.name = original.name + " (Vorrat)"; kopien.Add(kopie); }
+                    teile.Add(new Teil { Filter = mf, Original = original, Kopie = kopie, Index = i, Dreiecke = original.GetTriangles(i) });
                 }
+                if (kopie != null) mf.sharedMesh = kopie;
             }
         }
 

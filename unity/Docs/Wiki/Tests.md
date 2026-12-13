@@ -1,0 +1,98 @@
+# Tests (automatisch, im Unity-Editor)
+
+Seit dem 13.12.2026 prüfen 89 automatische Tests die Sammel-Testszene. Sie decken die Spielregeln, den Aufbau der Welt, das Verhalten im laufenden Spiel und die Darstellung ab. Sie laufen im Unity Test Framework (NUnit) ohne Handgriffe: Die Simulationstests starten selbst den Play-Modus, stellen Tageszeit, Jahreszeit und Wetter ein und klicken mit simulierter Maus und Tastatur. Quelle: `unity/Assets/Landschaft/Editor/Tests/`.
+
+## Ausführen
+
+| Weg | So geht es |
+|---|---|
+| Unity-Menü | *Window → General → Test Runner*, Reiter **EditMode**, Gruppe `Landschaft.Tests`, *Run All* oder einzelne Tests |
+| Nach Kategorie | im Test Runner nach Kategorie filtern: `Logik` (Sekunden), `Szene` (baut die Welt neu, gut 30 s), `Simulation` (Play-Modus, gut 3 min) |
+| Kommandozeile | `Unity -batchmode -projectPath "<Projekt>" -runTests -testPlatform EditMode -testCategory "Logik;Szene;Simulation" -testResults ergebnis.xml` |
+| Claude/MCP | `run_tests` mit `mode: EditMode`, `category_names: ["Logik","Szene","Simulation"]`, Ergebnis mit `get_test_job` |
+
+Die Reihenfolge ist egal, aber `Szene` baut `Sammeltest_Gross.unity` neu und speichert sie; `Simulation` nimmt die gespeicherte Szene. Während des Play-Modus nichts in die Skriptordner kopieren. Läuft der Editor ohne Fensterfokus, schaltet `TestHilfen.Laufe` Bild für Bild mit `EditorApplication.Step()` weiter. So bestehen alle 89 Tests auch, während man in einem anderen Programm arbeitet (gemessen: knapp 4 min für alles). Die Zeit läuft fest mit 0,1 s je Bild (`Time.captureDeltaTime` 0,05 × `timeScale` 2), damit jeder Lauf gleich abläuft.
+
+## Die drei Gruppen
+
+| Gruppe | Datei | Tests | Was sie prüft |
+|---|---|---|---|
+| Logik | `LogikTests.cs` | 47 (mit Testfällen) | Regeln ohne Szene, mit kleinen Testgeländen (40 m × 40 m): A*-Wegsuche, Hindernisse, Vorräte, Rezepte, Holzbedarf, Alter → Tempo und Kraft, Namen, Tageslänge und Sonnenstand nach Breitengrad, Temperatur, Beerenvorrat am Modell, Aufgaben der Befehle, Dateinamen der Komponenten |
+| Szene | `SzenenTests.cs` | 16 | baut die große Welt neu, lädt sie **von der Platte** und prüft ihren Aufbau: nichts fehlt (Skripte, Netze, Materialien), Insel organisch, See, Fluss und Meer, Bäume zufällig gedreht mit vier Jahreszeiten, Pflanzen, Lagerordnung, Menschen, Tiere, Oberfläche, Kameras, Minikarte, Nachbearbeitung |
+| Simulation | `SimulationTests.cs` | 26 | spielt im Play-Modus: Sammler, Beeren, Baumfällung, Befehle, Holzstapel, Feuer, Raubtiere, Hund, Beute, Fackelring, Abend, Nachtwache, Morgen, Kleinkinder, Wetter, Jahreszeiten, Tag und Nacht im Bild, Mond, Sichtfeld, Maus und Tastatur, Auswahlfenster, Statusleiste, Kamera |
+
+Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf private Felder, Bilder rendern und auswerten), `Eingabe.cs` (eigene Maus und Tastatur im Input System; die Spielskripte lesen `Mouse.current` und `Keyboard.current` und merken keinen Unterschied).
+
+**Eingabe mit und ohne Fensterfokus.** Mit Fokus gehen Maus- und Tastendrücke als echte Ereignisse durch das Input System: Der Test ruft vor jedem Bild `InputSystem.Update()` auf (Modus `ProcessEventsManually`) und wartet, bis genau ein Spielbild gelaufen ist. Dann zählt ein Druck ein Bild lang als „in diesem Bild gedrückt“. Ohne Fokus leitet der Unity-Editor diese Ereignisse nicht ins Spiel weiter, auch nicht mit `IgnoreFocus` und `AllDeviceInputAlwaysGoesToGameView`. Deshalb rufen `Klick`, `Ziehe` und `Taste` dann dieselben Spielmethoden direkt auf: Linksklick über `Auswahl.Naechste` und `WaehleAlle`, Rahmen über `ImRahmen`, Rechtsklick über `Befehle.Befehl`, Ziffern über `WaehleGruppe`. Q, E, Mausrad und der Mouse-over-Hinweis der Statusleiste werden nur mit Fokus geprüft. Fokus erkennt der Test an `InternalEditorUtility.isApplicationActive`; `Application.isFocused` meldet im Play-Modus auch im Hintergrund `true`.
+
+## Logik im Einzelnen
+
+| Bereich | Prüfung |
+|---|---|
+| Wegsuche | gerade Linie ohne Hindernis; Umweg um eine Mauer; kein Weg über Wasser; neues Hindernis verwirft das Raster; Start im Hindernis findet eine freie Zelle; Zähler `Gefunden`/`Gescheitert` |
+| Hindernisse | `Drin` und `Schiebe` (schiebt auf Radius + 0,6 · Körper); `Lenke` weicht vor einem Pfahl seitlich aus; `Entferne` nimmt das nächste |
+| Stamm | Obergrenze kappt den Vorrat; `Nimm` nur, wenn genug da ist; `Bilanz` zählt Änderungen der letzten Minute |
+| Rezepte | Klingen, Faustkeile, Speere, Körbe und Zelte vollständig, `Rezepte.Fuer` findet sie |
+| Wirtschaft | `HolzBisMorgen` = halber Tagesbedarf ohne Tagesverlauf, `HolzJeTag` 14, nimmt im Lauf des Tages ab |
+| Person | Alter → Tempo, Kraft, Altersklasse (8 Fälle); Verletzung senkt die Verfassung |
+| Tag und Wetter | Tageslänge auf 48° N: Frühling 12 h, Sommer 15,5–16,5 h, Winter 7,5–8,5 h; Sonne morgens Ost, mittags Süd (65,4° im Sommer, 18,6° im Winter), abends West; Temperaturwörter; Temperatur folgt Jahreszeit, Tageszeit und Wetter |
+| Beerenvorrat | Pflücken blendet Beeren-Dreiecke anteilig aus, Blätter bleiben; zwei Beeren-Teilnetze auf einem Mesh ergeben eine Kopie; Abschalten stellt das Original her und gibt die Kopie frei |
+| Komponenten | jede Komponente im Namensraum `Landschaft` liegt in einer gleichnamigen Datei (sonst „Missing Script“ nach dem Laden) |
+| Befehle | Beschreibungen nennen das Angebot (Beeren, Holz, Fleisch …); jedes Weltobjekt mit Ertrag hat eine Aufgabe |
+
+## Simulation im Einzelnen
+
+| Test | Ablauf | Erwartung |
+|---|---|---|
+| Start | Szene im Play-Modus | alle Systeme da; Lagerfeuer mit Rauch, Flammen, Funken und Glut, Rauch auf der Effektebene; jedes Feuer mit Licht; jede Person mit Namensschild auf der Schildebene; Hund ohne Wildtierlogik; Stammeszählung stimmt |
+| Sammler | 60 s freies Spiel | mehr als 4 abgeschlossene Gänge, höchstens jede 7. Wegsuche gescheitert, höchstens 3 aufgegebene Wege, niemand steht fest |
+| Beeren | Befehl „Beeren sammeln“ an einen vollen Strauch | Vorrat sinkt, Modell zeigt den Vorrat |
+| Baum fällen | Befehl an den nächsten erreichbaren Baum, Holz auf 10 | Baum verschwindet, Stumpf an derselben Stelle, Hindernis entfernt, mindestens 2 Holz mehr im Lager |
+| Befehl bleibt | Jagdbefehl, 45 s | Aufgabe bleibt „Tiere jagen“, Befehl gilt weiter |
+| Holzstapel | Holz voll, dann 2 | Stapel mindestens 1,8-mal so hoch, wenn voll |
+| Feuer | Holz auf 0 | Feuer erlischt, schützt nicht mehr; mit Holz brennt es wieder |
+| Raubtier | Wolf 4 m neben einem Menschen fern vom Feuer (Hund aus), danach am Feuer | greift fern an, am brennenden Feuer nicht |
+| Hund verteidigt | Wolf 9 m vor dem Lager | Hund geht in „Stellt Wolf“, kommt auf Schreckabstand heran, der Wolf zieht sich zurück |
+| Hund jagt mit | Jagdbefehl | Hund begleitet den Jäger |
+| Beute flieht | Rentier oder Hirsch 2,5 m neben einem Menschen | flieht und entfernt sich |
+| Fackelring | Mitternacht, Hirsch oder Wildpferd mit Revier um das Lager, 30 s | alle Fackeln brennen, das Tier bleibt mindestens 4,2 m von jedem Feuer |
+| Abend | Abenddämmerung | alle Kinder im Zelt |
+| Nacht | Mitternacht, bis 150 s | 2 Wachen innerhalb 4,5 m vom Feuer, Kinder im Zelt, höchstens einer noch unterwegs, Umgebungslicht unter 0,06, Sonne aus, Fackeln leuchten, Sterne und Mond |
+| Morgen | 7:26 Uhr | niemand mehr im Zelt, Wache und Schlaf beendet |
+| Kleinkinder | 40 s Proben | Kinder bis 7 Jahre in 90 % der Proben höchstens 6 m von einer Frau |
+| Wetter | Regen bei Morgensonne, Winter, Sturm, Klar | Regentropfen und Regenbogen; im Winter Schnee statt Regen, kein Regenbogen; Sturm mit Wind, Blitzen und schnellen Wolken; Regen hört auf |
+| Jahreszeiten | Sommer und Winter im Bild | Wintermodelle aktiv, See zugefroren und heller als der offene Fluss, mindestens 15 Prozentpunkte mehr weiße Fläche; Herbstmodelle im Herbst |
+| Tag und Nacht | Bild abseits des Lagers, dann Lager nachts | Tagbild mit Kontrast und Farbvielfalt, Nacht unter 35 % der Taghelligkeit, im Lager Feuerschein |
+| Sonne und Mond | Mittag, ein Tag im Zeitraffer | Mittagssonne hoch und sichtbar, Mondphase rückt um 1/`Mondmonat` weiter |
+| Sichtfeld | Mensch in eine unentdeckte Ecke | Lager sichtbar, neues Gebiet wird entdeckt, Minikarte zeigt den Nebel |
+| Steuerung | simulierte Maus und Tastatur (ohne Fokus: dieselben Spielmethoden direkt) | Klick wählt den Menschen, Klick ins Leere hebt auf, Rahmen wählt mehrere (Kacheln), Tasten 1–4 wählen Stamm, Männer, Frauen, Kinder, Escape hebt auf, Rechtsklick auf einen Strauch gibt „Beeren sammeln“, Rechtsklick auf freie Fläche schickt hin, Klick auf das Männer-Symbol wählt die Männer, Q und E drehen um 90°, Minikarte dreht mit, Mausrad zoomt |
+| Fenster | Mensch, Zelt, Feuer, Hund | Name, Tempo, Alter, Verfassung, Angebot, Porträt; Zelt mit Schlafplätzen und Bewohnern; Feuer mit Holzlage und Balken, Umriss ohne Rauch; Hund mit Tätigkeit |
+| Statusleiste | Holz 37 | Zahl und Obergrenze, Banner mit Name, Uhrzeit, Jahreszeit, Wetter, Temperatur und Hinweisen |
+| Kamera | ganz nah heran, mit D gegen den Rand | nie unter der Mindesthöhe über den Baumwipfeln; bleibt in der Weltgrenze |
+
+## Bildprüfung
+
+Die Tests rendern mit der Spielkamera in eine Textur (`TestHilfen.Rendere`) und werten die Pixel aus: mittlere Helligkeit, Streuung, Farbvielfalt (Farben auf 4 Bit je Kanal) und Anteile bestimmter Farben (Feuerschein: rot über 170, grün über 90, wenig blau; Schnee: hell und ungesättigt). Gesamthelligkeit taugt im Winter nicht als Schneemaß, weil die Wintersonne tiefer steht und das Bild dunkler macht. Bildschirmfotos samt Oberfläche nimmt `ScreenCapture` auf. Alle Bilder landen im Modellprojekt unter `Captures/Tests/`, eine Auswahl hier:
+
+![Tag abseits des Lagers](../Tests/darstellung_tag.jpg)
+![Lager bei Nacht: Feuer und Fackelring](../Tests/darstellung_lager_nacht.jpg)
+![Sommer und Winter aus derselben Kamera](../Tests/jahreszeit_sommer.jpg)
+![Winter](../Tests/jahreszeit_winter.jpg)
+![Regen mit Blick nach Westen, Minikarte gedreht](../Tests/wetter_regenbogen.jpg)
+![Auswahlfenster des Lagerfeuers mit Holzlage](../Tests/fenster_feuer.jpg)
+
+Die Kamera rechnet in Kamerapixeln (`Camera.pixelWidth`), nicht in `Screen.width`: Ohne Fensterfokus meldet `Screen` im Editor die Größe in Punkten, auf Retina-Bildschirmen also die halbe Pixelzahl.
+
+## Was die Tests gefunden haben (13.12.2026)
+
+| Fehler | Ursache | Behoben in |
+|---|---|---|
+| Pflücken warf Fehlermeldungen, Beerenvorrat nicht am Modell | Strauchmodelle ohne Read/Write; bei zwei Beeren-Teilnetzen (Frühling) Kopie der Kopie, Abschalten stellte die Kopie statt des Originals her | `Vorkommen.cs` (eine Kopie je Mesh, aus dem Original gelesen), `Editor/LesbareModelle.cs` (Import mit Read/Write) |
+| Holzstapel wuchs nach dem Laden der Szene nicht mehr („Missing Script“) | Klasse `Holzstapel` stand in `Faellung.cs`; Unity speichert Komponenten nur aus gleichnamigen Dateien | eigene Datei `Holzstapel.cs`; Logiktest prüft alle Komponenten |
+| eingeteilte Nachtwache schlief die Nacht durch | wer bei Einbruch der Nacht stand oder ging, ging immer schlafen | `Sammler.cs`: Wache geht ans Feuer, auch aus dem Schlaf; stand sie außerhalb von 3,5 m, sucht sie alle 3 s einen neuen Platz |
+| Holzsammler hielt nachts am Holzstapel Wache, 5,5 m vom Feuer, ungeschützt | der Wachplatz hing am eigenen Ablageplatz (`Sammler.Lager`) | `Sammler.Feuerplatz`: Wachen stehen immer am Lagerfeuer |
+| Hund blieb im Lager an Zelten hängen, statt den Wolf zu stellen | er lenkte nur örtlich aus | `Hund.cs`: A*-Weg der `Wegsuche` |
+| nur 2 Schilfhalme statt 34 | `Ufer()` liefert Punkte knapp über dem Wasser, `Setze(…, pruefen)` verwarf alles unter Wasser + 0,25 | `SammeltestSzene.cs`: Uferhöhe wird übergeben |
+| Wache ging nachts noch zum Strauch und kam spät oder gar nicht ans Feuer | ein Gang ohne Befehl lief auf dem Hinweg zu Ende, auch nach Einbruch der Nacht | `Sammler.cs`: nachts bricht der Hinweg ohne Befehl ab, Wachen gehen ans Feuer, die anderen schlafen |
+| streifendes Kind (Kind_W) kam nicht ins Lager | es nutzt die Tierlogik `Streuner` und galt als Wildtier, der Fackelring sperrte es aus | `Streuner.Wild` schließt Menschen aus |
+| Feuerfenster im Editor ohne Feuer | `FeuerVon` brauchte `Wirtschaft.Aktiv`, das erst im Spiel gesetzt wird | `Auswahl.Ziel.FeuerVon`: nächstes Feuer im Umkreis von 1,5 m |

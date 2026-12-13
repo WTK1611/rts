@@ -115,10 +115,23 @@ namespace Landschaft
             else { liegt = !liegt; clips?.Spiele(liegt ? Liegen : Stehen); ruhe = 3f + 6f * (float)rng.NextDouble(); }
         }
 
+        List<Vector3> weg; int wegIndex; Vector3 wegZiel; float wegAlter;
+
+        /// <summary>Läuft zu z: mit A*-Weg (Wegsuche) um Zelte, Feuer und Felsen herum, neu gesucht, wenn das Ziel um
+        /// mehr als 1,5 m wandert oder alle 3 Sekunden; ohne Weg direkt mit lokalem Ausweichen.</summary>
         void Renne(Vector3 z, float tempo)
         {
-            var p = transform.position; var d = z - p; d.y = 0f; float abstand = d.magnitude; if (abstand < 1e-3f) return;
-            var richtung = Hindernisse.Lenke(p, z, Koerper, ref seite, true); if (richtung.sqrMagnitude < 1e-6f) richtung = d.normalized;
+            var p = transform.position; var dz = z - p; dz.y = 0f; if (dz.magnitude < 1e-3f) return;
+            wegAlter += Time.deltaTime;
+            if (weg == null || (wegZiel - z).sqrMagnitude > 2.25f || wegAlter > 3f) { wegZiel = z; wegAlter = 0f; wegIndex = 0; weg = Wegsuche.Finde(p, z, Koerper); }
+            var w = z;
+            if (weg != null && weg.Count > 1)
+            {
+                while (wegIndex < weg.Count - 1) { var dw = weg[wegIndex] - p; dw.y = 0f; if (dw.magnitude < 0.3f) wegIndex++; else break; }
+                if (wegIndex < weg.Count - 1) w = weg[wegIndex];
+            }
+            var d = w - p; d.y = 0f; float abstand = d.magnitude; if (abstand < 1e-3f) { w = z; d = dz; abstand = dz.magnitude; }
+            var richtung = Hindernisse.Lenke(p, w, Koerper, ref seite, true); if (richtung.sqrMagnitude < 1e-6f) richtung = d.normalized;
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(richtung, Vector3.up), Drehen * Time.deltaTime);
             var n = Hindernisse.Schiebe(p + richtung * Mathf.Min(tempo * Time.deltaTime, abstand), Koerper);
             if (Gelaende.Aktiv != null && Gelaende.HoeheBei(n) < Gelaende.Aktiv.Wasser + 0.05f) { ziel = p; return; }   // nicht ins Wasser

@@ -141,7 +141,9 @@ namespace Landschaft
 
         /// <summary>Brennt ein Feuer oder eine Fackel nahe genug an p, um Raubtiere fernzuhalten?</summary>
         /// <summary>Wildtier (alles außer dem Hund, am Boden): meidet das sichere Lager, die Zone um brennende Feuer und Fackeln.</summary>
-        bool Wild => Hoehe <= 0f && !name.StartsWith("Hund");
+        bool Wild => Hoehe <= 0f && !name.StartsWith("Hund") && !IstMensch();   // streifende Kinder nutzen die Tierlogik, sind aber keine Wildtiere
+        bool istMensch, mensch;
+        bool IstMensch() { if (!mensch) { istMensch = GetComponent<Person>() != null; mensch = true; } return istMensch; }
         /// <summary>Betritt der Schritt von p nach n die Schutzzone? (Wer schon drin ist, darf hinaus.)</summary>
         bool BetrittLager(Vector3 p, Vector3 n) => Wild && AmFeuer(n) && !AmFeuer(p);
 

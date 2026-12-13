@@ -223,7 +223,9 @@ namespace Landschaft
             { Befohlen = false; ZumSchlafplatz(); return; }   // Regel: Kinder abends immer ins Lager, am besten ins Zelt
             Wachen();
             if (Erwachsen && Abend && !Befohlen && !Wirtschaft.Nacht && (zustand == Zustand.Warten || zustand == Zustand.Steht || zustand == Zustand.Gehen))
-            { ZurWache(); return; }   // Regel: Erwachsene halten abends Nachtwache am Lager, am Feuer
+            { ZurWache(); return; }
+            if (Wirtschaft.Nacht && !Befohlen && zustand == Zustand.Hin)
+            { if (Waechter) ZurWache(); else ZumSchlafplatz(); return; }   // Regel: nachts geht niemand mehr hinaus; wer auf dem Hinweg ist, kehrt um (Heimkehrer mit Last kommen heim)   // Regel: Erwachsene halten abends Nachtwache am Lager, am Feuer
             switch (zustand)
             {
                 case Zustand.Hin:
@@ -271,11 +273,15 @@ namespace Landschaft
                     if (Geh(ziel)) { zustand = Zustand.Schlafen; if (Zelt != null) InsZelt(true); else Schau(Lager); clips?.Spiele("Schlafen"); }
                     break;
                 case Zustand.ZurWache:
-                    if (Geh(ziel)) { zustand = Zustand.Wache; Schau(transform.position + (transform.position - Lager)); ZeigeSteckteil("Speer"); clips?.Spiele("Stehen"); }
+                    if (Geh(ziel)) { zustand = Zustand.Wache; Schau(transform.position + (transform.position - Feuerplatz)); ZeigeSteckteil("Speer"); clips?.Spiele("Stehen"); }
                     break;
                 case Zustand.Wache:
                     if (!Abend) { ZeigeSteckteil(null); zustand = Zustand.Warten; rest = 1f + 2f * (float)rng.NextDouble(); break; }   // Morgen: Arbeit
                     if (Wirtschaft.Nacht && !Waechter) { ZeigeSteckteil(null); ZumSchlafplatz(); break; }                                // Nacht: nur Wächter bleiben
+                    {   // Wachplatz nicht erreicht (Weg aufgegeben): neuen Platz im Feuerschutz suchen, höchstens alle 3 s
+                        var amFeuer = transform.position - Feuerplatz; amFeuer.y = 0f;
+                        if (amFeuer.magnitude > 3.5f && (rest -= Time.deltaTime) <= 0f) { rest = 3f; ZurWache(); }
+                    }
                     break;
                 case Zustand.Erholen:
                     if (!erholtAngekommen)
@@ -287,14 +293,15 @@ namespace Landschaft
                     if (rest <= 0f) { rest = 2f; if (person == null || person.Verletzung < 0.2f || Wirtschaft.Nacht) Los(); }
                     break;
                 case Zustand.Schlafen:
+                    if (Wirtschaft.Nacht && Waechter) { if (Zelt != null) InsZelt(false); ZurWache(); break; }   // eingeteilte Wache schläft nicht
                     if (!Wirtschaft.Nacht && !(Kind && Abend)) { if (Zelt != null) InsZelt(false); zustand = Zustand.Warten; rest = 1f + 2f * (float)rng.NextDouble(); clips?.Spiele("Stehen"); }
                     break;
                 case Zustand.Gehen:
-                    if (Wirtschaft.Nacht) { ZumSchlafplatz(); break; }
+                    if (Wirtschaft.Nacht) { if (Waechter) ZurWache(); else ZumSchlafplatz(); break; }
                     if (Geh(ziel)) { zustand = Zustand.Steht; rest = Wartezeit; clips?.Spiele("Stehen"); }
                     break;
                 case Zustand.Steht:
-                    if (Wirtschaft.Nacht) { ZumSchlafplatz(); break; }
+                    if (Wirtschaft.Nacht) { if (Waechter) ZurWache(); else ZumSchlafplatz(); break; }
                     rest -= Time.deltaTime;
                     if (rest <= 0f && Selbststaendig) { Befohlen = false; Los(); }   // ohne Auftrag wieder selbstständig
                     break;
@@ -347,10 +354,13 @@ namespace Landschaft
         }
 
         /// <summary>Zum Wachplatz am Lager (Feuer) gehen: Erwachsene abends, die Wächter die ganze Nacht.</summary>
+        /// <summary>Wachplatz ist immer das Lagerfeuer, nicht der eigene Ablageplatz (Holzsammler: Holzstapel 4,2 m vom Feuer, außerhalb des Schutzes).</summary>
+        Vector3 Feuerplatz => Wirtschaft.Aktiv != null && Wirtschaft.Aktiv.Lagerfeuer != null ? Wirtschaft.Aktiv.Lagerfeuer.transform.position : Lager;
+
         void ZurWache()
         {
             double a = rng.NextDouble() * Mathf.PI * 2.0; float r = 1.4f + (float)rng.NextDouble() * 0.6f;
-            ziel = Lager + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r); ziel.y = transform.position.y;
+            ziel = Feuerplatz + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r); ziel.y = transform.position.y;
             ziel = Hindernisse.Schiebe(ziel, Koerper + 0.2f);
             zustand = Zustand.ZurWache; Neu(); clips?.Spiele("Laufen");
         }

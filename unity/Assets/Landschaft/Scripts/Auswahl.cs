@@ -42,14 +42,21 @@ namespace Landschaft
         {
             public Transform T; public Person P; public Streuner S; public float Hoehe; public Bounds Umriss; public bool Objekt;
             public static Ziel VonObjekt(Transform t, Bounds b) { return new Ziel { T = t, Objekt = true, Umriss = b, Hoehe = Mathf.Max(0.3f, b.size.y) }; }
-            /// <summary>Feuer zu einem Weltobjekt: eigene Komponente, sonst (Modell „Lagerfeuer_01“, die Flammen hängen am eigenen Objekt „Feuer“) das Lagerfeuer der Wirtschaft.</summary>
+            /// <summary>Feuer zu einem Weltobjekt: eigene Komponente, sonst (Modell „Lagerfeuer_01“, die Flammen hängen am eigenen Objekt „Feuer“)
+            /// das nächste Feuer innerhalb von 1,5 m. Funktioniert im Spiel und im Editor.</summary>
             public static Feuer FeuerVon(Transform t)
             {
                 if (t == null) return null;
                 var f = t.GetComponentInChildren<Feuer>(); if (f != null) return f;
-                if (t.name.StartsWith("Lagerfeuer") && Wirtschaft.Aktiv != null) return Wirtschaft.Aktiv.Lagerfeuer;
-                if (t.name.StartsWith("Fackel") && Wirtschaft.Aktiv != null) { Feuer best = null; float bd = 2.5f; foreach (var fk in Wirtschaft.Aktiv.Fackeln) if (fk != null) { float d = (fk.transform.position - t.position).magnitude; if (d < bd) { bd = d; best = fk; } } return best; }
-                return null;
+                if (!t.name.StartsWith("Lagerfeuer") && !t.name.StartsWith("Fackel")) return null;
+                System.Collections.Generic.IEnumerable<Feuer> kandidaten = Feuer.Alle.Count > 0 ? (System.Collections.Generic.IEnumerable<Feuer>)Feuer.Alle : FindObjectsByType<Feuer>(FindObjectsSortMode.None);
+                Feuer best = null; float bd = 1.5f;
+                foreach (var k in kandidaten)
+                {
+                    if (k == null) continue; var d = k.transform.position - t.position; d.y = 0f;
+                    if (d.magnitude < bd) { bd = d.magnitude; best = k; }
+                }
+                return best;
             }
             public static Ziel Von(Person p) { return new Ziel { T = p.transform, P = p, Hoehe = p.Hoehe }; }
             public static Ziel Von(Streuner s)

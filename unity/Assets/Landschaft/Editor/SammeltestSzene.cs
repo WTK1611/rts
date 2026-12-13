@@ -152,7 +152,7 @@ namespace Landschaft.EditorTools
             {
                 float a = Zufall() * 360f;
                 var u = Ufer(see, Kreis(Vector3.zero, 1f, a));
-                if (u != null && Setze("Pflanzen", "Schilf", u.Value, Zufall() * 360f, 0.9f + 0.3f * Zufall(), true) != null) gesetzt++;
+                if (u != null && Setze("Pflanzen", "Schilf", u.Value, Zufall() * 360f, 0.9f + 0.3f * Zufall(), true, u.Value.y) != null) gesetzt++;   // Uferhöhe mitgeben: Setze verwirft sonst alles unter Wasser + 0,25
             }
             for (int i = 0, gesetzt = 0; i < 40 && gesetzt < 3; i++)
             {
@@ -181,7 +181,7 @@ namespace Landschaft.EditorTools
                 FlussPunkt(0.08f + Zufall() * 0.84f, out var q, out var tangente);
                 var quer = new Vector3(-tangente.z, 0, tangente.x) * (Zufall() < 0.5f ? 1f : -1f);
                 var u = Ufer(q, quer, 6f);
-                if (u != null && Setze("Pflanzen", "Schilf", u.Value, Zufall() * 360f, 0.8f + 0.3f * Zufall(), true) != null) gesetzt++;
+                if (u != null && Setze("Pflanzen", "Schilf", u.Value, Zufall() * 360f, 0.8f + 0.3f * Zufall(), true, u.Value.y) != null) gesetzt++;
             }
 
             // ---------------------------------------------------------------- Wald am Nord- und Ostrand, Mammutbäume auf dem Nordosthügel

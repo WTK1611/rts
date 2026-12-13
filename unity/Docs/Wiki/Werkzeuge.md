@@ -57,6 +57,10 @@ Für die Arbeit direkt in Blender mit Viewport-Bildern beschreibt `unity/Docs/Mo
 
 Nach dem Bau der Schauszene steht in der Konsole, wie viele Modelle je Gruppe gefunden wurden (`[Landschaft] Schauszene erzeugt: … (33 Modelle: Baeume 3, Totholz 5, Pflanzen 9 …)`); fehlt eine Gruppe, fehlen ihre FBX (`git pull && git lfs pull`, dann `sync-landschaft.sh`). Nach dem Bau der Testszene: `[Landschaft] Sammel-Testszene erzeugt (Größe S×): … (n Weltobjekte, n Tiere, n Menschen). Play drücken.`
 
+## Automatische Tests und Importregeln
+
+89 Tests in `unity/Assets/Landschaft/Editor/Tests/` prüfen Regeln, Szenenaufbau, Verhalten im Play-Modus und Darstellung; Start über *Window → General → Test Runner* (EditMode), Einzelheiten und Ergebnisse auf [[Tests]]. `Editor/LesbareModelle.cs` (AssetPostprocessor) importiert die Beerensträucher mit Read/Write, weil `Vorkommen` ihre Beeren-Dreiecke zur Laufzeit ausblendet.
+
 ## Technik: Unity-Editor mit der großen Welt
 
 ![Unity-Editor mit der Sammel-Testszene](../Modelle/Unity_Editor_Sammeltest.jpg)

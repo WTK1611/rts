@@ -17,7 +17,7 @@ ZIEL = WURZEL / "public" / "wiki"
 BILDER = ZIEL / "bilder"
 
 REIHENFOLGE = ["Start", "Welt", "Objekte", "Menschen", "Tiere", "Wirtschaft", "Oberflaeche", "Statusleiste",
-               "Wetter-und-Zeit", "Effekte", "Steuerung", "Regeln-Webspiel", "Werkzeuge"]
+               "Wetter-und-Zeit", "Effekte", "Steuerung", "Regeln-Webspiel", "Werkzeuge", "Tests"]
 
 STIL = """
 :root { --bg:#14201a; --karte:#1d2b23; --rand:#2f4336; --text:#e8e4d8; --dim:#a8b3a4; --akzent:#e0a040; --gras:#7bb662; }
@@ -55,6 +55,7 @@ KARTEN_TEXT = {
     "Steuerung": "Kamera, Auswahl, Befehle mit rechter Maus, Gruppentasten, Minikarte",
     "Regeln-Webspiel": "Alle Regeln des alten Browserspiels, vollständig, zum Vergleich",
     "Werkzeuge": "Blender-Skripte, Modellblätter, Sync, Menüpunkte",
+    "Tests": "Automatische Tests: Logik, Szenenaufbau, Simulation im Play-Modus, Bildprüfung",
 }
 
 

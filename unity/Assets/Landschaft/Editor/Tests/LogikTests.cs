@@ -1,0 +1,433 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Landschaft.Tests
+{
+    /// <summary>
+    /// Rechenlogik ohne Szene: Wegsuche, Hindernisse, Stamm und Vorräte, Rezepte, Alter, Verletzung, Sonne, Mond,
+    /// Temperatur, Holzbedarf, Beerenvorrat, Beschreibungen und Namen. Jeder Test baut sich seine kleine Welt selbst.
+    /// </summary>
+    [TestFixture, Category("Logik")]
+    public class LogikTests
+    {
+        readonly List<GameObject> erzeugt = new List<GameObject>();
+        Gelaende altGelaende; Hindernisse altHindernisse; Tagesverlauf altTag; Jahresverlauf altJahr; Wirtschaft altWirtschaft;
+
+        [SetUp]
+        public void Vorher()
+        {
+            altGelaende = Landschaft.Gelaende.Aktiv; altHindernisse = Landschaft.Hindernisse.Aktiv; altTag = Tagesverlauf.Aktiv; altJahr = Jahresverlauf.Aktiv; altWirtschaft = Wirtschaft.Aktiv;
+        }
+
+        [TearDown]
+        public void Nachher()
+        {
+            foreach (var g in erzeugt) TestHilfen.Zerstoere(g); erzeugt.Clear();
+            TestHilfen.Schreibe(typeof(Landschaft.Gelaende), "Aktiv", altGelaende); Landschaft.Hindernisse.Aktiv = altHindernisse; Tagesverlauf.Aktiv = altTag;
+            Jahresverlauf.Aktiv = altJahr; Wirtschaft.Aktiv = altWirtschaft; Wegsuche.Verwerfen(); Landschaft.Hindernisse.Version++;
+            if (Landschaft.Stamm.Aktiv == null) TestHilfen.Schreibe(typeof(Landschaft.Stamm), "Aktiv", null);
+        }
+
+        T Neu<T>(string name) where T : Component { var g = new GameObject("Test_" + name); erzeugt.Add(g); return g.AddComponent<T>(); }
+
+        /// <summary>Gelände 40 m × 40 m um den Ursprung; hoehe(x, z) bestimmt die Knotenhöhen (Wasser liegt bei −0,45).</summary>
+        Gelaende BaueGelaende(System.Func<float, float, float> hoehe = null, int n = 41)
+        {
+            var g = Neu<Gelaende>("Gelaende"); g.N = n; g.Zelle = 1f; g.Ursprung = -20f; g.Wasser = -0.45f; g.Hoehen = new float[n * n];
+            for (int j = 0; j < n; j++) for (int i = 0; i < n; i++) g.Hoehen[j * n + i] = hoehe != null ? hoehe(-20f + i, -20f + j) : 0f;
+            TestHilfen.Rufe(g, "OnEnable"); return g;
+        }
+
+        Hindernisse BaueHindernisse(params (float x, float z, float r)[] kreise)
+        {
+            var h = Neu<Hindernisse>("Hindernisse");
+            foreach (var k in kreise) h.Kreise.Add(new Hindernisse.Kreis { x = k.x, z = k.z, r = k.r });
+            TestHilfen.Rufe(h, "OnEnable"); return h;
+        }
+
+        static (float, float, float)[] Mauer(float x, float z0, float z1, float r = 0.6f)
+        {
+            var l = new List<(float, float, float)>(); for (float z = z0; z <= z1 + 1e-3f; z += 1f) l.Add((x, z, r)); return l.ToArray();
+        }
+
+        static void PruefeWegFrei(Vector3 start, List<Vector3> weg, float koerper)
+        {
+            var a = start;
+            foreach (var b in weg)
+            {
+                float d = TestHilfen.FlachAbstand(a, b);
+                for (float s = 0f; s <= d; s += 0.1f)
+                {
+                    var p = Vector3.Lerp(a, b, d > 0f ? s / d : 0f);
+                    Assert.IsFalse(Landschaft.Hindernisse.Drin(p, koerper * 0.5f), $"Weg führt durch ein Hindernis bei {p}");
+                }
+                a = b;
+            }
+        }
+
+        // ---------------------------------------------------------------- Wegsuche
+        [Test]
+        public void Wegsuche_OhneHindernis_GeradeLinie()
+        {
+            BaueGelaende(); BaueHindernisse();
+            var weg = Wegsuche.Finde(new Vector3(-8, 0, -3), new Vector3(8, 0, 4), 0.2f);
+            Assert.IsNotNull(weg, "kein Weg auf freiem Feld");
+            Assert.LessOrEqual(weg.Count, 2, "freier Weg sollte nach der Glättung höchstens zwei Wegpunkte haben");
+            Assert.Less(TestHilfen.FlachAbstand(weg.Last(), new Vector3(8, 0, 4)), 0.01f, "letzter Wegpunkt ist nicht das Ziel");
+        }
+
+        [Test]
+        public void Wegsuche_UmgehtMauer()
+        {
+            BaueGelaende(); BaueHindernisse(Mauer(0f, -12f, 12f));
+            var start = new Vector3(-8, 0, 0); var ziel = new Vector3(8, 0, 0);
+            var weg = Wegsuche.Finde(start, ziel, 0.2f);
+            Assert.IsNotNull(weg, "kein Weg um die Mauer");
+            PruefeWegFrei(start, weg, 0.2f);
+            float laenge = 0f; var a = start; foreach (var b in weg) { laenge += TestHilfen.FlachAbstand(a, b); a = b; }
+            Assert.Greater(laenge, 16f + 4f, "Weg müsste um die Mauerenden herumführen");
+            Assert.Less(laenge, 60f, "Umweg unverhältnismäßig lang");
+        }
+
+        [Test]
+        public void Wegsuche_KeinWegUeberWasser()
+        {
+            BaueGelaende((x, z) => Mathf.Abs(x) < 3f ? -2f : 0.2f); BaueHindernisse();
+            Assert.IsNull(Wegsuche.Finde(new Vector3(-10, 0, 0), new Vector3(10, 0, 0), 0.2f), "Weg durch einen Wassergraben gefunden");
+            Assert.IsFalse(Wegsuche.Erreichbar(new Vector3(-10, 0, 0), new Vector3(10, 0, 0), 0.2f));
+            Assert.IsTrue(Wegsuche.Erreichbar(new Vector3(-10, 0, -5), new Vector3(-6, 0, 8), 0.2f), "gleiche Uferseite muss erreichbar sein");
+        }
+
+        [Test]
+        public void Wegsuche_NeuesHindernis_VerwirftRaster()
+        {
+            BaueGelaende(); var h = BaueHindernisse();
+            var start = new Vector3(-8, 0, 0); var ziel = new Vector3(8, 0, 0);
+            Assert.LessOrEqual(Wegsuche.Finde(start, ziel, 0.2f).Count, 2);
+            int v = Landschaft.Hindernisse.Version;
+            foreach (var k in Mauer(0f, -4f, 4f)) h.Fuege(new Vector3(k.Item1, 0, k.Item2), k.Item3);
+            Assert.Greater(Landschaft.Hindernisse.Version, v, "Version zählt bei Fuege nicht hoch");
+            var weg = Wegsuche.Finde(start, ziel, 0.2f);
+            Assert.IsNotNull(weg); Assert.Greater(weg.Count, 1, "Weg ignoriert das neue Hindernis");
+            PruefeWegFrei(start, weg, 0.2f);
+        }
+
+        [Test]
+        public void Wegsuche_StartImHindernis_FindetFreieZelle()
+        {
+            BaueGelaende(); BaueHindernisse((0f, 0f, 1.2f));
+            var weg = Wegsuche.Finde(new Vector3(0.3f, 0, 0.2f), new Vector3(8, 0, 8), 0.2f);
+            Assert.IsNotNull(weg, "aus einem Hindernis heraus (z. B. am Zelteingang) muss ein Weg gefunden werden");
+        }
+
+        [Test]
+        public void Wegsuche_ZaehltErfolgUndFehlschlag()
+        {
+            BaueGelaende((x, z) => Mathf.Abs(x) < 3f ? -2f : 0.2f); BaueHindernisse();
+            int g = Wegsuche.Gefunden, f = Wegsuche.Gescheitert;
+            Wegsuche.Finde(new Vector3(-10, 0, 0), new Vector3(-6, 0, 5), 0.2f);
+            Wegsuche.Finde(new Vector3(-10, 0, 0), new Vector3(10, 0, 0), 0.2f);
+            Assert.AreEqual(g + 1, Wegsuche.Gefunden); Assert.AreEqual(f + 1, Wegsuche.Gescheitert);
+        }
+
+        // ---------------------------------------------------------------- Hindernisse
+        [Test]
+        public void Hindernisse_DrinUndSchiebe()
+        {
+            BaueHindernisse((2f, 3f, 1f));
+            Assert.IsTrue(Landschaft.Hindernisse.Drin(new Vector3(2.5f, 0, 3f), 0f));
+            Assert.IsFalse(Landschaft.Hindernisse.Drin(new Vector3(4f, 0, 3f), 0f));
+            Assert.IsTrue(Landschaft.Hindernisse.Drin(new Vector3(3.2f, 0, 3f), 0.3f), "Rand wird nicht berücksichtigt");
+            var p = Landschaft.Hindernisse.Schiebe(new Vector3(2.4f, 0, 3.1f), 0.2f);
+            // Schiebe lässt Figuren bis auf 0,6 Körperbreite heran (sie dürfen Hindernisse berühren): Radius 1 + 0,6 · 0,2
+            Assert.GreaterOrEqual(TestHilfen.FlachAbstand(p, new Vector3(2f, 0, 3f)), 1.119f, "Schiebe drückt nicht aus dem Hindernis");
+            Assert.AreEqual(new Vector3(5f, 0, 5f), Landschaft.Hindernisse.Schiebe(new Vector3(5f, 0, 5f), 0.2f), "freier Punkt darf nicht verschoben werden");
+        }
+
+        [Test]
+        public void Hindernisse_LenkeWeichtAus()
+        {
+            BaueHindernisse((0f, 0f, 1f));
+            int seite = 0;
+            var r = Landschaft.Hindernisse.Lenke(new Vector3(-2.2f, 0, 0.05f), new Vector3(3f, 0, 0), 0.2f, ref seite, true);   // Lenke schaut 1,6 m + Radius voraus
+            Assert.Greater(r.sqrMagnitude, 0.5f, "Lenke liefert keine Richtung");
+            Assert.Greater(Mathf.Abs(r.normalized.z), 0.1f, "Lenke läuft geradewegs auf das Hindernis zu");
+        }
+
+        [Test]
+        public void Hindernisse_EntferneNaechsten()
+        {
+            var h = BaueHindernisse((0f, 0f, 1f), (5f, 0f, 1f));
+            int v = Landschaft.Hindernisse.Version;
+            Landschaft.Hindernisse.Entferne(new Vector3(4.6f, 0, 0.2f), 1f);
+            Assert.AreEqual(1, h.Kreise.Count); Assert.AreEqual(0f, h.Kreise[0].x, 1e-4f);
+            Assert.Greater(Landschaft.Hindernisse.Version, v);
+            Landschaft.Hindernisse.Entferne(new Vector3(20f, 0, 0), 1f);
+            Assert.AreEqual(1, h.Kreise.Count, "Entferne darf außerhalb der Weite nichts löschen");
+        }
+
+        // ---------------------------------------------------------------- Stamm und Wirtschaft
+        Stamm BaueStamm(params (string s, int n)[] anfang)
+        {
+            var st = Neu<Stamm>("Stamm");
+            foreach (var a in anfang) st.Anfang.Add(new Stamm.Posten { Schluessel = a.s, Menge = a.n });
+            st.Grenzen.Add(new Stamm.Grenze { Schluessel = "Beeren", JePerson = 10 });
+            st.Grenzen.Add(new Stamm.Grenze { Schluessel = "Speere", Fest = 8 });
+            TestHilfen.Rufe(st, "Awake"); return st;
+        }
+
+        [Test]
+        public void Stamm_ObergrenzeKapptVorrat()
+        {
+            var st = BaueStamm(("Maenner", 2), ("Frauen", 2), ("Kinder", 1), ("Beeren", 40), ("Speere", 7));
+            Assert.AreEqual(50, st.Obergrenze("Beeren"), "Obergrenze = 10 je Person bei 5 Personen");
+            st.Fuege("Beeren", 30); Assert.AreEqual(50, st.Wert("Beeren"), "Überschuss muss verfallen");
+            st.Fuege("Speere", 5); Assert.AreEqual(8, st.Wert("Speere"), "feste Obergrenze");
+            st.Fuege("Holz", 999); Assert.AreEqual(999, st.Wert("Holz"), "ohne Obergrenze kein Kappen");
+            st.Fuege("Beeren", -80); Assert.AreEqual(0, st.Wert("Beeren"), "Vorrat darf nicht negativ werden");
+        }
+
+        [Test]
+        public void Stamm_NimmNurWennVorhanden()
+        {
+            var st = BaueStamm(("Holz", 3));
+            Assert.IsFalse(st.Nimm("Holz", 4)); Assert.AreEqual(3, st.Wert("Holz"));
+            Assert.IsTrue(st.Nimm("Holz", 3)); Assert.AreEqual(0, st.Wert("Holz"));
+        }
+
+        [Test]
+        public void Stamm_BilanzZaehltAenderungen()
+        {
+            var st = BaueStamm(("Holz", 10));
+            st.Fuege("Holz", 5); st.Fuege("Holz", -2); st.Fuege("Fisch", 1);
+            Assert.AreEqual(3, st.Bilanz("Holz")); Assert.AreEqual(1, st.Bilanz("Fisch"));
+        }
+
+        [Test]
+        public void Rezepte_SindVollstaendig()
+        {
+            Assert.Greater(Rezepte.Alle.Length, 3, "zu wenige Rezepte");
+            Assert.AreEqual(Rezepte.Alle.Length, Rezepte.Alle.Select(r => r.Ergebnis).Distinct().Count(), "doppelte Rezeptergebnisse");
+            foreach (var r in Rezepte.Alle)
+            {
+                Assert.IsFalse(string.IsNullOrEmpty(r.Name), "Rezept ohne Namen");
+                Assert.Greater(r.Zutaten.Length, 0, r.Name + " ohne Zutaten"); Assert.Greater(r.Dauer, 0f, r.Name + " ohne Dauer");
+                Assert.AreSame(r, Rezepte.Fuer(r.Ergebnis));
+            }
+            var speer = Rezepte.Fuer("Speere"); Assert.IsNotNull(speer, "Speer-Rezept fehlt");
+            var leer = BaueStamm(); Assert.IsFalse(speer.Machbar(leer));
+            var voll = BaueStamm(speer.Zutaten.Select(z => (z.schluessel, z.menge)).ToArray()); Assert.IsTrue(speer.Machbar(voll));
+        }
+
+        [Test]
+        public void Wirtschaft_HolzBedarfBisMorgen()
+        {
+            var w = Neu<Wirtschaft>("Wirtschaft"); w.Fackeln = new Feuer[6];
+            Tagesverlauf.Aktiv = null;
+            Assert.AreEqual(w.FeuerHolzJeTag * 0.5f, w.HolzBisMorgen(), 1e-4f, "ohne Tagesverlauf: halber Tagesbedarf");
+            Assert.AreEqual(14f, w.HolzJeTag, 1e-4f, "8 Holz für das Feuer + 6 Fackeln je 1");
+            var tag = Neu<Tagesverlauf>("Tag"); Tagesverlauf.Aktiv = tag; Jahresverlauf.Aktiv = null;
+            tag.Zeit = 0.30f; float morgens = w.HolzBisMorgen();
+            tag.Zeit = 0.60f; float mittags = w.HolzBisMorgen();
+            tag.Zeit = 0.90f; float nachts = w.HolzBisMorgen();
+            Assert.Greater(morgens, mittags); Assert.Greater(mittags, nachts);
+            Assert.Greater(nachts, 0f); Assert.LessOrEqual(morgens, w.FeuerHolzJeTag + 6f * 2f, "mehr als ein voller Tag Bedarf");
+        }
+
+        // ---------------------------------------------------------------- Menschen
+        [TestCase(2, 0.4f, 0.2f, "Kleinkind")]
+        [TestCase(7, 0.65f, 0.45f, "Kind")]
+        [TestCase(15, 0.9f, 0.75f, "Jugendlich")]
+        [TestCase(25, 1f, 1f, "Erwachsen")]
+        [TestCase(45, 0.92f, 0.9f, "Erwachsen")]
+        [TestCase(62, 0.7f, 0.6f, "Alt")]
+        public void Person_AlterBestimmtTempoUndKraft(int alter, float tempo, float kraft, string klasse)
+        {
+            var p = Neu<Person>("Person"); p.Alter = alter;
+            Assert.AreEqual(tempo, p.Tempofaktor, 1e-4f); Assert.AreEqual(kraft, p.Kraftfaktor, 1e-4f); Assert.AreEqual(klasse, p.Altersklasse);
+        }
+
+        [Test]
+        public void Person_VerletzungSenktVerfassung()
+        {
+            var p = Neu<Person>("Person"); p.Name = "Testa"; int vorher = Person.Angriffe;
+            Assert.AreEqual(1f, p.Verfassung(), 1e-4f); StringAssert.StartsWith("Gut", p.VerfassungText());
+            p.Verletze(0.35f, "Wolf");
+            Assert.AreEqual(vorher + 1, Person.Angriffe); Assert.AreEqual(0f, p.SeitAngriff, 1e-4f);
+            Assert.Less(p.Verfassung(), 0.8f); StringAssert.Contains("verletzt", p.VerfassungText());
+            p.Verletze(0.9f, "Höhlenbär");
+            Assert.AreEqual(1f, p.Verletzung, 1e-4f, "Verletzung über 1"); Assert.IsTrue(p.Schwerverletzt);
+            StringAssert.StartsWith("Schlecht", p.VerfassungText());
+        }
+
+        [Test]
+        public void Namen_PoolsGefuellt()
+        {
+            foreach (var kv in Namen.Sprachen)
+            {
+                Assert.Greater(kv.Value.Maenner.Length, 10, kv.Key + ": zu wenige Männernamen");
+                Assert.Greater(kv.Value.Frauen.Length, 10, kv.Key + ": zu wenige Frauennamen");
+                Assert.Greater(kv.Value.Staemme.Length, 3, kv.Key + ": zu wenige Stammesnamen");
+                Assert.AreEqual(kv.Value.Maenner.Length, kv.Value.Maenner.Distinct().Count(), kv.Key + ": doppelte Männernamen");
+                Assert.AreEqual(kv.Value.Frauen.Length, kv.Value.Frauen.Distinct().Count(), kv.Key + ": doppelte Frauennamen");
+            }
+            Assert.IsTrue(Namen.Sprachen.ContainsKey("de"));
+        }
+
+        // ---------------------------------------------------------------- Zeit, Sonne, Mond, Wetter
+        [TestCase(0, 0f, 12f, 12f)]     // Frühlingsanfang: Tag-und-Nacht-Gleiche
+        [TestCase(1, 0f, 15.5f, 16.5f)] // Sommeranfang (Sonnenwende): ~16 h bei 48° Breite
+        [TestCase(3, 0f, 7.5f, 8.5f)]   // Winteranfang: ~8 h
+        public void Tagesverlauf_TageslaengeNachBreitengrad(int jahreszeit, float fortschritt, float min, float max)
+        {
+            var tag = Neu<Tagesverlauf>("Tag"); tag.Breitengrad = 48f;
+            var jahr = Neu<Jahresverlauf>("Jahr"); jahr.Jahreszeit = jahreszeit; Jahresverlauf.Aktiv = jahr;
+            float l = tag.Tageslaenge;
+            Assert.GreaterOrEqual(l, min - 0.05f, $"Tageslänge {l:F1} h"); Assert.LessOrEqual(l, max + 0.05f, $"Tageslänge {l:F1} h");
+        }
+
+        [Test]
+        public void Tagesverlauf_SonneImOstenSuedenWesten()
+        {
+            var tag = Neu<Tagesverlauf>("Tag"); tag.Breitengrad = 48f;
+            var jahr = Neu<Jahresverlauf>("Jahr"); jahr.Jahreszeit = 1; Jahresverlauf.Aktiv = jahr;   // Sommeranfang
+            var mittag = tag.Sonnenrichtung(0.5f); var morgen = tag.Sonnenrichtung(0.3f); var abend = tag.Sonnenrichtung(0.7f); var nacht = tag.Sonnenrichtung(0f);
+            Assert.Less(mittag.z, 0f, "Mittags steht die Sonne im Süden (−z)");
+            Assert.AreEqual(65.4f, Mathf.Asin(mittag.y) * Mathf.Rad2Deg, 1.5f, "Mittagshöhe zur Sommersonnenwende bei 48°");
+            Assert.Greater(morgen.x, 0.3f, "Vormittags im Osten (+x)"); Assert.Less(abend.x, -0.3f, "Nachmittags im Westen (−x)");
+            Assert.Less(nacht.y, 0f, "Um Mitternacht unter dem Horizont");
+            jahr.Jahreszeit = 3; Assert.AreEqual(18.6f, Mathf.Asin(tag.Sonnenrichtung(0.5f).y) * Mathf.Rad2Deg, 1.5f, "Mittagshöhe zur Wintersonnenwende");
+        }
+
+        [TestCase(-10f, "eisig")]
+        [TestCase(0f, "frostig")]
+        [TestCase(6f, "kalt")]
+        [TestCase(13f, "mild")]
+        public void Wetter_Temperaturwort(float grad, string wort)
+        {
+            var w = Neu<Wetter>("Wetter"); w.Temperatur = grad; Assert.AreEqual(wort, w.Temperaturwort);
+        }
+
+        [Test]
+        public void Wetter_TemperaturFolgtJahreszeitTagUndWetter()
+        {
+            var w = Neu<Wetter>("Wetter"); var jahr = Neu<Jahresverlauf>("Jahr"); var tag = Neu<Tagesverlauf>("Tag");
+            w.Jahr = jahr; w.Tag = tag; tag.Zeit = 0.62f;
+            float T(int j) { jahr.Jahreszeit = j; TestHilfen.Schreibe(jahr, "zeit", jahr.JahreszeitDauer * 0.5f); TestHilfen.Rufe(w, "Temperaturen"); return w.Temperatur; }
+            float fr = T(0), so = T(1), he = T(2), wi = T(3);
+            Assert.Greater(so, fr); Assert.Greater(so, he); Assert.Less(wi, fr); Assert.Less(wi, he);
+            Assert.Less(wi, 3f, "Winter muss frostig sein"); Assert.Greater(so, 18f, "Sommer muss warm sein");
+            jahr.Jahreszeit = 1; tag.Zeit = 0.12f; TestHilfen.Rufe(w, "Temperaturen"); float nachts = w.Temperatur;
+            tag.Zeit = 0.62f; TestHilfen.Rufe(w, "Temperaturen"); float tags = w.Temperatur;
+            Assert.Greater(tags, nachts + 5f, "Tagesgang fehlt");
+            w.Niederschlag = 1f; w.Windstaerke = 1f; w.Truebung = 1f; TestHilfen.Rufe(w, "Temperaturen");
+            Assert.Less(w.Temperatur, tags - 6f, "Sturm und Regen kühlen nicht");
+        }
+
+        // ---------------------------------------------------------------- Beerenvorrat
+        [Test]
+        public void Vorkommen_PflueckenEntferntBeeren()
+        {
+            var g = new GameObject("Test_Beerenstrauch"); erzeugt.Add(g);
+            var mesh = new Mesh { name = "Strauch" };
+            var v = new List<Vector3>(); var blatt = new List<int>(); var beere = new List<int>();
+            for (int k = 0; k < 20; k++) { int b = v.Count; v.Add(new Vector3(k, 0, 0)); v.Add(new Vector3(k, 1, 0)); v.Add(new Vector3(k + 1, 0, 0)); (k < 4 ? blatt : beere).AddRange(new[] { b, b + 1, b + 2 }); }
+            mesh.SetVertices(v); mesh.subMeshCount = 2; mesh.SetTriangles(blatt, 0); mesh.SetTriangles(beere, 1);
+            g.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = g.AddComponent<MeshRenderer>(); var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+            mr.sharedMaterials = new[] { new Material(sh) { name = "Blatt" }, new Material(sh) { name = "Beere_Rot" } };
+            var vk = g.AddComponent<Vorkommen>(); vk.Max = 8; vk.Vorrat = 8; TestHilfen.Rufe(vk, "OnEnable");
+            var netz = g.GetComponent<MeshFilter>().sharedMesh;
+            Assert.AreNotSame(mesh, netz, "Vorkommen arbeitet nicht auf einer Kopie (würde das Modell für alle Sträucher ändern)");
+            Assert.AreEqual(16 * 3, netz.GetTriangles(1).Length);
+            Assert.AreEqual(4, vk.Nimm(4)); Assert.AreEqual(4, vk.Vorrat);
+            Assert.AreEqual(8 * 3, netz.GetTriangles(1).Length, "halber Vorrat: halbe Beeren");
+            Assert.AreEqual(4 * 3, netz.GetTriangles(0).Length, "Blätter dürfen nicht verschwinden");
+            Assert.AreEqual(4, vk.Nimm(10)); Assert.IsTrue(vk.Leer); Assert.AreEqual(0, netz.GetTriangles(1).Length);
+            Assert.AreEqual(0, vk.Nimm(2), "leerer Strauch gibt nichts");
+            TestHilfen.Rufe(vk, "OnDisable"); Assert.AreSame(mesh, g.GetComponent<MeshFilter>().sharedMesh, "OnDisable stellt das Originalnetz nicht wieder her");
+        }
+
+        [Test]
+        public void Vorkommen_ZweiBeerenTeilnetzeEinMesh()
+        {   // Frühlingsstrauch: Blüten und Beeren tragen beide ein Vorratsmaterial; früher entstand eine Kopie der Kopie (im Spiel nicht lesbar)
+            var g = new GameObject("Test_Fruehlingsstrauch"); erzeugt.Add(g);
+            var mesh = new Mesh { name = "Fruehling" };
+            var v = new List<Vector3>(); var t = new[] { new List<int>(), new List<int>(), new List<int>() };
+            for (int k = 0; k < 24; k++) { int b = v.Count; v.Add(new Vector3(k, 0, 0)); v.Add(new Vector3(k, 1, 0)); v.Add(new Vector3(k + 1, 0, 0)); t[k % 3].AddRange(new[] { b, b + 1, b + 2 }); }
+            mesh.SetVertices(v); mesh.subMeshCount = 3; for (int i = 0; i < 3; i++) mesh.SetTriangles(t[i], i);
+            g.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = g.AddComponent<MeshRenderer>(); var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+            mr.sharedMaterials = new[] { new Material(sh) { name = "Blatt" }, new Material(sh) { name = "Beere_Rot" }, new Material(sh) { name = "Beere_Blau" } };
+            var vk = g.AddComponent<Vorkommen>(); vk.Max = 4; vk.Vorrat = 4; TestHilfen.Rufe(vk, "OnEnable");
+            var netz = g.GetComponent<MeshFilter>().sharedMesh;
+            Assert.AreNotSame(mesh, netz); StringAssert.DoesNotContain("(Vorrat) (Vorrat)", netz.name, "Kopie einer Kopie");
+            vk.Nimm(2);
+            Assert.AreEqual(4 * 3, netz.GetTriangles(1).Length, "erstes Beeren-Teilnetz halbiert"); Assert.AreEqual(4 * 3, netz.GetTriangles(2).Length, "zweites Beeren-Teilnetz halbiert");
+            Assert.AreEqual(8 * 3, netz.GetTriangles(0).Length, "Blätter bleiben");
+            TestHilfen.Rufe(vk, "OnDisable");
+            Assert.AreSame(mesh, g.GetComponent<MeshFilter>().sharedMesh, "OnDisable stellt bei zwei Teilnetzen nicht das Original her");
+            Assert.IsTrue(netz == null, "Netzkopie wird beim Abschalten nicht freigegeben");
+        }
+
+        // ---------------------------------------------------------------- Skriptdateien
+        [Test]
+        public void Komponenten_LiegenInGleichnamigenDateien()
+        {   // Unity speichert ein MonoBehaviour nur, wenn es in einer Datei gleichen Namens steht; sonst „Missing Script“ nach dem Laden
+            var typen = typeof(Stamm).Assembly.GetTypes().Where(t => t.Namespace == "Landschaft" && typeof(MonoBehaviour).IsAssignableFrom(t) && !t.IsAbstract && !t.IsNested).ToList();
+            Assert.Greater(typen.Count, 20);
+            var skripte = UnityEditor.AssetDatabase.FindAssets("t:MonoScript", new[] { "Assets/Landschaft" })
+                .Select(g => UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.MonoScript>(UnityEditor.AssetDatabase.GUIDToAssetPath(g)))
+                .Where(m => m != null && m.GetClass() != null).Select(m => m.GetClass()).ToHashSet();
+            var fehlt = typen.Where(t => !skripte.Contains(t)).Select(t => t.Name).ToList();
+            Assert.IsEmpty(fehlt, "Komponenten ohne gleichnamige Datei: " + string.Join(", ", fehlt));
+        }
+
+        // ---------------------------------------------------------------- Beschreibungen
+        [TestCase("Beerenstrauch_01", "Beeren")]
+        [TestCase("Laubbaum_02", "Holz")]
+        [TestCase("Totholz_01", "Holz")]
+        [TestCase("Fels_03", "Feuerstein")]
+        [TestCase("Lagerfeuer_01", "Raubtiere")]
+        [TestCase("Fackel", "Licht am Abend")]
+        [TestCase("Zelt_01", "Schlafplatz für 4")]
+        [TestCase("Holzstapel", "Speichert: Holz")]
+        [TestCase("Vorratsgrube", "Speichert")]
+        [TestCase("Kraut_01", "Heilkraft")]
+        public void Befehle_BeschreibungNenntAngebot(string objekt, string erwartet)
+        {
+            StringAssert.Contains(erwartet, Befehle.Beschreibung(objekt));
+        }
+
+        [Test]
+        public void Befehle_AufgabenDeckenWeltobjekteAb()
+        {
+            var namen = Befehle.Aufgaben.Select(a => a.aufgabe.Name).ToList();
+            foreach (var n in new[] { "Beeren sammeln", "Pilze sammeln", "Kräuter sammeln", "Baum fällen", "Holz sammeln", "Feuerstein suchen" })
+                CollectionAssert.Contains(namen, n);
+            foreach (var a in Befehle.Aufgaben) { Assert.Greater(a.aufgabe.Dauer, 0f, a.aufgabe.Name); Assert.Greater(a.aufgabe.Ertraege.Length, 0, a.aufgabe.Name); }
+            Assert.AreEqual("Tiere jagen", Befehle.Jagen.Name); Assert.AreEqual("Speere", Befehle.Jagen.Braucht);
+            Assert.AreEqual("Wasser holen", Befehle.WasserHolen.Name); Assert.AreEqual("Fische fangen", Befehle.Fischen.Name);
+        }
+
+        [Test]
+        public void Jahresverlauf_VierJahreszeiten()
+        {
+            CollectionAssert.AreEqual(new[] { "Fruehling", "Sommer", "Herbst", "Winter" }, Jahresverlauf.Namen);
+        }
+
+        [Test]
+        public void Hund_NahFindetHund()
+        {
+            var h = Neu<Hund>("Hund"); h.transform.position = new Vector3(3, 0, 0); TestHilfen.Rufe(h, "OnEnable");
+            try
+            {
+                Assert.AreSame(h, Hund.Nah(new Vector3(4, 0, 0), 2f));
+                Assert.IsNull(Hund.Nah(new Vector3(10, 0, 0), 2f));
+            }
+            finally { TestHilfen.Rufe(h, "OnDisable"); }
+        }
+    }
+}

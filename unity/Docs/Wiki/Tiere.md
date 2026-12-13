@@ -156,7 +156,7 @@ Hunde waren in der Steinzeit schon domestiziert: der Wolf wurde im späten Jungp
 
 | Lage | Auslöser | Verhalten | Werte |
 |---|---|---|---|
-| Verteidigung | ein Raubtier jagt oder greift an, oder kommt dem Lager näher als `Wachradius` | rennt ihm entgegen (`Renntempo` 2,2), bleibt auf `Stellabstand` stehen, wendet sich ihm zu und bellt (Angriff-Clip alle 1,2 s). Das Raubtier bricht Jagd und Angriff ab, sobald ein Hund näher als `Hundschreck = 2,5` ist (`Rueckzug`); nur der Höhlenbär lässt sich nicht beeindrucken | Wachradius 14, Stellabstand 1,4 |
+| Verteidigung | ein Raubtier jagt oder greift an, oder kommt dem Lager näher als `Wachradius` | rennt ihm entgegen (`Renntempo` 2,2, auf dem A*-Weg der `Wegsuche` um Zelte, Feuer und Felsen herum; neu gesucht, wenn das Ziel 1,5 m wandert oder alle 3 s), bleibt auf `Stellabstand` stehen, wendet sich ihm zu und bellt (Angriff-Clip alle 1,2 s). Das Raubtier bricht Jagd und Angriff ab, sobald ein Hund näher als `Hundschreck = 2,5` ist (`Rueckzug`); nur der Höhlenbär lässt sich nicht beeindrucken | Wachradius 14, Stellabstand 1,4 |
 | Jagd | ein Sammler mit Aufgabe „Tiere jagen“ ist unterwegs (`Hin` oder `Arbeiten`) und höchstens `Jagdweite` vom Lager entfernt | folgt dem nächsten Jäger schräg hinter ihm (`Folgeabstand` 1,8; ab 6 m im Rennen). Beute flieht auch vor dem Hund (`Hund.Nah(p, Scheu)`); ist beim Zuschlagen ein Hund näher als 6 m, bringt der Gang **1 Fleisch mehr** (`Sammler.mitHund`) | Jagdweite 60 |
 | Lager | sonst | streift zwischen Feuer und Fackelring umher (Ring 1,5–4,5), liegt 3–9 s, steht wieder auf | Tempo 0,9 |
 
