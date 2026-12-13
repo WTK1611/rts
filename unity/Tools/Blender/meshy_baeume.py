@@ -10,7 +10,8 @@ Eingabe: `Tools/Meshy/baeume/modelle/<Baum>.glb` (Meshy smart-topology, ohne Tex
 2. Färben wie die Zelte (`meshy_zelte.faerbe`): Farbe je Fläche aus der passenden Ansicht, 10 Töne. Jeder Ton ist
    Laub (grün) oder Holz.
 3. Jahreszeiten:
-   - Laubbaum: Frühling heller, gelbgrün, 7 % der oberen Laubflächen blühen weiß-rosa; Sommer wie die Vorlage;
+   - Laubbaum: Frühling heller, gelbgrün, 7 % der oberen Laubflächen blühen weiß-rosa; Sommer helles, kräftiges
+     Grün (`sattgruen`);
      Herbst je Laubbüschel rot, orange oder gold (Helligkeit vom Sommerton); Winter das kahle Modell mit Schnee
      aus der Vorlage und auf den Flächen nach oben. Fehlt das Wintermodell: das Laub wird gelöscht, Stamm und Äste
      bleiben, Schnee auf den Ästen nach oben.
@@ -127,6 +128,13 @@ def toene_baum(ob, farben, winter=False):
     return toene, idx
 
 
+def sattgruen(c):
+    """Sommerlaub der Laubbäume: frisches, helles, kräftiges Grün. Farbton zum reinen Grün hin (0,29), Sättigung
+    mindestens 0,62, Helligkeit × 1,45 (dunkle Töne bleiben dunkler als helle, die Facetten bleiben lesbar)."""
+    h, sat, v = colorsys.rgb_to_hsv(*c)
+    return colorsys.hsv_to_rgb(h + (0.29 - h) * 0.6, max(0.62, min(0.9, sat * 1.4)), min(0.92, v * 1.45 + 0.04))
+
+
 def kraeftiger(c, faktor=1.3):
     h, sat, v = colorsys.rgb_to_hsv(*c); return colorsys.hsv_to_rgb(h, min(1.0, sat * faktor), min(1.0, v * 1.2))
 
@@ -186,8 +194,9 @@ def baue(name, a):
             for f, j in zip(cp.data.polygons, idx):
                 c = toene[j]; laub = ist_laub(c); oben = f.normal.z
                 if art == "laub":
+                    if laub and jz in ("Fruehling", "Sommer"): c = sattgruen(c)
                     if jz == "Fruehling" and laub:
-                        c = BLUETE if (oben > 0.3 and buesche(f.center, 0.12) % 100 < 7) else mische(c, (0.62, 0.80, 0.30), 0.40)
+                        c = BLUETE if (oben > 0.3 and buesche(f.center, 0.12) % 100 < 7) else mische(c, (0.66, 0.86, 0.34), 0.40)
                     elif jz == "Herbst" and laub:
                         h = HERBST[buesche(f.center) % 3]; c = tuple(min(1.0, x * (0.55 + hell(toene[j]) * 1.4)) for x in h)
                     elif jz == "Winter":   # kein Wintermodell: Laub fällt weg (unten), Schnee auf den Ästen
