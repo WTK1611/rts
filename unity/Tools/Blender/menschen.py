@@ -788,7 +788,12 @@ def build_baby(name, x=0.0):
     for pb in rig.pose.bones: pb.rotation_mode = "QUATERNION"
     ob.parent = rig; mod = ob.modifiers.new("Skelett", "ARMATURE"); mod.object = rig
     rig.location = (x, 0, 0)
-    # Clips: Stehen (Strampeln), Liegen, Schlafen
+    baby_clips(rig, H)
+    return ob, rig, cols, dict(H=H)
+
+
+def baby_clips(rig, H):
+    """Clips des Babys (Skelett Root, Hips, Head): Stehen (Strampeln), Liegen, Schlafen. Auch für die Meshy-Babys."""
     ad = rig.animation_data_create(); acts = {}
     for clip, n in (("Stehen", 48), ("Liegen", 48), ("Schlafen", 72)):
         act = bpy.data.actions.new(clip); ad.action = act
@@ -808,7 +813,6 @@ def build_baby(name, x=0.0):
         act.use_frame_range = True; act.frame_start = 0; act.frame_end = n
     ad.action = acts["Stehen"]
     if hasattr(acts["Stehen"], "slots"): ad.action_slot = acts["Stehen"].slots[0]
-    return ob, rig, cols, dict(H=H)
 
 
 # ----------------------------------------------------------------- Steckteile

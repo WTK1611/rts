@@ -88,7 +88,11 @@ Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf
 
 | Messfahrt | `Messfahrt.cs`, Kategorie `Messfahrt`, nur auf Aufruf (`Explicit`) | 3 Spieltage, Sommer, „Jeder seine Arbeit“: erzeugte und verbrauchte kcal je Lebensmittel und Person, Deckung, Vorrat, schlechteste Verfassung, Tote; Ergebnis in `Captures/Tests/messfahrt.txt` ([[Ernaehrung]]) |
 | Erholen | Mensch mit der Ablage am weitesten vom Feuer (Holzsammler), Verletzung 0,9, keine Kräuter, 16 m entfernt | geht bis auf 2,5 m ans Lagerfeuer, Verletzung sinkt dort |
-## Letzter Lauf (13.12.2026, nach Nebel ohne Zustand, Meshy-Figuren und neuem Maßstab der Menschen)
+## Letzter Lauf (13.12.2026, nach den Meshy-Frauen, Babys und 55-Jährigen)
+
+Voller Lauf mit 139 Tests: **137 bestanden, 2 gescheitert**, in 528 s: `Kamera_MindesthoeheUndGrenze` („Taste D bewegt die Kamera nicht“, die Kamera stand still bei x 79,950) und `Geraeusche_JahreszeitWetterUndAuswahl` („Winternacht nicht zu hören“, Lautstärke 0). Diesmal scheiterten beide auch einzeln wiederholt; Unity lag dabei im Hintergrund (ohne Fensterfokus). Beide laufen über Echtzeit (gedrückte Taste, Überblendung in unskalierter Zeit) und haben mit den Figuren nichts zu tun; in früheren Läufen bestanden sie einzeln. Offen als [[Unklar]] U-46.
+
+Lauf davor (nach Nebel ohne Zustand, Meshy-Männern und neuem Maßstab der Menschen):
 
 Voller Lauf mit 139 Tests (Logik, Szene, Simulation): **136 bestanden, 3 gescheitert**, in 288 s. Die drei sind wieder die Eingabetests mit simulierter Maus und Tastatur (`Steuerung_KlickRahmenTastenRechtsklickUndLeiste`: der Klick traf `Frau_02`, wählte aber niemanden, das Spielfenster meldete nur 1626 × 329 Punkte; `Strategie_AlleZumLagerUndZurueck`, `Strategie_AlleSammelnUndEinzelbefehl`). Einzeln wiederholt bestanden alle drei. Im Lauf davor scheiterten auf dieselbe Weise `Kamera_MindesthoeheUndGrenze` und `Geraeusche_JahreszeitWetterUndAuswahl`, einzeln ebenfalls bestanden. Diese Tests hängen an Fensterfokus und Fenstergröße ([[Unklar]] U-46).
 

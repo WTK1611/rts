@@ -33,12 +33,12 @@ namespace Landschaft.EditorTools
             new Color(0.72f, 0.64f, 0.32f), new Color(0.93f, 0.95f, 0.97f),
         };
 
-        /// <summary>Menschen: je Altersklasse eine Reihe, Mann links, Frau rechts (Baby allein).</summary>
+        /// <summary>Menschen: je Altersklasse eine Reihe, Mann (Junge) links, Frau (Mädchen) rechts.</summary>
         static readonly (string label, string m, string w)[] Ages =
         {
-            ("Baby", "Baby_01", null), ("Kleinkind", "Kleinkind_M", "Kleinkind_W"), ("Kind", "Kind_M", "Kind_W"),
+            ("Baby", "Baby_M", "Baby_W"), ("Kleinkind", "Kleinkind_M", "Kleinkind_W"), ("Kind", "Kind_M", "Kind_W"),
             ("Teen", "Teen_M", "Teen_W"), ("Erwachsen", "Mann_01", "Frau_01"), ("Mittleres Alter", "Mann_02", "Frau_02"),
-            ("Alt", "Alt_M", "Alt_W"),
+            ("Reif", "Mann_03", "Frau_03"), ("Alt", "Alt_M", "Alt_W"),
         };
 
         const float ColumnGap = 1.0f;   // Abstand zwischen den Jahreszeiten (zusätzlich zur Modellbreite)

@@ -299,6 +299,36 @@ def export(ob, rig, out, name):
         path_mode="STRIP", embed_textures=False, colors_type="SRGB")
 
 
+def baby(ob, name, H):
+    """Meshy-Baby im Bündel: Skelett wie Baby_01 (Root, Hips, Head). Der Hals ist die schmalste Stelle zwischen
+    Bündelrand und Kopf (oberes Drittel bis 70 % der Höhe); um ihn herum gehen die Gewichte weich von Hips zu Head über."""
+    xs = {}
+    for v in ob.data.vertices:
+        k = round(v.co.z / H, 2)
+        if 0.40 <= k <= 0.72: xs.setdefault(k, []).append(abs(v.co.x))
+    breite = {k: max(v) for k, v in xs.items() if len(v) > 3}
+    hz = H * (min(breite, key=breite.get) if breite else 0.58)
+    arm = bpy.data.armatures.new(name + "_Rig"); rig = bpy.data.objects.new(name + "_Rig", arm)
+    bpy.context.scene.collection.objects.link(rig)
+    bpy.ops.object.select_all(action="DESELECT"); rig.select_set(True); bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    e = arm.edit_bones.new("Root"); e.head = (0, 0, 0); e.tail = (0, 0, H * 0.3)
+    h = arm.edit_bones.new("Hips"); h.head = (0, 0, H * 0.05); h.tail = (0, 0, hz); h.parent = e
+    k = arm.edit_bones.new("Head"); k.head = (0, 0, hz); k.tail = (0, 0, H); k.parent = h; k.use_connect = True
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for pb in rig.pose.bones: pb.rotation_mode = "QUATERNION"
+    gh = ob.vertex_groups.new(name="Hips"); gk = ob.vertex_groups.new(name="Head")
+    weich = H * 0.06
+    for v in ob.data.vertices:
+        t = min(1.0, max(0.0, (v.co.z - (hz - weich / 2)) / weich))
+        if t < 1: gh.add([v.index], 1.0 - t, "REPLACE")
+        if t > 0: gk.add([v.index], t, "REPLACE")
+    ob.parent = rig; mod = ob.modifiers.new("Skelett", "ARMATURE"); mod.object = rig
+    me.baby_clips(rig, H)
+    print("Baby: Hals bei %.2f der Höhe" % (hz / H))
+    return rig
+
+
 def main():
     hier = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser()
@@ -309,7 +339,19 @@ def main():
     ap.add_argument("--out", default=os.path.join(hier, "..", "..", "Assets", "Landschaft", "Menschen"))
     ap.add_argument("--probe", action="store_true", help="nur Posenbild rendern, nichts exportieren")
     ap.add_argument("--messen", action="store_true", help="nur die Gelenke aus dem Schnittraster ausgeben")
+    ap.add_argument("--baby", action="store_true", help="Baby im Bündel: Höhe 0,22, Skelett Root/Hips/Head, Clips Stehen/Liegen/Schlafen")
     a = ap.parse_args()
+    if a.baby:
+        H = 0.22
+        lp.new_scene()
+        ob = lade(os.path.abspath(a.glb), H); ob.name = a.name
+        rig = baby(ob, a.name, H)
+        os.makedirs(a.out, exist_ok=True)
+        textur_verkleinern(ob, 512, os.path.abspath(a.out), a.name)
+        export(ob, rig, a.out, a.name)
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.join(a.out, a.name + ".blend"))
+        print("fertig:", os.path.join(a.out, a.name + ".fbx"))
+        return
     d = me.figure_dims(*a.figur); H = d["H"]
     lp.new_scene()
     ob = lade(os.path.abspath(a.glb), H); ob.name = a.name

@@ -12,8 +12,8 @@ Stand: 13.12.2026.
 |---|---|---|---|
 | U-01 | Körbe werden hergestellt, aber nie gebraucht ([[Statusleiste]], [[Wirtschaft]]) | Körbe macht man aus **Schilf**. **Jede Sammlerin braucht einen Korb.** Schilf kann man sammeln. Zum Flechten braucht man eine **Klinge**. | U-10 bis U-14 |
 | U-02 | Kinder: „suchen Feuerstein“, die Sucherin ist aber `Teen_W` und zählt als Frau ([[Menschen]], [[Statusleiste]]) | **Kinder arbeiten nicht.** **Ab 7 Jahren** dürfen sie Feuerstein aufsammeln und der Frau, der sie folgen, beim Sammeln helfen (Pilze, Beeren …). | U-15 bis U-19 |
-| U-03 | Babys teilten sich ein Modell (`Baby_01`) | **Babys werden nach Junge und Mädchen unterschieden** (`Baby_M`, `Baby_W`). | U-20 |
-| U-04 | Es fehlten Figuren von etwa 55 Jahren | **Mann und Frau mit 55 Jahren** kommen dazu (Bilder und Meshy-Modelle). | U-21, U-22 |
+| U-03 | Babys teilten sich ein Modell (`Baby_01`) | **Babys werden nach Junge und Mädchen unterschieden** (`Baby_M`, `Baby_W`). Modelle fertig 13.12.2026. | U-20 |
+| U-04 | Es fehlten Figuren von etwa 55 Jahren | **Mann und Frau mit 55 Jahren** kommen dazu (Bilder und Meshy-Modelle). Modelle `Mann_03`/`Frau_03` fertig 13.12.2026, noch nicht in der Sammel-Testszene. | U-21, U-22 |
 | U-05 | Technologiebaum, Forschungsziele, Rezepte | Steht im Wiki: [[Technologie]] (Vorschlag, nicht im Spiel). | U-30 bis U-37 |
 | U-06 | Maßstab der Menschen: die Doku nannte 0,68 und 0,69, Frauen waren so groß wie Männer | **Alle Maßstäbe der Menschen werden korrigiert.** Feste Höhentabelle in [[Menschen]] (1 Einheit = 2,5 m, Frauen gut 6 % kleiner); alle Figuren sind danach neu gebaut. **Erledigt 13.12.2026.** | – |
 | U-07 | Fischfang | Fische fängt man **mit dem Speer**, **mit dem Fangkorb** (Korb aus Flechtwerk, wird im flachen Wasser über den Fisch gestülpt) oder **mit Reusen** (bleiben im Wasser und fangen allein). | U-28, U-29 |

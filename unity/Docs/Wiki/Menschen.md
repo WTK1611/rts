@@ -51,9 +51,17 @@ Nach dem Mann sind die Frau und alle männlichen Altersstufen Meshy-Modelle. Weg
 | `Teen_M` | Variante 2 | 8 000 | gemessen | `Tools/Backup/Teen_M_blender/` |
 | `Mann_02` | Variante 1 | 8 000 | gemessen | `Tools/Backup/Mann_02_blender/` |
 | `Alt_M` | Variante 2 | 8 000 | gemessen | `Tools/Backup/Alt_M_blender/` |
-| `Baby_M` | Variante 2 | 5 000 | – (noch nicht gebunden, `Tools/Meshy/Baby_01/Baby_M_meshy.glb`) | – |
+| `Baby_M` | Variante 2 | 5 000 | Baby-Skelett (`--baby`) | `Baby_01` bleibt |
+| `Kleinkind_W` | Variante 1 | 6 000 | gemessen | `Tools/Backup/Kleinkind_W_blender/` |
+| `Kind_W` | Variante 1 | 7 000 | gemessen | `Tools/Backup/Kind_W_blender/` |
+| `Teen_W` | Variante 1 | 8 000 | gemessen | `Tools/Backup/Teen_W_blender/` |
+| `Frau_02` | Variante 1 | 8 000 | gemessen | `Tools/Backup/Frau_02_blender/` |
+| `Frau_03` | Variante 1 | 8 000 | gemessen | `Tools/Backup/Frau_03_blender/` (Platzhalter) |
+| `Mann_03` | Variante 1 | 8 000 | gemessen | `Tools/Backup/Mann_03_blender/` (Platzhalter) |
+| `Alt_W` | Variante 1 | 8 000 | gemessen | `Tools/Backup/Alt_W_blender/` |
+| `Baby_W` | Variante 1 | 5 000 | Baby-Skelett (`--baby`) | – |
 
-Offen: Frauen (Kleinkind_W, Kind_W, Teen_W, Frau_02, Frau_03, Alt_W, Baby_W) und Mann_03 – die Vorlagen sind gemacht und warten auf die Auswahl ([[Bilder]]).
+Damit sind alle 16 Figuren Meshy-Modelle (Meshy-Kosten: 30 Credits je Figur). Babys bekommen ein eigenes kleines Skelett: `meshy_binden.py --baby` skaliert auf 0,22, setzt den Hals an die schmalste Stelle zwischen Bündelrand und Kopf (gemessen 0,65 der Höhe), verteilt die Gewichte weich zwischen Hips und Head und übernimmt die Clips aus `menschen.baby_clips()`. Offen: Wie Babys, Mann_03 und Frau_03 in die Sammel-Testszene kommen ([[Unklar]] U-20, U-21).
 
 ![Frau_01 von vier Seiten](../Modelle/Frau_01_meshy_vier_seiten.jpg)
 ![Frau_01 in allen elf Posen](../Modelle/Frau_01_meshy_posen.jpg)
@@ -67,6 +75,22 @@ Offen: Frauen (Kleinkind_W, Kind_W, Teen_W, Frau_02, Frau_03, Alt_W, Baby_W) und
 ![Mann_02 in allen Posen](../Modelle/Mann_02_meshy_posen.jpg)
 ![Alt_M von vier Seiten](../Modelle/Alt_M_meshy_vier_seiten.jpg)
 ![Alt_M in allen Posen](../Modelle/Alt_M_meshy_posen.jpg)
+![Kleinkind_W von vier Seiten](../Modelle/Kleinkind_W_meshy_vier_seiten.jpg)
+![Kleinkind_W in allen Posen](../Modelle/Kleinkind_W_meshy_posen.jpg)
+![Kind_W von vier Seiten](../Modelle/Kind_W_meshy_vier_seiten.jpg)
+![Kind_W in allen Posen](../Modelle/Kind_W_meshy_posen.jpg)
+![Teen_W von vier Seiten](../Modelle/Teen_W_meshy_vier_seiten.jpg)
+![Teen_W in allen Posen](../Modelle/Teen_W_meshy_posen.jpg)
+![Frau_02 von vier Seiten](../Modelle/Frau_02_meshy_vier_seiten.jpg)
+![Frau_02 in allen Posen](../Modelle/Frau_02_meshy_posen.jpg)
+![Frau_03 von vier Seiten](../Modelle/Frau_03_meshy_vier_seiten.jpg)
+![Frau_03 in allen Posen](../Modelle/Frau_03_meshy_posen.jpg)
+![Mann_03 von vier Seiten](../Modelle/Mann_03_meshy_vier_seiten.jpg)
+![Mann_03 in allen Posen](../Modelle/Mann_03_meshy_posen.jpg)
+![Alt_W von vier Seiten](../Modelle/Alt_W_meshy_vier_seiten.jpg)
+![Alt_W in allen Posen](../Modelle/Alt_W_meshy_posen.jpg)
+![Baby_M von vier Seiten](../Modelle/Baby_M_meshy_vier_seiten.jpg)
+![Baby_W von vier Seiten](../Modelle/Baby_W_meshy_vier_seiten.jpg)
 
 ## Mann, dritte Fassung (Sicherung)
 
@@ -98,20 +122,20 @@ Je Figur `.fbx` (Skelett + Clips), `.obj` (Ruhepose), `.blend`, `.farben.json`. 
 
 | Datei | Altersklasse (Alter) | Höhe (1 Einheit = 2,5 m) | Modell | Besonderheit | Zählung im `Stamm` |
 |---|---|---|---|---|---|
-| `Baby_01` | Baby (0) | 0,22 (55 cm) | Blender | wird getragen; kleines Skelett (Root, Hips, Head), Clips Stehen, Liegen, Schlafen; Meshy `Baby_M` liegt bereit, `Baby_W` als Vorlage | Kinder |
-| `Kleinkind_M` / `_W` | Kleinkind (1–4) | 0,36 / 0,36 (90 cm) | Meshy / Blender | Kopf ⅓ der Höhe | Kinder |
-| `Kind_M` / `_W` | Kind (5–11) | 0,50 / 0,49 (1,25 / 1,23 m) | Meshy / Blender | schlank, Zöpfe bei W | Kinder |
-| `Teen_M` / `_W` | Teen (12–17) | 0,63 / 0,62 (1,58 / 1,55 m) | Meshy / Blender | lang und schmal, kein Bart | Männer / Frauen |
+| `Baby_M` / `Baby_W` | Baby (0) | 0,22 (55 cm) | Meshy / Meshy | im Bündel, wird getragen; kleines Skelett (Root, Hips, Head), Clips Stehen, Liegen, Schlafen. Noch nicht in der Sammel-Testszene, nur in der Schauszene (die alte Blender-Fassung `Baby_01` bleibt als Datei) | Kinder |
+| `Kleinkind_M` / `_W` | Kleinkind (1–4) | 0,36 / 0,36 (90 cm) | Meshy / Meshy | Kopf ⅓ der Höhe, Zöpfchen bei W | Kinder |
+| `Kind_M` / `_W` | Kind (5–11) | 0,50 / 0,49 (1,25 / 1,23 m) | Meshy / Meshy | schlank, Zopf und Stirnband bei W | Kinder |
+| `Teen_M` / `_W` | Teen (12–17) | 0,63 / 0,62 (1,58 / 1,55 m) | Meshy / Meshy | lang und schmal, kein Bart; W mit Feder im Stirnband | Männer / Frauen |
 | `Mann_01` / `Frau_01` | Erwachsen (18–39) | 0,68 / 0,64 (1,70 / 1,60 m) | Meshy / Meshy | Grundfigur | Männer / Frauen |
-| `Mann_02` / `Frau_02` | Mittleres Alter (40–49) | 0,68 / 0,64 | Meshy / Blender | breiter, Bauch, graue Strähnen | Männer / Frauen |
-| `Mann_03` / `Frau_03` | Reif (50–62), **neu** | 0,67 / 0,63 (1,68 / 1,58 m) | Blender-Platzhalter, Meshy-Vorlagen gemacht | leicht gebeugt (10°), grau meliert; noch nicht in der Szene | Männer / Frauen |
-| `Alt_M` / `_W` | Alt (ab 63) | 0,66 / 0,62 (1,65 / 1,55 m), gebeugt 22° | Meshy / Blender | weißes Haar, langer Bart, Fellumhang | Männer / Frauen |
+| `Mann_02` / `Frau_02` | Mittleres Alter (40–49) | 0,68 / 0,64 | Meshy / Meshy | breiter, Bauch, graue Strähnen; W mit hochgestecktem Zopf | Männer / Frauen |
+| `Mann_03` / `Frau_03` | Reif (50–62), **neu** | 0,67 / 0,63 (1,68 / 1,58 m) | Meshy / Meshy | leicht gebeugt (10°), grau meliert, Fellumhang; W mit Kräuterbündel am Gürtel; noch nicht in der Sammel-Testszene | Männer / Frauen |
+| `Alt_M` / `_W` | Alt (ab 63) | 0,66 / 0,62 (1,65 / 1,55 m), gebeugt 22° | Meshy / Meshy | weißes Haar, langer Bart, Fellumhang | Männer / Frauen |
 
 **Maßstab (seit 13.12.2026, [[Unklar]] U-06).** Vorher waren alle Erwachsenen 0,68–0,69 hoch, Frauen so groß wie Männer, Kinder zu klein (Kleinkind 0,32, Kind 0,45, Teen 0,60). Jetzt gilt eine feste Tabelle in `Tools/Blender/menschen.py`: `AGES[...]["h"]` ist die Höhe der Männer, `FRAU_FAKTOR` macht Frauen gut 6 % kleiner, `hoehe(alter, geschlecht)` liefert den Wert. Gemessen wird vom Fuß bis zum höchsten Punkt (auch Haarknoten und Federn): ragt etwas über den Scheitel, baut `menschen.py` die Figur mit einem kleineren Maß neu (`SKALA`, 0,97–0,98), Meshy-Modelle werden beim Binden genau auf die Höhe skaliert. Gemessen in Unity (gebackenes Netz, Ruhepose): Mann_01 0,680, Frau_01 0,643, Teen_M 0,630, Kind_M 0,502, Kleinkind_M 0,360; Alt_M 0,64 im Stehen (gebeugt).
 
 ![Altersreihe aller Figuren im Spielmaßstab: Baby, Kleinkind M/W, Kind M/W, Teen M/W, Mann_01, Frau_01, Mann_02, Frau_02, Mann_03, Frau_03, Alt_M, Alt_W](../Modelle/Menschen_Altersreihe.jpg)
 
-*Altersreihe im Spielmaßstab (Unity, 13.12.2026). Mit Gesicht die Meshy-Modelle, kantig die Blender-Platzhalter.*
+*Altersreihe im Spielmaßstab (Unity, 13.12.2026), alle Figuren als Meshy-Modelle. Reif und Alt messen im Stehen etwas weniger, weil sie gebeugt stehen (Alt_W 0,60, Mann_03 0,66).*
 
 **Zählregel** (`Stamm.ZaehleMenschen()`, `Stamm.cs`): Beim Start werden die Kinder des Objekts `Menschen` nach Namensanfang gezählt: `Kind`, `Kleinkind`, `Baby` → Kinder; `Mann`, `Alt_M`, `Teen_M` → Männer; `Frau`, `Alt_W`, `Teen_W` → Frauen. Folge: Teens essen und trinken wie Erwachsene (3 je Tag), siehe [[Wirtschaft]].
 

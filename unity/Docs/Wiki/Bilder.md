@@ -160,19 +160,35 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 
 ![Alt_M: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Alt_M_ansichten.jpg)
 
+![Alt_W: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Alt_W_ansichten.jpg)
+
 ![Baby_01: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Baby_01_ansichten.jpg)
+
+![Baby_W: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Baby_W_ansichten.jpg)
 
 ![Frau_01: ziel, vorn, seite, hinten](../Modelle/Vorlagen/Ansichten/Frau_01_ansichten.jpg)
 
+![Frau_02: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Frau_02_ansichten.jpg)
+
+![Frau_03: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Frau_03_ansichten.jpg)
+
 ![Kind_M: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Kind_M_ansichten.jpg)
 
+![Kind_W: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Kind_W_ansichten.jpg)
+
 ![Kleinkind_M: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Kleinkind_M_ansichten.jpg)
+
+![Kleinkind_W: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Kleinkind_W_ansichten.jpg)
 
 ![Mann_01: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Mann_01_ansichten.jpg)
 
 ![Mann_02: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Mann_02_ansichten.jpg)
 
+![Mann_03: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Mann_03_ansichten.jpg)
+
 ![Teen_M: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Teen_M_ansichten.jpg)
+
+![Teen_W: ziel, vorn, links, hinten, rechts](../Modelle/Vorlagen/Ansichten/Teen_W_ansichten.jpg)
 
 ## Meshy-Texturen
 
@@ -180,23 +196,57 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 
 ![Alt_M_textur](../../Tools/Meshy/Alt_M/aus/Alt_M_textur.png)
 
+![Alt_W_meshy_base_color](../../Tools/Meshy/Alt_W/Alt_W_meshy_base_color.png)
+
+![Alt_W_textur](../../Tools/Meshy/Alt_W/aus/Alt_W_textur.png)
+
 ![Baby_M_meshy_base_color](../../Tools/Meshy/Baby_01/Baby_M_meshy_base_color.png)
+
+![Baby_M_textur](../../Tools/Meshy/Baby_01/aus/Baby_M_textur.png)
+
+![Baby_W_meshy_base_color](../../Tools/Meshy/Baby_W/Baby_W_meshy_base_color.png)
+
+![Baby_W_textur](../../Tools/Meshy/Baby_W/aus/Baby_W_textur.png)
+
+![Frau_02_meshy_base_color](../../Tools/Meshy/Frau_02/Frau_02_meshy_base_color.png)
+
+![Frau_02_textur](../../Tools/Meshy/Frau_02/aus/Frau_02_textur.png)
+
+![Frau_03_meshy_base_color](../../Tools/Meshy/Frau_03/Frau_03_meshy_base_color.png)
+
+![Frau_03_textur](../../Tools/Meshy/Frau_03/aus/Frau_03_textur.png)
 
 ![Kind_M_meshy_base_color](../../Tools/Meshy/Kind_M/Kind_M_meshy_base_color.png)
 
 ![Kind_M_textur](../../Tools/Meshy/Kind_M/aus/Kind_M_textur.png)
 
+![Kind_W_meshy_base_color](../../Tools/Meshy/Kind_W/Kind_W_meshy_base_color.png)
+
+![Kind_W_textur](../../Tools/Meshy/Kind_W/aus/Kind_W_textur.png)
+
 ![Kleinkind_M_meshy_base_color](../../Tools/Meshy/Kleinkind_M/Kleinkind_M_meshy_base_color.png)
 
 ![Kleinkind_M_textur](../../Tools/Meshy/Kleinkind_M/aus/Kleinkind_M_textur.png)
+
+![Kleinkind_W_meshy_base_color](../../Tools/Meshy/Kleinkind_W/Kleinkind_W_meshy_base_color.png)
+
+![Kleinkind_W_textur](../../Tools/Meshy/Kleinkind_W/aus/Kleinkind_W_textur.png)
 
 ![Mann_02_meshy_base_color](../../Tools/Meshy/Mann_02/Mann_02_meshy_base_color.png)
 
 ![Mann_02_textur](../../Tools/Meshy/Mann_02/aus/Mann_02_textur.png)
 
+![Mann_03_meshy_base_color](../../Tools/Meshy/Mann_03/Mann_03_meshy_base_color.png)
+
+![Mann_03_textur](../../Tools/Meshy/Mann_03/aus/Mann_03_textur.png)
+
 ![Teen_M_meshy_base_color](../../Tools/Meshy/Teen_M/Teen_M_meshy_base_color.png)
 
 ![Teen_M_textur](../../Tools/Meshy/Teen_M/aus/Teen_M_textur.png)
+
+![Teen_W_meshy_base_color](../../Tools/Meshy/Teen_W/Teen_W_meshy_base_color.png)
+
+![Teen_W_textur](../../Tools/Meshy/Teen_W/aus/Teen_W_textur.png)
 
 ![Mann_01_meshy_base_color](../../Tools/Meshy/bild1/Mann_01_meshy_base_color.png)
 
@@ -210,6 +260,14 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 
 ![Alt M meshy vier seiten](../Modelle/Alt_M_meshy_vier_seiten.jpg)
 
+![Alt W meshy posen](../Modelle/Alt_W_meshy_posen.jpg)
+
+![Alt W meshy vier seiten](../Modelle/Alt_W_meshy_vier_seiten.jpg)
+
+![Baby M meshy vier seiten](../Modelle/Baby_M_meshy_vier_seiten.jpg)
+
+![Baby W meshy vier seiten](../Modelle/Baby_W_meshy_vier_seiten.jpg)
+
 ![Bauten Jahreszeiten](../Modelle/Bauten_Jahreszeiten.png)
 
 ![Boden Jahreszeiten](../Modelle/Boden_Jahreszeiten.png)
@@ -221,6 +279,14 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 ![Frau 01 meshy vier seiten](../Modelle/Frau_01_meshy_vier_seiten.jpg)
 
 ![Frau 01 vier seiten](../Modelle/Frau_01_vier_seiten.png)
+
+![Frau 02 meshy posen](../Modelle/Frau_02_meshy_posen.jpg)
+
+![Frau 02 meshy vier seiten](../Modelle/Frau_02_meshy_vier_seiten.jpg)
+
+![Frau 03 meshy posen](../Modelle/Frau_03_meshy_posen.jpg)
+
+![Frau 03 meshy vier seiten](../Modelle/Frau_03_meshy_vier_seiten.jpg)
 
 ![Gegenstaende](../Modelle/Gegenstaende.png)
 
@@ -238,9 +304,17 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 
 ![Kind M meshy vier seiten](../Modelle/Kind_M_meshy_vier_seiten.jpg)
 
+![Kind W meshy posen](../Modelle/Kind_W_meshy_posen.jpg)
+
+![Kind W meshy vier seiten](../Modelle/Kind_W_meshy_vier_seiten.jpg)
+
 ![Kleinkind M meshy posen](../Modelle/Kleinkind_M_meshy_posen.jpg)
 
 ![Kleinkind M meshy vier seiten](../Modelle/Kleinkind_M_meshy_vier_seiten.jpg)
+
+![Kleinkind W meshy posen](../Modelle/Kleinkind_W_meshy_posen.jpg)
+
+![Kleinkind W meshy vier seiten](../Modelle/Kleinkind_W_meshy_vier_seiten.jpg)
 
 ![Lager Jahreszeiten](../Modelle/Lager_Jahreszeiten.png)
 
@@ -273,6 +347,10 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 ![Mann 02 meshy posen](../Modelle/Mann_02_meshy_posen.jpg)
 
 ![Mann 02 meshy vier seiten](../Modelle/Mann_02_meshy_vier_seiten.jpg)
+
+![Mann 03 meshy posen](../Modelle/Mann_03_meshy_posen.jpg)
+
+![Mann 03 meshy vier seiten](../Modelle/Mann_03_meshy_vier_seiten.jpg)
 
 ![Menschen Alter](../Modelle/Menschen_Alter.png)
 
@@ -321,6 +399,10 @@ Zielbild und die quadratischen Ansichten (768 px), die an Meshy „Multi-Image t
 ![Teen M meshy posen](../Modelle/Teen_M_meshy_posen.jpg)
 
 ![Teen M meshy vier seiten](../Modelle/Teen_M_meshy_vier_seiten.jpg)
+
+![Teen W meshy posen](../Modelle/Teen_W_meshy_posen.jpg)
+
+![Teen W meshy vier seiten](../Modelle/Teen_W_meshy_vier_seiten.jpg)
 
 ![Tiere Posen Mammut](../Modelle/Tiere_Posen_Mammut.png)
 
