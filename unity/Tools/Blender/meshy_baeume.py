@@ -12,7 +12,8 @@ Eingabe: `Tools/Meshy/baeume/modelle/<Baum>.glb` (Meshy smart-topology, ohne Tex
 3. Jahreszeiten:
    - Laubbaum: Frühling heller, gelbgrün, 7 % der oberen Laubflächen blühen weiß-rosa; Sommer wie die Vorlage;
      Herbst je Laubbüschel rot, orange oder gold (Helligkeit vom Sommerton); Winter das kahle Modell mit Schnee
-     aus der Vorlage und auf den Flächen nach oben. Fehlt das Wintermodell: Laub welk braun mit Schnee obenauf.
+     aus der Vorlage und auf den Flächen nach oben. Fehlt das Wintermodell: das Laub wird gelöscht, Stamm und Äste
+     bleiben, Schnee auf den Ästen nach oben.
    - Nadelbaum, Mammutbaum: Frühling hellere Triebe auf den Flächen nach oben, Herbst etwas oliv,
      Winter Schnee auf allen Flächen nach oben (Normale z > 0,45).
 4. Ausgabe nach Assets/Landschaft/Baeume_Meshy/<Name>_<Jz>.fbx, gleiche Namen wie die Low-Poly-Bäume in
@@ -189,13 +190,29 @@ def baue(name, a):
                         c = BLUETE if (oben > 0.3 and buesche(f.center, 0.12) % 100 < 7) else mische(c, (0.62, 0.80, 0.30), 0.40)
                     elif jz == "Herbst" and laub:
                         h = HERBST[buesche(f.center) % 3]; c = tuple(min(1.0, x * (0.55 + hell(toene[j]) * 1.4)) for x in h)
-                    elif jz == "Winter":   # kein Wintermodell: welkes Laub, Schnee obenauf
-                        c = SCHNEE if (oben > 0.5 and f.center.z > H * 0.3) else (mische(c, (0.42, 0.30, 0.20), 0.75) if laub else c)
+                    elif jz == "Winter":   # kein Wintermodell: Laub fällt weg (unten), Schnee auf den Ästen
+                        c = None if laub else (SCHNEE if (oben > 0.5 and f.center.z > H * 0.3) else c)
                 else:
                     if jz == "Fruehling" and laub and oben > 0.3: c = mische(c, (0.50, 0.70, 0.26), 0.35)
                     elif jz == "Herbst" and laub: c = mische(c, (0.40, 0.42, 0.20), 0.20)
                     elif jz == "Winter" and oben > 0.45 and f.center.z > H * 0.15: c = SCHNEE
                 t.append(c)
+        if any(c is None for c in t):   # kahl: Laubflächen löschen, die Reihenfolge der übrigen bleibt
+            bm = bmesh.new(); bm.from_mesh(cp.data); bm.faces.ensure_lookup_table()
+            for i, c in enumerate(t): bm.faces[i].tag = c is None
+            # was danach nicht mehr am Stamm hängt (dunkle Laubreste), fällt mit weg
+            start = min((f for f in bm.faces if not f.tag), key=lambda f: f.calc_center_median().z)
+            dran = {start}; stapel = [start]
+            while stapel:
+                g = stapel.pop()
+                for e in g.edges:
+                    for h in e.link_faces:
+                        if not h.tag and h not in dran: dran.add(h); stapel.append(h)
+            weg = [f for f in bm.faces if f.tag or f not in dran]
+            behalten = [i for i, f in enumerate(bm.faces) if f in dran]
+            bmesh.ops.delete(bm, geom=weg, context="FACES")
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+            bm.to_mesh(cp.data); bm.free(); t = [t[i] for i in behalten]
         cols = setze(cp, name, t)
         lp.export(cp, a.out, cp.name, cols, save_blend=False); print(lp.stats(cp)); objs.append(cp)
     bpy.data.objects.remove(ob, do_unlink=True)
