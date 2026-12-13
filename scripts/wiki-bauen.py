@@ -141,7 +141,7 @@ def navigation(aktiv: str, namen) -> str:
 def seite_html(titel: str, inhalt: str, aktiv: str, namen) -> str:
     return f"""<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{titel} – Stämme: Jäger und Sammler</title><link rel="icon" href="favicon.ico"><style>{STIL}</style></head>
+<title>{titel} – Stämme: Jäger und Sammler</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png"><link rel="apple-touch-icon" href="apple-touch-icon-180x180.png"><style>{STIL}</style></head>
 <body><header class="kopf"><a href="index.html"><img src="icon.png" alt=""></a><div><h1>Stämme – Jäger und Sammler</h1><div class="dim">Wiki: Objekte, Verhalten und Regeln des Spiels</div></div></header>
 <div class="rahmen">{navigation(aktiv, namen)}<main>{inhalt}</main></div></body></html>"""
 
@@ -169,7 +169,7 @@ def main():
     ZIEL.mkdir(parents=True, exist_ok=True)
     # Icon und Favicon liegen mit im Wiki-Ordner: das eigenständige Wiki (deploy/wiki) liefert nur public/wiki aus,
     # dort gäbe es kein ../icon.png
-    for name in ("icon.png", "favicon.ico"):
+    for name in ("icon.png", "favicon.ico", "pwa-192x192.png", "apple-touch-icon-180x180.png"):
         quelle = WURZEL / "public" / name
         if quelle.exists(): shutil.copy2(quelle, ZIEL / name)
     namen = seiten_namen()
