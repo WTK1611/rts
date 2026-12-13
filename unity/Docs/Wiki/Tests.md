@@ -1,6 +1,6 @@
 # Tests (automatisch, im Unity-Editor)
 
-Seit dem 13.12.2026 prüfen 119 automatische Tests die Sammel-Testszene. Sie decken die Spielregeln, den Aufbau der Welt, das Verhalten im laufenden Spiel und die Darstellung ab. Sie laufen im Unity Test Framework (NUnit) ohne Handgriffe: Die Simulationstests starten selbst den Play-Modus, stellen Tageszeit, Jahreszeit und Wetter ein und klicken mit simulierter Maus und Tastatur. Quelle: `unity/Assets/Landschaft/Editor/Tests/`.
+Seit dem 13.12.2026 prüfen 121 automatische Tests die Sammel-Testszene. Sie decken die Spielregeln, den Aufbau der Welt, das Verhalten im laufenden Spiel und die Darstellung ab. Sie laufen im Unity Test Framework (NUnit) ohne Handgriffe: Die Simulationstests starten selbst den Play-Modus, stellen Tageszeit, Jahreszeit und Wetter ein und klicken mit simulierter Maus und Tastatur. Quelle: `unity/Assets/Landschaft/Editor/Tests/`.
 
 ## Ausführen
 
@@ -17,9 +17,9 @@ Die Reihenfolge ist egal, aber `Szene` baut `Sammeltest_Gross.unity` neu und spe
 
 | Gruppe | Datei | Tests | Was sie prüft |
 |---|---|---|---|
-| Logik | `LogikTests.cs` | 64 (mit Testfällen) | Regeln ohne Szene, Ernährung (Größe, Gewicht, Grundumsatz, kcal, Tätigkeitsfaktoren, Verfassung, Verfall bis zum Tod, Reste und Reihenfolge beim Essen), mit kleinen Testgeländen (40 m × 40 m): A*-Wegsuche, Hindernisse, Vorräte, Rezepte, Holzbedarf, Alter → Tempo und Kraft, Namen, Tageslänge und Sonnenstand nach Breitengrad, Temperatur, Beerenvorrat am Modell, Aufgaben der Befehle, Dateinamen der Komponenten, Randscrollen, Auswahllaute und Lautstärken der Geräusche |
+| Logik | `LogikTests.cs` | 65 (mit Testfällen) | Regeln ohne Szene, Feiern (Knopf, Faktoren, Zusammenhalt), Ernährung (Größe, Gewicht, Grundumsatz, kcal, Tätigkeitsfaktoren, Verfassung, Verfall bis zum Tod, Reste und Reihenfolge beim Essen), mit kleinen Testgeländen (40 m × 40 m): A*-Wegsuche, Hindernisse, Vorräte, Rezepte, Holzbedarf, Alter → Tempo und Kraft, Namen, Tageslänge und Sonnenstand nach Breitengrad, Temperatur, Beerenvorrat am Modell, Aufgaben der Befehle, Dateinamen der Komponenten, Randscrollen, Auswahllaute und Lautstärken der Geräusche |
 | Szene | `SzenenTests.cs` | 16 | baut die große Welt neu, lädt sie **von der Platte** und prüft ihren Aufbau: nichts fehlt (Skripte, Netze, Materialien), Insel organisch, See, Fluss und Meer, Bäume zufällig gedreht mit vier Jahreszeiten, Pflanzen, Lagerordnung, Menschen, Tiere, Oberfläche, Kameras, Minikarte, Nachbearbeitung; Felsband mit neungeteilter Steinplatte, Gestirn, Bahnmond, Mondabschnitt, Holzrahmen und allen Piktogrammen (je Jahreszeit und Wetter.Art) |
-| Simulation | `SimulationTests.cs` | 39 | spielt im Play-Modus: Körper und Verbrauch nach Tätigkeit, Imbiss und leeres Lager, Übermüdete schlafen am Tag, kraftlos – am Ende – Tod – Grab, Kinder nach dem Tod der Mutter, Sammler, Beeren, Baumfällung, Befehle, Holzstapel, Feuer, Raubtiere, Hund, Beute, Fackelring, Abend, Nachtwache, Morgen, Kleinkinder, Wetter, Jahreszeiten, Tag und Nacht im Bild, Mond, Sichtfeld, Maus und Tastatur, Auswahlfenster, Statusleiste, Kamera, Erholen am Feuer, Strategien, Geräusche |
+| Simulation | `SimulationTests.cs` | 40 | spielt im Play-Modus: Körper und Verbrauch nach Tätigkeit, Imbiss und leeres Lager, Übermüdete schlafen am Tag, kraftlos – am Ende – Tod – Grab, Kinder nach dem Tod der Mutter, Sammler, Beeren, Baumfällung, Befehle, Holzstapel, Feuer, Raubtiere, Hund, Beute, Fackelring, Abend, Nachtwache, Morgen, Kleinkinder, Wetter, Jahreszeiten, Tag und Nacht im Bild, Mond, Sichtfeld, Maus und Tastatur, Auswahlfenster, Statusleiste, Kamera, Erholen am Feuer, Strategien (auch Feiern am Totempfahl), Geräusche |
 
 Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf private Felder, Bilder rendern und auswerten), `Eingabe.cs` (eigene Maus und Tastatur im Input System; die Spielskripte lesen `Mouse.current` und `Keyboard.current` und merken keinen Unterschied).
 
@@ -39,7 +39,7 @@ Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf
 | Beerenvorrat | Pflücken blendet Beeren-Dreiecke anteilig aus, Blätter bleiben; zwei Beeren-Teilnetze auf einem Mesh ergeben eine Kopie; Abschalten stellt das Original her und gibt die Kopie frei |
 | Komponenten | jede Komponente im Namensraum `Landschaft` liegt in einer gleichnamigen Datei (sonst „Missing Script“ nach dem Laden) |
 | Befehle | Beschreibungen nennen das Angebot (Beeren, Holz, Fleisch …); jedes Weltobjekt mit Ertrag hat eine Aufgabe |
-| Strategietasten | sieben Knöpfe, Tasten eindeutig und frei von WASD, Q/E, 1–4, Esc; jede Strategie hat ihr Bild |
+| Strategietasten | acht Knöpfe, Tasten eindeutig und frei von WASD, Q/E, 1–4, Esc; jede Strategie hat ihr Bild |
 | Strategie setzen | jeder Wechsel zählt `Stand` hoch, erneutes Sammeln wechselt die Sache, T stellt die eigene Wahl her |
 | Treffer und Ertrag | Trefferchance steigt mit Kraft und Helfern, große Tiere sind schwerer; Ertrag nach Tiergröße |
 | Neigung | Männer ab 16 neigen zu Jagen und Fischen, Frauen zu Beeren, Pilzen, Nüssen; Kinder ohne Neigung |
@@ -79,17 +79,14 @@ Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf
 | Strategie Jagen | 6 Speere, J | Pirsch, innerhalb 180 s ein Treffer, Fleisch steigt in 90 s, das erlegte Tier kehrt zurück (Nachwuchs) |
 | Strategie Zelte und Erholen | Z, dann R | alle mit Zelt liegen darin und bleiben; das Schild über jedem Zelt nennt sie (Bild `zelt_namen`); bei R alle am Feuer, Kräuter unverändert |
 | Nacht vor Strategie | Sammeln, dann Mitternacht | alle schlafen oder halten Wache |
+| Strategie Feiern | Zusammenhalt 0,5, F, bis 60 s, dann ein Tanz, eine Gebetsphase, dann T | mindestens 80 % am Totem_02 (höchstens Reigenradius + 1,5 m); Meldung „Feiern am Totempfahl … Zusammenhalt“; der Reigen dreht sich in 3 s um mehr als 0,3 m; Festmahl unter 60 % Energie mit Opfergabe; Müdigkeit 0,6 sinkt in 23 s um mehr als 0,05; beim Beten „Betet zum Totempfahl“; Zusammenhalt über 0,62; Handwerker feiert; nach T wieder Arbeit; Bild `feiern` |
 | Geräusche | Winternacht, Sommerregen am Tag, Wahl einer Frau und des Hundes | Winter-Nachtschleife hörbar, keine Sommerschleife; Regen und Sommertag hörbar; Gewitter hat aufgenommene Donner; Auswahllaut „Frau“, dann „Hund“ |
 
 | Messfahrt | `Messfahrt.cs`, Kategorie `Messfahrt`, nur auf Aufruf (`Explicit`) | 3 Spieltage, Sommer, „Jeder seine Arbeit“: erzeugte und verbrauchte kcal je Lebensmittel und Person, Deckung, Vorrat, schlechteste Verfassung, Tote; Ergebnis in `Captures/Tests/messfahrt.txt` ([[Ernaehrung]]) |
 | Erholen | Mensch mit der Ablage am weitesten vom Feuer (Holzsammler), Verletzung 0,9, keine Kräuter, 16 m entfernt | geht bis auf 2,5 m ans Lagerfeuer, Verletzung sinkt dort |
-## Letzter Lauf (13.12.2026, nach dem Ernährungsmodell)
+## Letzter Lauf (13.12.2026, nach der Strategie Feiern)
 
-Voller Lauf mit 119 Tests: 116 bestanden. Die drei Fehler betreffen alle die simulierte Eingabe, nicht die Spiellogik:
-
-- `Steuerung_KlickRahmenTastenRechtsklickUndLeiste`: die simulierte Maus bleibt bei (0, 0), wenn Unity im Vordergrund ist („echt“).
-- `Strategie_AlleZumLagerUndZurueck` (Taste T bleibt bei „Lager“) und `Strategie_AlleSammelnUndEinzelbefehl` (zweites G bleibt bei „Alles sammeln“): die Taste kommt nicht an. Direkt aufgerufen (`StrategieLeiste.Taste("G")`, dann „T“, Esc) schalten beide richtig: Alles → Beeren → Pilze, Esc → Alles, T → Selbst.
-- Die fünf neuen Ernährungstests bestanden; `Kamera_MindesthoeheUndGrenze` und `Kleinkinder_BleibenBeiEinerFrau` schwankten früher und bestanden diesmal.
+Voller Lauf mit 121 Tests (Logik, Szene, Simulation): **121 bestanden**, in 198 s. Auch die drei Eingabetests, die im Lauf davor an der simulierten Maus und Tastatur scheiterten (`Steuerung_KlickRahmenTastenRechtsklickUndLeiste`, `Strategie_AlleZumLagerUndZurueck`, `Strategie_AlleSammelnUndEinzelbefehl`), bestanden diesmal. Sie hängen davon ab, ob Unity im Vordergrund ist; schlägt einer fehl, zuerst einzeln wiederholen.
 
 ## Bildprüfung
 

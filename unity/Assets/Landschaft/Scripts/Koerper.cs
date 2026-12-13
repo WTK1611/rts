@@ -49,6 +49,8 @@ namespace Landschaft
         public bool AmEnde => !Tot && Verfassung < Ernaehrung.Kraftlos;
         public bool Hungert => Energie <= 0f;
         public bool Schlaeft { get; private set; }
+        /// <summary>Tanzt, singt oder betet beim Fest: Müdigkeit sinkt, Festmahl.</summary>
+        public bool Feiert { get; private set; }
 
         public static readonly List<Koerper> Alle = new List<Koerper>();
         /// <summary>Verstorbene (Name, Alter, Grund, Tag) für Anzeige und Tests.</summary>
@@ -103,11 +105,13 @@ namespace Landschaft
             }
             if (handwerker != null && handwerker.enabled)
             {
+                if (!handwerker.Schlaeft && handwerker.Feiert && string.IsNullOrEmpty(handwerker.Aktuell)) { tut = "Singen"; faktor = Ernaehrung.Faktor(tut, ""); schlaeft = false; return; }   // singt beim Fest mit
                 schlaeft = handwerker.Schlaeft; tut = schlaeft ? "Schlafen" : string.IsNullOrEmpty(handwerker.Aktuell) ? "Warten" : handwerker.Aktuell;
                 faktor = schlaeft ? Ernaehrung.Faktor("Schlafen", "") : Ernaehrung.Handwerk(handwerker.Aktuell); return;
             }
             if (sammler != null && sammler.enabled)
             {
+                if (sammler.Feiert) { tut = sammler.FestTaetigkeit; faktor = Ernaehrung.Faktor(tut, ""); schlaeft = false; return; }
                 tut = sammler.Tut == "Arbeiten" ? sammler.Aufgabe : sammler.Tut; schlaeft = sammler.Tut == "Schlafen";
                 faktor = Ernaehrung.Faktor(sammler.Tut, sammler.Aufgabe, sammler.Eilt, sammler.Kaempft); return;
             }
@@ -128,6 +132,7 @@ namespace Landschaft
             float tag = Ernaehrung.TagDauer, stunde = tag / 24f;
             Bestimme(out var tut, out var faktor, out var schlaeft);
             Taetigkeit = tut; Faktor = faktor; Schlaeft = schlaeft;
+            Feiert = tut == "Tanzen" || tut == "Singen" || tut == "Beten";
             bool geschuetzt = (person != null && person.ImZelt) || AmFeuer();
             float temp = Wetter.Aktiv != null ? Wetter.Aktiv.Temperatur : 15f;
             Kaelte = Ernaehrung.Kaelte(temp, geschuetzt);
@@ -150,8 +155,9 @@ namespace Landschaft
                 float rate = 1f / 7f * (person != null && person.ImZelt ? 1.15f : !geschuetzt && temp < 5f ? 0.8f : 1f) * (liegt ? 0.6f : 1f);
                 Muedigkeit = Mathf.Max(0f, Muedigkeit - rate * dt / stunde);
             }
+            else if (Feiert) Muedigkeit = Mathf.Max(0f, Muedigkeit - Ernaehrung.FestErholung * dt / stunde);   // das Fest erholt, auch beim Tanzen
             else if (tut == "Erholen") Muedigkeit = Mathf.Max(0f, Muedigkeit - 1f / 30f * dt / stunde);
-            else Muedigkeit = Mathf.Min(1f, Muedigkeit + 1f / 22f * (0.6f + 0.4f * Mathf.Min(Met, 6f) / 2.5f) * dt / stunde);
+            else Muedigkeit = Mathf.Min(1f, Muedigkeit + 1f / 22f * (0.6f + 0.4f * Mathf.Min(Met, 6f) / 2.5f) * Ernaehrung.ZusammenhaltMuede(Ernaehrung.Zusammenhalt) * dt / stunde);
 
             Tagessekunden += dt;
             if (Tagessekunden >= tag)
@@ -172,6 +178,7 @@ namespace Landschaft
             float leben = Ernaehrung.Lebensfaktor(ReserveAnteil, Austrocknung, verl);
             Verfassung = Ernaehrung.Verfassung(kraft, energieS, ReserveAnteil, Muedigkeit, leben);
             Leistung = Mathf.Min(Ernaehrung.Energiefaktor(EnergieAnteil), Ernaehrung.Muedefaktor(Muedigkeit), Ernaehrung.Zustandsfaktor(Verfassung));
+            Leistung = Mathf.Min(1f, Leistung * Ernaehrung.ZusammenhaltLeistung(Ernaehrung.Zusammenhalt));   // der Stamm trägt mit oder bremst
             if (Verfassung < Ernaehrung.Kraftlos) Leistung = Mathf.Max(Leistung, 0.45f);   // wer liegt, kriecht noch ans Feuer
         }
 

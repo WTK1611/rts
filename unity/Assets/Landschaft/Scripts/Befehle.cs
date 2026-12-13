@@ -144,7 +144,8 @@ namespace Landschaft
             if (Ist("Holzstapel")) return "Speichert: Holz (Ablage der Holzsammler)";
             if (Ist("Trockengestell")) return "Speichert: Fleisch, Fisch und Felle zum Trocknen";
             if (Ist("Vorratsgrube")) return "Speichert: Beeren, Pilze, Nüsse, Honig und Wasser";
-            if (Ist("Totem", "Steinkreis", "Opferstein", "Monolith", "Hoehlenmalerei")) return "Heiliger Ort: Versammlungsplatz, ohne Wirkung";
+            if (Ist("Totem")) return "Heiliger Ort: Festplatz, beim Feiern (F) tanzt der Stamm hier im Reigen";
+            if (Ist("Steinkreis", "Opferstein", "Monolith", "Hoehlenmalerei")) return "Heiliger Ort: Versammlungsplatz, ohne Wirkung";
             if (Ist("Einbaum")) return "Boot am Ufer, noch ohne Verwendung";
             if (Ist("Schilf", "Seerosen")) return "Uferpflanze, ohne Ertrag";
             if (Ist("Wasserstelle")) return "Bietet: Wasser (4 je Gang)";

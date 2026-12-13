@@ -97,7 +97,10 @@ namespace Landschaft
                 case "Erholen": return 1.2f;
                 case "Warten": case "Steht": case "Wache": return 1.4f;
                 case "Abladen": return 2f;
-                case "Hin": case "Gehen": case "ZumSchlafplatz": case "ZurWache": case "Folgen": return 3f;
+                case "Hin": case "Gehen": case "ZumSchlafplatz": case "ZurWache": case "Folgen": case "Spielen": return 3f;
+                case "Tanzen": return 4.5f;   // Reigen mit Sprüngen
+                case "Singen": return 1.8f;
+                case "Beten": return 1.3f;    // kniend
                 case "Zurueck": return 4.5f;
                 case "Pirsch": return 4f;
                 case "Wurf": return 6f;
@@ -106,6 +109,22 @@ namespace Landschaft
             }
             return 1.4f;
         }
+
+        // ---------------------------------------------------------------- Feiern und Zusammenhalt
+        /// <summary>Beim Feiern sinkt die Müdigkeit um 1/10 je Spielstunde, auch beim Tanzen (Schlaf: 1/7, Erholen am Feuer: 1/30).</summary>
+        public const float FestErholung = 1f / 10f;
+        /// <summary>Festmahl: wer feiert, isst schon, wenn seine Energie unter 60 % fällt (sonst 15 %).</summary>
+        public const float FestImbiss = 0.6f;
+        /// <summary>Opfergabe und Reste des Festmahls: zu allem, was beim Fest gegessen wird, gehen 25 % mehr aus dem Lager.</summary>
+        public const float Opfergabe = 0.25f;
+        /// <summary>Zusammenhalt: + 1/4 je Spielstunde Fest (bei allen am Festplatz), − 1/6 je Spieltag ohne Fest.</summary>
+        public const float ZusammenhaltFest = 1f / 4f, ZusammenhaltSchwund = 1f / 6f;
+        /// <summary>Leistungsfaktor aus dem Zusammenhalt: 0,94 bei 0, 1 bei 0,5, 1,06 bei 1 (die Leistung bleibt höchstens 1:
+        /// ein starker Stamm trägt Müde und Hungrige mit, ein zerstrittener bremst alle).</summary>
+        public static float ZusammenhaltLeistung(float z) => 0.94f + 0.12f * Mathf.Clamp01(z);
+        /// <summary>Wie schnell man wach ermüdet: ×1,15 bei Zusammenhalt 0, ×1 bei 0,5, ×0,85 bei 1.</summary>
+        public static float ZusammenhaltMuede(float z) => 1.15f - 0.3f * Mathf.Clamp01(z);
+        public static float Zusammenhalt => Stamm.Aktiv != null ? Stamm.Aktiv.Zusammenhalt : 0.5f;
 
         /// <summary>Anteil der Mehrarbeit, der im Spiel zählt: die Figuren arbeiten den ganzen hellen Tag ohne Pause, echte Jäger und
         /// Sammler 4–7 Stunden. Wirksamer Faktor = 1 + (MET − 1) · 0,55; so ergibt ein voller Arbeitstag einen PAL von etwa 1,8–1,9.</summary>
@@ -120,6 +139,7 @@ namespace Landschaft
             {
                 case "Hin": case "Gehen": return "Gehen"; case "Zurueck": return "Heimtragen"; case "ZumSchlafplatz": return "Zum Schlafplatz"; case "ZurWache": return "Zur Wache";
                 case "Steht": case "Warten": return "Warten"; case "Verteidigt": return "Verteidigen"; case "Wurf": return "Speerwurf";
+                case "Tanzen": return "Tanzen"; case "Singen": return "Singen"; case "Beten": return "Beten";
             }
             return tut;
         }

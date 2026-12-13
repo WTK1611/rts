@@ -19,6 +19,7 @@ namespace Landschaft
         [Serializable] public struct Grenze { public string Schluessel; public int JePerson, Fest; }
         [Tooltip("Obergrenze je Schlüssel: JePerson × Stammesgröße, oder Fest")] public List<Grenze> Grenzen = new List<Grenze>();
         [Tooltip("Name des Stammes für das Banner")] public string Name = "Stamm am Fluss";
+        [Tooltip("Zusammenhalt des Stammes (0 … 1): Feiern stärkt ihn, sonst schwindet er; 0,5 ist neutral")] [Range(0f, 1f)] public float Zusammenhalt = 0.5f;
         /// <summary>Obergrenze des Vorrats (0 = keine): wie im Webspiel je Person, bei Hergestelltem fest.</summary>
         public int Obergrenze(string schluessel)
         {

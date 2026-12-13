@@ -182,6 +182,8 @@ Seit 13.12.2026 kommt die Leistung des Körpers dazu ([[Ernaehrung]]): `Person.T
 
 Seit 13.12.2026 hat jeder Mensch einen eigenen Körper: Größe und Gewicht nach Alter und Geschlecht, Grundumsatz nach Schofield, Verbrauch nach Tätigkeit, Energie, Fettreserve, Wasser und Müdigkeit. Alles Weitere steht auf der Seite [[Ernaehrung]].
 
+**Feiern** (seit 13.12.2026, Taste F, [[Strategien]]): Die Menschen treffen sich am Totempfahl (sonst am Lagerfeuer), tanzen im Reigen (Clip Springen), singen (Stehen) und beten (Knien), im Takt von 30 s. Das erholt schnell, kostet ein Festmahl mit Opfergabe und stärkt den Zusammenhalt des Stammes (`Stamm.Zusammenhalt`), der Ermüdung und Leistung aller beeinflusst. Im Profil steht dann „Tanzt im Reigen“, „Singt“ oder „Betet zum Totempfahl“.
+
 | Was | Regel |
 |---|---|
 | Übermüdet | ab Müdigkeit 0,85 legt sich ein Sammler am Tag schlafen (Zelt, sonst Feuer), wenn er auf dem Hinweg ist, wartet oder steht, bis die Müdigkeit unter 0,35 liegt; nicht bei Verteidigen oder Lager, nicht bei einem Befehl |

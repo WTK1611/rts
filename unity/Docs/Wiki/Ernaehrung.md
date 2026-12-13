@@ -6,6 +6,21 @@ Ein Spieltag dauert 480 s (`Tagesverlauf.TagDauer`). Alle Raten je Tag werden da
 
 ![Profil mit Energie und Müdigkeit](../Tests/fenster_mensch.jpg)
 
+## Das Modell auf einen Blick
+
+| Schritt | Was passiert | Abschnitt |
+|---|---|---|
+| 1. Körper | Größe und Gewicht aus Alter und Geschlecht, daraus der **Grundumsatz** (Schofield) | Körper je Person |
+| 2. Verbrauch | jede Sekunde Grundumsatz · Tätigkeitsfaktor (MET, gedämpft) · Kälte; dazu Wasser 1 ml je kcal | Verbrauch nach Tätigkeit |
+| 3. Speicher | der Verbrauch leert zuerst die **Energie** (Magen, 0,6 Tagesbedarf), dann die **Reserve** (Fett, gerafft 2,3 Tagesbedarf); Wasser hat einen eigenen Speicher, danach trocknet man aus | Speicher im Körper |
+| 4. Müdigkeit | steigt wach je nach Anstrengung, sinkt im Schlaf, beim Erholen und beim Feiern | Speicher im Körper |
+| 5. Essen | drei Mahlzeiten am Tag und Imbisse aus dem Lager, in fester Rangfolge der Esser; beim Fest ein Festmahl mit Opfergabe | Essen, Feiern |
+| 6. Verfassung | Mix aus Kraft, Energie und Wachheit mal Lebensfaktor (Reserve, Wasser, Wunden) | Verfassung, Leistung, Stufen |
+| 7. Leistung | das Schwächste aus Energie, Müdigkeit und Verfassung, mal Zusammenhalt des Stammes; bestimmt Tempo und Kraft | Verfassung, Leistung, Stufen |
+| 8. Folgen | angeschlagen, kraftlos (nur leichte Arbeit), am Ende (liegt), Tod mit Grabhügel | Stufen, Sterben und Grab |
+
+Kurz: **Arbeit kostet Energie und macht müde, Essen füllt die Energie, Schlaf und Feste nehmen die Müdigkeit, und wem beides fehlt, der wird langsamer, schwächer und stirbt schließlich.**
+
 ## Vorher (bis 13.12.2026)
 
 - Der Verbrauch lief nur auf Stammesebene: jeder Erwachsene 3 „Mahlzeiten“ je Tag, jedes Kind 1,5. Eine Mahlzeit war eine beliebige Einheit, 1 Pilz sättigte so viel wie 1 kg Fleisch.
@@ -70,7 +85,7 @@ Verbrauch je Sekunde = Grundumsatz / 480 · wirksamer Faktor · Kältezuschlag (
 | Speer bauen | 2,5 |
 | Korb flechten | 2,0 |
 | Gehen (Hinweg, Befehl, zum Schlafplatz, zur Wache) | 3,0 |
-| Kind spielt im Lager | 3,0 |
+| Kind spielt im Lager (seit 13.12.2026 wirklich 3,0; vorher fiel „Spielen“ auf 1,4 zurück) | 3,0 |
 | Wasser holen | 3,0 |
 | Klinge oder Faustkeil schlagen | 3,0 |
 | Feuerstein suchen | 3,5 |
@@ -78,6 +93,9 @@ Verbrauch je Sekunde = Grundumsatz / 480 · wirksamer Faktor · Kältezuschlag (
 | Holz sammeln | 4,0 |
 | Pirsch, Tiere jagen | 4,0 |
 | Heimtragen mit Last | 4,5 |
+| Fest: Beten (kniend) | 1,3 |
+| Fest: Singen (auch der Handwerker an seinem Platz) | 1,8 |
+| Fest: Tanzen im Reigen | 4,5 |
 | Baum fällen, Speerwurf | 6,0 |
 | Verteidigen am Raubtier | 6,5 |
 | Rennen (Verteidiger zum Raubtier) | 8,0 |
@@ -111,7 +129,7 @@ Ein Mann braucht damit am Tag knapp 2 kg Wild oder 11 Einheiten Beeren (5,6 kg),
 | Reserve | 2,3 Tagesbedarf | Körperfett, **gerafft**: echt wären es 7.700 kcal je kg Fett und Wochen bis zum Verhungern. Ist die Energie leer, zehrt der Körper von der Reserve („hungert“). Sie wächst nur um höchstens 0,5 Tagesbedarf am Tag wieder an |
 | Gewicht | Normalgewicht bei voller Reserve, BMI 13 bei leerer | wird im Profil angezeigt |
 | Wasser | 0,5 Tagesbedarf in ml | ist er leer, steigt die Austrocknung in einem Spieltag von 0 auf 1; Trinken gleicht erst die Austrocknung aus |
-| Müdigkeit | 0 … 1 | wach +1/22 je Spielstunde · (0,6 + 0,4 · MET / 2,5), MET höchstens 6; Schlaf −1/7 je Stunde (im Zelt ×1,15, draußen unter 5 °C ohne Feuer ×0,8); Liegen ×0,6; Erholen am Feuer −1/30 je Stunde |
+| Müdigkeit | 0 … 1 | wach +1/22 je Spielstunde · (0,6 + 0,4 · MET / 2,5), MET höchstens 6; Schlaf −1/7 je Stunde (im Zelt ×1,15, draußen unter 5 °C ohne Feuer ×0,8); Liegen ×0,6; Erholen am Feuer −1/30 je Stunde; **beim Feiern −1/10 je Stunde, auch beim Tanzen**; der Anstieg im Wachen wird mit dem Zusammenhalt multipliziert (×1,15 bei 0, ×1 bei 0,5, ×0,85 bei 1) |
 
 Ein normaler Tag mit 16 Stunden Arbeit endet bei einer Müdigkeit um 0,8, die Nacht baut sie wieder ab. Wer ab einer Müdigkeit von 0,85 am Tag auf dem Hinweg ist, wartet oder steht, legt sich schlafen (Zelt, sonst Feuer), bis sie unter 0,35 liegt (nicht bei den Strategien Verteidigen und Lager). Nachtwächter schlafen dadurch am Morgen nach, ohne Sonderregel.
 
@@ -121,6 +139,7 @@ Ein normaler Tag mit 16 Stunden Arbeit endet bei einer Müdigkeit um 0,8, die Na
 |---|---|
 | Mahlzeiten | Sonnenaufgang + 1 h, 12:30 und 19:00 (`Mahlzeiten`): jeder isst aus dem Lager, bis die Energie voll ist; wer untergewichtig ist, isst zusätzlich für die Reserve (höchstens 0,5 Tagesbedarf am Tag) |
 | Imbiss | jede Sekunde: wessen Energie unter 15 % fällt (`Imbiss`) oder wer kein Wasser mehr hat, isst und trinkt sofort |
+| Festmahl | wer feiert, isst schon unter 60 % Energie (`Ernaehrung.FestImbiss`); zu allem, was er dabei isst, gehen 25 % als Opfergabe und Reste aus dem Lager (`Opfergabe`, Tageszähler `Wirtschaft.OpferHeute`) |
 | Reihenfolge der Esser | wer am Ende ist, Kinder, stillende Mütter, Alte, Erwachsene; innerhalb einer Gruppe der Hungrigste zuerst. Wird es knapp, hungern die Erwachsenen zuerst (`Wirtschaft.Rang`) |
 | Reihenfolge der Speisen | Verderbliches zuerst: Beeren, Pilze, Fisch, Fleisch, Nüsse, Honig (`Ernaehrung.Speisefolge`) |
 | Reste | eine angebrochene Einheit bleibt als Rest in kcal liegen (`Stamm.Reste`) und wird zuerst gegessen; eine Mahlzeit von 400 kcal nimmt also kein ganzes Kilo Fleisch weg. Wasser ebenso in ml |
@@ -142,7 +161,7 @@ Ein normaler Tag mit 16 Stunden Arbeit endet bei einer Müdigkeit um 0,8, die Na
 | leerer Magen, volle Reserve, Müdigkeit 0,3 | 0,70, Angeschlagen |
 | hungert seit gut einem Tag (Reserve 42 %) | 0,48, Kraftlos |
 
-**Leistung** = Minimum aus Energiefaktor (1 über 25 % Energie, darunter 0,7 + 1,2 · Anteil), Müdefaktor (1 bis 0,6, dann linear auf 0,76 bei 1) und Zustandsfaktor (siehe Stufen). `Person.Tempo` = Tempofaktor des Alters · Leistung, `Person.Kraft` = Kraftfaktor · Leistung. Gehtempo, Arbeitsdauer, Ertrag schwerer Lasten und Trefferchance beim Speerwurf lesen diese Werte ([[Menschen]]).
+**Leistung** = Minimum aus Energiefaktor (1 über 25 % Energie, darunter 0,7 + 1,2 · Anteil), Müdefaktor (1 bis 0,6, dann linear auf 0,76 bei 1) und Zustandsfaktor (siehe Stufen), mal dem **Zusammenhalt** des Stammes (0,94 bei 0, 1 bei 0,5, 1,06 bei 1; höchstens 1: ein starker Stamm trägt Müde und Hungrige mit, ein zerstrittener bremst alle). `Person.Tempo` = Tempofaktor des Alters · Leistung, `Person.Kraft` = Kraftfaktor · Leistung. Gehtempo, Arbeitsdauer, Ertrag schwerer Lasten und Trefferchance beim Speerwurf lesen diese Werte ([[Menschen]]).
 
 | Stufe | Verfassung | Wirkung |
 |---|---|---|
@@ -168,6 +187,25 @@ Ein normaler Tag mit 16 Stunden Arbeit endet bei einer Müdigkeit um 0,8, die Na
 
 Wer kraftlos ist und wieder isst, erholt sich: Die Energie ist sofort voll, die Reserve wächst um 0,5 Tagesbedarf am Tag.
 
+## Feiern und Zusammenhalt
+
+Die Stammesstrategie **Feiern** (Taste F, [[Strategien]]) ist der schnellste Weg, einen müden Stamm wieder auf die Beine zu bringen, ohne ihn schlafen zu legen. Sie kostet Essen und Arbeitszeit.
+
+| Wirkung | Wert | Code |
+|---|---|---|
+| Treffpunkt | Totempfahl des Lagers (nächstes `Totem…` im Tagesradius ums Feuer), sonst das Lagerfeuer | `Strategie.Totem`, `Festplatz` |
+| Ablauf | alle im selben Takt von 30 s: 14 s Tanzen im Reigen (Clip Springen, der Kreis dreht sich mit 0,16 rad/s), 8 s Singen (stehen, zur Mitte schauen), 8 s Beten (knien) | `Strategie.FestPhase`, `Sammler.Feiere()` |
+| Verbrauch | Tanzen MET 4,5, Singen 1,8, Beten 1,3: im Mittel des Takts etwa MET 3,0, wirksam ×2,1 | `Ernaehrung.Faktor` |
+| Erholung | Müdigkeit −1/10 je Spielstunde (Schlaf −1/7, Erholen am Feuer −1/30) | `Ernaehrung.FestErholung` |
+| Heilung | am Festplatz heilen Wunden wie am Feuer (0,02 statt 0,004 je s) | `Person.LateUpdate` |
+| Festmahl | essen ab 60 % Energie statt 15 %, dazu 25 % Opfergabe aus dem Lager | `FestImbiss`, `Opfergabe` |
+| Zusammenhalt | steigt um 1/4 je Spielstunde · Anteil der Beteiligten am Festplatz; sinkt ohne Fest um 1/6 je Spieltag; Anfang 0,5 (neutral) | `Stamm.Zusammenhalt`, `ZusammenhaltFest`, `ZusammenhaltSchwund` |
+| Wirkung des Zusammenhalts | Leistung ×0,94 … ×1,06 (höchstens 1), Ermüdung im Wachen ×1,15 … ×0,85 | `ZusammenhaltLeistung`, `ZusammenhaltMuede` |
+| Nacht | nachts wird geschlafen (Wächter halten Wache); morgens geht das Fest weiter | `Sammler.Update`, Zustand `Feiern` |
+| Handwerker | macht das laufende Stück fertig, nimmt kein neues und singt an seinem Platz mit | `Handwerker.Feiert` |
+
+**Rechnung für einen Mann (Bedarf 2.800 kcal am Tag):** Eine Spielstunde Fest kostet ihn rund 2,1 · 1.565 / 24 ≈ 137 kcal, beim Holzsammeln wären es 2,7 · 1.565 / 24 ≈ 176 kcal. Das Fest selbst verbraucht also weniger als schwere Arbeit. Teurer wird es durch das Festmahl: Wer unter 60 % Energie fällt, isst sich sofort wieder satt, und auf alles Gegessene kommen 25 % Opfergabe. Dazu bringt in dieser Zeit niemand etwas heim. Dafür sinkt seine Müdigkeit in 3 Spielstunden (1 min) von 0,8 auf 0,5, und der Zusammenhalt steigt in 2 Stunden von 0,5 auf 1.
+
 ## Sterben und Grab
 
 `Koerper.Stirb(grund)`:
@@ -185,6 +223,8 @@ Wer kraftlos ist und wieder isst, erholt sich: Die Energie ist sofort voll, die 
 
 - **Profil** ([[Oberflaeche]]): unter Tempo und Kraft zwei neue Balken, **Energie** (grün, unter 25 % rot) und **Müdigkeit** (violett, die Füllung zeigt die Müdigkeit). Tempo und Kraft zeigen die wirklichen Werte mit der Leistung. Darunter eine Zeile „Energie 1.120 / 1.690 kcal · Bedarf 2.816 kcal/Tag · jetzt: Holz sammeln ×2,7 (MET 4,0) · 1,66 m, 58 kg“. Die Verfassung nennt Stufe und Gründe, z. B. „Angeschlagen, hungrig, müde“.
 - **Porträtlicht:** Die Porträtkamera hat ein eigenes Punktlicht, das nur brennt, während sie (oder die Kachelkamera) rendert, nachts stärker (0,4 + 2,2 · Dunkelheit). Vorher war das Porträt nachts schwarz.
+- **Zusammenhalt:** in der Meldungszeile beim Feiern („Feiern am Totempfahl: Tanz · 9 von 9 feiern · Zusammenhalt 71 %“) und im Hinweis zu Stamm, Männern, Frauen und Kindern in der Kopfleiste (unter 30 % orange, ab 70 % grün).
+- **Tätigkeit im Profil:** „Tanzt im Reigen“, „Singt“, „Betet zum Totempfahl“ bzw. „Betet am Feuer“, „Geht zum Fest am Totempfahl“, beim Handwerker „Singt beim Fest mit“.
 - **Statusleiste** ([[Statusleiste]]): Der Hinweis jedes Lebensmittels nennt Portion und kcal je Einheit, den Vorrat aller Lebensmittel in kcal, den Tagesbedarf des Stammes und die Reichweite in Tagen; Wasser nennt den Tagesbedarf in Litern. Bei Hunger oder Durst stehen die Namen der Betroffenen da.
 
 ![Profil hungernd](../Tests/fenster_hunger.jpg)
@@ -229,4 +269,6 @@ Gewählter Stand (Lauf 4):
 | `SimulationTests.Ernaehrung_UebermuedeteSchlafenAmTag` | Müdigkeit 0,95 → schläft am Tag, wacht unter 0,35 auf |
 | `SimulationTests.Ernaehrung_KraftlosAmEndeTodUndGrab` | kraftlos nur leichte Arbeit, am Ende liegt er am Feuer, Tod mit Meldung, Stamm zählt einen weniger, Grab an der Stelle |
 | `SimulationTests.Ernaehrung_KinderFolgenNachDemTodDerMutterEinerAnderenFrau` | Kind folgt nach dem Tod der Mutter einer lebenden Frau |
+| `LogikTests.Strategie_FeiernWerte` | Knopf F über T mit Bild, Faktoren Tanzen 4,5, Singen 1,8, Beten 1,3, Spielen 3,0, Zusammenhalt neutral bei 0,5, Grenzen 0,94/1,06 und 1,15/0,85, Takt 14 + 8 + 8 s |
+| `SimulationTests.Strategie_FeiernAmTotempfahl` | F wählt Feiern; mindestens 80 % treffen sich am Totem_02; der Reigen dreht sich; Festmahl mit Opfergabe; Müdigkeit sinkt; beim Beten „Betet zum Totempfahl“; Zusammenhalt steigt; Handwerker feiert mit; nach T wieder Arbeit; Bildschirmfoto `feiern` |
 | `Messfahrt.Ernaehrung_DreiSpieltage` (nur auf Aufruf) | kcal-Bilanz über 3 Spieltage, Ergebnis in `Captures/Tests/messfahrt.txt` |

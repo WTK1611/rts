@@ -13,7 +13,7 @@ Der Stamm handelt von selbst: Jeder wählt seine Arbeit nach dem knappsten Vorra
 | Einzelbefehl | ein Rechtsklick-Befehl an Gewählte nimmt nur diese aus der Strategie (`Ausgenommen`); beim nächsten Strategiewechsel machen sie wieder mit | `Sammler.Gehe()`, `Uebernimm()` |
 | eigene Wahl | ohne Strategie (T) wählt jeder selbst | `Sammler.WaehleSelbst()` |
 
-Beim Wechsel der Strategie (`Strategie.Stand` zählt jeden Wechsel) unterbrechen die dringenden Strategien Lager, Verteidigen, Zelte und Erholen laufende Gänge sofort; Sammeln und Jagen greifen beim nächsten Gang.
+Beim Wechsel der Strategie (`Strategie.Stand` zählt jeden Wechsel) unterbrechen die dringenden Strategien Lager, Verteidigen, Zelte und Erholen laufende Gänge sofort; Sammeln, Jagen und Feiern greifen nach dem laufenden Gang (wer gerade Beute heimträgt, lädt erst ab).
 
 ## Die Knöpfe
 
@@ -25,9 +25,26 @@ Beim Wechsel der Strategie (`Strategie.Stand` zählt jeden Wechsel) unterbrechen
 | **J** | Alle jagen | springender Hirsch, Speer | Wer 16–54 ist und das Lager mindestens einen Speer hat, pirscht sich an die **nächste Beute** an (keine Tierart wählbar; je weiterem Jäger auf dasselbe Tier gilt es 8 m weiter, so verteilen sie sich). Wurf aus 6 m; Treffer → Tier erlegt, Beute heimtragen; Fehlwurf → das Tier flieht. Nach 90 s ohne Erfolg gibt der Jäger auf. Abends nicht |
 | **R** | Alle erholen | Feuer, ruhende Figur | Alle ruhen am Feuer; dort heilen Verletzungen fünfmal so schnell (0,02 statt 0,004 je s). Kräuter werden dabei nicht verbraucht |
 | **Z** | In die Zelte | Zelt im Regen | Alle mit Zelt gehen hinein und bleiben, sicher vor Raubtieren; wer keins hat, geht ans Feuer |
+| **F** | Feiern | drei tanzende Figuren Hand in Hand ums Feuer | Alle treffen sich am **Totempfahl** (ohne Totem am Lagerfeuer), tanzen im Reigen, singen und beten im Takt von 30 s. Erholt schnell (Müdigkeit −1/10 je Spielstunde), heilt wie am Feuer und stärkt den **Zusammenhalt**, kostet aber reichlich Essen: Festmahl ab 60 % Energie plus 25 % Opfergabe. Siehe unten |
 | **T** | Jeder seine Arbeit | Figur in Kreispfeilen | Strategie aufheben, jeder wählt wieder selbst (Grundeinstellung) |
 
-Die Tasten gelten nach dem **Zeichen** auf der Tastatur, nicht nach der Lage (`Keyboard.FindKeyOnCurrentKeyboardLayout`), Z ist also auch auf QWERTZ das Z. Sie überschneiden sich nicht mit WASD, Q/E, 1–4 und Esc (Test `Strategie_TastenEindeutigUndFrei`). Esc schließt das Auswahlfeld.
+Die Tasten gelten nach dem **Zeichen** auf der Tastatur, nicht nach der Lage (`Keyboard.FindKeyOnCurrentKeyboardLayout`), Z ist also auch auf QWERTZ das Z. Sie überschneiden sich nicht mit WASD, Q/E, 1–4 und Esc (F war frei) (Test `Strategie_TastenEindeutigUndFrei`). Esc schließt das Auswahlfeld.
+
+## Feiern
+
+![Feiern am Totempfahl](../Tests/feiern.jpg)
+
+| Regel | Wert | Code |
+|---|---|---|
+| Festplatz | der nächste Totempfahl (`Totem…` unter der Welt) im Tagesradius ums Lagerfeuer, je Strategiewechsel einmal gesucht; sonst das Lagerfeuer. In der Testszene steht Totem_02 6,2 m südlich des Feuers | `Strategie.Totem`, `Festplatz`, `FestOrt` |
+| Wer feiert | alle, die einer Strategie folgen (ab 12 Jahren, nicht ausgenommen); Kleinkinder bleiben bei ihrer Mutter und sind so mit dabei; der Handwerker macht sein Stück fertig und singt an seinem Platz mit | `Sammler.ZumFest()`, `Handwerker.Feiert` |
+| Reigen | jeder bekommt einen Platz im Kreis, gleichmäßig verteilt (2,3 m um das Totem, 2,7 m um das Feuer), geht hin und ist dann „am Fest“ | `Sammler.Festpunkt()`, `AmFest` |
+| Takt | für alle gleich, ab dem Druck auf F: 14 s **Tanzen** (der Kreis dreht sich mit 0,16 rad/s, knapp 0,4 m/s; Clip Springen, Blick in Drehrichtung), 8 s **Singen** (stehen, zur Mitte schauen), 8 s **Beten** (knien, zur Mitte schauen) | `Strategie.FestPhase`, `Tanzzeit`, `Sammler.Feiere()` |
+| Nacht | nachts schlafen alle (zwei halten Wache); am Morgen geht das Fest weiter, bis eine andere Strategie gewählt wird | Notfall vor Strategie |
+| Meldung | „Feiern am Totempfahl: Tanz · 9 von 9 feiern · Zusammenhalt 71 %“, nachts „(Nachtruhe)“; der Balken zeigt den Anteil am Fest | `Strategie.Rechne()` |
+| Wirkung | Verbrauch nach Tätigkeit (Tanzen 4,5, Singen 1,8, Beten 1,3), Müdigkeit −1/10 je Spielstunde, Heilung wie am Feuer, Festmahl, Opfergabe, Zusammenhalt | [[Ernaehrung]] |
+
+**Zusammenhalt** (`Stamm.Zusammenhalt`, 0 … 1, Anfang 0,5): Beim Fest steigt er um 1/4 je Spielstunde mal dem Anteil der Beteiligten am Festplatz, ohne Fest sinkt er um 1/6 je Spieltag. Bei 0,5 ist er neutral; darüber ermüden alle langsamer (bis ×0,85) und Müde oder Hungrige leisten mehr (bis ×1,06, höchstens volle Leistung), darunter ermüden sie schneller (bis ×1,15) und leisten weniger (bis ×0,94). Ein Fest von 2 Spielstunden (40 s) bringt ihn von 0,5 auf 1; danach hält er knapp drei Spieltage über 0,5.
 
 ## Leiste
 

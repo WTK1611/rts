@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Landschaft
 {
     /// <summary>
-    /// Stammesstrategie: ein Befehl für den ganzen Stamm, der gilt, bis eine andere gewählt wird (Tasten H, V, G, J, R, Z, T
+    /// Stammesstrategie: ein Befehl für den ganzen Stamm, der gilt, bis eine andere gewählt wird (Tasten H, V, G, J, R, Z, F, T
     /// oder die Knöpfe der <see cref="StrategieLeiste"/>). Rangfolge: Notfall (Nacht, schwer verletzt) vor Strategie vor
     /// Einzelbefehl vor Selbstwahl. Ein Einzelbefehl an markierte Personen nimmt nur diese heraus, bis die Strategie wechselt.
     /// Die Sammler lesen den Zustand selbst (<see cref="Sammler"/>); dieses Objekt rechnet nur Fortschritt und Meldung und
@@ -12,7 +12,7 @@ namespace Landschaft
     /// </summary>
     public sealed class Strategie : MonoBehaviour
     {
-        public enum Art { Selbst, Lager, Verteidigen, Sammeln, Jagen, Erholen, Zelte }
+        public enum Art { Selbst, Lager, Verteidigen, Sammeln, Jagen, Erholen, Zelte, Feiern }
         public struct Knopf { public Art Art; public string Taste, Titel, Hinweis, Bild; }
 
         /// <summary>Die Knöpfe in Leistenreihenfolge, mit Taste (Zeichen auf der Tastatur, nicht Position), Titel und Hinweis.</summary>
@@ -24,6 +24,7 @@ namespace Landschaft
             new Knopf { Art = Art.Jagen,       Taste = "J", Titel = "Alle jagen",         Bild = "Jagen",       Hinweis = "Wer 16 bis 54 ist, pirscht sich mit dem Speer an die nächste Beute heran und wirft aus 6 m. Braucht Speere." },
             new Knopf { Art = Art.Erholen,     Taste = "R", Titel = "Alle erholen",       Bild = "Erholen",     Hinweis = "Alle ruhen am Feuer; dort heilen Verletzungen fünfmal so schnell." },
             new Knopf { Art = Art.Zelte,       Taste = "Z", Titel = "In die Zelte",       Bild = "Zelte",       Hinweis = "Alle suchen Schutz in ihren Zelten; dort sind sie sicher vor Raubtieren. Wer kein Zelt hat, geht ans Feuer." },
+            new Knopf { Art = Art.Feiern,      Taste = "F", Titel = "Feiern",             Bild = "Feiern",      Hinweis = "Alle treffen sich am Totempfahl (ohne Totem am Lagerfeuer), tanzen im Reigen, singen und beten. Erholt schnell und stärkt den Zusammenhalt, kostet aber reichlich Essen: Festmahl und Opfergabe." },
             new Knopf { Art = Art.Selbst,      Taste = "T", Titel = "Jeder seine Arbeit", Bild = "Selbst",      Hinweis = "Jeder wählt seine Arbeit wieder selbst (Grundeinstellung)." },
         };
 
@@ -48,13 +49,49 @@ namespace Landschaft
         /// <summary>Wurfweite des Speers bei der Jagd (m).</summary>
         public const float Wurfweite = 6f;
 
+        // ---------------------------------------------------------------- Feiern
+        /// <summary>Ein Festtakt in Spielsekunden: 14 s Tanzen im Reigen, 8 s Singen, 8 s Beten, dann von vorn.</summary>
+        public const float FestTakt = 30f, TanzDauer = 14f, SingDauer = 8f;
+        /// <summary>Drehung des Reigens beim Tanzen (rad/s): bei 2,3 m Halbmesser knapp 0,4 m/s.</summary>
+        public const float Reigen = 0.16f;
+        public static float FestBeginn { get; private set; }
+        static float FestZeit => Mathf.Max(0f, Time.time - FestBeginn);
+        /// <summary>Was das Fest gerade tut: „Tanzen“, „Singen“ oder „Beten“ (alle zugleich, im selben Takt).</summary>
+        public static string FestPhase { get { float t = Mathf.Repeat(FestZeit, FestTakt); return t < TanzDauer ? "Tanzen" : t < TanzDauer + SingDauer ? "Singen" : "Beten"; } }
+        /// <summary>Wie lange seit Festbeginn getanzt wurde: so weit hat sich der Reigen gedreht (beim Singen und Beten steht er).</summary>
+        public static float Tanzzeit { get { float t = FestZeit; int k = Mathf.FloorToInt(t / FestTakt); return k * TanzDauer + Mathf.Min(t - k * FestTakt, TanzDauer); } }
+        static Transform totem; static int totemStand = -1;
+        /// <summary>Der Totempfahl des Lagers (nächstes „Totem…“ in der Welt im Tagesradius ums Lagerfeuer), sonst null.</summary>
+        public static Transform Totem
+        {
+            get
+            {
+                if (totemStand == Stand) return totem;   // je Strategiewechsel einmal suchen
+                totemStand = Stand; totem = null;
+                var aw = Object.FindFirstObjectByType<Auswahl>(); if (aw == null || aw.Welt == null) return null;
+                var lager = Lager; float radius = Stamm.Aktiv != null ? Stamm.Aktiv.Tagesradius : 22f, bester = radius * radius;
+                foreach (var t in aw.Welt.GetComponentsInChildren<Transform>())
+                {
+                    if (!t.name.StartsWith("Totem")) continue;
+                    var d = t.position - lager; d.y = 0f; if (d.sqrMagnitude < bester) { bester = d.sqrMagnitude; totem = t; }
+                }
+                return totem;
+            }
+        }
+        /// <summary>Mitte des Festes: der Totempfahl, sonst das Lagerfeuer.</summary>
+        public static Vector3 Festplatz => Totem != null ? Totem.position : Lager;
+        /// <summary>Halbmesser des Reigens: 2,3 m um den Totempfahl, 2,7 m ums Feuer (Abstand zur Glut).</summary>
+        public static float FestRadius => Totem != null ? 2.3f : 2.7f;
+        public static string FestOrt => Totem != null ? "am Totempfahl" : "am Lagerfeuer";
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Zuruecksetzen() { Laufend = Art.Selbst; Ressource = Alles; Stand = 0; Fortschritt = 1f; Meldung = ""; }
+        static void Zuruecksetzen() { Laufend = Art.Selbst; Ressource = Alles; Stand = 0; Fortschritt = 1f; Meldung = ""; totem = null; totemStand = -1; FestBeginn = 0f; }
 
         /// <summary>Strategie wählen (für Ressource: was gesammelt wird). Jeder Aufruf zählt als Wechsel, auch dieselbe Strategie.</summary>
         public static void Setze(Art a, string ressource = null)
         {
             if (!string.IsNullOrEmpty(ressource)) Ressource = ressource;
+            if (a == Art.Feiern && Laufend != Art.Feiern) FestBeginn = Time.time;   // das Fest beginnt mit dem ersten Tanz
             Laufend = a; Stand++; Rechne();
         }
 
@@ -142,6 +179,14 @@ namespace Landschaft
         void Update()
         {
             if ((takt -= Time.deltaTime) <= 0f) { takt = 0.5f; Rechne(); }
+            // Zusammenhalt: das Fest stärkt ihn (je mehr mitfeiern, desto schneller), sonst schwindet er langsam
+            var st = Stamm.Aktiv;
+            if (st != null)
+            {
+                float tag = Ernaehrung.TagDauer, stunde = tag / 24f;
+                if (Laufend == Art.Feiern && !Wirtschaft.Nacht) st.Zusammenhalt = Mathf.Min(1f, st.Zusammenhalt + Fortschritt * Ernaehrung.ZusammenhaltFest / stunde * Time.deltaTime);
+                else st.Zusammenhalt = Mathf.Max(0f, st.Zusammenhalt - Ernaehrung.ZusammenhaltSchwund / tag * Time.deltaTime);
+            }
             // erlegte Tiere kehren nach dem Nachwuchs zurück, wenn kein Mensch nahe am Revier ist
             for (int i = Streuner.Erlegte.Count - 1; i >= 0; i--)
             {
@@ -169,6 +214,7 @@ namespace Landschaft
                     case Art.Zelte: alle++; if (p.ImZelt || (s.Zelt == null && amFeuer)) fertig++; einheit = "in Sicherheit"; break;
                     case Art.Sammeln: if (p.Alter < 12) break; alle++; if (SammeltGewaehltes(s.Aufgabe)) fertig++; einheit = "dabei"; break;
                     case Art.Jagen: if (p.Alter < 16 || p.Alter >= 55) break; alle++; if (s.Aufgabe == "Tiere jagen") fertig++; einheit = "auf der Jagd"; break;
+                    case Art.Feiern: alle++; if (s.AmFest) fertig++; einheit = "feiern"; break;
                     case Art.Verteidigen:
                         if (p.Alter < 16 || p.Alter >= 55) break; alle++;
                         if (gefahr != null) { var g = s.transform.position - gefahr.transform.position; g.y = 0f; if (g.magnitude < 4f) fertig++; }
@@ -181,7 +227,9 @@ namespace Landschaft
             Fortschritt = alle > 0 ? (float)fertig / alle : 1f;
             string titel = Laufend == Art.Sammeln ? (Ressource == Alles ? "Alle sammeln alles" : "Alle: " + Ressource) : k.Titel;
             if (Laufend == Art.Verteidigen) titel += gefahr != null ? " gegen " + gefahr.Anzeigename : " (keine Gefahr)";
+            if (Laufend == Art.Feiern) titel = "Feiern " + FestOrt + (Wirtschaft.Nacht ? " (Nachtruhe)" : ": " + (FestPhase == "Tanzen" ? "Tanz" : FestPhase == "Singen" ? "Gesang" : "Gebet"));
             Meldung = titel + "  ·  " + fertig + " von " + alle + " " + einheit;
+            if (Laufend == Art.Feiern && Stamm.Aktiv != null) Meldung += "  ·  Zusammenhalt " + Mathf.RoundToInt(Stamm.Aktiv.Zusammenhalt * 100f) + " %";
         }
     }
 }

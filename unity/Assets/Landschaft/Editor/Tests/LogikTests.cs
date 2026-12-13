@@ -278,6 +278,23 @@ namespace Landschaft.Tests
         }
 
         [Test]
+        public void Strategie_FeiernWerte()
+        {
+            var k = Strategie.KnopfVon(Strategie.Art.Feiern);
+            Assert.AreEqual("F", k.Taste); Assert.AreEqual("Feiern", k.Bild); Assert.AreEqual("Feiern", k.Titel);
+            int f = System.Array.FindIndex(Strategie.Knoepfe, x => x.Art == Strategie.Art.Feiern), t = System.Array.FindIndex(Strategie.Knoepfe, x => x.Art == Strategie.Art.Selbst);
+            Assert.AreEqual(t - 1, f, "Feiern steht direkt über „Jeder seine Arbeit“");
+            Assert.AreEqual(1, Strategie.Knoepfe.Count(x => x.Taste == "F"), "Taste F doppelt belegt");
+            Assert.IsTrue(System.IO.File.Exists("Assets/Landschaft/UI/Strategien/Feiern.png"), "Knopfbild Feiern fehlt");
+            Assert.AreEqual(4.5f, Ernaehrung.Faktor("Tanzen", "")); Assert.AreEqual(1.8f, Ernaehrung.Faktor("Singen", "")); Assert.AreEqual(1.3f, Ernaehrung.Faktor("Beten", ""));
+            Assert.AreEqual(3f, Ernaehrung.Faktor("Spielen", ""), "spielende Kinder");
+            Assert.AreEqual(1f, Ernaehrung.ZusammenhaltLeistung(0.5f), 1e-5f, "Zusammenhalt 0,5 ist neutral"); Assert.AreEqual(1f, Ernaehrung.ZusammenhaltMuede(0.5f), 1e-5f);
+            Assert.AreEqual(0.94f, Ernaehrung.ZusammenhaltLeistung(0f), 1e-5f); Assert.AreEqual(1.06f, Ernaehrung.ZusammenhaltLeistung(1f), 1e-5f);
+            Assert.AreEqual(1.15f, Ernaehrung.ZusammenhaltMuede(0f), 1e-5f); Assert.AreEqual(0.85f, Ernaehrung.ZusammenhaltMuede(1f), 1e-5f);
+            Assert.AreEqual(Strategie.FestTakt, Strategie.TanzDauer + Strategie.SingDauer + 8f, 1e-5f, "Takt: 14 s Tanz, 8 s Gesang, 8 s Gebet");
+        }
+
+        [Test]
         public void Ernaehrung_LebensmittelUndTaetigkeit()
         {
             Assert.AreEqual(1500f, Ernaehrung.Kcal("Fleisch")); Assert.AreEqual(880f, Ernaehrung.Kcal("Fisch")); Assert.AreEqual(1260f, Ernaehrung.Kcal("Nuesse"));

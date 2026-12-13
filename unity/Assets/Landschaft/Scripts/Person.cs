@@ -87,6 +87,7 @@ namespace Landschaft
         {
             var bg = GetComponent<Begleiter>(); if (bg != null && bg.enabled && bg.Text != null) return bg.Text;
             var h = GetComponent<Handwerker>(); if (h != null && !string.IsNullOrEmpty(h.Aktuell)) return "Stellt her: " + h.Aktuell;
+            if (h != null && h.enabled && h.Feiert && !h.Schlaeft) return "Singt beim Fest mit";
             var s = GetComponent<Sammler>();
             if (s != null)
             {
@@ -98,6 +99,9 @@ namespace Landschaft
                     case "Erholen": return "Erholt sich am Feuer"; case "ZurWache": return "Geht zur Nachtwache"; case "Wache": return "Hält Wache am Lager"; case "Gehen": return s.Ausgenommen || Strategie.Laufend == Strategie.Art.Selbst ? "Geht zum befohlenen Ort" : "Geht zum Lagerfeuer"; case "Steht": return s.Ausgenommen || Strategie.Laufend == Strategie.Art.Selbst ? "Wartet auf Befehle" : "Wartet am Lagerfeuer";
                     case "Pirsch": return "Pirscht sich an" + (s.Beute != null ? " (" + s.Beute.Anzeigename + ")" : ""); case "Wurf": return "Wirft den Speer" + (s.Beute != null ? " (" + s.Beute.Anzeigename + ")" : "");
                     case "Verteidigt": return "Verteidigt das Lager";
+                    case "Feiern":
+                        if (!s.AmFest) return "Geht zum Fest " + Strategie.FestOrt;
+                        switch (Strategie.FestPhase) { case "Tanzen": return "Tanzt im Reigen"; case "Singen": return "Singt"; default: return Strategie.Totem != null ? "Betet zum Totempfahl" : "Betet am Feuer"; }
                 }
             }
             return "Hält sich im Lager auf";
@@ -133,7 +137,8 @@ namespace Landschaft
             {
                 bool amFeuer = false;
                 foreach (var f in Feuer.Alle) if (f != null && f.Brennt && (f.transform.position - transform.position).sqrMagnitude < 4.5f * 4.5f) { amFeuer = true; break; }
-                Verletzung = Mathf.Max(0f, Verletzung - (amFeuer || ImZelt ? HeilungAmFeuer : Heilung) * Time.deltaTime);
+                var fest = GetComponent<Sammler>(); bool feiert = fest != null && fest.AmFest;   // beim Fest heilt man wie am Feuer
+                Verletzung = Mathf.Max(0f, Verletzung - (amFeuer || ImZelt || feiert ? HeilungAmFeuer : Heilung) * Time.deltaTime);
             }
             if (schildT == null) return;
             var cam = Camera.main; if (cam == null) return;

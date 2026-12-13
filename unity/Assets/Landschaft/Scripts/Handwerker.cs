@@ -17,6 +17,8 @@ namespace Landschaft
         public string Aktuell { get; private set; } = "";
         /// <summary>Schläft nachts (ohne laufendes Stück).</summary>
         public bool Schlaeft => schlaeft;
+        /// <summary>Beim Fest: nimmt kein neues Stück und singt an seinem Platz mit.</summary>
+        public bool Feiert { get; private set; }
 
         ClipSpieler clips; Rezept rezept; float rest; bool schlaeft; System.Random rng;
 
@@ -37,6 +39,8 @@ namespace Landschaft
                 if (rezept == null) return;
             }
             else if (schlaeft) { schlaeft = false; clips?.Spiele(Warten); rest = Pause; }
+            Feiert = Strategie.Laufend == Strategie.Art.Feiern && !Wirtschaft.Nacht;
+            if (Feiert && rezept == null) { Aktuell = ""; return; }   // Fest: das laufende Stück wird fertig, dann singt er an seinem Platz mit
 
             rest -= Time.deltaTime;
             if (rest > 0f) return;

@@ -9,7 +9,7 @@ hier = os.path.dirname(os.path.abspath(__file__))
 quelle = sys.argv[1] if len(sys.argv) > 1 else os.path.join(hier, "Strategien", "elevenlabs")
 ziel = sys.argv[2] if len(sys.argv) > 2 else os.path.join(hier, "..", "Assets", "Landschaft", "UI", "Strategien")
 N = 128
-for name in ["Lager","Verteidigen","Sammeln","Jagen","Erholen","Zelte","Selbst"]:
+for name in ["Lager","Verteidigen","Sammeln","Jagen","Erholen","Zelte","Feiern","Selbst"]:
     im = Image.open(f"{quelle}/{name}.jpg").convert("RGB"); a = np.asarray(im).astype(np.float32)
     h, w, _ = a.shape
     grund = np.median(a.reshape(-1,3), axis=0)

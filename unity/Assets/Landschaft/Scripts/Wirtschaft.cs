@@ -52,6 +52,8 @@ namespace Landschaft
         float letzteStunde = -1f, imbissPruefung;
         /// <summary>Zähler: Mahlzeiten seit dem Start (Tests).</summary>
         public int MahlzeitenGehalten;
+        /// <summary>kcal, die beim Fest heute als Opfergabe und Reste aus dem Lager gingen (dazu das Gegessene).</summary>
+        public float OpferHeute;
         /// <summary>kcal und ml, die heute aus dem Lager gegessen und getrunken wurden (Statusleiste, Messfahrt).</summary>
         public float GegessenHeute, GetrunkenHeute;
 
@@ -95,7 +97,7 @@ namespace Landschaft
                         bool ueber = letzteStunde <= stunde ? letzteStunde < h && stunde >= h : letzteStunde < h || stunde >= h;   // auch über Mitternacht
                         if (ueber) { Mahlzeit(s, false); break; }
                     }
-                if (letzteStunde > stunde) { GegessenHeute = GetrunkenHeute = 0f; }
+                if (letzteStunde > stunde) { GegessenHeute = GetrunkenHeute = OpferHeute = 0f; }
                 letzteStunde = stunde;
             }
             if ((imbissPruefung -= Time.deltaTime) <= 0f) { imbissPruefung = 1f; Mahlzeit(s, true); }
@@ -128,12 +130,18 @@ namespace Landschaft
         public void Mahlzeit(Stamm s, bool nurImbiss)
         {
             esser.Clear();
-            foreach (var k in Koerper.Alle) if (k != null && !k.Tot && (!nurImbiss || k.EnergieAnteil < Imbiss || k.Wasser <= 0.05f || k.Austrocknung > 0f)) esser.Add(k);
+            foreach (var k in Koerper.Alle) if (k != null && !k.Tot && (!nurImbiss || k.EnergieAnteil < (k.Feiert ? Ernaehrung.FestImbiss : Imbiss) || k.Wasser <= 0.05f || k.Austrocknung > 0f)) esser.Add(k);
             if (esser.Count == 0) return;
             esser.Sort((a, b) => { int r = Rang(a).CompareTo(Rang(b)); return r != 0 ? r : a.EnergieAnteil.CompareTo(b.EnergieAnteil); });
             foreach (var k in esser)
             {
-                float will = k.Hunger; if (will > 1f) { float kcal = s.NimmKcal(will); k.Iss(kcal); GegessenHeute += kcal; }
+                float will = k.Hunger;
+                if (will > 1f)
+                {   // Festmahl: zu dem, was gegessen wird, kommt die Opfergabe aus dem Lager
+                    float auf = k.Feiert ? 1f + Ernaehrung.Opfergabe : 1f;
+                    float kcal = s.NimmKcal(will * auf), gegessen = kcal / auf;
+                    k.Iss(gegessen); GegessenHeute += gegessen; OpferHeute += kcal - gegessen;
+                }
                 float ml = k.Durst; if (ml > 1f) { float w = s.NimmMl(ml); k.Trink(w); GetrunkenHeute += w; }
             }
             if (!nurImbiss) MahlzeitenGehalten++;

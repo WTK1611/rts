@@ -1080,6 +1080,51 @@ namespace Landschaft.Tests
             finally { if (mutter != null) Object.Destroy(mutter.gameObject); Koerper.GrabNach = 20f; }
         }
 
+        // ================================================================ 46 Feiern
+        [UnityTest, Order(46)]
+        public IEnumerator Strategie_FeiernAmTotempfahl()
+        {
+            var st = St; var wi = Wirtschaft.Aktiv; st.Zusammenhalt = 0.5f;
+            Assert.IsTrue(Leiste.Taste("F"), "Taste F gehört zu keinem Knopf");
+            try
+            {
+                Assert.AreEqual(Strategie.Art.Feiern, Strategie.Laufend, "F wählt „Feiern“ nicht");
+                var totem = Strategie.Totem; Assert.IsNotNull(totem, "kein Totempfahl als Festplatz gefunden");
+                Assert.Less(TestHilfen.FlachAbstand(Strategie.Festplatz, totem.position), 0.01f);
+                yield return TestHilfen.Laufe(60f, () => Beteiligte.Count(s => s.AmFest) >= Beteiligte.Count * 0.8f);
+                var da = Beteiligte.Where(s => s.AmFest).ToList();
+                Assert.GreaterOrEqual(da.Count, Beteiligte.Count * 0.8f, "zu wenige am Fest: " + string.Join(", ", Beteiligte.Where(s => !s.AmFest).Select(s => s.name + " (" + s.Tut + ")")));
+                foreach (var s in da) Assert.Less(TestHilfen.FlachAbstand(s.transform.position, totem.position), Strategie.FestRadius + 1.5f, s.name + " feiert nicht am Totempfahl");
+                StringAssert.Contains("Feiern am Totempfahl", Strategie.Meldung); StringAssert.Contains("Zusammenhalt", Strategie.Meldung);
+                // Tanzen: der Reigen dreht sich
+                yield return TestHilfen.Laufe(31f, () => Strategie.FestPhase == "Tanzen" && Strategie.Tanzzeit % Strategie.TanzDauer < 8f);
+                Assert.AreEqual("Tanzen", Strategie.FestPhase);
+                var taenzer = da.First(s => s.AmFest); var vorher = taenzer.transform.position;
+                yield return TestHilfen.Laufe(3f);
+                Assert.AreEqual("Tanzen", taenzer.GetComponent<Koerper>().Taetigkeit, "tanzt nicht"); Assert.IsTrue(taenzer.GetComponent<Koerper>().Feiert);
+                Assert.Greater(TestHilfen.FlachAbstand(vorher, taenzer.transform.position), 0.3f, "der Reigen dreht sich nicht");
+                StringAssert.Contains("Tanzt", taenzer.GetComponent<Person>().Taetigkeit());
+                StelleKamera(totem.position, 9f, 35f); yield return TestHilfen.Laufe(0.3f);
+                yield return TestHilfen.Bildschirmfoto("feiern");
+                // Erholung und Festmahl
+                var k = taenzer.GetComponent<Koerper>(); k.Muedigkeit = 0.6f; k.Energie = 0.4f * k.Kapazitaet; float opfer = wi.OpferHeute, gegessen = wi.GegessenHeute;
+                yield return TestHilfen.Laufe(3f);
+                Assert.Greater(k.EnergieAnteil, 0.9f, "Festmahl: wer unter 60 % fällt, isst nicht nach");
+                Assert.Greater(wi.OpferHeute, opfer, "keine Opfergabe beim Festmahl");
+                yield return TestHilfen.Laufe(20f);
+                Assert.Less(k.Muedigkeit, 0.6f - 0.05f, "das Fest erholt nicht (Müdigkeit " + k.Muedigkeit.ToString("F2") + ")");
+                // Beten
+                yield return TestHilfen.Laufe(31f, () => Strategie.FestPhase == "Beten");
+                Assert.AreEqual("Beten", Strategie.FestPhase); yield return TestHilfen.Laufe(1f);
+                StringAssert.Contains("Betet zum Totempfahl", taenzer.GetComponent<Person>().Taetigkeit());
+                Assert.Greater(st.Zusammenhalt, 0.62f, "Zusammenhalt steigt beim Fest nicht");
+                var hw = Object.FindFirstObjectByType<Handwerker>(); if (hw != null) Assert.IsTrue(hw.Feiert, "Handwerker feiert nicht mit");
+            }
+            finally { Strategie.Setze(Strategie.Art.Selbst); st.Zusammenhalt = 0.5f; }
+            yield return TestHilfen.Laufe(20f, () => Beteiligte.Any(s => s.Tut == "Hin" || s.Tut == "Arbeiten"));
+            Assert.IsTrue(Beteiligte.Any(s => s.Tut == "Hin" || s.Tut == "Arbeiten"), "nach dem Fest geht niemand wieder an die Arbeit");
+        }
+
         [UnityTest, Order(99)]
         public IEnumerator Zz_PlayModusBeenden()
         {

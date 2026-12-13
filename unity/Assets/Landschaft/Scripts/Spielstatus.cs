@@ -376,7 +376,7 @@ namespace Landschaft
             var jahr = Jahresverlauf.Aktiv; var tag = Tagesverlauf.Aktiv; var w = Wetter.Aktiv;
             switch (i)
             {
-                case 0: return $"<b>Stamm</b>   {(stamm != null ? stamm.Erwachsene + stamm.Kinder : 0)} Mitglieder: {(stamm != null ? stamm.Erwachsene : 0)} Erwachsene, {(stamm != null ? stamm.Kinder : 0)} Kinder\nKlick auf Männer, Frauen oder Kinder in der oberen Leiste wählt die Gruppe; Tasten 1–4.";
+                case 0: return $"<b>Stamm</b>   {(stamm != null ? stamm.Erwachsene + stamm.Kinder : 0)} Mitglieder: {(stamm != null ? stamm.Erwachsene : 0)} Erwachsene, {(stamm != null ? stamm.Kinder : 0)} Kinder\nKlick auf Männer, Frauen oder Kinder in der oberen Leiste wählt die Gruppe; Tasten 1–4.{Zusammenhaltszeile()}";
                 case 1:
                 {
                     int j = jahr != null ? Mathf.Clamp(jahr.Jahreszeit, 0, 3) : 0; float f = jahr != null ? jahr.Fortschritt : 0f;
@@ -448,11 +448,21 @@ namespace Landschaft
                 foreach (var h in handwerker) if (h != null && h.Aktuell == r.Name) t += $"\n<color=#8ee87a>{Person.NameVon(h)} stellt gerade her: {r.Name}</color>";
             if (e.Schluessel == "Maenner" || e.Schluessel == "Frauen" || e.Schluessel == "Kinder")
             {   // Namen der Mitglieder dieser Gruppe
+                t += Zusammenhaltszeile();
                 var namen = new System.Collections.Generic.List<string>();
                 foreach (var p in FindObjectsByType<Person>(FindObjectsSortMode.None)) if (p.Gruppe == e.Schluessel && !p.Tot) namen.Add(p.Name);
                 namen.Sort(); if (namen.Count > 0) t += "\n" + string.Join(", ", namen);
             }
             return t;
+        }
+
+        /// <summary>„Zusammenhalt 62 %“ mit Erklärung, für die Hinweise zum Stamm.</summary>
+        static string Zusammenhaltszeile()
+        {
+            var st = Stamm.Aktiv; if (st == null) return "";
+            int z = Mathf.RoundToInt(st.Zusammenhalt * 100f);
+            string farbe = z < 30 ? "#ff8a5c" : z >= 70 ? "#8ee87a" : "#f2e6d0";
+            return $"\n<color={farbe}>Zusammenhalt {z} %</color>: Feiern (F) stärkt ihn, ohne Fest schwindet er (−17 % am Tag). Unter 50 % ermüden alle schneller und leisten weniger; darüber trägt der Stamm Müde und Hungrige mit.";
         }
     }
 }

@@ -96,7 +96,8 @@ Angebotszeile je Objekt (`Befehle.Beschreibung()`):
 | Fackel | Schutz vor Raubtieren (4,5 m), Licht am Abend, 1 Holz je Nacht |
 | Zelt | Schutz: Schlafplatz für 4, nachts sicher vor Raubtieren; Erholung: Verletzte heilen im Schlaf wie am Feuer; „Schläft hier: …“ mit den zugeteilten Namen und wie viele gerade drin sind. **Ein Klick auf ein Zelt wählt das Zelt als Hauptbild und seine Schläfer als Porträtkacheln** darunter, wie bei der Mehrfachauswahl (`Auswahl.MitBewohnern()`) |
 | Holzstapel, Trockengestell, Vorratsgrube | Speichert: Holz / Fleisch, Fisch, Felle / Beeren, Pilze, Nüsse, Honig, Wasser |
-| Totem, Steinkreis, Opferstein, Monolith | Heiliger Ort, ohne Wirkung |
+| Totem | Heiliger Ort: Festplatz, beim Feiern (F) tanzt der Stamm hier im Reigen |
+| Steinkreis, Opferstein, Monolith | Heiliger Ort, ohne Wirkung |
 | Beutetier | Bietet: Fleisch (2), Fell (1, 50 %), Knochen (1, 60 %) je Jagd, mit Speer |
 | Raubtier | Gefahr: Jagdweite und Biss; meidet brennendes Feuer |
 | Fisch | Bietet: Fisch (1, 80 %, mit Harpune) |

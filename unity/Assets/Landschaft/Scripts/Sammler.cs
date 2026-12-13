@@ -30,6 +30,13 @@ namespace Landschaft
         public bool Eilt => eilt;
         /// <summary>Kämpft am Raubtier (Tätigkeitsfaktor 6,5).</summary>
         public bool Kaempft => zustand == Zustand.Verteidigt && gegner != null && !eilt;
+        /// <summary>Feiert mit (auch auf dem Weg zum Festplatz).</summary>
+        public bool Feiert => zustand == Zustand.Feiern;
+        /// <summary>Ist am Festplatz angekommen und tanzt, singt oder betet.</summary>
+        public bool AmFest => zustand == Zustand.Feiern && festDa;
+        /// <summary>„Tanzen“, „Singen“, „Beten“ am Festplatz, „Gehen“ auf dem Weg dorthin.</summary>
+        public string FestTaetigkeit => festDa ? Strategie.FestPhase : "Gehen";
+        bool festDa; float festWinkel;
         /// <summary>Wirksame Arbeitsdauer: SammelDauer ÷ Kraft (Alter × Leistung: Kinder, Alte, Hungrige und Müde brauchen länger).</summary>
         public float DauerWirksam => SammelDauer / Mathf.Max(0.1f, person != null ? person.Kraft : 1f);
         public float SammelDauer = 4f;
@@ -52,7 +59,7 @@ namespace Landschaft
         [Tooltip("Elternobjekt der Zielmarken (Wasserstelle, Fischplatz, Jagdplatz)")] public Transform Zielmarken;
         [Tooltip("Sekunden, die ein Befohlener nach dem Ankommen wartet, bevor er wieder selbstständig handelt")] public float Wartezeit = 15f;
 
-        enum Zustand { Hin, Arbeiten, Zurueck, Abladen, Warten, ZumSchlafplatz, Schlafen, Erholen, Gehen, Steht, ZurWache, Wache, Pirsch, Wurf, Verteidigt, Liegen }
+        enum Zustand { Hin, Arbeiten, Zurueck, Abladen, Warten, ZumSchlafplatz, Schlafen, Erholen, Gehen, Steht, ZurWache, Wache, Pirsch, Wurf, Verteidigt, Liegen, Feiern }
         Zustand zustand;
         Vector3 ziel;
         Transform zielObjekt;
@@ -244,6 +251,7 @@ namespace Landschaft
                 case Strategie.Art.Lager: ZumFeuer(); return 1;
                 case Strategie.Art.Erholen: Erholen(false); return 1;
                 case Strategie.Art.Zelte: if (Zelt != null) ZumSchlafplatz(); else ZumFeuer(); return 1;
+                case Strategie.Art.Feiern: ZumFest(); return 1;
                 case Strategie.Art.Verteidigen:
                     if (!Kampffaehig) { ZumFeuer(); return 1; }
                     zustand = Zustand.Verteidigt; rest = 0f; ZeigeSteckteil("Speer"); Neu(); clipJetzt = null; return 1;
@@ -270,6 +278,46 @@ namespace Landschaft
                 }
             }
             return 0;
+        }
+
+        /// <summary>Zum Fest: jeder bekommt einen Platz im Reigen (gleichmäßig verteilt in der Reihenfolge der Sammler) und geht hin.</summary>
+        void ZumFest()
+        {
+            int i = 0, n = 0;
+            foreach (var s in Alle) { if (s == null || !s.isActiveAndEnabled) continue; if (s == this) i = n; n++; }
+            festWinkel = n > 0 ? i * Mathf.PI * 2f / n : 0f;
+            ZeigeSteckteil(null); festDa = false; zustand = Zustand.Feiern;
+            ziel = Festpunkt(); Neu(); clipJetzt = null; clips?.Spiele("Laufen");
+        }
+
+        /// <summary>Der eigene Platz im Reigen: Kreis um den Festplatz, um die bisherige Tanzzeit weitergedreht.</summary>
+        Vector3 Festpunkt()
+        {
+            float w = festWinkel + Strategie.Reigen * Strategie.Tanzzeit;
+            var m = Strategie.Festplatz; float r = Strategie.FestRadius;
+            var p = Hindernisse.Schiebe(m + new Vector3(Mathf.Cos(w) * r, 0f, Mathf.Sin(w) * r), Koerper + 0.1f); p.y = transform.position.y;
+            return p;
+        }
+
+        /// <summary>Am Festplatz, im Takt aller: tanzen (dem wandernden Reigenplatz folgen, Clip Springen, Blick in Laufrichtung),
+        /// singen (stehen, zur Mitte schauen), beten (knien, zur Mitte schauen).</summary>
+        void Feiere()
+        {
+            var m = Strategie.Festplatz;
+            switch (Strategie.FestPhase)
+            {
+                case "Tanzen":
+                {
+                    var p = Festpunkt(); var d = p - transform.position; d.y = 0f;
+                    if (d.magnitude > 0.02f) transform.position = Gelaende.AufBoden(transform.position + Vector3.ClampMagnitude(d, TempoWirksam * Time.deltaTime));
+                    var r = transform.position - m; r.y = 0f;
+                    Schau(transform.position + Vector3.Cross(r, Vector3.up));   // tangential, in Drehrichtung
+                    Spiele(clips != null && clips.Hat("Springen") ? "Springen" : "Laufen");
+                    break;
+                }
+                case "Singen": Schau(m); Spiele("Stehen"); break;
+                default: Schau(m); Spiele(clips != null && clips.Hat("Knien") ? "Knien" : "Stehen"); break;
+            }
         }
 
         /// <summary>Ans Lagerfeuer: jeder auf seinem Platz im Ring 2–3 m ums Feuer (Platz nach Namen), dann stehen.</summary>
@@ -530,6 +578,12 @@ namespace Landschaft
                     if (Wirtschaft.Nacht && Waechter) { if (Zelt != null) InsZelt(false); ZurWache(); break; }   // eingeteilte Wache schläft nicht
                     if (tagschlaf) { var kpz = person != null ? person.Koerper : null; if (kpz != null && kpz.Muedigkeit >= 0.35f && !Wirtschaft.Nacht) break; tagschlaf = false; }
                     if (!Wirtschaft.Nacht && !(Kind && Abend) && !Folgt(Strategie.Art.Zelte)) { if (Zelt != null) InsZelt(false); zustand = Zustand.Warten; rest = 1f + 2f * (float)rng.NextDouble(); clips?.Spiele("Stehen"); }
+                    break;
+                case Zustand.Feiern:
+                    if (Wirtschaft.Nacht) { festDa = false; if (Waechter) ZurWache(); else ZumSchlafplatz(); break; }   // Nachtruhe; morgens geht das Fest weiter
+                    if (!Folgt(Strategie.Art.Feiern)) { festDa = false; Los(); break; }
+                    if (!festDa) { if (Geh(ziel)) festDa = true; break; }
+                    Feiere();
                     break;
                 case Zustand.Gehen:
                     if (Wirtschaft.Nacht) { if (Waechter) ZurWache(); else ZumSchlafplatz(); break; }
