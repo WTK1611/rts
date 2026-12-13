@@ -38,7 +38,11 @@ namespace Landschaft
         [Tooltip("Größe einer Porträtkachel in Pixeln")] public Vector2 Kachelgroesse = new Vector2(56f, 66f);
         readonly System.Collections.Generic.List<(GameObject go, RawImage bild, Text name, RenderTexture rt)> kacheln = new System.Collections.Generic.List<(GameObject, RawImage, Text, RenderTexture)>();
         public Image VerfassungBalken;
-        [Tooltip("Balken für Tempo und Kraft nach Alter (nur bei Menschen)")] public Image TempoBalken, KraftBalken;
+        [Tooltip("Balken für Tempo und Kraft: Alter mal Leistung (nur bei Menschen)")] public Image TempoBalken, KraftBalken;
+        [Tooltip("Balken Energie (Hunger) und Müdigkeit, dazu die Zeile mit kcal und Bedarf")] public Image EnergieBalken, MuedeBalken;
+        public Text KoerperText;
+        [Tooltip("Licht, das nur beim Rendern von Porträt und Kacheln brennt")] public Light Portraetlicht;
+        public Color EnergieFarbe = new Color(0.45f, 0.8f, 0.35f);
         [Tooltip("Geschlechtszeichen hinter dem Namen (nur bei Menschen)")] public Image GeschlechtBild;
         public Sprite ZeichenMaennlich, ZeichenWeiblich;
         public RectTransform[] Gesperrt;   // HUD-Flächen, in denen ein Klick nichts auswählt (Leiste, Banner, Minikarte, Fenster)
@@ -252,6 +256,35 @@ namespace Landschaft
         }
 
         /// <summary>Zeile mit Balken zeigen (Wert 0 … 1 als Breite der Füllung) oder ausblenden.</summary>
+        static readonly System.Globalization.CultureInfo deutsch = new System.Globalization.CultureInfo("de-DE");
+        public static string Zahl(float f) => Mathf.RoundToInt(f).ToString("N0", deutsch);
+        /// <summary>„Energie 1.120 / 1.690 kcal · Bedarf 2.800 kcal/Tag · jetzt: Holz sammeln ×4,0 · 1,66 m, 58 kg“.</summary>
+        public static string Koerperzeile(Koerper k)
+        {
+            string jetzt = string.IsNullOrEmpty(k.Taetigkeit) ? "" : " · jetzt: " + Ernaehrung.Anzeige(k.Taetigkeit) + " ×" + (k.Faktor * k.Kaelte).ToString("0.0", deutsch) + (k.Met > 1f ? " (MET " + k.Met.ToString("0.0", deutsch) + ")" : "");
+            string extra = k.Stillend ? " · stillt (+500)" : k.Zuschlag > 0f ? " · +" + Zahl(k.Zuschlag) : "";
+            return "Energie " + Zahl(k.Energie) + " / " + Zahl(k.Kapazitaet) + " kcal · Bedarf " + Zahl(k.Tagesbedarf) + " kcal/Tag" + extra + jetzt
+                + " · " + k.Groesse.ToString("0.00", deutsch) + " m, " + Zahl(k.Gewicht) + " kg";
+        }
+
+        void OnEnable() { UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering += VorKamera; UnityEngine.Rendering.RenderPipelineManager.endCameraRendering += NachKamera; }
+        void OnDisable() { UnityEngine.Rendering.RenderPipelineManager.beginCameraRendering -= VorKamera; UnityEngine.Rendering.RenderPipelineManager.endCameraRendering -= NachKamera; }
+        void VorKamera(UnityEngine.Rendering.ScriptableRenderContext c, Camera cam)
+        {
+            if (Portraetlicht == null || (cam != Portraetkamera && cam != Kachelkamera)) return;
+            float nacht = Tagesverlauf.Aktiv != null ? 1f - Tagesverlauf.Aktiv.Tageslicht : 0f;
+            Portraetlicht.transform.position = cam.transform.position + cam.transform.up * 0.4f + cam.transform.right * 0.3f;
+            Portraetlicht.intensity = 0.4f + 2.2f * nacht; Portraetlicht.enabled = true;
+        }
+        void NachKamera(UnityEngine.Rendering.ScriptableRenderContext c, Camera cam) { if (Portraetlicht != null && (cam == Portraetkamera || cam == Kachelkamera)) Portraetlicht.enabled = false; }
+
+        /// <summary>Ein Ziel aus der Auswahl nehmen (Verstorbene, verschwundene Objekte).</summary>
+        public void Vergiss(Transform t)
+        {
+            if (t == null || !Gewaehlte.Exists(z => z != null && z.T == t)) return;
+            WaehleAlle(Gewaehlte.FindAll(z => z != null && z.T != t));
+        }
+
         static void Balken(Image b, bool an, float wert)
         {
             if (b == null) return;
@@ -457,8 +490,17 @@ namespace Landschaft
             }
             if (AlterText != null) { if (AlterText.gameObject.activeSelf == mensch) AlterText.gameObject.SetActive(!mensch); AlterText.text = p.Alter; }   // Menschen: Alter steht hinter dem Namen
             if (GruppeText != null) GruppeText.text = p.Gruppe;
-            Balken(TempoBalken, mensch, mensch ? p.P.Tempofaktor : 0f);
-            Balken(KraftBalken, mensch, mensch ? p.P.Kraftfaktor : 0f);
+            var kp = mensch ? p.P.Koerper : null;
+            Balken(TempoBalken, mensch, mensch ? p.P.Tempo : 0f);
+            Balken(KraftBalken, mensch, mensch ? p.P.Kraft : 0f);
+            Balken(EnergieBalken, kp != null, kp != null ? kp.EnergieAnteil : 0f);
+            if (EnergieBalken != null && kp != null) EnergieBalken.color = kp.EnergieAnteil < 0.25f ? Schlecht : EnergieFarbe;
+            Balken(MuedeBalken, kp != null, kp != null ? kp.Muedigkeit : 0f);
+            if (KoerperText != null)
+            {
+                if (KoerperText.gameObject.activeSelf != (kp != null)) KoerperText.gameObject.SetActive(kp != null);
+                if (kp != null) KoerperText.text = Koerperzeile(kp);
+            }
             float v = p.Verfassung;
             string verfassung = "Verfassung: " + p.VerfassungText; bool feuerBalken = false;
             if (p.Objekt && p.T != null)

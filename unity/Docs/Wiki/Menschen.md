@@ -99,15 +99,15 @@ Die 9 Sammler stehen anfangs im Ring mit Radius 1,9 um das Feuer (Winkel aus der
 
 | Figur | Rolle | Komponente | Ziele (`Ziele`) | Clip bei der Arbeit | Dauer | Tempo (Einh./s) | Ertrag je Gang (`Ertraege`: Menge, Chance) | Ablage (`Lager`) | Werkzeug (`Braucht`, `Verschleiss`) | Steckteil |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Frau_01 (20°) | Beerensammlerin | `Sammler` | 5 Beerensträucher des Feldes 1 (7,5, −6) | Sammeln | 4 s | 0,5 | Beeren 2, 100 % | Ablage (1,3, 1,0) | – | Korb (LeftHand) |
-| Frau_01 (80°) | Beerensammlerin | `Sammler` | 5 Beerensträucher des Feldes 2 (−8, −4,5) | Sammeln | 4 s | 0,5 | Beeren 2, 100 % | Ablage | – | Korb |
+| Frau_01 (20°) | Beerensammlerin | `Sammler` | 5 Beerensträucher des Feldes 1 (7,5, −6) | Sammeln | 4 s | 0,5 | Beeren 3, 100 % | Ablage (1,3, 1,0) | – | Korb (LeftHand) |
+| Frau_01 (80°) | Beerensammlerin | `Sammler` | 5 Beerensträucher des Feldes 2 (−8, −4,5) | Sammeln | 4 s | 0,5 | Beeren 3, 100 % | Ablage | – | Korb |
 | Alt_W (140°) | Pilzsammlerin | `Sammler` | alle Pilze der drei Beerenfelder (bis 6) | Sammeln | 5 s | 0,4 | Pilze 1, 100 % | Ablage | – | Korb |
 | Kind_M (200°) | Nüsse sammelndes Kind | `Sammler` | die 5 lagernächsten Laubbäume | Sammeln | 4 s | 0,42 | Nuesse 2, 100 % | Ablage | – | – |
 | Teen_W (260°) | Feuerstein- und Ockersucherin | `Sammler` | die 3 Felsen (`Fels`) | Sammeln | 6 s | 0,48 | Feuerstein 1, 70 %; Ocker 1, 20 % | Ablage | – | – |
-| Frau_02 (320°) | Wasserträgerin | `Sammler`, `Abstand = 0,7` | 3 Wasserstellen am Flussufer | Knien | 3 s | 0,5 | Wasser 4, 100 % | Ablage | – | – |
+| Frau_02 (320°) | Wasserträgerin | `Sammler`, `Abstand = 0,7` | 3 Wasserstellen am Flussufer | Knien | 3 s | 0,5 | Wasser 6, 100 % | Ablage | – | – |
 | Mann_01 (50°) | Holzsammler | `Sammler` | die 8 nächsten Bäume zum Holzstapel, die mehr als 5 entfernt sind | Sammeln | 5 s | 0,55 | Holz 3, 100 % | Holzstapel (2,1, −3,6), 4,2 m vom Feuer | `Faustkeile`, 10 % | – |
-| Teen_M (110°) | Fischer | `Sammler`, `Abstand = 0,6` | 3 Fischplätze am Seeufer | Stehen | 9 s | 0,5 | Fisch 1, 80 % | Ablage | – | Harpune (RightHand) |
-| Mann_02 (170°) | Jäger | `Sammler` | 3 Jagdplätze (Rentiere, Wildpferde, Wildschweine) | Jagen | 7 s | 0,6 | Fleisch 2, 100 %; Fell 1, 50 %; Knochen 1, 60 % | Ablage | `Speere`, 25 % | Speer (RightHand) |
+| Teen_M (110°) | Fischer | `Sammler`, `Abstand = 0,6` | 3 Fischplätze am Seeufer | Stehen | 9 s | 0,5 | Fisch 2, 80 % | Ablage | – | Harpune (RightHand) |
+| Mann_02 (170°) | Jäger | `Sammler` | 3 Jagdplätze (Rentiere, Wildpferde, Wildschweine) | Jagen | 7 s | 0,6 | Fleisch 3, 100 %; Fell 1, 50 %; Knochen 1, 60 % | Ablage | `Speere`, 25 % | Speer (RightHand) |
 | Alt_M | Handwerker | `Handwerker` | – (sitzt bei (−1,3, 0,9), Blick zum Feuer) | Knien | je Rezept | – | Rezepte, siehe [[Wirtschaft]] | – | – | – |
 | Kleinkind_W | Kleinkind (2–4 Jahre) | `ClipSpieler`, `Begleiter` | startet bei (1,5, −0,7), folgt dann immer einer Frau (siehe Begleiter) | Stehen | – | – | – | – | – | – |
 | Kind_W | spielendes Kind (6–11 Jahre) | `Streuner`, `Begleiter` (zählt nicht als Wildtier: der Fackelring lässt es ins Lager, bis 13.12.2026 sperrte er es aus); bis 7 Jahre schaltet der Begleiter das Spielen ab und es folgt einer Frau | Kreis Radius 2,2 um (−2,6, −1,6) | Ruhe: Stehen, Springen (1–3 s) | – | 0,45 | – | – | – | – |
@@ -176,7 +176,18 @@ Tiere nutzen weiterhin nur `Hindernisse.Lenke()` (sie ziehen frei umher, Ziele s
 | Erwachsen (40–54) | 92 % | 90 % | |
 | Alt (≥ 55) | 70 % | 60 % | Holzfällen dauert 10 s statt 6; bringt 2 Holz statt 3 |
 
-Gehen: `Sammler.TempoWirksam = Tempo × Tempofaktor`. Arbeiten (Sammeln, Fällen, Jagen, Fischen …): `DauerWirksam = SammelDauer ÷ Kraftfaktor`. Schwere Erträge (Holz, Fleisch, Fell): `Menge × Kraftfaktor`, mindestens 1; Beeren, Pilze, Kräuter, Wasser unverändert. Das Auswahlfenster zeigt „Tempo … %, Kraft … %“ in der Gruppenzeile. Rennen und Jagen der Tiere sind davon unberührt.
+Seit 13.12.2026 kommt die Leistung des Körpers dazu ([[Ernaehrung]]): `Person.Tempo = Tempofaktor × Leistung`, `Person.Kraft = Kraftfaktor × Leistung`. Hunger, Müdigkeit und schlechte Verfassung machen also langsamer und schwächer. Gehen: `Sammler.TempoWirksam = Tempo × Person.Tempo`. Arbeiten (Sammeln, Fällen, Jagen, Fischen …): `DauerWirksam = SammelDauer ÷ Person.Kraft`. Schwere Erträge (Holz, Fleisch, Fell): `Menge × Person.Kraft`, mindestens 1; die Trefferchance beim Speerwurf ebenso; Beeren, Pilze, Kräuter, Wasser unverändert. Das Auswahlfenster zeigt „Tempo … %, Kraft … %“ in der Gruppenzeile. Rennen und Jagen der Tiere sind davon unberührt.
+
+## Körper, Hunger, Müdigkeit und Tod (`Koerper.cs`)
+
+Seit 13.12.2026 hat jeder Mensch einen eigenen Körper: Größe und Gewicht nach Alter und Geschlecht, Grundumsatz nach Schofield, Verbrauch nach Tätigkeit, Energie, Fettreserve, Wasser und Müdigkeit. Alles Weitere steht auf der Seite [[Ernaehrung]].
+
+| Was | Regel |
+|---|---|
+| Übermüdet | ab Müdigkeit 0,85 legt sich ein Sammler am Tag schlafen (Zelt, sonst Feuer), wenn er auf dem Hinweg ist, wartet oder steht, bis die Müdigkeit unter 0,35 liegt; nicht bei Verteidigen oder Lager, nicht bei einem Befehl |
+| Kraftlos | Verfassung unter 0,5: langsamer, nur leichte Arbeit; schwere Arbeit lässt er sofort liegen; keine Wache, kein Verteidigen |
+| Am Ende | Verfassung unter 0,25: geht ins Zelt oder ans Feuer und liegt (Zustand `Liegen`, Clip Liegen); Handwerker und Kinder legen sich auf der Stelle hin. Steht wieder auf, sobald es ihm besser geht |
+| Tod | Verfassung unter 0,05: liegt, rote Meldung, nach 20 s Grabhügel aus Steinen an der Stelle (`Grab.cs`). Kinder der Toten folgen einer anderen Frau |
 
 ## Kinder sind nie allein (`Begleiter.cs`)
 
@@ -208,6 +219,8 @@ Wer keinen Befehl hat, handelt selbst: vor jedem Gang wählt der Sammler die Auf
 | Zentrum des Stammes | Schwerpunkt aller Mitglieder und der Lagerplätze (Lagerfeuer, Zelte), jede Sekunde neu berechnet | | `Stamm.RechneZentrum()`, `Lagerplaetze` |
 | Reichweite | tags `Tagesradius = 22 · √S` m vom Zentrum, ab der Abenddämmerung (`Tageslicht < 0,5`) nur noch `Nachtradius` = Sichtweite des Stammes (`12 · √S`); Ziele außerhalb werden nicht gewählt, ein laufender Gang wird zu Ende gebracht | kleine Welt 22 m / 12 m, große 31 m / 17 m | `Stamm.Radius` |
 | Füllstand | je Posten `Wert / Obergrenze` + 0,15 für jedes andere Mitglied, das diese Aufgabe gerade hat (verteilt die Leute) | | `WaehleSelbst()` |
+| Dringlichkeit | reicht das Wasser im Lager weniger als einen Tag (Tagesbedarf des Stammes in Litern), sinkt der Füllstand von Wasser holen um bis zu 0,35; reichen alle Lebensmittel weniger als einen Tag (in kcal), sinkt der Füllstand jeder Nahrungsaufgabe um bis zu 0,25. So gehen mehr Menschen Wasser holen, wenn es knapp wird | seit 13.12.2026 | `WaehleSelbst()` |
+| Kraftlos | wer kraftlos ist, wählt nur leichte Arbeit (Beeren, Pilze, Kräuter, Nüsse, Wasser, Fischen) | | [[Ernaehrung]] |
 | Auswahl | der niedrigste Füllstand gewinnt, wenn es Ziele in Reichweite gibt und das Werkzeug da ist (Faustkeil zum Fällen, Speer zur Jagd); die laufende Aufgabe bleibt, solange ihr Füllstand höchstens 0,2 über dem besten liegt | | `Befehle.Selbstwahl` |
 | Kandidaten | Beeren (Beerenstrauch), Pilze, Nüsse (Laubbaum), Holz sammeln (Totholz, Baumstumpf), Baum fällen, Feuerstein (Fels, Stein), Wasser (Marke Wasserstelle), Fisch (Marke Fischplatz), Fleisch (Marke Jagdplatz). Kräuter nur auf Befehl | bis zu 6 Ziele, nächste zuerst | `Befehle.ZieleIn()` |
 | Kinder | unter 12 Jahren keine Aufgaben mit Werkzeug und keine Jagd | | |
@@ -243,13 +256,13 @@ Der Verschleiß wird erst beim Abliefern gewürfelt; der Gang bringt also noch s
 |---|---|---|
 | Biss | ein Raubtierangriff ([[Tiere]]) erhöht `Verletzung` (0 … 1) um den `Schaden` der Art (Wolf 0,20, Höhlenbär 0,45, Höhlenlöwe 0,35, Säbelzahnkatze 0,40), zählt `Person.Angriffe` hoch und meldet „Name wurde von Art angegriffen“ an `Stamm.Meldungen` | `Verletze()` |
 | Heilung | beginnt 10 s nach dem letzten Angriff: fern vom Feuer `Heilung = 0,004`/s, im Umkreis von 4,5 m um ein brennendes Feuer `HeilungAmFeuer = 0,02`/s (ein Wolfsbiss heilt am Feuer in 10 s, ein Bärenhieb in 23 s) | `LateUpdate()` |
-| Verfassung | `1 − Verletzung`, dann −0,4 bei Hunger, −0,3 bei Durst, −0,1 ab 55 Jahren, −0,05 bis 4 Jahre; der Text bekommt „, verletzt“ ab Verletzung 0,3 | `Verfassung()`, `VerfassungText()` |
+| Verfassung | seit 13.12.2026 ein Mix aus Kraft, Energie und Müdigkeit mal Lebensfaktor ([[Ernaehrung]]); die Verletzung senkt Kraft und Lebensfaktor. Eine Verletzung von 1 allein heißt „Am Ende“, nicht Tod. Der Text nennt Stufe und Gründe: „, hungert“/„, hungrig“, „, verdurstet fast“/„, durstig“, „, müde“, „, verletzt“ ab Verletzung 0,3. Bis 13.12.2026: `1 − Verletzung`, −0,4 bei Hunger, −0,3 bei Durst, −0,1 ab 55, −0,05 bis 4 Jahre | `Verfassung()`, `VerfassungText()` |
 | Schwer verletzt | ab Verletzung 0,5 lässt ein Sammler die Arbeit liegen: Zustand `Erholen`; hat der Stamm Kräuter, wird 1 verbraucht und die Verletzung sinkt sofort um 0,2; geht bis 1,6 m ans Lagerfeuer (`Feuerplatz`, auch der Holzsammler, dessen Ablage der Holzstapel ist; bis 13.12.2026 ging er dorthin, außerhalb der schnellen Heilung), sitzt (Clip Sitzen, sonst Stehen) und prüft alle 2 s; unter 0,2 geht es weiter (nachts zur Wache oder zum Schlafplatz). Eine schwer verletzte Wache bleibt auf ihrem Platz am Feuer und heilt dort (bis 13.12.2026 pendelte sie zwischen Erholen und Wache und verbrauchte bei jedem Wechsel ein Kraut). Im Auswahlfenster steht „Erholt sich am Feuer“ | `Sammler.Los()`, `Zustand.Erholen` |
-| Keine Folgen darüber hinaus | niemand stirbt, Handwerker arbeiten verletzt weiter | |
+| Folgen | ein Raubtier tötet nicht direkt; schwere Verletzung senkt die Verfassung, zusammen mit Hunger, Durst oder Müdigkeit kann sie zum Tod führen („den Wunden erlegen“, [[Ernaehrung]]). Handwerker arbeiten verletzt weiter, aber langsamer | |
 
 ## Menschen und Tiere
 
-Menschen sind für `Streuner` **Beute-Scheucher und Raubtier-Opfer**: `Streuner.Menschen` zeigt auf das Elternobjekt „Menschen“; Beutetiere fliehen, wenn ein Mensch näher als `Scheu` kommt, Raubtiere (Wolf, Höhlenbär, Höhlenlöwe, Säbelzahnkatze) jagen Menschen in ihrer `Jagdweite`, brechen aber ab, wenn der Mensch näher als `Feuerschutz = 4,5` an einem brennenden Feuer steht. Ein Biss verletzt (siehe oben); niemand stirbt. Einzelheiten in [[Tiere]].
+Menschen sind für `Streuner` **Beute-Scheucher und Raubtier-Opfer**: `Streuner.Menschen` zeigt auf das Elternobjekt „Menschen“; Beutetiere fliehen, wenn ein Mensch näher als `Scheu` kommt, Raubtiere (Wolf, Höhlenbär, Höhlenlöwe, Säbelzahnkatze) jagen Menschen in ihrer `Jagdweite`, brechen aber ab, wenn der Mensch näher als `Feuerschutz = 4,5` an einem brennenden Feuer steht. Ein Biss verletzt (siehe oben); allein tötet er nicht. Einzelheiten in [[Tiere]].
 
 ## Unklar
 

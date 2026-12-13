@@ -15,6 +15,8 @@ namespace Landschaft
 
         /// <summary>Name des Rezepts, an dem gerade gearbeitet wird (leer = wartet).</summary>
         public string Aktuell { get; private set; } = "";
+        /// <summary>Schläft nachts (ohne laufendes Stück).</summary>
+        public bool Schlaeft => schlaeft;
 
         ClipSpieler clips; Rezept rezept; float rest; bool schlaeft; System.Random rng;
 

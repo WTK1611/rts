@@ -43,7 +43,7 @@ namespace Landschaft
         /// <summary>Aufgaben je Objektart (Anfang des Objektnamens).</summary>
         public static readonly (string[] praefixe, Aufgabe aufgabe)[] Aufgaben =
         {
-            (new[] { "Beerenstrauch" }, new Aufgabe { Name = "Beeren sammeln", Dauer = 4f, Steckteil = "Korb", Ertraege = new[] { E("Beeren", 2, 1f) } }),
+            (new[] { "Beerenstrauch" }, new Aufgabe { Name = "Beeren sammeln", Dauer = 4f, Steckteil = "Korb", Ertraege = new[] { E("Beeren", 3, 1f) } }),
             (new[] { "Pilze" },         new Aufgabe { Name = "Pilze sammeln", Dauer = 5f, Steckteil = "Korb", Ertraege = new[] { E("Pilze", 1, 1f) } }),
             (new[] { "Kraut", "Farn" }, new Aufgabe { Name = "Kräuter sammeln", Dauer = 4f, Steckteil = "Korb", Ertraege = new[] { E("Kraeuter", 1, 1f) } }),
             (new[] { "Laubbaum", "Nadelbaum", "Mammutbaum", "Totbaum" },
@@ -52,9 +52,9 @@ namespace Landschaft
             (new[] { "Fels", "Stein", "Feuerstein", "Kiesel" },
                                         new Aufgabe { Name = "Feuerstein suchen", Dauer = 6f, Abstand = 0.6f, Ertraege = new[] { E("Feuerstein", 1, 0.7f), E("Ocker", 1, 0.2f) } }),
         };
-        public static readonly Aufgabe WasserHolen = new Aufgabe { Name = "Wasser holen", Arbeiten = "Knien", Dauer = 3f, Abstand = 0.7f, Ertraege = new[] { E("Wasser", 4, 1f) } };
-        public static readonly Aufgabe Fischen = new Aufgabe { Name = "Fische fangen", Arbeiten = "Stehen", Dauer = 9f, Abstand = 0.6f, Steckteil = "Harpune", Ertraege = new[] { E("Fisch", 1, 0.8f) } };
-        public static readonly Aufgabe Jagen = new Aufgabe { Name = "Tiere jagen", Arbeiten = "Jagen", Dauer = 7f, Braucht = "Speere", Verschleiss = 0.25f, Steckteil = "Speer", Ertraege = new[] { E("Fleisch", 2, 1f), E("Fell", 1, 0.5f), E("Knochen", 1, 0.6f) } };
+        public static readonly Aufgabe WasserHolen = new Aufgabe { Name = "Wasser holen", Arbeiten = "Knien", Dauer = 3f, Abstand = 0.7f, Ertraege = new[] { E("Wasser", 6, 1f) } };
+        public static readonly Aufgabe Fischen = new Aufgabe { Name = "Fische fangen", Arbeiten = "Stehen", Dauer = 9f, Abstand = 0.6f, Steckteil = "Harpune", Ertraege = new[] { E("Fisch", 2, 0.8f) } };
+        public static readonly Aufgabe Jagen = new Aufgabe { Name = "Tiere jagen", Arbeiten = "Jagen", Dauer = 7f, Braucht = "Speere", Verschleiss = 0.25f, Steckteil = "Speer", Ertraege = new[] { E("Fleisch", 3, 1f), E("Fell", 1, 0.5f), E("Knochen", 1, 0.6f) } };
         public static readonly Aufgabe NuesseSammeln = new Aufgabe { Name = "Nüsse sammeln", Dauer = 4f, Steckteil = "Korb", Ertraege = new[] { E("Nuesse", 2, 1f) } };
 
         /// <summary>Was Selbstständige von sich aus tun (Kräuter nur auf Befehl): Aufgabe, Objektpräfixe in der Welt und Zielmarken.</summary>
@@ -130,6 +130,7 @@ namespace Landschaft
         {
             string n = objektName;
             bool Ist(params string[] p) { foreach (var x in p) if (n.StartsWith(x)) return true; return false; }
+            if (Ist("Grab_")) return Grab.Text(n);
             if (Ist("Beerenstrauch")) return "Bietet: Beeren (2 je Gang)";
             if (Ist("Pilze")) return "Bietet: Pilze (1 je Gang)";
             if (Ist("Kraut", "Farn")) return "Bietet: Kräuter (1 je Gang)\nHeilkraft: 1 Kraut heilt 0,2 Verletzung bei der Erholung am Feuer";

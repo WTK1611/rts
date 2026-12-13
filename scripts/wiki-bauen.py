@@ -16,7 +16,7 @@ QUELLE = WURZEL / "unity" / "Docs" / "Wiki"
 ZIEL = WURZEL / "public" / "wiki"
 BILDER = ZIEL / "bilder"
 
-REIHENFOLGE = ["Start", "Welt", "Objekte", "Menschen", "Tiere", "Wirtschaft", "Oberflaeche", "Statusleiste",
+REIHENFOLGE = ["Start", "Welt", "Objekte", "Menschen", "Ernaehrung", "Tiere", "Wirtschaft", "Oberflaeche", "Statusleiste",
                "Wetter-und-Zeit", "Effekte", "Steuerung", "Strategien", "Geraeusche", "Gestaltung", "Regeln-Webspiel", "Werkzeuge", "Tests"]
 
 STIL = """
@@ -65,6 +65,7 @@ KARTEN_TEXT = {
     "Welt": "Insel, Gelände, See, Fluss, Meer, Himmel, Bodenplatten, große Welt",
     "Objekte": "Alle Modelle: Bäume, Pflanzen, Steine, Lager, Gegenstände, Heilige Orte",
     "Menschen": "Altersklassen, Clips, Rollen, Tag und Nacht, Werkzeuge",
+    "Ernaehrung": "Kalorien je Lebensmittel, Verbrauch nach Tätigkeit, Energie, Müdigkeit, Verfassung, Verfall und Tod",
     "Tiere": "Herden, Leittier, Beute und Raubtiere, Feuerschutz, Wasser und Luft",
     "Wirtschaft": "Ressourcen, Verbrauch, Speisefolge, Rezepte, Handwerker",
     "Oberflaeche": "Alle Flächen auf dem Schirm: Leiste, Banner, Minikarte, Auswahlfenster, Befehle",

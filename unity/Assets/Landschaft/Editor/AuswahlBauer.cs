@@ -28,7 +28,7 @@ namespace Landschaft.EditorTools
             var hl = zeile.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 6f; hl.childAlignment = TextAnchor.MiddleLeft;
             hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = false; hl.childForceExpandHeight = false;
             var t = SpielstatusBauer.Schrift(zeile.transform, titel, font, new Color(0.8f, 0.78f, 0.72f), FontStyle.Normal);
-            t.gameObject.AddComponent<LayoutElement>().preferredWidth = 38f;
+            t.gameObject.AddComponent<LayoutElement>().preferredWidth = 58f;
             var spur = SpielstatusBauer.Bild(zeile.transform, "Spur", new Color(1f, 1f, 1f, 0.15f));
             var le = spur.gameObject.AddComponent<LayoutElement>(); le.preferredHeight = 5f; le.flexibleWidth = 1f;
             var f = SpielstatusBauer.Bild(spur.transform, "Fuellung", farbe);
@@ -100,6 +100,10 @@ namespace Landschaft.EditorTools
             var gruppe = SpielstatusBauer.Schrift(fenster.transform, "Erwachsen", font, new Color(0.7f, 0.68f, 0.62f), FontStyle.Normal);
             var tempo = Balkenzeile(fenster.transform, font, "Tempo", new Color(0.45f, 0.72f, 0.95f));
             var kraft = Balkenzeile(fenster.transform, font, "Kraft", new Color(0.9f, 0.6f, 0.3f));
+            var energie = Balkenzeile(fenster.transform, font, "Energie", new Color(0.45f, 0.8f, 0.35f));
+            var muede = Balkenzeile(fenster.transform, font, "Müdigkeit", new Color(0.62f, 0.45f, 0.9f));
+            var koerper = SpielstatusBauer.Schrift(fenster.transform, "Energie 1.690 / 1.690 kcal", font, new Color(0.82f, 0.8f, 0.74f), FontStyle.Normal);
+            koerper.horizontalOverflow = HorizontalWrapMode.Wrap; koerper.verticalOverflow = VerticalWrapMode.Overflow; koerper.fontSize = Mathf.Max(9, koerper.fontSize - 2);
             var verf = SpielstatusBauer.Schrift(fenster.transform, "Verfassung: Gut", font, Color.white, FontStyle.Bold);
             var spur = SpielstatusBauer.Bild(fenster.transform, "VerfassungSpur", new Color(1f, 1f, 1f, 0.15f));
             spur.gameObject.AddComponent<LayoutElement>().preferredHeight = 6f;
@@ -132,6 +136,9 @@ namespace Landschaft.EditorTools
             var kamGo = new GameObject("Portraet-Kamera"); var kam = kamGo.AddComponent<Camera>();
             kam.fieldOfView = 28f; kam.nearClipPlane = 0.05f; kam.farClipPlane = 60f; kam.depth = -9; kam.enabled = false;
             kam.clearFlags = CameraClearFlags.SolidColor; kam.backgroundColor = new Color(0.16f, 0.2f, 0.14f); kam.cullingMask = ~(1 << schildebene) & ~(1 << Partikel.Effektebene);
+            // eigenes Licht der Porträtkamera: brennt nur, während sie rendert (nachts sonst schwarz)
+            var lichtGo = new GameObject("Portraetlicht"); lichtGo.transform.SetParent(kamGo.transform, false); lichtGo.transform.localPosition = new Vector3(0.3f, 0.5f, 0f);
+            var licht = lichtGo.AddComponent<Light>(); licht.type = LightType.Point; licht.range = 6f; licht.intensity = 0f; licht.color = new Color(1f, 0.92f, 0.82f); licht.shadows = LightShadows.None; licht.enabled = false;
             var zusatz = kamGo.AddComponent<UniversalAdditionalCameraData>(); zusatz.renderPostProcessing = false; zusatz.antialiasing = AntialiasingMode.None;
             var kachelKamGo = new GameObject("Kachel-Kamera"); var kachelKam = kachelKamGo.AddComponent<Camera>();
             kachelKam.fieldOfView = 28f; kachelKam.nearClipPlane = 0.05f; kachelKam.farClipPlane = 60f; kachelKam.depth = -9; kachelKam.enabled = false;
@@ -152,7 +159,7 @@ namespace Landschaft.EditorTools
             a.VerfassungText = verf; a.VerfassungBalken = fuellung; a.TaetigkeitText = tut; a.AngebotText = angebot; a.ListeText = liste; a.Rahmen = rahmenGo.rectTransform; a.Gesperrt = gesperrt;
             a.Kacheln = kachelnGo.GetComponent<RectTransform>(); a.Kachelkamera = kachelKam; a.Schrift = font;
             a.GeschlechtBild = geschlecht; a.ZeichenMaennlich = Maennlich(); a.ZeichenWeiblich = Weiblich();
-            a.TempoBalken = tempo; a.KraftBalken = kraft;
+            a.TempoBalken = tempo; a.KraftBalken = kraft; a.EnergieBalken = energie; a.MuedeBalken = muede; a.KoerperText = koerper; a.Portraetlicht = licht;
             return a;
         }
     }

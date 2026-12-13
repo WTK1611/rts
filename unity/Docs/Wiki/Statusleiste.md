@@ -59,16 +59,16 @@ Jeder Posten: Schlüssel, Titel, Symbolquelle, Anfangsbestand, Hinweistext, Warn
 
 | Gruppe | Posten (Schlüssel) | Symbol | Anfang | Warnung | Hinweistext (wörtlich) |
 |---|---|---|---|---|---|
-| Stamm | Männer (`Maenner`) | gerendert: Menschen/Mann_01 | gezählt | – | „Männer des Stammes: Jäger, Holzsammler, Fischer, Handwerker. Jeder Erwachsene isst 3 Mahlzeiten und trinkt 3 Wasser je Tag.“ + Namen |
-| | Frauen (`Frauen`) | gerendert: Menschen/Frau_01 | gezählt | – | „Frauen des Stammes: Sammlerinnen, Wasserträgerin. Jede Erwachsene isst 3 Mahlzeiten und trinkt 3 Wasser je Tag.“ + Namen |
-| | Kinder (`Kinder`) | gerendert: Menschen/Kind_M | gezählt | – | „Kinder: sammeln Nüsse, suchen Feuerstein oder spielen am Lager. Ein Kind isst 1,5 Mahlzeiten und trinkt 1,5 Wasser je Tag.“ + Namen |
-| Lebensmittel | Fleisch | gerendert: Gegenstaende/Fleischstueck | 6 | Nahrung | „Fleisch von der Jagd auf Rentiere, Wildpferde und Wildschweine. Wird zuerst gegessen. Quelle: Jäger mit Speer, 2 je Jagd.“ |
-| | Beeren | gerendert: Gegenstaende/Beerenkorb | 0 | Nahrung | „Beeren von den Sträuchern der drei Beerenfelder ums Lager. Quelle: Sammlerinnen mit Korb, 2 je Korb.“ |
+| Stamm | Männer (`Maenner`) | gerendert: Menschen/Mann_01 | gezählt | – | „Männer des Stammes: Jäger, Holzsammler, Fischer, Handwerker. Ein Mann braucht rund 2.800 kcal und 2,8 l Wasser am Tag, mehr bei schwerer Arbeit.“ + Namen |
+| | Frauen (`Frauen`) | gerendert: Menschen/Frau_01 | gezählt | – | „Frauen des Stammes: Sammlerinnen, Wasserträgerin. Eine Frau braucht rund 2.100 kcal und 2,1 l Wasser am Tag, stillend 500 kcal mehr.“ + Namen |
+| | Kinder (`Kinder`) | gerendert: Menschen/Kind_M | gezählt | – | „Kinder: sammeln Nüsse, suchen Feuerstein oder spielen am Lager. Ein Kind braucht 1.100–1.700 kcal am Tag; Kinder essen zuerst.“ + Namen |
+| Lebensmittel | Fleisch | gerendert: Gegenstaende/Fleischstueck | 6 | Nahrung | „Fleisch von der Jagd auf Rentiere, Wildpferde und Wildschweine. 1 kg, 1.500 kcal. Quelle: Jäger mit Speer, 3 je Jagd.“ |
+| | Beeren | gerendert: Gegenstaende/Beerenkorb | 0 | Nahrung | „Beeren von den Sträuchern der drei Beerenfelder ums Lager. Quelle: Sammlerinnen mit Korb, 3 je Korb.“ |
 | | Pilze | gerendert: Pflanzen/Pilze | 5 | Nahrung | „Pilze aus den Beerenfeldern und vom Waldrand. Quelle: Sammlerin, 1 je Gang.“ |
-| | Fisch | gerendert: Gegenstaende/Fisch_Beute | 3 | Nahrung | „Fisch aus dem See, mit der Harpune gestochen. Quelle: Fischer am Ufer, 1 je Fang (nicht jeder Stich trifft).“ |
+| | Fisch | gerendert: Gegenstaende/Fisch_Beute | 3 | Nahrung | „Fisch aus dem See, mit der Harpune gestochen. Quelle: Fischer am Ufer, 2 je Fang (nicht jeder Stich trifft).“ |
 | | Nüsse (`Nuesse`) | gerendert: Gegenstaende/Nuesse | 9 | Nahrung | „Nüsse unter den Laubbäumen der Wiese. Quelle: Kind, 2 je Gang.“ |
-| | Honig | gerendert: Gegenstaende/Honigwabe | 1 | Nahrung | „Honig aus wilden Bienenstöcken; selten und wird zuletzt gegessen. Quelle: keine in dieser Szene.“ |
-| | Wasser | Drehkörper „Tropfen“ | 12 | Wasser | „Trinkwasser vom Fluss. Jeder Mensch trinkt täglich. Quelle: Wasserträgerin, 4 je Gang.“ |
+| | Honig | gerendert: Gegenstaende/Honigwabe | 1 | Nahrung | „Honig aus wilden Bienenstöcken; selten, 0,25 kg, 750 kcal; wird zuletzt gegessen. Quelle: keine in dieser Szene.“ |
+| | Wasser | Drehkörper „Tropfen“ | 12 | Wasser | „Trinkwasser vom Fluss. Jeder Mensch trinkt täglich. Quelle: Wasserträger, 6 je Gang.“ |
 | Rohstoffe | Holz | gerendert: Lager/Holzstapel | 24 | Holz | „Brennholz aus dem Wald. Das Lagerfeuer verbrennt 8 je Tag, nachts jede Fackel 1. Quelle: Totholz und Baumstümpfe sammeln, 2 je Gang; Bäume fällen mit Faustkeil, 3 je Baum.“ |
 | | Feuerstein | gerendert: Gegenstaende/Feuerstein_Knolle | 7 | – | „Feuerstein-Knollen von den Felsen. Quelle: Jugendliche sucht an den Felsen, 1 je Gang (nicht immer fündig).“ |
 | | Fell | gerendert: Gegenstaende/Fellbuendel | 4 | – | „Felle von der Jagd. Quelle: Jäger, 1 bei jeder zweiten Jagd.“ |
@@ -108,11 +108,11 @@ Rezeptwerte siehe [[Wirtschaft]].
 | Bilanz | `Stamm.Bilanz(Schluessel)` über 60 s; Text „+n“, „−n“ oder leer; Farbe `Plus` (0,55; 0,9; 0,45) bei ≥ 0, `Minus` (1; 0,5; 0,4) bei < 0 | | Zuwachs grün, Verbrauch rot |
 | Bilanz-Puls | ändert sich der Bestand (Zugang oder Verbrauch) und die Bilanz ist nicht 0, springt die Zahl auf `PulsGroesse = 2,2`-fache Größe und schrumpft in `PulsDauer = 0,7` s (Echtzeit) mit leichtem Nachfedern auf 1; links verankert, damit sie nicht wandert | `Pulse()`, `Pulsiert()` | „+6“ fällt ins Auge |
 | Füllbalken | Anteil Bestand/Grenze, Farbe nach Stufen 40/75/100 % | | siehe oben |
-| Warnung Nahrung | Zahl in `Rot` (1; 0,35; 0,3), wenn `Stamm.Hunger` | `Warnung.Nahrung` an allen sechs Lebensmitteln | alle Lebensmittel werden rot, nicht nur das leere |
+| Warnung Nahrung | Zahl in `Rot` (1; 0,35; 0,3), wenn `Stamm.Hunger` (seit 13.12.2026: mindestens einer hungert) | `Warnung.Nahrung` an allen sechs Lebensmitteln | alle Lebensmittel werden rot, nicht nur das leere |
 | Warnung Wasser | Zahl rot, wenn `Stamm.Durst` | `Warnung.Wasser` | |
 | Warnung Holz | Zahl rot, wenn Bestand `== 0` | `Warnung.Holz` | unabhängig von der Wirtschaft |
 | Mouse-over | `Mouse.current.position` (neues Input System, **ohne EventSystem**); erster Posten, dessen `Feld` den Punkt enthält, wird gezeigt; Feld erscheint unter dem Posten (6 px Abstand) und wird nach links geschoben, wenn es über den rechten Rand (8 px) hinausragte | `Hinweis()` | |
-| Hinweistext | „**Titel**   Bestand n / Grenze   letzte Minute ±n“, dann der Erklärtext; dazu orange „Vorrat voll …“; rot (`#ff5a4c`): „Hunger: es gibt nichts mehr zu essen.“ / „Durst: das Wasser ist aufgebraucht.“ / „Kein Holz: das Feuer sinkt zu Glut zusammen.“; grün (`#8ee87a`): „<Name> stellt gerade her: <Rezept>“ mit dem Namen der Person (`Person.NameVon`), wenn ein `Handwerker.Aktuell` gleich dem Rezeptnamen des Postens ist; bei Männern, Frauen, Kindern zuletzt die **Namen aller Mitglieder dieser Gruppe**, alphabetisch, durch Komma getrennt | `Hinweistext()` | siehe [[Menschen]] |
+| Hinweistext | „**Titel**   Bestand n / Grenze   letzte Minute ±n“, dann der Erklärtext; dazu orange „Vorrat voll …“; rot (`#ff5a4c`): „Hunger: …“ / „Durst: …“ mit den Namen der Hungernden bzw. Durstigen; bei jedem Lebensmittel „1 Einheit = Portion, kcal. Alle Lebensmittel: X kcal, der Stamm braucht Y kcal am Tag, reicht Z Tage.“, bei Wasser „Der Stamm trinkt rund N l am Tag“ ([[Ernaehrung]]) / „Kein Holz: das Feuer sinkt zu Glut zusammen.“; grün (`#8ee87a`): „<Name> stellt gerade her: <Rezept>“ mit dem Namen der Person (`Person.NameVon`), wenn ein `Handwerker.Aktuell` gleich dem Rezeptnamen des Postens ist; bei Männern, Frauen, Kindern zuletzt die **Namen aller Mitglieder dieser Gruppe**, alphabetisch, durch Komma getrennt | `Hinweistext()` | siehe [[Menschen]] |
 
 ## Stammesbanner „Felsband“ (`SpielstatusBauer.Banner()`, `Spielstatus.Banner()`)
 

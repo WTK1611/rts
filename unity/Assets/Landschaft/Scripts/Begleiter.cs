@@ -75,7 +75,7 @@ namespace Landschaft
             Sammler beste = null; float bester = float.MaxValue;
             foreach (var sm in FindObjectsByType<Sammler>(FindObjectsSortMode.None))
             {
-                var p = sm.GetComponent<Person>(); if (p == null || p.Maennlich || p.Alter < 18 || sm == meinSammler) continue;
+                var p = sm.GetComponent<Person>(); if (p == null || p.Tot || p.Maennlich || p.Alter < 18 || sm == meinSammler) continue;
                 float d = (sm.transform.position - transform.position).sqrMagnitude - (meinZelt != null && sm.Zelt == meinZelt ? 1000f : 0f);
                 if (d < bester) { bester = d; beste = sm; }
             }

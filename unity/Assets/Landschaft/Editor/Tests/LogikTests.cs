@@ -256,10 +256,145 @@ namespace Landschaft.Tests
             Assert.AreEqual(1f, p.Verfassung(), 1e-4f); StringAssert.StartsWith("Gut", p.VerfassungText());
             p.Verletze(0.35f, "Wolf");
             Assert.AreEqual(vorher + 1, Person.Angriffe); Assert.AreEqual(0f, p.SeitAngriff, 1e-4f);
-            Assert.Less(p.Verfassung(), 0.8f); StringAssert.Contains("verletzt", p.VerfassungText());
+            Assert.Less(p.Verfassung(), 0.9f); StringAssert.Contains("verletzt", p.VerfassungText());
             p.Verletze(0.9f, "Höhlenbär");
             Assert.AreEqual(1f, p.Verletzung, 1e-4f, "Verletzung über 1"); Assert.IsTrue(p.Schwerverletzt);
-            StringAssert.StartsWith("Schlecht", p.VerfassungText());
+            StringAssert.StartsWith("Am Ende", p.VerfassungText());
+        }
+
+        // ---------------------------------------------------------------- Ernährung
+        [TestCase(29, true, 1.66f, 57.87f, 1564.4f, 2816f)]
+        [TestCase(29, false, 1.56f, 49.89f, 1229.4f, 2090f)]
+        [TestCase(15, true, 1.60f, 49.92f, 1524.6f, 2744f)]
+        [TestCase(8, true, 1.25f, 25.0f, 1062.5f, 1700f)]
+        [TestCase(3, true, 0.95f, 14.44f, 822.8f, 1152f)]
+        [TestCase(60, true, 1.6467f, 54.23f, 1219.1f, 1951f)]
+        public void Ernaehrung_GroesseGewichtUndGrundumsatz(int alter, bool mann, float groesse, float gewicht, float bmr, float bedarf)
+        {
+            float g = Ernaehrung.Groesse(alter, mann), w = Ernaehrung.Gewicht(alter, mann, g), b = Ernaehrung.Grundumsatz(w, alter, mann);
+            Assert.AreEqual(groesse, g, 0.001f, "Größe"); Assert.AreEqual(gewicht, w, 0.05f, "Gewicht"); Assert.AreEqual(bmr, b, 1f, "Grundumsatz nach Schofield");
+            Assert.AreEqual(bedarf, Ernaehrung.Tagesbedarf(b, alter, mann), 1.5f, "Tagesbedarf");
+            float st = Ernaehrung.Streuung("Wilhelm"); Assert.That(st, Is.InRange(0.96f, 1.04f)); Assert.AreEqual(st, Ernaehrung.Streuung("Wilhelm"), "Streuung nicht fest");
+        }
+
+        [Test]
+        public void Ernaehrung_LebensmittelUndTaetigkeit()
+        {
+            Assert.AreEqual(1500f, Ernaehrung.Kcal("Fleisch")); Assert.AreEqual(880f, Ernaehrung.Kcal("Fisch")); Assert.AreEqual(1260f, Ernaehrung.Kcal("Nuesse"));
+            Assert.AreEqual(750f, Ernaehrung.Kcal("Honig")); Assert.AreEqual(250f, Ernaehrung.Kcal("Beeren")); Assert.AreEqual(125f, Ernaehrung.Kcal("Pilze"));
+            Assert.AreEqual(0f, Ernaehrung.Kcal("Kraeuter"), "Kräuter sind Heilmittel"); Assert.AreEqual(0f, Ernaehrung.Kcal("Holz"));
+            Assert.AreEqual("Beeren", Ernaehrung.Speisefolge[0], "Verderbliches zuerst"); Assert.AreEqual("Honig", Ernaehrung.Speisefolge[5]);
+            foreach (var sp in Ernaehrung.Speisen) Assert.Contains(sp.Schluessel, Ernaehrung.Speisefolge, sp.Schluessel + " wird nie gegessen");
+            Assert.AreEqual(0.9f, Ernaehrung.Faktor("Schlafen", "")); Assert.AreEqual(1.2f, Ernaehrung.Faktor("Erholen", "")); Assert.AreEqual(1.4f, Ernaehrung.Faktor("Wache", ""));
+            Assert.AreEqual(3f, Ernaehrung.Faktor("Hin", "Beeren sammeln")); Assert.AreEqual(4.5f, Ernaehrung.Faktor("Zurueck", "Holz sammeln"));
+            Assert.AreEqual(6f, Ernaehrung.Faktor("Arbeiten", "Baum fällen")); Assert.AreEqual(2.5f, Ernaehrung.Faktor("Arbeiten", "Beeren sammeln"));
+            Assert.AreEqual(4f, Ernaehrung.Faktor("Arbeiten", "Holz sammeln")); Assert.AreEqual(3.5f, Ernaehrung.Faktor("Arbeiten", "Feuerstein suchen"));
+            Assert.AreEqual(8f, Ernaehrung.Faktor("Verteidigt", "", eilt: true)); Assert.AreEqual(6.5f, Ernaehrung.Faktor("Verteidigt", "", kaempft: true));
+            Assert.AreEqual(1.4f, Ernaehrung.Faktor("Verteidigt", ""), "wer nur bereitsteht, kämpft nicht");
+            Assert.AreEqual(2.65f, Ernaehrung.Wirksam(4f), 1e-4f, "wirksamer Faktor"); Assert.AreEqual(0.9f, Ernaehrung.Wirksam(0.9f), "Schlaf bleibt");
+            foreach (var r in Rezepte.Alle) Assert.Greater(Ernaehrung.Handwerk(r.Name), 1.5f, r.Name + " ohne Handwerksfaktor");
+            foreach (var w in Befehle.Selbstwahl) Assert.Greater(Ernaehrung.Arbeit(w.aufgabe.Name), 2f, w.aufgabe.Name);
+            Assert.IsTrue(Ernaehrung.Leicht("Beeren sammeln")); Assert.IsFalse(Ernaehrung.Leicht("Baum fällen")); Assert.IsFalse(Ernaehrung.Leicht("Tiere jagen"));
+            Assert.AreEqual(1.10f, Ernaehrung.Kaelte(5f, false), 1e-4f); Assert.AreEqual(1f, Ernaehrung.Kaelte(5f, true), "am Feuer kein Kältezuschlag");
+            Assert.AreEqual(1.25f, Ernaehrung.Kaelte(-20f, false), 1e-4f, "höchstens +25 %"); Assert.AreEqual(1f, Ernaehrung.Kaelte(20f, false));
+        }
+
+        [Test]
+        public void Ernaehrung_VerfassungStufenUndTodesgrund()
+        {
+            Assert.AreEqual(0.97f, Ernaehrung.Verfassung(1f, 1f, 1f, 0.1f, 1f), 1e-3f, "satt und ausgeruht");
+            float wache = Ernaehrung.Verfassung(1f, 0.7f, 1f, 0.9f, 1f); Assert.AreEqual(0.667f, wache, 1e-3f, "nach der Nachtwache"); Assert.AreEqual("Angeschlagen", Ernaehrung.Stufe(wache));
+            float leer = Ernaehrung.Verfassung(1f, 0f, 1f, 0.3f, 1f); Assert.AreEqual("Angeschlagen", Ernaehrung.Stufe(leer), "leerer Magen, volle Reserve: " + leer);
+            float hunger = Ernaehrung.Verfassung(0.6f, 0f, 0.42f, 0.3f, 1f); Assert.AreEqual("Kraftlos", Ernaehrung.Stufe(hunger), "hungernd: " + hunger);
+            Assert.AreEqual("Gut", Ernaehrung.Stufe(0.85f)); Assert.AreEqual("Am Ende", Ernaehrung.Stufe(0.1f)); Assert.AreEqual("Tot", Ernaehrung.Stufe(0.01f));
+            Assert.AreEqual(1f, Ernaehrung.Zustandsfaktor(0.9f)); Assert.AreEqual(0.85f, Ernaehrung.Zustandsfaktor(0.5f), 1e-4f); Assert.AreEqual(0.5f, Ernaehrung.Zustandsfaktor(0.25f), 1e-4f);
+            Assert.AreEqual(0f, Ernaehrung.Zustandsfaktor(0.2f), "am Ende keine Arbeit");
+            Assert.AreEqual(1f, Ernaehrung.Energiefaktor(0.5f)); Assert.AreEqual(0.7f, Ernaehrung.Energiefaktor(0f), 1e-4f);
+            Assert.AreEqual(1f, Ernaehrung.Muedefaktor(0.5f)); Assert.AreEqual(0.76f, Ernaehrung.Muedefaktor(1f), 1e-4f);
+            Assert.AreEqual(1f, Ernaehrung.Lebensfaktor(1f, 0f, 0f)); Assert.AreEqual(0f, Ernaehrung.Lebensfaktor(0f, 0f, 0f), "leere Reserve");
+            Assert.AreEqual(0f, Ernaehrung.Lebensfaktor(1f, 1f, 0f), "ausgetrocknet"); Assert.AreEqual(0.25f, Ernaehrung.Lebensfaktor(1f, 0f, 1f), 1e-4f, "schwer verletzt, nicht sofort tot");
+            Assert.AreEqual("verhungert", Ernaehrung.Todesgrund(0.01f, 0f, 0f)); Assert.AreEqual("verdurstet", Ernaehrung.Todesgrund(1f, 0.99f, 0f));
+            Assert.AreEqual("den Wunden erlegen", Ernaehrung.Todesgrund(0.5f, 0f, 1f));
+        }
+
+        /// <summary>Ein Körper ohne Szene: 2/3 des Tages wach (Faktor 2,2), 1/3 Schlaf; meldet die Tage bis zu den Stufen.</summary>
+        Koerper Testkoerper(string name, int alter, bool mann)
+        {
+            var p = Neu<Person>(name); p.Name = name; p.Alter = alter; p.Maennlich = mann;
+            var k = p.gameObject.AddComponent<Koerper>(); k.Richte(); return k;
+        }
+        static void Tagesgang(Koerper k, float t)
+        {
+            float tagAnteil = (t / Ernaehrung.TagDauer) % 1f; bool schlaf = tagAnteil > 2f / 3f;
+            k.TestFaktor = schlaf ? 0.9f : 2.2f; k.TestSchlaf = schlaf;
+        }
+
+        [Test]
+        public void Ernaehrung_VerfallBisZumTod()
+        {
+            var tag = Tagesverlauf.Aktiv; Tagesverlauf.Aktiv = null;   // Tag = 480 s
+            try
+            {
+                var k = Testkoerper("Hungrig", 29, true); float kraftlos = -1f, amEnde = -1f, tot = -1f, leer = -1f;
+                for (float t = 0f; t < 5f * 480f && !k.Tot; t += 1f)
+                {
+                    Tagesgang(k, t); k.Trink(k.Durst); k.Schritt(1f);
+                    if (leer < 0f && k.Energie <= 0f) leer = t / 480f;
+                    if (kraftlos < 0f && k.Kraftlos) kraftlos = t / 480f;
+                    if (amEnde < 0f && k.AmEnde) amEnde = t / 480f;
+                    if (k.Tot) tot = t / 480f;
+                }
+                Debug.Log($"[Ernährung] ohne Essen: Energie leer {leer:F2}, kraftlos {kraftlos:F2}, am Ende {amEnde:F2}, Tod {tot:F2} Tage");
+                Assert.That(leer, Is.InRange(0.3f, 0.8f), "Energie leer"); Assert.That(kraftlos, Is.InRange(0.8f, 1.8f), "kraftlos");
+                Assert.That(amEnde, Is.InRange(1.5f, 2.6f), "am Ende"); Assert.That(tot, Is.InRange(2.5f, 3.5f), "Tod nach etwa 3 Tagen");
+                Assert.AreEqual("verhungert", k.Todesgrund); Assert.IsTrue(k.GetComponent<Person>().Tot);
+
+                var d = Testkoerper("Durstig", 29, false); float dTot = -1f, dKraftlos = -1f;
+                for (float t = 0f; t < 3f * 480f && !d.Tot; t += 1f)
+                {
+                    Tagesgang(d, t); d.Iss(d.Hunger); d.Schritt(1f);
+                    if (dKraftlos < 0f && d.Kraftlos) dKraftlos = t / 480f;
+                    if (d.Tot) dTot = t / 480f;
+                }
+                Debug.Log($"[Ernährung] ohne Wasser: kraftlos {dKraftlos:F2}, Tod {dTot:F2} Tage");
+                Assert.That(dTot, Is.InRange(1.2f, 1.8f), "ohne Wasser Tod nach etwa 1,5 Tagen"); Assert.AreEqual("verdurstet", d.Todesgrund);
+
+                // wer kraftlos ist und wieder isst, erholt sich
+                var e = Testkoerper("Erholt", 35, true);
+                for (float t = 0f; !e.Kraftlos && t < 3f * 480f; t += 1f) { Tagesgang(e, t); e.Trink(e.Durst); e.Schritt(1f); }
+                Assert.IsTrue(e.Kraftlos); float v0 = e.Verfassung;
+                for (float t = 0f; t < 2f * 480f; t += 1f) { Tagesgang(e, t); if (t % 160f < 1f) { e.Iss(e.Hunger); e.Trink(e.Durst); } e.Schritt(1f); }
+                Assert.IsFalse(e.Tot, "trotz Essen gestorben"); Assert.Greater(e.Verfassung, v0 + 0.2f, "Verfassung steigt nach dem Essen nicht");
+                Assert.Greater(e.ReserveAnteil, 0.5f, "Reserve baut sich nicht wieder auf");
+            }
+            finally { Tagesverlauf.Aktiv = tag; }
+        }
+
+        [Test]
+        public void Ernaehrung_ResteUndReihenfolgeBeimEssen()
+        {
+            var st = Neu<Stamm>("Stamm"); st.Setze("Fleisch", 1); st.Setze("Beeren", 1);
+            Assert.AreEqual(400f, st.NimmKcal(400f), 0.01f);
+            Assert.AreEqual(0, st.Wert("Beeren"), "Beeren zuerst"); Assert.AreEqual(0, st.Wert("Fleisch"), "Fleisch angebrochen");
+            Assert.AreEqual(1350f, st.Reste["Fleisch"], 0.01f, "Rest des Fleischs bleibt liegen");
+            Assert.AreEqual(1000f, st.NimmKcal(1000f), 0.01f); Assert.AreEqual(350f, st.Reste["Fleisch"], 0.01f, "Rest wird zuerst gegessen");
+            Assert.AreEqual(350f, st.NimmKcal(1000f), 0.01f, "mehr als da ist"); Assert.AreEqual(0f, st.VorratKcal(), 0.01f);
+            st.Setze("Wasser", 2); Assert.AreEqual(1500f, st.NimmMl(1500f), 0.01f); Assert.AreEqual(0, st.Wert("Wasser")); Assert.AreEqual(500f, st.Reste["Wasser"], 0.01f);
+
+            // knapp: ein Kind und eine Alte werden vor dem Erwachsenen satt
+            var w = Neu<Wirtschaft>("Wirtschaft");
+            var mann = Testkoerper("Mann", 30, true); var kind = Testkoerper("Kind", 8, false); var alte = Testkoerper("Alte", 62, false);
+            foreach (var k in new[] { mann, kind, alte }) { k.Energie = 0f; Koerper.Alle.Add(k); }
+            try
+            {
+                st.Setze("Fleisch", 1); st.Reste.Clear(); float angebot = 1500f;
+                Assert.Less(kind.Hunger, angebot); Assert.Greater(kind.Hunger + alte.Hunger + mann.Hunger, angebot);
+                Assert.AreEqual(1, Wirtschaft.Rang(kind)); Assert.AreEqual(3, Wirtschaft.Rang(alte)); Assert.AreEqual(4, Wirtschaft.Rang(mann));
+                w.Mahlzeit(st, false);
+                Assert.AreEqual(1f, kind.EnergieAnteil, 1e-3f, "Kind zuerst satt"); Assert.Less(mann.EnergieAnteil, 0.5f, "Erwachsener hungert zuerst");
+                Assert.Greater(alte.Energie, 0f, "Alte vor dem Mann");
+            }
+            finally { foreach (var k in new[] { mann, kind, alte }) Koerper.Alle.Remove(k); }
         }
 
         [Test]

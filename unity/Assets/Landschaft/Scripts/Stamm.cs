@@ -44,8 +44,45 @@ namespace Landschaft
         void Update() { if (Time.time - zentrumZeit >= 1f) { zentrumZeit = Time.time; RechneZentrum(); } }
         [Tooltip("Zeitfenster der Bilanz in Sekunden")] public float Fenster = 60f;
 
-        /// <summary>Von der Wirtschaft gesetzt: es gibt nichts mehr zu essen bzw. zu trinken.</summary>
+        /// <summary>Von der Wirtschaft gesetzt: mindestens einer hungert (Energie leer) bzw. hat kein Wasser mehr.</summary>
         public bool Hunger, Durst;
+        /// <summary>Angebrochene Einheiten in kcal (Lebensmittel) bzw. ml (Wasser), werden zuerst gegessen und getrunken.</summary>
+        public readonly Dictionary<string, float> Reste = new Dictionary<string, float>();
+        /// <summary>Vorrat aller Lebensmittel in kcal, Reste eingerechnet.</summary>
+        public float VorratKcal()
+        {
+            float s = 0f; foreach (var sp in Ernaehrung.Speisen) s += Wert(sp.Schluessel) * sp.Kcal + (Reste.TryGetValue(sp.Schluessel, out var r) ? r : 0f);
+            return s;
+        }
+        /// <summary>Kcal aus dem Lager nehmen, bis zu <paramref name="kcal"/>: erst Reste, dann ganze Einheiten in der Speisefolge
+        /// (der Rest einer angebrochenen Einheit bleibt liegen). Gibt die genommenen kcal zurück.</summary>
+        public float NimmKcal(float kcal)
+        {
+            float genommen = 0f;
+            foreach (var k in Ernaehrung.Speisefolge)
+            {
+                while (genommen < kcal - 0.01f)
+                {
+                    float rest = Reste.TryGetValue(k, out var r) ? r : 0f;
+                    if (rest <= 0.01f) { if (!Nimm(k, 1)) break; rest = Ernaehrung.Kcal(k); }
+                    float n = Mathf.Min(rest, kcal - genommen); genommen += n; Reste[k] = rest - n;
+                }
+                if (genommen >= kcal - 0.01f) break;
+            }
+            return genommen;
+        }
+        /// <summary>Wasser in ml nehmen (1 Einheit = 1 l), erst der Rest der angebrochenen Einheit.</summary>
+        public float NimmMl(float ml)
+        {
+            float genommen = 0f;
+            while (genommen < ml - 0.01f)
+            {
+                float rest = Reste.TryGetValue("Wasser", out var r) ? r : 0f;
+                if (rest <= 0.01f) { if (!Nimm("Wasser", 1)) break; rest = Ernaehrung.MlJeEinheit; }
+                float n = Mathf.Min(rest, ml - genommen); genommen += n; Reste["Wasser"] = rest - n;
+            }
+            return genommen;
+        }
 
         readonly Dictionary<string, int> werte = new Dictionary<string, int>();
         readonly List<(float zeit, string schluessel, int menge)> ereignisse = new List<(float, string, int)>();
@@ -111,6 +148,7 @@ namespace Landschaft
             foreach (Transform t in Menschen)
             {
                 string n = t.name;
+                var tp = t.GetComponent<Person>(); if (tp != null && tp.Tot) continue;
                 if (n.StartsWith("Kind") || n.StartsWith("Kleinkind") || n.StartsWith("Baby")) k++;
                 else if (n.StartsWith("Mann") || n.StartsWith("Alt_M") || n.StartsWith("Teen_M")) m++;
                 else if (n.StartsWith("Frau") || n.StartsWith("Alt_W") || n.StartsWith("Teen_W")) f++;

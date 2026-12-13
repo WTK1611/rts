@@ -1140,6 +1140,7 @@ namespace Landschaft.EditorTools
                 person.Gruppe = name.StartsWith("Kind") || name.StartsWith("Kleinkind") ? "Kinder" : mann ? "Maenner" : "Frauen";
                 person.Alter = name.StartsWith("Kleinkind") ? 2 + rng.Next(3) : name.StartsWith("Kind") ? 6 + rng.Next(6) : name.StartsWith("Teen") ? 13 + rng.Next(5)
                     : name.StartsWith("Alt") ? 56 + rng.Next(16) : name.EndsWith("_02") ? 30 + rng.Next(15) : 20 + rng.Next(12);
+                inst.AddComponent<Koerper>();   // Energie, Reserve, Wasser, Müdigkeit (Ernaehrung)
             }
             if (inst == null) return null;
             inst.isStatic = false;

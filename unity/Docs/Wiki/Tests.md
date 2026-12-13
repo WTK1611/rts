@@ -1,6 +1,6 @@
 # Tests (automatisch, im Unity-Editor)
 
-Seit dem 13.12.2026 prüfen 90 automatische Tests die Sammel-Testszene. Sie decken die Spielregeln, den Aufbau der Welt, das Verhalten im laufenden Spiel und die Darstellung ab. Sie laufen im Unity Test Framework (NUnit) ohne Handgriffe: Die Simulationstests starten selbst den Play-Modus, stellen Tageszeit, Jahreszeit und Wetter ein und klicken mit simulierter Maus und Tastatur. Quelle: `unity/Assets/Landschaft/Editor/Tests/`.
+Seit dem 13.12.2026 prüfen 119 automatische Tests die Sammel-Testszene. Sie decken die Spielregeln, den Aufbau der Welt, das Verhalten im laufenden Spiel und die Darstellung ab. Sie laufen im Unity Test Framework (NUnit) ohne Handgriffe: Die Simulationstests starten selbst den Play-Modus, stellen Tageszeit, Jahreszeit und Wetter ein und klicken mit simulierter Maus und Tastatur. Quelle: `unity/Assets/Landschaft/Editor/Tests/`.
 
 ## Ausführen
 
@@ -11,15 +11,15 @@ Seit dem 13.12.2026 prüfen 90 automatische Tests die Sammel-Testszene. Sie deck
 | Kommandozeile | `Unity -batchmode -projectPath "<Projekt>" -runTests -testPlatform EditMode -testCategory "Logik;Szene;Simulation" -testResults ergebnis.xml` |
 | Claude/MCP | `run_tests` mit `mode: EditMode`, `category_names: ["Logik","Szene","Simulation"]`, Ergebnis mit `get_test_job` |
 
-Die Reihenfolge ist egal, aber `Szene` baut `Sammeltest_Gross.unity` neu und speichert sie; `Simulation` nimmt die gespeicherte Szene. Während des Play-Modus nichts in die Skriptordner kopieren. Solange die simulierte Eingabe aktiv ist, schaltet `TestHilfen.Laufe` Bild für Bild mit `EditorApplication.Step()` weiter; sonst läuft der Play-Modus frei (auch im Hintergrund, Unity läuft dort weiter). So bestehen alle 104 Tests auch, während man in einem anderen Programm arbeitet (gemessen: knapp 4 min für alles). Die Zeit läuft fest mit 0,1 s je Bild (`Time.captureDeltaTime` 0,05 × `timeScale` 2), damit jeder Lauf gleich abläuft.
+Die Reihenfolge ist egal, aber `Szene` baut `Sammeltest_Gross.unity` neu und speichert sie; `Simulation` nimmt die gespeicherte Szene. Während des Play-Modus nichts in die Skriptordner kopieren. Solange die simulierte Eingabe aktiv ist, schaltet `TestHilfen.Laufe` Bild für Bild mit `EditorApplication.Step()` weiter; sonst läuft der Play-Modus frei (auch im Hintergrund, Unity läuft dort weiter). So bestehen die Tests auch, während man in einem anderen Programm arbeitet (gemessen: knapp 4 min für alles). Die Zeit läuft fest mit 0,1 s je Bild (`Time.captureDeltaTime` 0,05 × `timeScale` 2), damit jeder Lauf gleich abläuft.
 
 ## Die drei Gruppen
 
 | Gruppe | Datei | Tests | Was sie prüft |
 |---|---|---|---|
-| Logik | `LogikTests.cs` | 54 (mit Testfällen) | Regeln ohne Szene, mit kleinen Testgeländen (40 m × 40 m): A*-Wegsuche, Hindernisse, Vorräte, Rezepte, Holzbedarf, Alter → Tempo und Kraft, Namen, Tageslänge und Sonnenstand nach Breitengrad, Temperatur, Beerenvorrat am Modell, Aufgaben der Befehle, Dateinamen der Komponenten, Randscrollen, Auswahllaute und Lautstärken der Geräusche |
+| Logik | `LogikTests.cs` | 64 (mit Testfällen) | Regeln ohne Szene, Ernährung (Größe, Gewicht, Grundumsatz, kcal, Tätigkeitsfaktoren, Verfassung, Verfall bis zum Tod, Reste und Reihenfolge beim Essen), mit kleinen Testgeländen (40 m × 40 m): A*-Wegsuche, Hindernisse, Vorräte, Rezepte, Holzbedarf, Alter → Tempo und Kraft, Namen, Tageslänge und Sonnenstand nach Breitengrad, Temperatur, Beerenvorrat am Modell, Aufgaben der Befehle, Dateinamen der Komponenten, Randscrollen, Auswahllaute und Lautstärken der Geräusche |
 | Szene | `SzenenTests.cs` | 16 | baut die große Welt neu, lädt sie **von der Platte** und prüft ihren Aufbau: nichts fehlt (Skripte, Netze, Materialien), Insel organisch, See, Fluss und Meer, Bäume zufällig gedreht mit vier Jahreszeiten, Pflanzen, Lagerordnung, Menschen, Tiere, Oberfläche, Kameras, Minikarte, Nachbearbeitung; Felsband mit neungeteilter Steinplatte, Gestirn, Bahnmond, Mondabschnitt, Holzrahmen und allen Piktogrammen (je Jahreszeit und Wetter.Art) |
-| Simulation | `SimulationTests.cs` | 34 | spielt im Play-Modus: Sammler, Beeren, Baumfällung, Befehle, Holzstapel, Feuer, Raubtiere, Hund, Beute, Fackelring, Abend, Nachtwache, Morgen, Kleinkinder, Wetter, Jahreszeiten, Tag und Nacht im Bild, Mond, Sichtfeld, Maus und Tastatur, Auswahlfenster, Statusleiste, Kamera, Erholen am Feuer, Strategien, Geräusche |
+| Simulation | `SimulationTests.cs` | 39 | spielt im Play-Modus: Körper und Verbrauch nach Tätigkeit, Imbiss und leeres Lager, Übermüdete schlafen am Tag, kraftlos – am Ende – Tod – Grab, Kinder nach dem Tod der Mutter, Sammler, Beeren, Baumfällung, Befehle, Holzstapel, Feuer, Raubtiere, Hund, Beute, Fackelring, Abend, Nachtwache, Morgen, Kleinkinder, Wetter, Jahreszeiten, Tag und Nacht im Bild, Mond, Sichtfeld, Maus und Tastatur, Auswahlfenster, Statusleiste, Kamera, Erholen am Feuer, Strategien, Geräusche |
 
 Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf private Felder, Bilder rendern und auswerten), `Eingabe.cs` (eigene Maus und Tastatur im Input System; die Spielskripte lesen `Mouse.current` und `Keyboard.current` und merken keinen Unterschied).
 
@@ -81,14 +81,15 @@ Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf
 | Nacht vor Strategie | Sammeln, dann Mitternacht | alle schlafen oder halten Wache |
 | Geräusche | Winternacht, Sommerregen am Tag, Wahl einer Frau und des Hundes | Winter-Nachtschleife hörbar, keine Sommerschleife; Regen und Sommertag hörbar; Gewitter hat aufgenommene Donner; Auswahllaut „Frau“, dann „Hund“ |
 
+| Messfahrt | `Messfahrt.cs`, Kategorie `Messfahrt`, nur auf Aufruf (`Explicit`) | 3 Spieltage, Sommer, „Jeder seine Arbeit“: erzeugte und verbrauchte kcal je Lebensmittel und Person, Deckung, Vorrat, schlechteste Verfassung, Tote; Ergebnis in `Captures/Tests/messfahrt.txt` ([[Ernaehrung]]) |
 | Erholen | Mensch mit der Ablage am weitesten vom Feuer (Holzsammler), Verletzung 0,9, keine Kräuter, 16 m entfernt | geht bis auf 2,5 m ans Lagerfeuer, Verletzung sinkt dort |
-## Letzter Lauf (13.12.2026)
+## Letzter Lauf (13.12.2026, nach dem Ernährungsmodell)
 
-Voller Lauf mit 103 Tests vor dem Mondabschnitt: 101 bestanden. Danach liefen die geänderten und neuen Tests einzeln: Szene, Statusleiste, Mondphasen, Kamera und Darstellung bestanden. Offen:
+Voller Lauf mit 119 Tests: 116 bestanden. Die drei Fehler betreffen alle die simulierte Eingabe, nicht die Spiellogik:
 
-- `Steuerung_KlickRahmenTastenRechtsklickUndLeiste` scheitert, **wenn Unity im Vordergrund ist** („echt“): Die simulierte Maus bleibt bei (0, 0), obwohl `InputSystem.Update()` gerufen wird. Das gilt ebenso für `Strategie_AlleZumLagerUndZurueck` (Taste T). Die Ursache ist offen.
-- Ein zweiter Fehler im Steuerungstest ist behoben: Die „freie Bildstelle“ für den Klick ins Leere konnte im geöffneten Auswahlfenster liegen, wo ein Klick absichtlich nichts tut. Jetzt überspringt der Test Oberflächen-Stellen (`UeberHud`).
-- `Kamera_MindesthoeheUndGrenze` (Taste D) scheiterte einmal ohne Fokus und bestand beim Wiederholen. `Kleinkinder_BleibenBeiEinerFrau` schwankt um die Schwelle.
+- `Steuerung_KlickRahmenTastenRechtsklickUndLeiste`: die simulierte Maus bleibt bei (0, 0), wenn Unity im Vordergrund ist („echt“).
+- `Strategie_AlleZumLagerUndZurueck` (Taste T bleibt bei „Lager“) und `Strategie_AlleSammelnUndEinzelbefehl` (zweites G bleibt bei „Alles sammeln“): die Taste kommt nicht an. Direkt aufgerufen (`StrategieLeiste.Taste("G")`, dann „T“, Esc) schalten beide richtig: Alles → Beeren → Pilze, Esc → Alles, T → Selbst.
+- Die fünf neuen Ernährungstests bestanden; `Kamera_MindesthoeheUndGrenze` und `Kleinkinder_BleibenBeiEinerFrau` schwankten früher und bestanden diesmal.
 
 ## Bildprüfung
 

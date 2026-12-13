@@ -412,6 +412,14 @@ namespace Landschaft
             return "";
         }
 
+        /// <summary>Namen derer, die hungern (Energie leer) bzw. kein Wasser mehr haben.</summary>
+        static string Hungernde(bool essen)
+        {
+            var namen = new System.Collections.Generic.List<string>();
+            foreach (var k in Koerper.Alle) if (k != null && !k.Tot && (essen ? k.Hungert : k.Wasser <= 0f)) namen.Add(Person.NameVon(k));
+            return namen.Count == 0 ? "niemand" : string.Join(", ", namen);
+        }
+
         string Hinweistext(int i)
         {
             var e = Eintraege[i];
@@ -422,8 +430,17 @@ namespace Landschaft
             if (grenze > 0 && wert >= grenze) t += "\n<color=#ffb347>Vorrat voll: mehr passt nicht ins Lager, Überschuss verfällt.</color>";
             if (stamm != null)
             {
-                if (e.Warnen == Warnung.Nahrung && stamm.Hunger) t += "\n<color=#ff5a4c>Hunger: es gibt nichts mehr zu essen.</color>";
-                if (e.Warnen == Warnung.Wasser && stamm.Durst) t += "\n<color=#ff5a4c>Durst: das Wasser ist aufgebraucht.</color>";
+                float kcal = Ernaehrung.Kcal(e.Schluessel);
+                if (kcal > 0f)
+                {   // Brennwert und Reichweite aller Lebensmittel
+                    string portion = ""; foreach (var sp in Ernaehrung.Speisen) if (sp.Schluessel == e.Schluessel) portion = sp.Portion;
+                    float vorrat = stamm.VorratKcal(), bedarf = Wirtschaft.BedarfStamm();
+                    t += $"\n1 Einheit = {portion}, {Auswahl.Zahl(kcal)} kcal. Alle Lebensmittel: {Auswahl.Zahl(vorrat)} kcal, der Stamm braucht {Auswahl.Zahl(bedarf)} kcal am Tag"
+                       + (bedarf > 0f ? $", reicht {(vorrat / bedarf).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("de-DE"))} Tage." : ".");
+                }
+                if (e.Schluessel == "Wasser") t += $"\n1 Einheit = 1 l. Der Stamm trinkt rund {Mathf.RoundToInt(Wirtschaft.BedarfStamm() * Ernaehrung.MlJeKcal / 1000f)} l am Tag (1 ml je kcal).";
+                if (e.Warnen == Warnung.Nahrung && stamm.Hunger) t += "\n<color=#ff5a4c>Hunger: " + Hungernde(true) + " zehren von der Reserve.</color>";
+                if (e.Warnen == Warnung.Wasser && stamm.Durst) t += "\n<color=#ff5a4c>Durst: " + Hungernde(false) + " haben kein Wasser mehr.</color>";
                 if (e.Warnen == Warnung.Holz && wert == 0) t += "\n<color=#ff5a4c>Kein Holz: das Feuer sinkt zu Glut zusammen.</color>";
             }
             var r = Rezepte.Fuer(e.Schluessel);
@@ -432,7 +449,7 @@ namespace Landschaft
             if (e.Schluessel == "Maenner" || e.Schluessel == "Frauen" || e.Schluessel == "Kinder")
             {   // Namen der Mitglieder dieser Gruppe
                 var namen = new System.Collections.Generic.List<string>();
-                foreach (var p in FindObjectsByType<Person>(FindObjectsSortMode.None)) if (p.Gruppe == e.Schluessel) namen.Add(p.Name);
+                foreach (var p in FindObjectsByType<Person>(FindObjectsSortMode.None)) if (p.Gruppe == e.Schluessel && !p.Tot) namen.Add(p.Name);
                 namen.Sort(); if (namen.Count > 0) t += "\n" + string.Join(", ", namen);
             }
             return t;

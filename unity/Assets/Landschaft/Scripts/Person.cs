@@ -32,18 +32,47 @@ namespace Landschaft
 
         TextMesh schild; Transform schildT;
         public static readonly System.Collections.Generic.List<Person> Alle = new System.Collections.Generic.List<Person>();
-        void OnEnable() { Alle.Add(this); }
+        void OnEnable() { if (!Tot && !Alle.Contains(this)) Alle.Add(this); }
         void OnDisable() { Alle.Remove(this); }
 
-        /// <summary>Verfassung 0 … 1 aus Hunger, Durst und Alter des Stammes-Zustands.</summary>
+        /// <summary>Verstorben (Koerper.Stirb): liegt, bis der Grabhügel kommt.</summary>
+        public bool Tot;
+        Koerper koerper; bool koerperGesucht;
+        /// <summary>Der Körper mit Energie, Reserve, Wasser und Müdigkeit (null bei Personen ohne Körper, z. B. in Logiktests).</summary>
+        public Koerper Koerper { get { if (!koerperGesucht || koerper == null) { koerper = GetComponent<Koerper>(); koerperGesucht = true; } return koerper; } }
+
+        /// <summary>Verfassung 0 … 1: Mix aus Kraft, Energie und Wachheit mal Lebensfaktor (<see cref="Ernaehrung.Verfassung"/>);
+        /// ohne Körper nur aus der Verletzung.</summary>
         public float Verfassung()
         {
-            float v = 1f - Verletzung; var st = Stamm.Aktiv;
-            if (st != null) { if (st.Hunger) v -= 0.4f; if (st.Durst) v -= 0.3f; }
-            if (Alter >= 55) v -= 0.1f; else if (Alter <= 4) v -= 0.05f;
-            return Mathf.Clamp01(v);
+            var k = Koerper; if (k != null) return k.Verfassung;
+            return Ernaehrung.Verfassung(1f - Verletzung, 1f, 1f, 0f, Ernaehrung.Lebensfaktor(1f, 0f, Verletzung));
         }
-        public string VerfassungText() { float v = Verfassung(); return (v >= 0.8f ? "Gut" : v >= 0.5f ? "Angeschlagen" : "Schlecht") + (Verletzung >= 0.3f ? ", verletzt" : ""); }
+        /// <summary>Stufe und Gründe, z. B. „Angeschlagen, müde“ oder „Kraftlos, hungert, verletzt“.</summary>
+        public string VerfassungText()
+        {
+            if (Tot) return "Tot";
+            float v = Verfassung(); string t = Ernaehrung.Stufe(Mathf.Max(v, Ernaehrung.AmEnde));
+            var k = Koerper;
+            if (k != null)
+            {
+                if (k.Hungert) t += ", hungert"; else if (k.EnergieAnteil < 0.25f) t += ", hungrig";
+                if (k.Austrocknung > 0f) t += ", verdurstet fast"; else if (k.Wasser <= 0f) t += ", durstig";
+                if (k.Muedigkeit >= 0.6f) t += ", müde";
+            }
+            return t + (Verletzung >= 0.3f ? ", verletzt" : "");
+        }
+        /// <summary>Gehtempo wirklich: Alter mal Leistung (Hunger, Müdigkeit, Verfassung).</summary>
+        public float Tempo => Tempofaktor * (Koerper != null ? Koerper.Leistung : 1f);
+        /// <summary>Kraft wirklich: Alter mal Leistung.</summary>
+        public float Kraft => Kraftfaktor * (Koerper != null ? Koerper.Leistung : 1f);
+
+        /// <summary>Tot: Namensschild weg, aus der Liste aller Personen.</summary>
+        public void Verfallen()
+        {
+            if (schildT != null) schildT.gameObject.SetActive(false);
+            Alle.Remove(this);
+        }
         /// <summary>Verletzt genug, um die Arbeit liegen zu lassen und sich am Feuer zu erholen.</summary>
         public bool Schwerverletzt => Verletzung >= 0.5f;
         /// <summary>Schläft im Zelt: für Raubtiere unerreichbar, heilt wie am Feuer.</summary>

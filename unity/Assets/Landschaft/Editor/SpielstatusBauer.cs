@@ -43,17 +43,17 @@ namespace Landschaft.EditorTools
         public static readonly (string titel, Posten[] posten)[] Zeilen =
         {
             ("Stamm", new[] {
-                new Posten("Maenner", "Männer", "Menschen", "Mann_01", 0, "Männer des Stammes: Jäger, Holzsammler, Fischer, Handwerker.\nJeder Erwachsene isst 3 Mahlzeiten und trinkt 3 Wasser je Tag."),
-                new Posten("Frauen", "Frauen", "Menschen", "Frau_01", 0, "Frauen des Stammes: Sammlerinnen, Wasserträgerin.\nJede Erwachsene isst 3 Mahlzeiten und trinkt 3 Wasser je Tag."),
-                new Posten("Kinder", "Kinder", "Menschen", "Kind_M", 0, "Kinder: sammeln Nüsse, suchen Feuerstein oder spielen am Lager.\nEin Kind isst 1,5 Mahlzeiten und trinkt 1,5 Wasser je Tag.") }),
+                new Posten("Maenner", "Männer", "Menschen", "Mann_01", 0, "Männer des Stammes: Jäger, Holzsammler, Fischer, Handwerker.\nEin Mann braucht rund 2.800 kcal und 2,8 l Wasser am Tag, mehr bei schwerer Arbeit."),
+                new Posten("Frauen", "Frauen", "Menschen", "Frau_01", 0, "Frauen des Stammes: Sammlerinnen, Wasserträgerin.\nEine Frau braucht rund 2.100 kcal und 2,1 l Wasser am Tag, stillend 500 kcal mehr."),
+                new Posten("Kinder", "Kinder", "Menschen", "Kind_M", 0, "Kinder: sammeln Nüsse, suchen Feuerstein oder spielen am Lager.\nEin Kind braucht 1.100–1.700 kcal am Tag; Kinder essen zuerst.") }),
             ("Lebensmittel", new[] {
-                new Posten("Fleisch", "Fleisch", "Gegenstaende", "Fleischstueck", 6, "Fleisch von der Jagd auf Rentiere, Wildpferde und Wildschweine. Wird zuerst gegessen.\nQuelle: Jäger mit Speer, 2 je Jagd.", N),
-                new Posten("Beeren", "Beeren", "Gegenstaende", "Beerenkorb", 0, "Beeren von den Sträuchern der drei Beerenfelder ums Lager.\nQuelle: Sammlerinnen mit Korb, 2 je Korb.", N),
+                new Posten("Fleisch", "Fleisch", "Gegenstaende", "Fleischstueck", 6, "Fleisch von der Jagd auf Rentiere, Wildpferde und Wildschweine. 1 kg, 1.500 kcal.\nQuelle: Jäger mit Speer, 3 je Jagd.", N),
+                new Posten("Beeren", "Beeren", "Gegenstaende", "Beerenkorb", 0, "Beeren von den Sträuchern der drei Beerenfelder ums Lager.\nQuelle: Sammlerinnen mit Korb, 3 je Korb.", N),
                 new Posten("Pilze", "Pilze", "Pflanzen", "Pilze", 5, "Pilze aus den Beerenfeldern und vom Waldrand.\nQuelle: Sammlerin, 1 je Gang.", N),
-                new Posten("Fisch", "Fisch", "Gegenstaende", "Fisch_Beute", 3, "Fisch aus dem See, mit der Harpune gestochen.\nQuelle: Fischer am Ufer, 1 je Fang (nicht jeder Stich trifft).", N),
+                new Posten("Fisch", "Fisch", "Gegenstaende", "Fisch_Beute", 3, "Fisch aus dem See, mit der Harpune gestochen.\nQuelle: Fischer am Ufer, 2 je Fang (nicht jeder Stich trifft).", N),
                 new Posten("Nuesse", "Nüsse", "Gegenstaende", "Nuesse", 9, "Nüsse unter den Laubbäumen der Wiese.\nQuelle: Kind, 2 je Gang.", N),
-                new Posten("Honig", "Honig", "Gegenstaende", "Honigwabe", 1, "Honig aus wilden Bienenstöcken; selten und wird zuletzt gegessen.\nQuelle: keine in dieser Szene.", N),
-                new Posten("Wasser", "Wasser", "", "Wasser", 12, "Trinkwasser vom Fluss. Jeder Mensch trinkt täglich.\nQuelle: Wasserträgerin, 4 je Gang.", Spielstatus.Warnung.Wasser) }),
+                new Posten("Honig", "Honig", "Gegenstaende", "Honigwabe", 1, "Honig aus wilden Bienenstöcken; selten, 0,25 kg, 750 kcal; wird zuletzt gegessen.\nQuelle: keine in dieser Szene.", N),
+                new Posten("Wasser", "Wasser", "", "Wasser", 12, "Trinkwasser vom Fluss. Jeder Mensch trinkt täglich.\nQuelle: Wasserträger, 6 je Gang.", Spielstatus.Warnung.Wasser) }),
             ("Rohstoffe", new[] {
                 new Posten("Holz", "Holz", "Lager", "Holzstapel", 24, "Brennholz aus dem Wald. Das Lagerfeuer verbrennt 8 je Tag, nachts jede Fackel 1.\nQuelle: Totholz und Baumstümpfe sammeln, 2 je Gang; Bäume fällen mit Faustkeil, 3 je Baum.", Spielstatus.Warnung.Holz),
                 new Posten("Feuerstein", "Feuerstein", "Gegenstaende", "Feuerstein_Knolle", 7, "Feuerstein-Knollen von den Felsen.\nQuelle: Jugendliche sucht an den Felsen, 1 je Gang (nicht immer fündig)."),

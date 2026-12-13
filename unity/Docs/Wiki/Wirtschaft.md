@@ -22,13 +22,13 @@ Schlüssel sind die Strings, die `Sammler.Ertraege`, `Rezepte`, `Stamm` und `Spi
 | Gruppe | Schlüssel | Anfang | Quelle (je Gang) | Verbrauch |
 |---|---|---|---|---|
 | Stamm | `Maenner`, `Frauen`, `Kinder` | aus der Szene gezählt | – | bestimmen Essen und Trinken |
-| Lebensmittel | `Fleisch` | 6 | Jäger: 2 (100 %) | Speisefolge Platz 1 |
-| | `Fisch` | 3 | Fischer: 1 (80 %) | Platz 2 |
-| | `Pilze` | 5 | Pilzsammlerin: 1 (100 %) | Platz 3 |
-| | `Beeren` | 0 | zwei Beerensammlerinnen: je 2 (100 %) | Platz 4 |
-| | `Nuesse` | 9 | Kind: 2 (100 %) | Platz 5 |
-| | `Honig` | 1 | keine Quelle in der Szene | Platz 6 |
-| | `Wasser` | 12 | Wasserträgerin: 4 (100 %) | Trinken |
+| Lebensmittel | `Fleisch` | 6 | Jäger: 3 (100 %), bis 13.12.2026: 2 | 1 kg, 1.500 kcal; Speisefolge Platz 4 ([[Ernaehrung]]) |
+| | `Fisch` | 3 | Fischer: 2 (80 %), bis 13.12.2026: 1 | 0,8 kg, 880 kcal; Platz 3 |
+| | `Pilze` | 5 | Pilzsammlerin: 1 (100 %) | 0,5 kg, 125 kcal; Platz 2 |
+| | `Beeren` | 0 | Beerensammlerinnen: je 3 (100 %), bis 13.12.2026: 2 | 0,5 kg, 250 kcal; Platz 1 |
+| | `Nuesse` | 9 | Kind: 2 (100 %) | 0,2 kg, 1.260 kcal; Platz 5 |
+| | `Honig` | 1 | keine Quelle in der Szene | 0,25 kg, 750 kcal; Platz 6 |
+| | `Wasser` | 12 | Wasserträger: 6 (100 %), bis 13.12.2026: 4 | 1 l; Trinken |
 | Rohstoffe | `Holz` | 24 | Holzsammler: Baum fällen per Befehl (braucht Faustkeil); selbstständig meist Holz sammeln (Totholz, Baumstümpfe): 2 (100 %) | Lagerfeuer 8/Tag, Fackeln 1/Nacht je Fackel (6 Fackeln), Rezepte Speer, Korb, Zelt |
 | | `Feuerstein` | 7 | Teen_W an den Felsen: 1 (70 %) | Rezepte Klinge, Faustkeil |
 | | `Fell` | 4 | Jäger: 1 (50 %) | Rezept Zelt |
@@ -48,17 +48,17 @@ Ein Spieltag ist `Tagesverlauf.TagDauer = 480` s (Fallback `Wirtschaft.TagDauer 
 
 | Regel | Werte | Code | Folge |
 |---|---|---|---|
-| Essen | Erwachsene `NahrungErwachsene = 3`, Kinder `NahrungKinder = 1,5` Mahlzeiten je Tag; je fällige Mahlzeit `Esse()` | `Wirtschaft.Update()` | Testszene: 9 · 3 + 3 · 1,5 = 31,5 Mahlzeiten je 480 s (etwa alle 15 s eine) |
-| Speisefolge | `Speisefolge = { Fleisch, Fisch, Pilze, Beeren, Nuesse, Honig }`; die erste Sorte, von der etwas da ist, wird genommen | `Esse()` | Fleisch wird zuerst aufgebraucht, Honig zuletzt |
-| Hunger | gelingt keine Entnahme → `Stamm.Hunger = true`; beim nächsten gelungenen Essen wieder false | | Zahlen der Lebensmittel rot, Hinweis „Hunger: es gibt nichts mehr zu essen.“ |
-| Trinken | `WasserErwachsene = 3`, `WasserKinder = 1,5` je Tag; `Nimm("Wasser", 1)` | | 31,5 Wasser je Tag; die Wasserträgerin bringt 4 je Gang |
-| Durst | Entnahme schlägt fehl → `Stamm.Durst = true` | | Wasser rot, Hinweis „Durst: das Wasser ist aufgebraucht.“ |
+| Essen | drei Mahlzeiten (Sonnenaufgang + 1 h, 12:30, 19:00) und ein Imbiss, sobald jemandes Energie unter 15 % fällt; jeder isst so viele kcal, wie ihm fehlen, aus dem Lager. Bis 13.12.2026 aß jeder Erwachsene 3 und jedes Kind 1,5 beliebige Einheiten am Tag | `Wirtschaft.Mahlzeit()` | Stamm der Testszene: rund 27.000 kcal am Tag; Einzelheiten in [[Ernaehrung]] |
+| Speisefolge | Beeren, Pilze, Fisch, Fleisch, Nüsse, Honig (Verderbliches zuerst, `Ernaehrung.Speisefolge`); angebrochene Einheiten bleiben als Rest in kcal (`Stamm.Reste`) | `Stamm.NimmKcal()` | Beeren werden zuerst aufgebraucht, Honig zuletzt |
+| Hunger | `Stamm.Hunger = true`, solange mindestens einer hungert (Energie leer) | | Zahlen der Lebensmittel rot, Hinweis „Hunger: …“ mit den Namen |
+| Trinken | bei denselben Gelegenheiten, bis der Wasserspeicher voll ist: 1 ml je verbrauchter kcal | `Stamm.NimmMl()` | rund 25 l am Tag; ein Wasserträger bringt 6 je Gang |
+| Durst | `Stamm.Durst = true`, solange einer kein Wasser mehr im Körper hat | | Wasser rot, Hinweis „Durst: …“ mit den Namen |
 | Lagerfeuer | `FeuerHolzJeTag = 8` | | 1 Holz etwa alle 60 s |
 | Fackeln | in der Dämmerung und nachts (`Nacht` oder `Tageslicht < 0,5`) `Fackeln.Length · FackelHolzJeNacht (1) · 2` je Tagesanteil (die Nacht ist knapp die Hälfte des Tages, daher ×2) | | 6 Fackeln ≈ 6 Holz je Nacht |
 | Brennstoff | `brennt = Holz > 0`; jede fällige Holzeinheit wird mit `Nimm("Holz", 1)` abgebucht; `Lagerfeuer.Brennstoff` und alle `Fackeln[].Brennstoff` werden auf 1 (Holz da) oder 0 gesetzt | | ohne Holz sinken Feuer und Fackeln zu Glut ([[Wetter-und-Zeit]]), der Feuerschutz vor Wölfen fällt ([[Tiere]]) |
 | Nacht | `Wirtschaft.Nacht` = `Tagesverlauf.Aktiv.Tageslicht < 0,12` | statische Eigenschaft | steuert Schlafen der Menschen; die Fackeln brennen schon ab `Tageslicht < 0,5` |
 
-Es gibt keine Folge von Hunger oder Durst außer der Anzeige: niemand verliert Leben oder stirbt.
+Hunger und Durst haben Folgen: Wer hungert oder dürstet, wird erst langsamer, dann kraftlos, liegt am Ende und stirbt ([[Ernaehrung]]). Bis 13.12.2026 gab es nur die Anzeige.
 
 ## Erzeugung (Überblick, Details in [[Menschen]])
 
@@ -68,11 +68,11 @@ Startwerte aus dem Szenenbau; ab dem ersten Gang wählt jeder Sammler ohne Befeh
 
 | Holer | Weg | Arbeit | Ertrag |
 |---|---|---|---|
-| 2 Beerensammlerinnen | Beerenfeld 1 bzw. 2 (etwa 9 Einheiten vom Lager), Tempo 0,5 | 4 s | 2 Beeren |
+| 2 Beerensammlerinnen | Beerenfeld 1 bzw. 2 (etwa 9 Einheiten vom Lager), Tempo 0,5 | 4 s | 3 Beeren |
 | Pilzsammlerin | Pilze der Beerenfelder, Tempo 0,4 | 5 s | 1 Pilz |
 | Kind | nächste Laubbäume, Tempo 0,42 | 4 s | 2 Nüsse |
 | Feuersteinsucherin | Felsen, Steine, Kiesel und Feuerstein in Reichweite des Stammes (die drei großen Felsen liegen 36–44 m vom Lager, außerhalb der Tagesreichweite von 31 m), Tempo 0,48 | 6 s | 1 Feuerstein (70 %), 1 Ocker (20 %) |
-| Wasserträgerin | Flussufer, Tempo 0,5 | 3 s (Knien) | 4 Wasser |
+| Wasserträgerin | Flussufer, Tempo 0,5 | 3 s (Knien) | 6 Wasser |
 | Holzsammler | 8 nächste Bäume beim Holzstapel, Tempo 0,55 | 5 s | 3 Holz; Faustkeil zu 10 % kaputt |
 | Fischer | Seeufer, Tempo 0,5 | 9 s (Stehen, Harpune) | 1 Fisch (80 %) |
 | Jäger (mit Hund +1 Fleisch, wenn er beim Zuschlagen näher als 6 m ist) | drei Jagdplätze, Tempo 0,6 | 7 s (Jagen) | 2 Fleisch, 1 Fell (50 %), 1 Knochen (60 %); Speer zu 25 % zerbrochen |
@@ -108,10 +108,10 @@ Es gibt genau einen Handwerker (Alt_M). Rezepte erzeugen nur Zählerstände; Kö
 
 ## Hunger und Durst – die Kette im Spiel
 
-1. Essen und Trinken laufen stetig (31,5 Mahlzeiten und 31,5 Wasser je 480-s-Tag in der Standardszene).
-2. Die Zufuhr hängt von den Wegen der Holer ab; nachts schläft jeder, es kommt nichts herein, der Verbrauch läuft aber weiter.
-3. Ist ein Lebensmittel leer, springt `Esse()` zur nächsten Sorte; erst wenn **alle sechs** leer sind, gilt Hunger. Wasser hat keine Alternative.
-4. Hunger/Durst färben die Zahlen rot und ergänzen den Mouse-over-Hinweis; sonst passiert nichts.
+1. Jeder Körper verbraucht laufend nach Tätigkeit; gegessen und getrunken wird bei den Mahlzeiten und beim Imbiss ([[Ernaehrung]]).
+2. Die Zufuhr hängt von den Wegen der Holer ab; nachts schläft jeder, es kommt nichts herein, der Verbrauch läuft aber weiter. Reicht Wasser oder Essen weniger als einen Tag, gehen mehr Selbstständige dafür los (Dringlichkeit in `Sammler.WaehleSelbst`).
+3. Ist ein Lebensmittel leer, wird die nächste Sorte gegessen; erst wenn **alle sechs** leer sind, hungern die Menschen. Wasser hat keine Alternative.
+4. Wer hungert oder dürstet, verliert Verfassung: angeschlagen, kraftlos, am Ende, tot.
 5. Ohne Holz (`Holz == 0`) wird die Holzzahl rot („Kein Holz: das Feuer sinkt zu Glut zusammen.“), Feuer und Fackeln sinken über etwa 30 s zu Glut, und Wölfe können bis ins Lager jagen.
 
 ## Unklar

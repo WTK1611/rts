@@ -59,6 +59,9 @@ namespace Landschaft.Tests
             var h = DerHund; if (h != null) h.enabled = true;
             foreach (var s in Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None)) if (!s.enabled && s.GetComponent<Begleiter>() == null) s.enabled = true;
             if (Strategie.Laufend != Strategie.Art.Selbst) Strategie.Setze(Strategie.Art.Selbst);
+            Koerper.AlleAuffrischen(); Koerper.GrabNach = 20f;   // satt und ausgeruht: die Zeit steht, sonst würden alle müde
+            foreach (var k in new[] { "Beeren", "Fleisch", "Fisch", "Pilze", "Nuesse" }) if (St.Wert(k) < 4) St.Setze(k, 6);
+            if (St.Wert("Wasser") < 10) St.Setze("Wasser", 20);
         }
 
         // ---------------------------------------------------------------- Hilfen
@@ -611,13 +614,18 @@ namespace Landschaft.Tests
         public IEnumerator Fenster_ZeigtMenschZeltFeuerUndHund()
         {
             var aw = Object.FindFirstObjectByType<Auswahl>();
-            var p = Person.Alle.First(x => x != null && x.Alter >= 18 && !x.ImZelt);
+            // ein wacher Sammler (kein Handwerker, kein Tagschläfer im Zelt): nur der hat eine Angebotszeile mit Aufgabe
+            var p = Person.Alle.First(x => x != null && x.Alter >= 18 && !x.ImZelt && x.GetComponent<Sammler>() is Sammler sx && sx.enabled && sx.Tut != "Schlafen");
             aw.Waehle(p); yield return TestHilfen.Laufe(0.5f);
             Assert.AreEqual(p.Name + " (" + p.Alter + ")", aw.NameText.text, "Alter steht nicht hinter dem Namen");
             Assert.IsTrue(aw.GeschlechtBild.gameObject.activeSelf, "Geschlechtszeichen fehlt");
             Assert.AreSame(p.Maennlich ? aw.ZeichenMaennlich : aw.ZeichenWeiblich, aw.GeschlechtBild.sprite, "falsches Geschlechtszeichen");
             Assert.IsFalse(aw.AlterText.gameObject.activeSelf, "eigene Alterszeile bei Menschen überflüssig");
-            Assert.AreEqual(p.Tempofaktor, aw.TempoBalken.rectTransform.anchorMax.x, 1e-3f, "Tempobalken"); Assert.AreEqual(p.Kraftfaktor, aw.KraftBalken.rectTransform.anchorMax.x, 1e-3f, "Kraftbalken");
+            Assert.AreEqual(p.Tempo, aw.TempoBalken.rectTransform.anchorMax.x, 0.02f, "Tempobalken"); Assert.AreEqual(p.Kraft, aw.KraftBalken.rectTransform.anchorMax.x, 0.02f, "Kraftbalken");
+            Assert.IsTrue(aw.EnergieBalken.transform.parent.parent.gameObject.activeSelf, "Energiebalken fehlt"); Assert.IsTrue(aw.MuedeBalken.transform.parent.parent.gameObject.activeSelf, "Müdigkeitsbalken fehlt");
+            Assert.AreEqual(p.Koerper.EnergieAnteil, aw.EnergieBalken.rectTransform.anchorMax.x, 0.02f, "Energiebalken zeigt nicht die Energie");
+            Assert.AreEqual(p.Koerper.Muedigkeit, aw.MuedeBalken.rectTransform.anchorMax.x, 0.02f, "Müdigkeitsbalken zeigt nicht die Müdigkeit");
+            StringAssert.Contains("kcal", aw.KoerperText.text, "Körperzeile ohne kcal"); StringAssert.Contains("Bedarf", aw.KoerperText.text);
             StringAssert.DoesNotContain("Tempo", aw.GruppeText.text, "Tempo steht noch als Text da");
             Assert.IsTrue(aw.VerfassungBalken.transform.parent.gameObject.activeSelf, "Verfassungsbalken fehlt");
             Assert.That(aw.AngebotText.text, Does.Contain("Selbstständig").Or.Contain("Befohlen").Or.Contain("Aufgabe:"), "Angebotszeile sagt nicht, was der Mensch tut");
@@ -923,6 +931,153 @@ namespace Landschaft.Tests
             aw.WaehleAlle(new List<Auswahl.Ziel> { Auswahl.Ziel.Von(hund) }); yield return TestHilfen.Laufe(0.3f);
             Assert.AreEqual("Hund", g.Letzter, "Hund bellt nicht");
             aw.Waehle(null); g.Blende = blende;
+        }
+
+        // ================================================================ 41 Ernährung
+        /// <summary>Ein Klon eines Stammesmitglieds (für Tests, die sterben lassen): zählt im Stamm mit, bis er tot ist.</summary>
+        static Sammler Klon(string modell, Vector3 ort)
+        {
+            var vorlage = Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None).First(s => s.enabled && s.name.StartsWith(modell) && s.GetComponent<Begleiter>() == null);
+            var go = Object.Instantiate(vorlage.gameObject, vorlage.transform.parent); go.name = modell + "_Test";
+            var schild = go.transform.Find("Namensschild"); if (schild != null) Object.DestroyImmediate(schild.gameObject);   // Person.Start baut ein eigenes
+            go.GetComponent<Person>().Name = "Testa"; Stelle(go.transform, ort);
+            return go.GetComponent<Sammler>();
+        }
+
+        [UnityTest, Order(41)]
+        public IEnumerator Ernaehrung_JederHatEinenKoerperUndVerbrauchtNachTaetigkeit()
+        {
+            foreach (var p in Person.Alle.Where(x => x != null))
+            {
+                var k = p.Koerper; Assert.IsNotNull(k, p.Name + " ohne Körper");
+                Assert.That(k.Tagesbedarf, Is.InRange(1000f, 3300f), p.Name + " (" + p.Alter + "): Tagesbedarf"); Assert.That(k.Groesse, Is.InRange(0.85f, 1.75f), p.Name + ": Größe");
+            }
+            var maenner = Erwachsene(true); Assert.GreaterOrEqual(maenner.Count, 2, "zu wenige Männer");
+            var faeller = maenner[0]; var raster = maenner[1];
+            var baeume = TestHilfen.Weltobjekte("Laubbaum", "Nadelbaum").OrderBy(t => TestHilfen.FlachAbstand(t.position, Mitte)).Take(6).ToArray();
+            St.Setze("Faustkeile", Mathf.Max(5, St.Wert("Faustkeile")));
+            faeller.Uebernimm(Befehle.Aufgaben.First(a => a.aufgabe.Name == "Holz sammeln").aufgabe, TestHilfen.Weltobjekte("Totholz", "Baumstumpf").OrderBy(t => TestHilfen.FlachAbstand(t.position, Mitte)).Take(4).ToArray());
+            var platz = Hindernisse.Schiebe(Mitte + new Vector3(2.5f, 0f, 1f), 0.5f); Stelle(raster, platz); raster.Gehe(platz);
+            raster.Selbststaendig = false;   // sonst geht er nach der Wartezeit von 15 s wieder an die Arbeit
+            float f, r;
+            try
+            {
+                yield return TestHilfen.Laufe(3f);
+                float f0 = faeller.GetComponent<Koerper>().VerbrauchHeute, r0 = raster.GetComponent<Koerper>().VerbrauchHeute;
+                yield return TestHilfen.Laufe(40f);
+                f = faeller.GetComponent<Koerper>().VerbrauchHeute - f0; r = raster.GetComponent<Koerper>().VerbrauchHeute - r0;
+            }
+            finally { raster.Selbststaendig = true; }
+            Debug.Log($"[Ernährung] 40 s: Holzsammler {f:F0} kcal, Rastender {r:F0} kcal");
+            Assert.Greater(f, r * 1.6f, "Holzsammeln verbraucht nicht mehr als Rasten");
+            var bmr = raster.GetComponent<Koerper>().Grundumsatz; Assert.AreEqual(bmr * Ernaehrung.Wirksam(1.4f) * raster.GetComponent<Koerper>().Kaelte * 40f / Ernaehrung.TagDauer, r, r * 0.25f, "Rasten ≈ 1,22 × Grundumsatz (MET 1,4)");
+        }
+
+        [UnityTest, Order(42)]
+        public IEnumerator Ernaehrung_ImbissMachtSattUndLeeresLagerMachtLangsam()
+        {
+            // volles Lager: wer ausgehungert ist, isst beim Imbiss, bis er satt ist; das Lager nimmt ab
+            St.Setze("Fleisch", 20); St.Setze("Beeren", 10); St.Setze("Wasser", 30); St.Reste.Clear();
+            var alle = Koerper.Alle.Where(k => k != null && !k.Tot).ToList();
+            foreach (var k in alle) k.Energie = 0.05f * k.Kapazitaet;
+            float vorrat = St.VorratKcal();
+            yield return TestHilfen.Laufe(2.5f);
+            Assert.IsTrue(alle.All(k => k.EnergieAnteil > 0.9f), "nicht satt: " + string.Join(", ", alle.Where(k => k.EnergieAnteil <= 0.9f).Select(k => Person.NameVon(k))));
+            Assert.Less(St.VorratKcal(), vorrat - alle.Sum(k => 0.8f * k.Kapazitaet), "Lager nimmt nicht ab"); Assert.IsFalse(St.Hunger, "Hunger trotz vollem Lager");
+            Assert.AreEqual(0, St.Wert("Beeren"), "Beeren nicht zuerst gegessen");
+            // leeres Lager: die Energie bleibt leer, die Verfassung fällt, das Tempo sinkt
+            foreach (var k in Ernaehrung.Speisefolge) St.Setze(k, 0); St.Reste.Clear();
+            var mann = Erwachsene(true).First(); var kp = mann.GetComponent<Koerper>(); var p = mann.GetComponent<Person>();
+            kp.Energie = 0f; kp.Reserve = 0.45f * kp.ReserveVoll; kp.Muedigkeit = 0.5f;
+            yield return TestHilfen.Laufe(2f);
+            Assert.IsTrue(St.Hunger, "Stamm meldet keinen Hunger"); Assert.IsTrue(kp.Hungert);
+            Assert.Less(p.Verfassung(), 0.8f, "Verfassung trotz Hunger gut"); Assert.Less(p.Tempo, p.Tempofaktor * 0.95f, "Hunger macht nicht langsamer");
+            Assert.Less(mann.TempoWirksam, mann.Tempo * p.Tempofaktor + 1e-3f);
+            StringAssert.Contains("hungert", p.VerfassungText());
+            var aw = Object.FindFirstObjectByType<Auswahl>(); aw.Waehle(p); yield return TestHilfen.Laufe(0.5f);
+            Assert.AreEqual(aw.Schlecht, aw.EnergieBalken.color, "Energiebalken unter 25 % nicht rot");
+            yield return TestHilfen.Bildschirmfoto("fenster_hunger");
+            aw.Waehle(null);
+        }
+
+        [UnityTest, Order(43)]
+        public IEnumerator Ernaehrung_UebermuedeteSchlafenAmTag()
+        {
+            var mann = Erwachsene(true).First(); var kp = mann.GetComponent<Koerper>();
+            kp.Muedigkeit = 0.95f;
+            yield return TestHilfen.Laufe(90f, () => mann.Tut == "Schlafen");
+            Assert.AreEqual("Schlafen", mann.Tut, "übermüdet, aber er schläft nicht (" + mann.Tut + ")");
+            Assert.IsTrue(kp.Schlaeft); float m0 = kp.Muedigkeit;
+            yield return TestHilfen.Laufe(5f);
+            Assert.Less(kp.Muedigkeit, m0, "Schlaf senkt die Müdigkeit nicht");
+            kp.Muedigkeit = 0.4f;
+            yield return TestHilfen.Laufe(25f, () => mann.Tut != "Schlafen");
+            Assert.AreNotEqual("Schlafen", mann.Tut, "ausgeschlafen, aber er steht nicht auf");
+        }
+
+        [UnityTest, Order(44)]
+        public IEnumerator Ernaehrung_KraftlosAmEndeTodUndGrab()
+        {
+            var aw = Object.FindFirstObjectByType<Auswahl>();
+            int maenner = St.Wert("Maenner");
+            var klon = Klon("Mann", FreierPlatz(16f)); var kp = klon.GetComponent<Koerper>(); var p = klon.GetComponent<Person>();
+            yield return TestHilfen.Laufe(1f);
+            St.ZaehleMenschen(); Assert.AreEqual(maenner + 1, St.Wert("Maenner"), "Klon zählt nicht mit");
+            Koerper.GrabNach = 3f; int tote = Koerper.Tote.Count;
+            try
+            {
+                foreach (var k in Ernaehrung.Speisefolge) St.Setze(k, 0); St.Reste.Clear();
+                // kraftlos: nur noch leichte Arbeit
+                kp.Energie = 0f; kp.Reserve = 0.4f * kp.ReserveVoll; kp.Muedigkeit = 0.3f; kp.Rechne();
+                Assert.IsTrue(kp.Kraftlos, "Verfassung " + kp.Verfassung);
+                klon.Uebernimm(Befehle.Aufgaben.First(a => a.aufgabe.Name == "Baum fällen").aufgabe, TestHilfen.Weltobjekte("Laubbaum").Take(3).ToArray());
+                klon.Befohlen = false; yield return TestHilfen.Laufe(8f);
+                Assert.IsTrue(Ernaehrung.Leicht(klon.Aufgabe) || klon.Tut == "Steht", "kraftlos und doch schwere Arbeit: " + klon.Aufgabe + " (" + klon.Tut + ")");
+                // am Ende: geht ans Feuer und legt sich hin
+                kp.Reserve = 0.2f * kp.ReserveVoll; kp.Rechne(); Assert.IsTrue(kp.AmEnde, "Verfassung " + kp.Verfassung);
+                aw.Waehle(p);
+                // Lager leer halten (Sammler liefern weiter ab, sonst isst er sich wieder hoch) und die Reserve halten, bis er liegt
+                bool Haelt() { foreach (var k in Ernaehrung.Speisefolge) St.Setze(k, 0); St.Reste.Clear(); kp.Energie = 0f; kp.Reserve = Mathf.Clamp(kp.Reserve, 0.15f * kp.ReserveVoll, 0.2f * kp.ReserveVoll); return kp.Liegt; }
+                yield return TestHilfen.Laufe(120f, Haelt);
+                Assert.IsTrue(kp.Liegt, "am Ende, aber er legt sich nicht hin (" + klon.Tut + ")");
+                Assert.Less(TestHilfen.FlachAbstand(klon.transform.position, Mitte), 10f, "liegt nicht am Feuer bzw. Zelt");
+                Assert.IsTrue(Meldungen.Verlauf.Any(m => m.Contains("am Ende")), "keine Meldung „am Ende“");
+                yield return TestHilfen.Bildschirmfoto("fenster_am_ende");
+                // Tod
+                kp.Reserve = 0f; yield return TestHilfen.Laufe(1f);
+                Assert.IsTrue(kp.Tot && p.Tot, "stirbt nicht bei leerer Reserve"); Assert.AreEqual("verhungert", kp.Todesgrund);
+                Assert.IsTrue(Meldungen.Verlauf.Last(m => m.Contains("Testa")).Contains("verhungert"), "keine Todesmeldung");
+                Assert.AreEqual(tote + 1, Koerper.Tote.Count); Assert.AreEqual(maenner, St.Wert("Maenner"), "Stamm zählt den Toten noch");
+                Assert.IsFalse(Person.Alle.Contains(p)); Assert.IsFalse(Sammler.Alle.Contains(klon)); Assert.IsFalse(aw.Gewaehlte.Any(z => z != null && z.P == p), "Auswahl hält den Toten");
+                var ort = kp.Grabplatz(); bool imZelt = p.ImZelt; var zelt = klon.Zelt;
+                if (imZelt) Assert.Greater(TestHilfen.FlachAbstand(ort, zelt.position), 1.8f, "Grab im Zelt statt dahinter");
+                yield return TestHilfen.Laufe(4f);
+                Assert.IsTrue(klon == null, "der Tote verschwindet nicht");
+                var grab = Grab.Alle.LastOrDefault(); Assert.IsNotNull(grab, "kein Grab"); Assert.AreEqual("Grab_Testa", grab.name);
+                Assert.Less(TestHilfen.FlachAbstand(grab.transform.position, ort), 0.1f, "Grab nicht an der Stelle");
+                Assert.GreaterOrEqual(grab.transform.childCount, 8, "Grabhügel zu klein"); StringAssert.Contains("verhungert", Befehle.Beschreibung(grab.name));
+                StelleKamera(grab.transform.position, 6f, 30f); yield return TestHilfen.Laufe(0.5f);
+                yield return TestHilfen.Bildschirmfoto("grab");
+            }
+            finally { if (klon != null) Object.Destroy(klon.gameObject); Koerper.GrabNach = 20f; aw.Waehle(null); }
+        }
+
+        [UnityTest, Order(45)]
+        public IEnumerator Ernaehrung_KinderFolgenNachDemTodDerMutterEinerAnderenFrau()
+        {
+            var kind = Object.FindObjectsByType<Begleiter>(FindObjectsSortMode.None).First(b => b.enabled && b.Folgt);
+            var mutter = Klon("Frau", kind.transform.position + new Vector3(1f, 0f, 0f));
+            yield return TestHilfen.Laufe(1f);
+            kind.Mutter = mutter; Koerper.GrabNach = 2f;
+            try
+            {
+                yield return TestHilfen.Laufe(1f);
+                mutter.GetComponent<Koerper>().Stirb("verhungert");
+                yield return TestHilfen.Laufe(3f);
+                Assert.IsNotNull(kind.Mutter, "Kind sucht sich keine andere Frau"); Assert.AreNotSame(mutter, kind.Mutter, "Kind folgt der Toten");
+                Assert.IsFalse(kind.Mutter.GetComponent<Person>().Tot);
+            }
+            finally { if (mutter != null) Object.Destroy(mutter.gameObject); Koerper.GrabNach = 20f; }
         }
 
         [UnityTest, Order(99)]

@@ -23,11 +23,15 @@ namespace Landschaft
         [Tooltip("Zelt zum Schlafen: sicher vor Raubtieren, heilt wie am Feuer (bis 4 je Zelt)")] public Transform Zelt;
         Vector3 vorZelt;   // Platz vor dem Eingang, von dem aus ins Zelt gegangen wird
         [Tooltip("Einheiten je Sekunde (Erwachsener); Alter skaliert über Person.Tempofaktor)")] public float Tempo = 0.5f;
-        /// <summary>Wirksames Gehtempo: Tempo × Tempofaktor des Alters.</summary>
-        public float TempoWirksam => Tempo * (person != null ? person.Tempofaktor : 1f) * (eilt ? 1.6f : 1f);
+        /// <summary>Wirksames Gehtempo: Tempo × Alter × Leistung (Hunger, Müdigkeit, Verfassung), Verteidiger rennen.</summary>
+        public float TempoWirksam => Tempo * (person != null ? person.Tempo : 1f) * (eilt ? 1.6f : 1f);
         bool eilt;   // Verteidiger rennen zum Raubtier
-        /// <summary>Wirksame Arbeitsdauer: SammelDauer ÷ Kraftfaktor des Alters (Kinder und Alte brauchen länger).</summary>
-        public float DauerWirksam => SammelDauer / Mathf.Max(0.1f, person != null ? person.Kraftfaktor : 1f);
+        /// <summary>Rennt gerade (Verteidiger zum Raubtier): Tätigkeitsfaktor 8.</summary>
+        public bool Eilt => eilt;
+        /// <summary>Kämpft am Raubtier (Tätigkeitsfaktor 6,5).</summary>
+        public bool Kaempft => zustand == Zustand.Verteidigt && gegner != null && !eilt;
+        /// <summary>Wirksame Arbeitsdauer: SammelDauer ÷ Kraft (Alter × Leistung: Kinder, Alte, Hungrige und Müde brauchen länger).</summary>
+        public float DauerWirksam => SammelDauer / Mathf.Max(0.1f, person != null ? person.Kraft : 1f);
         public float SammelDauer = 4f;
         public float Pause = 1.5f;
         public float Drehen = 300f;
@@ -48,7 +52,7 @@ namespace Landschaft
         [Tooltip("Elternobjekt der Zielmarken (Wasserstelle, Fischplatz, Jagdplatz)")] public Transform Zielmarken;
         [Tooltip("Sekunden, die ein Befohlener nach dem Ankommen wartet, bevor er wieder selbstständig handelt")] public float Wartezeit = 15f;
 
-        enum Zustand { Hin, Arbeiten, Zurueck, Abladen, Warten, ZumSchlafplatz, Schlafen, Erholen, Gehen, Steht, ZurWache, Wache, Pirsch, Wurf, Verteidigt }
+        enum Zustand { Hin, Arbeiten, Zurueck, Abladen, Warten, ZumSchlafplatz, Schlafen, Erholen, Gehen, Steht, ZurWache, Wache, Pirsch, Wurf, Verteidigt, Liegen }
         Zustand zustand;
         Vector3 ziel;
         Transform zielObjekt;
@@ -131,12 +135,18 @@ namespace Landschaft
             var zaehler = new System.Collections.Generic.Dictionary<string, int>();
             foreach (var o in FindObjectsByType<Sammler>(FindObjectsSortMode.None)) if (o != this && o.enabled && !string.IsNullOrEmpty(o.Aufgabe)) zaehler[o.Aufgabe] = (zaehler.TryGetValue(o.Aufgabe, out var c) ? c : 0) + 1;
             Befehle.Aufgabe beste = null; Transform[] besteZiele = null; float bester = float.MaxValue, laufend = float.MaxValue;
+            // Dringlichkeit: reicht Wasser weniger als einen Tag bzw. Essen weniger als anderthalb Tage, gehen mehr Menschen dafür los (bis −0,35 bzw. −0,25 auf den Füllstand)
+            float bedarf = Wirtschaft.BedarfStamm(), wasserBedarf = bedarf * Ernaehrung.MlJeKcal / Ernaehrung.MlJeEinheit;
+            float dringWasser = wasserBedarf > 0f ? 0.35f * Mathf.Clamp01(1f - st.Wert("Wasser") / wasserBedarf) : 0f;
+            float dringEssen = bedarf > 0f ? 0.25f * Mathf.Clamp01(1f - st.VorratKcal() / (1.5f * bedarf)) : 0f;
             foreach (var w in kandidaten)
             {
                 if (kind && (!string.IsNullOrEmpty(w.aufgabe.Braucht) || w.aufgabe.Arbeiten == "Jagen")) continue;
+                if (Kraftlos && !Ernaehrung.Leicht(w.aufgabe.Name)) continue;   // Kraftlose: keine Jagd, kein Fällen, kein Holz
                 if (!string.IsNullOrEmpty(w.aufgabe.Braucht) && st.Wert(w.aufgabe.Braucht) < 1) continue;
                 string key = w.aufgabe.Ertraege[0].Schluessel; int grenze = st.Obergrenze(key); if (grenze <= 0) continue;
-                float fuell = (float)st.Wert(key) / grenze + 0.15f * (zaehler.TryGetValue(w.aufgabe.Name, out var n) ? n : 0) + Neigung(person, w.aufgabe.Name);
+                float fuell = (float)st.Wert(key) / grenze + 0.15f * (zaehler.TryGetValue(w.aufgabe.Name, out var n) ? n : 0) + Neigung(person, w.aufgabe.Name)
+                    - (key == "Wasser" ? dringWasser : Ernaehrung.Kcal(key) > 0f ? dringEssen : 0f);
                 if (w.aufgabe.Name == Aufgabe) { laufend = fuell; laufendeWahl = w; }
                 if (fuell >= bester) continue;
                 var ziele = Befehle.ZieleIn(w, Welt, Zielmarken, zentrum, radius, transform.position);
@@ -180,9 +190,13 @@ namespace Landschaft
         {
             if (person == null) person = GetComponent<Person>();
             eilt = false; beute = null; gegner = null;
+            var kp = person != null ? person.Koerper : null;
+            if (kp != null && kp.Muedigkeit >= 0.85f && !Wirtschaft.Nacht && Strategie.Laufend != Strategie.Art.Verteidigen && Strategie.Laufend != Strategie.Art.Lager)
+            { tagschlaf = true; ZumSchlafplatz(); return; }                   // übermüdet (z. B. nach der Nachtwache): erst schlafen
             int strategie = FolgeStrategie();
             if (strategie == 1) return;
-            if (strategie == 0 && Selbststaendig && !Befohlen) WaehleSelbst();
+            if (strategie == 0 && Selbststaendig && (!Befohlen || (Kraftlos && !Ernaehrung.Leicht(Aufgabe)))) WaehleSelbst();
+            if (Kraftlos && !Ernaehrung.Leicht(Aufgabe)) { zustand = Zustand.Steht; rest = Wartezeit; clips?.Spiele("Stehen"); return; }   // nichts Leichtes in Reichweite
             if (Ziele == null || Ziele.Length == 0) { zustand = Zustand.Steht; rest = Wartezeit; clips?.Spiele("Stehen"); return; }
             if (Wirtschaft.Nacht) { if (Waechter) ZurWache(); else ZumSchlafplatz(); return; }
             if (Kind && Abend) { ZumSchlafplatz(); return; }                   // Kinder schon in der Abenddämmerung
@@ -213,7 +227,9 @@ namespace Landschaft
 
         // ---------------------------------------------------------------- Stammesstrategie
         bool Folgt(Strategie.Art a) => Strategie.Laufend == a && !ausgenommen;
-        bool Kampffaehig => person != null && person.Alter >= 16 && person.Alter < 55;
+        bool Kampffaehig => person != null && person.Alter >= 16 && person.Alter < 55 && !Kraftlos;
+        /// <summary>Kraftlos (Verfassung unter 0,5): nur noch leichte Arbeit.</summary>
+        bool Kraftlos => person != null && person.Koerper != null && person.Koerper.Kraftlos;
 
         /// <summary>Die laufende Strategie anwenden: 0 = gilt nicht (Selbstwahl, Notfall, ausgenommen), 1 = hat übernommen,
         /// 2 = Aufgabe gesetzt, weiter wie ein Gang.</summary>
@@ -236,6 +252,7 @@ namespace Landschaft
                     if (Abend) return 0;
                     if (Strategie.Ressource == Strategie.Alles) return WaehleSammelsache() ? 2 : 0;
                     var w = Befehle.WahlFuer(Strategie.Ressource); if (w.aufgabe == null) return 0;
+                    if (Kraftlos && !Ernaehrung.Leicht(w.aufgabe.Name)) return 0;
                     if (Kind && (!string.IsNullOrEmpty(w.aufgabe.Braucht) || w.aufgabe.Arbeiten == "Jagen")) return 0;
                     var st = Stamm.Aktiv; if (st == null) return 0;
                     var ziele = Befehle.ZieleIn(w, Welt, Zielmarken, st.Zentrum, st.Tagesradius * 1.5f, transform.position);
@@ -276,7 +293,8 @@ namespace Landschaft
             if (a == Strategie.Art.Zelte && (zustand == Zustand.Schlafen || zustand == Zustand.ZumSchlafplatz)) return;   // liegt schon im Zelt oder ist auf dem Weg
             switch (zustand)
             {
-                case Zustand.Schlafen: if (Wirtschaft.Nacht || (Kind && Abend)) return; if (Zelt != null && person != null && person.ImZelt) InsZelt(false); break;
+                case Zustand.Liegen: return;
+                case Zustand.Schlafen: if (Wirtschaft.Nacht || (Kind && Abend) || tagschlaf) return; if (Zelt != null && person != null && person.ImZelt) InsZelt(false); break;
                 case Zustand.ZumSchlafplatz: if (Wirtschaft.Nacht || (Kind && Abend)) return; break;
                 case Zustand.Erholen: if (person != null && person.Schwerverletzt) return; break;
                 case Zustand.ZurWache: case Zustand.Wache: if (Abend) return; break;
@@ -309,7 +327,7 @@ namespace Landschaft
                 if (d.magnitude <= Strategie.Wurfweite + 1.5f)
                 {
                     int helfer = 0; foreach (var j in Alle) if (j != null && j != this && j.Beute == beute && (j.transform.position - beute.transform.position).sqrMagnitude < 100f) helfer++;
-                    float chance = Strategie.Trefferchance(beute, person != null ? person.Kraftfaktor : 1f, helfer);
+                    float chance = Strategie.Trefferchance(beute, person != null ? person.Kraft : 1f, helfer);
                     Wuerfe++;
                     if (rng.NextDouble() < chance)
                     {   // getroffen: Beute tragen
@@ -393,7 +411,22 @@ namespace Landschaft
             }
         }
 
-        Person person; bool erholtAngekommen;
+        Person person; bool erholtAngekommen, liegtAngekommen, tagschlaf;
+
+        /// <summary>Am Ende seiner Kräfte: ins Zelt (falls zugeteilt) bzw. ans Feuer gehen, dort hinlegen (Clip Liegen).</summary>
+        void ZumLiegen()
+        {
+            ZeigeSteckteil(null); eilt = false; zustand = Zustand.Liegen; liegtAngekommen = false;
+            var feuer = Feuerplatz; var weg = transform.position - feuer; weg.y = 0f; if (weg.sqrMagnitude < 0.01f) weg = transform.forward;
+            ziel = Zelt != null ? Zelt.position + Zelt.forward * 1.4f : feuer + weg.normalized * 1.8f; ziel.y = transform.position.y;
+            ziel = Hindernisse.Schiebe(ziel, Koerper + 0.2f);
+            Neu(); clips?.Spiele("Laufen");
+        }
+        void LiegenSchritt(Koerper k)
+        {
+            if (liegtAngekommen) return;
+            if (Geh(ziel)) { liegtAngekommen = true; if (Zelt != null) { vorZelt = ziel; InsZelt(true); } else Schau(Feuerplatz); k.Hinlegen(true); }
+        }
 
         /// <summary>Schwer verletzt: Arbeit liegen lassen, ans Lagerfeuer gehen und heilen, bis die Verletzung unter 0,2 liegt.</summary>
         void Erholen(bool kraut = true)
@@ -410,6 +443,14 @@ namespace Landschaft
         void Update()
         {
             if (person == null) person = GetComponent<Person>();
+            var koerper = person != null ? person.Koerper : null;
+            if (koerper != null && koerper.AmEnde) { if (zustand != Zustand.Liegen) ZumLiegen(); LiegenSchritt(koerper); return; }   // am Ende seiner Kräfte: ans Feuer und hinlegen
+            if (koerper != null && koerper.Muedigkeit >= 0.85f && !Wirtschaft.Nacht && !Befohlen && (zustand == Zustand.Hin || zustand == Zustand.Warten || zustand == Zustand.Steht)
+                && Strategie.Laufend != Strategie.Art.Verteidigen && Strategie.Laufend != Strategie.Art.Lager)
+            { ZeigeSteckteil(null); tagschlaf = true; ZumSchlafplatz(); return; }                                                    // übermüdet: unterwegs umkehren und schlafen
+            if (Kraftlos && !Ernaehrung.Leicht(Aufgabe) && (zustand == Zustand.Hin || zustand == Zustand.Arbeiten || zustand == Zustand.Pirsch || zustand == Zustand.Verteidigt))
+            { Befohlen = false; ZeigeSteckteil(null); Los(); return; }                                                                // kraftlos: schwere Arbeit liegen lassen
+            if (zustand == Zustand.Liegen) { koerper?.Hinlegen(false); if (Zelt != null && person != null && person.ImZelt) InsZelt(false); Los(); return; }                                              // wieder bei Kräften
             if (gesehen != Strategie.Stand) { gesehen = Strategie.Stand; if (rng != null) Wechsel(); }
             if (person != null && person.Schwerverletzt && zustand != Zustand.Erholen && zustand != Zustand.Schlafen && zustand != Zustand.ZumSchlafplatz
                 && zustand != Zustand.ZurWache && zustand != Zustand.Wache) Erholen();   // Wachen stehen am Feuer und heilen dort
@@ -487,6 +528,7 @@ namespace Landschaft
                     break;
                 case Zustand.Schlafen:
                     if (Wirtschaft.Nacht && Waechter) { if (Zelt != null) InsZelt(false); ZurWache(); break; }   // eingeteilte Wache schläft nicht
+                    if (tagschlaf) { var kpz = person != null ? person.Koerper : null; if (kpz != null && kpz.Muedigkeit >= 0.35f && !Wirtschaft.Nacht) break; tagschlaf = false; }
                     if (!Wirtschaft.Nacht && !(Kind && Abend) && !Folgt(Strategie.Art.Zelte)) { if (Zelt != null) InsZelt(false); zustand = Zustand.Warten; rest = 1f + 2f * (float)rng.NextDouble(); clips?.Spiele("Stehen"); }
                     break;
                 case Zustand.Gehen:
@@ -514,7 +556,7 @@ namespace Landschaft
             foreach (var e in Ertraege)
             {
                 if (vorkommen != null && e.Schluessel == vorkommen.Schluessel) { if (geerntet > 0) Gib(e.Schluessel, geerntet); continue; }   // nur, was der Strauch hergab
-                if (e.Menge > 0 && rng.NextDouble() < e.Chance) Gib(e.Schluessel, Schwer(e.Schluessel) ? Mathf.Max(1, Mathf.RoundToInt(e.Menge * (person != null ? person.Kraftfaktor : 1f))) : e.Menge);   // schwere Lasten nach Kraft
+                if (e.Menge > 0 && rng.NextDouble() < e.Chance) Gib(e.Schluessel, Schwer(e.Schluessel) ? Mathf.Max(1, Mathf.RoundToInt(e.Menge * (person != null ? person.Kraft : 1f))) : e.Menge);   // schwere Lasten nach Kraft
             }
             if (mitHund) { Gib("Fleisch", 1); mitHund = false; }   // der Hund hat die Beute gestellt
             if (gebracht.Count > 0)
@@ -552,7 +594,7 @@ namespace Landschaft
             if (wachenGesetzt) return;
             wachenGesetzt = true; wachen.Clear();
             var liste = new System.Collections.Generic.List<Sammler>();
-            foreach (var sm in FindObjectsByType<Sammler>(FindObjectsSortMode.None)) if (sm.Erwachsen) liste.Add(sm);
+            foreach (var sm in FindObjectsByType<Sammler>(FindObjectsSortMode.None)) if (sm.enabled && sm.Erwachsen && !sm.person.Tot && !sm.Kraftlos) liste.Add(sm);
             liste.Sort((a, b) => { int ma = a.person.Maennlich ? 0 : 1, mb = b.person.Maennlich ? 0 : 1; return ma != mb ? ma.CompareTo(mb) : string.CompareOrdinal(a.name, b.name); });
             for (int i = 0; i < liste.Count && i < Nachtwachen; i++) wachen.Add(liste[i]);
         }

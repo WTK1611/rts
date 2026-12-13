@@ -38,6 +38,8 @@ namespace Landschaft
         [Range(0f, 1f), Tooltip("Blitz: kurzes Aufhellen")] public float Blitz = 0f;
 
         public static Tagesverlauf Aktiv;
+        /// <summary>Gezählte Spieltage seit dem Start (für Gräber und Meldungen).</summary>
+        public int Tag;
         /// <summary>0 Nacht … 1 Tag (für Feuer, Leuchten).</summary>
         public float Tageslicht { get; private set; } = 1f;
         MaterialPropertyBlock block;
@@ -81,7 +83,7 @@ namespace Landschaft
             if (Application.isPlaying && Laufen && TagDauer > 0f)
             {
                 float neu = Zeit + Time.deltaTime / TagDauer;
-                if (neu >= 1f) { neu -= 1f; Mondphase = Mathf.Repeat(Mondphase + 1f / Mathf.Max(1f, Mondmonat), 1f); }   // Mondphase rückt je Tag weiter
+                if (neu >= 1f) { neu -= 1f; Tag++; Mondphase = Mathf.Repeat(Mondphase + 1f / Mathf.Max(1f, Mondmonat), 1f); }   // Mondphase rückt je Tag weiter
                 Zeit = neu;
             }
             Anwenden();
