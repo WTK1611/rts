@@ -139,21 +139,7 @@ Die Spielwelt ist auf dem Globus also kleiner als ein Pixel. Einbinden ließe si
 
 ### Beispiel: in 10 Bildschirmseiten durch Frankreich
 
-Von der Nordküste (Dünkirchen, 51° N) bis zu den Pyrenäen (42,5° N) sind es rund **950 km**. Die Spielkamera zeigt beim Standardabstand (28) etwa 35 Einheiten Gelände in der Breite, ganz herausgezoomt (90) etwa 110. Für 10 Bildschirmseiten muss eine Seite also rund **95 km** zeigen:
-
-| Größe | heute (Lager) | Wanderkarte für 10 Seiten Frankreich |
-|---|---|---|
-| 1 Einheit | 2,5 m | **2,5 km** (genau 1 000 × größer) |
-| eine Bildschirmseite (35 Einheiten) | knapp 90 m | knapp 90 km |
-| Frankreich Nord–Süd | – | 380 Einheiten = gut 10 Seiten |
-| die ganze Spielwelt (160 Einheiten) | 400 m | so groß wie halb Frankreich |
-| Erde als Kugel in diesem Maßstab | – | Radius 2 550 Einheiten (in Unity noch genau genug) |
-| Höhendaten nötig | – | etwa 1 km je Zelle (ETOPO 2022 mit 30″ oder ETOPO1 mit 1′); die jetzigen 0,25° (28 km) gäben nur 3 Zellen je Seite |
-| Bodenplatten | – | passen genau: **eine Kachel = 1 Einheit = 2,5 km** Gras, Steppe, Tundra, Wald … |
-| Menschen und Tiere | 0,7 Einheiten groß (1,75 m) | in echter Größe unsichtbar (0,0007 Einheiten); auf der Karte stehen sie stark vergrößert als Gruppe für den ganzen Stamm, wie auf der Landkarte eines Strategiespiels |
-| Weg zu Fuß | – | Jäger und Sammler wandern 20–30 km am Tag: Frankreich in 30–50 Tagen; das Spiel müsste die Zeit auf der Karte raffen |
-
-Das ergibt drei Stufen: **Erdball** (Überblick) → **Wanderkarte** (1 Einheit = 2,5 km, aus denselben Daten in feinerer Auflösung, der Stamm zieht als Gruppe über Steppe, Flüsse und an den Eisrand) → **Lager** (die heutige Sammel-Testszene, 1 Einheit = 2,5 m), sobald der Stamm sein Lager aufschlägt. Zwischen Karte und Lager liegt genau der Faktor 1 000.
+Daraus ist die [[Wanderkarte]] geworden: 1 Einheit = 2,5 km (genau 1 000 × größer als im Lager), Höhen aus ETOPO 2022 mit 15″, Dünkirchen bis Pyrenäen in 10 Bildschirmseiten. Das ergibt drei Stufen: **Erdball** (Überblick) → **Wanderkarte** (der Stamm zieht als Gruppe über Steppe, Flüsse und an den Eisrand) → **Lager** (die Sammel-Testszene, 1 Einheit = 2,5 m).
 
 ## Dateien
 

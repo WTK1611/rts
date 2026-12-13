@@ -132,7 +132,7 @@ namespace Landschaft.EditorTools
         static float F(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
 
         // ------------------------------------------------------------------ Materialien
-        static Material Mat(string name, string shader, Color c)
+        internal static Material Mat(string name, string shader, Color c)
         {
             var path = MatDir + "/" + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -143,7 +143,7 @@ namespace Landschaft.EditorTools
             return m;
         }
 
-        static Material Lit(string name, Color c)
+        internal static Material Lit(string name, Color c)
         {
             var m = LandschaftSzene.Mat(name, c);
             m.SetColor("_BaseColor", c); m.color = c; EditorUtility.SetDirty(m);

@@ -14,3 +14,4 @@ public/wiki/
 unity/Tools/Erde/ETOPO5.DAT
 unity/Tools/Erde/*.geojson
 unity/Tools/Erde/__pycache__/
+unity/Tools/Erde/ETOPO2022/

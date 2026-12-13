@@ -16,7 +16,7 @@ QUELLE = WURZEL / "unity" / "Docs" / "Wiki"
 ZIEL = WURZEL / "public" / "wiki"
 BILDER = ZIEL / "bilder"
 
-REIHENFOLGE = ["Start", "Welt", "Erdball", "Objekte", "Menschen", "Ernaehrung", "Tiere", "Wirtschaft", "Technologie", "Lager", "Oberflaeche", "Statusleiste",
+REIHENFOLGE = ["Start", "Welt", "Erdball", "Wanderkarte", "Objekte", "Menschen", "Ernaehrung", "Tiere", "Wirtschaft", "Technologie", "Lager", "Oberflaeche", "Statusleiste",
                "Wetter-und-Zeit", "Effekte", "Steuerung", "Strategien", "Geraeusche", "Gestaltung", "Designsystem", "Regeln-Webspiel", "Werkzeuge", "Tests", "Bilder", "Unklar"]
 
 STIL = """
@@ -64,6 +64,7 @@ hr { border:0; border-top:2px dotted var(--rand) }
 KARTEN_TEXT = {
     "Welt": "Insel, Gelände, See, Fluss, Meer, Himmel, Bodenplatten, große Welt",
     "Erdball": "Die Erde vor 21 000 Jahren: Eiszeit, Klimazonen, Flüsse, Seen, Wetter, wo Menschen lebten",
+    "Wanderkarte": "Frankreich vor 21 000 Jahren, 1 Feld = 2,5 km: der Stamm wandert über Steppe, Flüsse und an den Eisrand",
     "Objekte": "Alle Modelle: Bäume, Pflanzen, Steine, Lager, Gegenstände, Heilige Orte",
     "Menschen": "Altersklassen, Clips, Rollen, Tag und Nacht, Werkzeuge",
     "Ernaehrung": "Kalorien je Lebensmittel, Verbrauch nach Tätigkeit, Energie, Müdigkeit, Verfassung, Verfall und Tod",

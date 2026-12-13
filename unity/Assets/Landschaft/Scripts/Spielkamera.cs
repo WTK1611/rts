@@ -32,6 +32,9 @@ namespace Landschaft
         [Tooltip("Maus am Bildschirmrand schiebt die Karte wie W A S D")] public bool Randscrollen = true;
         [Tooltip("Breite des Randstreifens in Bildschirmpixeln")] public float Randbreite = 8f;
 
+        /// <summary>Boden für Szenen ohne <see cref="Gelaende"/> (Wanderkarte): liefert Gelände- oder Wasserhöhe unter einem Punkt.</summary>
+        public static System.Func<Vector3, float> Bodenhoehe;
+
         float sollDrehung, sollAbstand;
         float neigungVersatz;   // Abweichung von der Neigung, die der Abstand vorgibt (rechte Maustaste)
 
@@ -99,11 +102,12 @@ namespace Landschaft
         void Lege()
         {
             if (Gelaende.Aktiv != null) Ziel.y = Mathf.Max(Gelaende.HoeheBei(Ziel), Gelaende.Aktiv.Wasser);
+            else if (Bodenhoehe != null) Ziel.y = Bodenhoehe(Ziel);
             float neigung = Mathf.Clamp(Neigung + neigungVersatz, MinNeigung, MaxNeigung);
             var rot = Quaternion.Euler(neigung, Drehung, 0f);
             var p = Ziel - rot * Vector3.forward * Abstand;
             // nie tiefer als der höchste Baum: hochschieben und weiter auf den Zielpunkt blicken
-            float boden = Gelaende.Aktiv != null ? Mathf.Max(Gelaende.HoeheBei(p), Gelaende.Aktiv.Wasser) : 0f;
+            float boden = Gelaende.Aktiv != null ? Mathf.Max(Gelaende.HoeheBei(p), Gelaende.Aktiv.Wasser) : Bodenhoehe != null ? Bodenhoehe(p) : 0f;
             if (p.y < boden + MinHoehe) { p.y = boden + MinHoehe; transform.position = p; transform.LookAt(Ziel, Vector3.up); }
             else { transform.rotation = rot; transform.position = p; }
         }

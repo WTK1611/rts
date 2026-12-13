@@ -1,0 +1,149 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace Landschaft.Tests
+{
+    /// <summary>
+    /// Wanderkarte Frankreich vor 21 000 Jahren (Wiki: Wanderkarte): Maßstab (1 Feld = 2,5 km, 10 Bildschirmseiten Nord–Süd),
+    /// Geografie (Gebirge, Meer 120 m tiefer, trockener Ärmelkanal, Gletscher), Flüsse, Fundorte, Wegsuche des Stammes und die Szene.
+    /// </summary>
+    [TestFixture, Category("Wanderkarte")]
+    public class WanderkarteTests
+    {
+        const string Dir = "Assets/Landschaft/Erde/";
+        GameObject go; Wanderkarte karte;
+
+        [OneTimeSetUp]
+        public void Laden()
+        {
+            go = new GameObject("Wanderkarte_Test"); go.SetActive(false);
+            karte = go.AddComponent<Wanderkarte>();
+            karte.Daten = AssetDatabase.LoadAssetAtPath<TextAsset>(Dir + "Wanderkarte_Frankreich.bytes");
+            karte.Info = AssetDatabase.LoadAssetAtPath<TextAsset>(Dir + "Wanderkarte_Frankreich.json");
+            karte.Lade();
+            Assert.IsTrue(karte.Geladen, "Wanderkarte_Frankreich.bytes nicht gelesen");
+        }
+
+        [OneTimeTearDown] public void Weg() { if (go != null) Object.DestroyImmediate(go); }
+
+        float HoeheM(float lon, float lat) { var p = karte.Punkt(lon, lat); return karte.HoeheM(p.x, p.z); }
+        int Zone(float lon, float lat) { var p = karte.Punkt(lon, lat); return karte.ZoneBei(p.x, p.z); }
+
+        [Test]
+        public void Massstab_EinFeldZweieinhalbKilometer()
+        {
+            Assert.AreEqual(2.5f, karte.Km, 1e-4f);
+            Assert.AreEqual(440, karte.Breite); Assert.AreEqual(416, karte.Tiefe);
+            // Paris – Lyon: 392 km Luftlinie
+            float km = karte.AbstandKm(karte.Punkt(2.35f, 48.86f), karte.Punkt(4.84f, 45.76f));
+            Assert.AreEqual(392f, km, 392f * 0.03f, "Paris–Lyon");
+            // Dünkirchen – Pyrenäen (Col du Perthus): rund 945 km
+            km = karte.AbstandKm(karte.Punkt(2.37f, 51.03f), karte.Punkt(2.86f, 42.46f));
+            Assert.AreEqual(945f, km, 15f, "Dünkirchen–Pyrenäen");
+        }
+
+        [Test]
+        public void Geografie_GebirgeMeerUndEis()
+        {
+            Assert.Greater(HoeheM(6.865f, 45.833f), 4000f, "Mont Blanc (Eisoberfläche)");
+            Assert.AreEqual(Wanderkarte.EIS, Zone(6.865f, 45.833f), "Mont Blanc unter Eis");
+            Assert.AreEqual(Wanderkarte.EIS, Zone(7.2f, 46.2f), "Wallis unter dem Rhônegletscher");
+            Assert.Greater(HoeheM(0.03f, 42.68f), 2400f, "Pyrenäen");
+            Assert.Greater(HoeheM(2.81f, 45.11f), 1300f, "Cantal im Zentralmassiv");
+            Assert.Less(HoeheM(2.35f, 48.86f), 150f, "Paris im Becken"); Assert.AreNotEqual(Wanderkarte.EIS, Zone(2.35f, 48.86f));
+            Assert.AreEqual(Wanderkarte.MEERZ, Zone(-4f, 45.5f), "Golf von Biskaya");
+            Assert.AreEqual(Wanderkarte.MEERZ, Zone(5f, 42.4f), "Mittelmeer");
+            Assert.AreNotEqual(Wanderkarte.MEERZ, Zone(0f, 50.2f), "Ärmelkanal trocken (Meer 120 m tiefer)");
+            Assert.AreNotEqual(Wanderkarte.MEERZ, Zone(1.5f, 51.0f), "Straße von Dover trocken");
+            Assert.AreNotEqual(Wanderkarte.EIS, Zone(4.84f, 45.6f), "Lyon knapp vor dem Gletscher");
+            Assert.AreNotEqual(Wanderkarte.EIS, Zone(-0.58f, 44.84f), "Bordeaux eisfrei");
+            int eis = 0, meer = 0, land = 0;
+            for (int i = 0; i < karte.Tiefe; i += 2) for (int j = 0; j < karte.Breite; j += 2)
+                { int z = karte.ZoneFeld(j, i); if (z == Wanderkarte.EIS) eis++; else if (z == Wanderkarte.MEERZ) meer++; else land++; }
+            float n = eis + meer + land;
+            Assert.That(eis / n, Is.InRange(0.06f, 0.2f), "Anteil Gletscher"); Assert.That(meer / n, Is.InRange(0.06f, 0.2f), "Anteil Meer");
+        }
+
+        [Test]
+        public void Fluesse_UndNamen()
+        {
+            Assert.GreaterOrEqual(karte.AnzahlFluesse, 100, "Flussläufe");
+            var namen = karte.Orte.Where(o => o.art == "Fluss").Select(o => o.name).ToList();
+            foreach (var f in new[] { "Seine", "Loire", "Rhône", "Garonne", "Dordogne" }) Assert.Contains(f, namen, f + " fehlt");
+            foreach (var g in new[] { "Alpen", "Pyrenäen", "Zentralmassiv", "Ärmelkanal (trocken)" })
+                Assert.IsTrue(karte.Orte.Any(o => o.name == g), g + " fehlt");
+        }
+
+        [Test]
+        public void Fundorte_AufLandUndVorDemEis()
+        {
+            var fund = karte.Orte.Where(o => o.art == "Menschen").ToList();
+            Assert.GreaterOrEqual(fund.Count, 20, "Fundorte der Eiszeit");
+            foreach (var n in new[] { "Lascaux", "Chauvet-Höhle", "Grotte Cosquer", "Pincevent", "Altamira" }) Assert.IsTrue(fund.Any(o => o.name == n), n + " fehlt");
+            foreach (var o in fund)
+            {
+                Assert.AreNotEqual(Wanderkarte.MEERZ, karte.ZoneBei(o.x, o.z), o.name + " im Meer");
+                // jüngere Fundorte (nach 18 000 Jahren) durften dort liegen, wo das Eis schon geschmolzen war
+                // bei 2,5 km je Feld darf ein Fundort am Gletscherrand (Gargas bei Montréjeau) auf dem Randfeld liegen, wenn ein Nachbarfeld eisfrei ist
+                bool eisfrei = false;
+                for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) eisfrei |= karte.ZoneBei(o.x + a, o.z + b) != Wanderkarte.EIS;
+                if (o.alter >= 18000) Assert.IsTrue(eisfrei, o.name + " unter dem Eis");
+            }
+            Assert.IsTrue(karte.Orte.Any(o => o.art == "Jungsteinzeit" && o.name == "Carnac"), "Carnac in der Ebene J");
+            Assert.IsTrue(karte.Begehbar((int)karte.Start.x, (int)karte.Start.z), "Start im Vézère-Tal");
+        }
+
+        [Test]
+        public void Stamm_FindetWegeUmMeerUndEis()
+        {
+            var sg = new GameObject("Stamm_Test"); var st = sg.AddComponent<Wanderstamm>(); st.Karte = karte;
+            try
+            {
+                var a = karte.Punkt(1.01f, 44.94f); var b = karte.Punkt(2.87f, 48.4f);   // Vézère → Pincevent
+                var w = st.SucheWeg(new Vector2Int((int)a.x, (int)a.z), new Vector2Int((int)b.x, (int)b.z));
+                Assert.IsNotNull(w, "Weg Vézère–Pincevent");
+                foreach (var f in w) Assert.IsTrue(karte.Begehbar(f.x, f.y), "Weg über Meer oder Eis");
+                float luft = karte.AbstandKm(a, b) / karte.Km;
+                Assert.That(w.Count, Is.InRange(luft * 0.7f, luft * 1.6f), "Weg nicht viel länger als die Luftlinie");
+                // auf den Mont Blanc kommt niemand: das nächste begehbare Feld liegt vor dem Eis
+                var mb = karte.Punkt(6.865f, 45.833f);
+                Assert.IsFalse(karte.Begehbar((int)mb.x, (int)mb.z));
+                // wandern: ein Tag in der Steppe bringt 25 km
+                sg.transform.position = a; st.TagDauer = 2.5f;
+                Assert.IsTrue(st.Ziel(b));
+                for (int i = 0; i < 101; i++) st.Schritt(0.025f);
+                Assert.AreEqual(2, st.Tag, "nach 2,5 s ist ein Tag vergangen");
+                Assert.That(st.GewandertKm, Is.InRange(15f, 26f), "Tagesstrecke");
+            }
+            finally { Object.DestroyImmediate(sg); }
+        }
+
+        [Test]
+        public void Szene_ZehnBildschirmseitenVonNordNachSued()
+        {
+            if (Application.isPlaying) Assert.Ignore("spielt");
+            EditorTools.WanderkarteSzene.Build();
+            EditorSceneManager.OpenScene(EditorTools.WanderkarteSzene.ScenePath, OpenSceneMode.Single);
+            var k = Object.FindFirstObjectByType<Wanderkarte>(); Assert.IsNotNull(k, "Wanderkarte");
+            Assert.IsTrue(k.Geladen); Assert.IsNotNull(k.Boden); Assert.IsNotNull(k.Meer); Assert.IsNotNull(k.Fluss);
+            Assert.Greater(k.AnzahlBaeume, 1000, "Bäume in Wald und Kiefern-Birken-Gebieten");
+            Assert.IsNotNull(Object.FindFirstObjectByType<Jahresverlauf>(), "Jahresverlauf");
+            var st = Object.FindFirstObjectByType<Wanderstamm>(); Assert.IsNotNull(st, "Stamm");
+            Assert.GreaterOrEqual(st.transform.Cast<Transform>().Count(t => t.name.StartsWith("Figur")), 5, "Figuren des Stammes");
+            var kam = Object.FindFirstObjectByType<Spielkamera>(); Assert.IsNotNull(kam, "Spielkamera");
+            var cam = kam.GetComponent<Camera>(); Assert.AreEqual("MainCamera", cam.tag);
+            float seite = Wanderstamm.Seitentiefe(kam.Abstand, kam.Neigung, cam.fieldOfView);
+            float strecke = k.AbstandKm(k.Punkt(2.37f, 51.03f), k.Punkt(2.86f, 42.46f)) / k.Km;
+            Assert.AreEqual(10f, strecke / seite, 0.3f, "Dünkirchen bis Pyrenäen in 10 Bildschirmseiten");
+            // die Rechnung stimmt mit der Kamera: Strahlen durch oberen und unteren Bildrand treffen den Boden so weit auseinander
+            cam.transform.rotation = Quaternion.Euler(kam.Neigung, 0, 0); cam.transform.position = new Vector3(200, 0, 200) - cam.transform.forward * kam.Abstand;
+            var boden = new Plane(Vector3.up, Vector3.zero); cam.aspect = 16f / 9f;
+            var oben = cam.ViewportPointToRay(new Vector3(0.5f, 1f)); var unten = cam.ViewportPointToRay(new Vector3(0.5f, 0f));
+            boden.Raycast(oben, out float to); boden.Raycast(unten, out float tu);
+            Assert.AreEqual(seite, oben.GetPoint(to).z - unten.GetPoint(tu).z, 0.5f, "Seitentiefe gegen Kamerastrahlen");
+        }
+    }
+}

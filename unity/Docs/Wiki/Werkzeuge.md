@@ -44,6 +44,10 @@ Vorhandene Modellblätter: `Mann_01_meshy_vier_seiten.jpg` (aktueller Mann), `Ma
 
 Für die Arbeit direkt in Blender mit Viewport-Bildern beschreibt `unity/Docs/Modelle/BLENDER-MCP.md` die Blender-MCP-Anbindung; der Plan aller Modelle (fertig und offen) steht in `unity/Docs/Modelle/PLAN.md`.
 
+## Wanderkarte (`Tools/Erde/wanderkarte.py`)
+
+Rechnet die [[Wanderkarte]] Frankreich vor 21 000 Jahren: 440 × 416 Felder zu 2,5 km aus ETOPO 2022 (15″), Meer 120 m tiefer, Gletscher aus Schneegrenze, Eisgefälle und Eisdicke je Gebirge, Zonen, Flüsse (Priority-Flood mit eingebrannten Natural-Earth-Flüssen), Namen und Fundorte (nutzt `erde_eiszeit.py`). Aufruf `python3 -I wanderkarte.py` (gut 3 s). Fehlen die vier Kacheln `ETOPO2022/ETOPO_2022_v1_15s_*_surface.tif` (112 MB, nicht im Repo), lädt das Skript sie von NOAA. Ausgabe `Assets/Landschaft/Erde/Wanderkarte_Frankreich.{bytes,json}` und die Prüfkarte `Docs/Erde/Wanderkarte_Frankreich_Karte.jpg`. Danach in Unity **Landschaft → Wanderkarte Frankreich bauen**.
+
 ## Erdball-Daten (`Tools/Erde/erde_eiszeit.py`)
 
 Rechnet die Erde vor 21 000 Jahren für den [[Erdball]]: ETOPO5-Höhen, Meer 120 m tiefer, Eisschilde, Gletscher, Klimazonen, Meereis, Flüsse und Seen aus Natural Earth, Fundorte der Menschen. Aufruf `python3 erde_eiszeit.py` (numpy, scipy, Pillow; gut 4 s). Fehlen die Rohdaten (`ETOPO5.DAT`, 18,7 MB, und vier `ne_10m_*.geojson`, 13 MB; nicht im Repo, siehe `.gitignore`), lädt das Skript sie von NOAA bzw. GitHub (natural-earth-vector). Ausgabe nach `Assets/Landschaft/Erde/` und die Prüfkarte `Docs/Erde/Erde_Eiszeit_Karte.jpg`. Danach in Unity **Landschaft → Erdball (Eiszeit) bauen**.
@@ -66,6 +70,7 @@ Rechnet die Erde vor 21 000 Jahren für den [[Erdball]]: ETOPO5-Höhen, Meer 120
 | Sammel-Testszene erzeugen (neu) | 3 | baut `Sammeltest_Gross.unity` (`Build(2f)`, 160 m × 160 m), siehe [[Welt]] | `SammeltestSzene.cs` |
 | Sammel-Testszene öffnen | 4 | öffnet sie, baut sie, wenn sie fehlt | |
 | Erdball (Eiszeit) bauen | – | baut `Erdball_Eiszeit.unity` (Radius 64, 256 Vierecke je Würfelseite), siehe [[Erdball]] | `ErdballSzene.cs` |
+| Wanderkarte Frankreich bauen | – | baut `Wanderkarte_Frankreich.unity` (1 Feld = 2,5 km, Stamm im Vézère-Tal, Kamera für 10 Bildschirmseiten), siehe [[Wanderkarte]] | `WanderkarteSzene.cs` |
 | Modellkatalog für das Spiel erzeugen | 10 | schreibt `Assets/Landschaft/Resources/LandschaftModelle.asset` aus allen FBX (je Name vier Jahreszeiten-Prefabs oder Einzelmodell); läuft auch mit der Schauszene mit | `LandschaftModelleBauer.cs`, `LandschaftModelle.cs` |
 | Git: jetzt holen | 50 | sofort `fetch`, `merge --ff-only`, `lfs pull`, Import | `LandschaftGitSync.cs` |
 | Git: automatisch beim Fokus | 51 | Schalter (Häkchen) für das automatische Holen | |
