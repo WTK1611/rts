@@ -62,7 +62,7 @@ Hunger und Durst haben Folgen: Wer hungert oder dürstet, wird erst langsamer, d
 
 ## Erzeugung (Überblick, Details in [[Menschen]])
 
-Jeder Gang eines Sammlers dauert Hinweg + `SammelDauer` + Rückweg + `Pause`; die Erträge werden erst beim Abladen gutgeschrieben, je Posten mit eigener Wahrscheinlichkeit (`Sammler.Abliefern()`).
+Jeder Gang eines Sammlers dauert Hinweg + `SammelDauer` + Rückweg + `Pause`; die Erträge werden erst beim Abladen gutgeschrieben, je Posten mit eigener Wahrscheinlichkeit (`Sammler.Abliefern()`). Abgeladen wird am **Speicher des Hauptertrags** (Beerenkorb, Trockengestell, Vorratsgrube …), der den Vorrat auch zeigt; siehe [[Lager]].
 
 Startwerte aus dem Szenenbau; ab dem ersten Gang wählt jeder Sammler ohne Befehl selbst, was der Stamm am dringendsten braucht ([[Menschen]], Abschnitt „Selbstständiges Handeln“), mit Zielen aus der ganzen Tagesreichweite.
 

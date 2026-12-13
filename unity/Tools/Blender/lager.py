@@ -205,17 +205,16 @@ def holzstapel(b, rng):
 
 
 def trockengestell(b, rng):
+    """Leeres Gestell (seit 13.12.2026): die Ware hängt Unity als eigene Stücke daran, je nach Vorrat.
+    Obere Stange z 0,88 (Fleisch links, Felle rechts), untere Stange vorn (−y) z 0,5 für Fische."""
     for x in (-0.6, 0.6):
         pole(b, (x, -0.25, 0), (x, 0.0, 0.9), 0.02, "Holz_Dunkel", n=4); pole(b, (x, 0.25, 0), (x, 0.0, 0.9), 0.02, "Holz_Dunkel", n=4)
     pole(b, (-0.65, 0, 0.88), (0.65, 0, 0.88), 0.022, "Holz", n=5)
-    for k in range(5):
-        x = -0.45 + k * 0.18
-        q = [b.v(x - 0.03, 0.0, 0.86), b.v(x + 0.03, 0.0, 0.86), b.v(x + 0.02, 0.01, 0.55), b.v(x - 0.02, 0.01, 0.55)]
-        b.face(q, "Fleisch", two_sided=True)
-    q = [b.v(0.2, -0.02, 0.9), b.v(0.6, -0.02, 0.9), b.v(0.62, -0.12, 0.35), b.v(0.18, -0.12, 0.35)]
-    b.face(q, "Fell_Hell", two_sided=True)
-    q = [b.v(0.2, 0.02, 0.9), b.v(0.6, 0.02, 0.9), b.v(0.62, 0.12, 0.4), b.v(0.18, 0.12, 0.4)]
-    b.face(q, "Fell", two_sided=True)
+    pole(b, (-0.64, -0.111, 0.5), (0.64, -0.111, 0.5), 0.016, "Holz", n=5)
+    for x in (-0.6, 0.6):   # Schnürung an den Kreuzungen
+        pole(b, (x - 0.03, 0, 0.88), (x + 0.03, 0, 0.88), 0.03, "Fell_Dunkel", n=5)
+    if b.winter:
+        snow_cap(b, rng, 0.0, 0.0, 0.9, 0.05, 0.3)
 
 
 def grube(b, rng, kind):
@@ -228,12 +227,11 @@ def grube(b, rng, kind):
         for k in range(4):
             a = k * 1.6; rock(b, rng, 0.12 * math.cos(a), 0.12 * math.sin(a), 0.05, 0.045, 0.04, pal=("Glut", "Stein_Dunkel", "Stein_Dunkel"), top=None, subdiv=1, bury=0.0)
             for v in b.bm.verts[-12:]: v.co.z -= 0.08
-    else:
-        cover = b.ring(8, R * 0.95, 0.02, 0.05, 0.05, 0.3, wave=0.9)
-        b.fan(cover, b.v(0.05, 0.05, 0.05), "Fell")
-        for k in range(3):
-            a = k * 2.1; rock(b, rng, (R * 0.6) * math.cos(a), (R * 0.6) * math.sin(a), 0.05, 0.04, 0.035, top=None, subdiv=1, bury=0.0)
-            for v in b.bm.verts[-12:]: v.co.z += 0.03
+    else:   # offen (seit 13.12.2026): die Felldecke liegt eingerollt am Rand, der Vorrat (Nüsse, Honig) kommt aus Unity
+        ra = [b.v(R + 0.13 + math.cos(k / 7 * 6.283) * 0.06, -0.22, 0.06 + math.sin(k / 7 * 6.283) * 0.06) for k in range(7)]
+        rb = [b.v(R + 0.13 + math.cos(k / 7 * 6.283) * 0.06, 0.22, 0.06 + math.sin(k / 7 * 6.283) * 0.06) for k in range(7)]
+        b.tube(ra, rb, "Fell"); b.fan(ra, b.v(R + 0.13, -0.225, 0.06), "Fell_Dunkel"); b.fan(rb, b.v(R + 0.13, 0.225, 0.06), "Fell_Dunkel", flip=True)
+        if b.winter: snow_cap(b, rng, R + 0.13, 0.0, 0.11, 0.08, 0.3)
 
 
 def knochenhuette(b, rng):
@@ -407,10 +405,13 @@ def build(name, seed, season):
 
 
 def main():
-    a = lp.default_args(argparse.ArgumentParser(), "Lager").parse_args()
+    ap = lp.default_args(argparse.ArgumentParser(), "Lager")
+    ap.add_argument("--only", default="", help="genaue Namen, mit Komma getrennt (z. B. Trockengestell_01,Vorratsgrube_01)")
+    a = ap.parse_args()
     lp.new_scene()
     rows = []
     for name in NAMES:
+        if a.only and name not in a.only.split(","): continue
         objs = []
         if name in NO_SEASON:
             ob, cols = build(name, a.seed, "Sommer"); lp.export(ob, a.out, ob.name, cols); print(lp.stats(ob)); objs.append(ob)

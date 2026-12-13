@@ -17,8 +17,8 @@ Gemeinsame Bausteine in `lowpoly.py`: Materialien aus sRGB-Farbe (`make_material
 | `totholz.py` | Baumstumpf_01/02, Totholz_01/02, Totbaum_01 | `Totholz/` | Winter zweites Mesh |
 | `steine.py` | Kiesel_01, Stein_01–03, Feuerstein_01, Fels_01/02, Felsplateau_01, Vulkan_01 | `Steine/` | |
 | `wasser.py` | Wasserflaeche_01/04, Wasserfall_01, Fisch_01–03 (mit Skelett), Eiszapfen_01, Geysir_01, Geysir_Fontaene_01 | `Wasser/` | |
-| `lager.py` | Flammen, Lagerfeuer, Totem_01–03, Zelt, Windschirm, Holzstapel, Trockengestell, Kochgrube, Vorratsgrube, Einbaum, Mammutknochenhütte, Grubenhaus, Langhaus, Höhleneingang, Abri | `Lager/` | Material `Spielerfarbe` zum Ersetzen pro Spieler |
-| `gegenstaende.py` | Werkzeuge, Waffen, Rohstoffe (20 Modelle) | `Gegenstaende/` | ohne Jahreszeiten |
+| `lager.py` | Flammen, Lagerfeuer, Totem_01–03, Zelt, Windschirm, Holzstapel, Trockengestell, Kochgrube, Vorratsgrube, Einbaum, Mammutknochenhütte, Grubenhaus, Langhaus, Höhleneingang, Abri | `Lager/` | `--only Trockengestell_01,Vorratsgrube_01` baut nur diese (genaue Namen, alle Jahreszeiten); Trockengestell leer, Vorratsgrube offen ([[Lager]]); Material `Spielerfarbe` zum Ersetzen pro Spieler |
+| `gegenstaende.py` | Werkzeuge, Waffen, Rohstoffe und Speicherteile (Korb_Leer, Fuellung_Beeren/Pilze, Knochen, Kraeuterbuendel, Fell_Haut, Fleischstreifen) | `Gegenstaende/` | ohne Jahreszeiten; `--only Name1,Name2` (genaue Namen) |
 | `heilig.py` | Steinkreis, Monolith, Stonehenge, Opferstein, Heiliges Feuer, Höhlenmalerei, Hünengrab, Menhirreihe | `Heilig/` | |
 | `bodenplatten.py` | Boden_<Art>_<Jahreszeit> für Gras, Erde, Sand, Stein, Kies, Wasser, Moos | `Boden/` | Aufruf: `Blender -b --python blender_run.py -- bodenplatten.py [--out DIR] [--seed N] [--render]` |
 | `menschen.py` | 13 Figuren (`FIGURES`: Kleinkind_M/W, Kind_M/W, Teen_M/W, Mann_01, Frau_01, Mann_02, Frau_02, Alt_M, Alt_W, dazu Baby_01) mit Skelett und 11 Clips, Steckteile, `Menschen_Jahreszeiten.farben.json` | `Menschen/` | `--only <Figur>`, `--render`, `--render-only` |

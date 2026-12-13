@@ -97,17 +97,17 @@ Namen haben keine Spielwirkung: Rollen, Verbrauch und Zählung hängen weiterhin
 
 Die 9 Sammler stehen anfangs im Ring mit Radius 1,9 um das Feuer (Winkel aus der Tabelle); Alt_M, Kleinkind_W und Kind_W stehen an eigenen Punkten (Tabelle). Aufgesetzt werden sie von `SammeltestSzene.Build()` (`Holt(...)`, `Steht(...)`, `Streift(...)`). Jeder Sammler bekommt `SammelDauer = dauer · (0,85–1,15)` und `Pause = 1–2 s` zufällig. Die Tabelle zeigt die **Startwerte** aus dem Szenenbau: Schon vor dem ersten Gang wählt jeder Sammler ohne Befehl seine Aufgabe selbst und übernimmt dann Ziele, Dauer, Ertrag und Werkzeug aus der Aufgabenliste von `Befehle` (auch wenn er bei derselben Aufgabe bleibt; bis 13.12.2026 behielt er dabei Ertrag und Werkzeug aus dem Szenenbau, der Holzsammler wartete so ohne Faustkeil, obwohl Totholz-Sammeln keinen braucht).
 
-| Figur | Rolle | Komponente | Ziele (`Ziele`) | Clip bei der Arbeit | Dauer | Tempo (Einh./s) | Ertrag je Gang (`Ertraege`: Menge, Chance) | Ablage (`Lager`) | Werkzeug (`Braucht`, `Verschleiss`) | Steckteil |
+| Figur | Rolle | Komponente | Ziele (`Ziele`) | Clip bei der Arbeit | Dauer | Tempo (Einh./s) | Ertrag je Gang (`Ertraege`: Menge, Chance) | Ablage (Speicher, [[Lager]]) | Werkzeug (`Braucht`, `Verschleiss`) | Steckteil |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Frau_01 (20°) | Beerensammlerin | `Sammler` | 5 Beerensträucher des Feldes 1 (7,5, −6) | Sammeln | 4 s | 0,5 | Beeren 3, 100 % | Ablage (1,3, 1,0) | – | Korb (LeftHand) |
-| Frau_01 (80°) | Beerensammlerin | `Sammler` | 5 Beerensträucher des Feldes 2 (−8, −4,5) | Sammeln | 4 s | 0,5 | Beeren 3, 100 % | Ablage | – | Korb |
-| Alt_W (140°) | Pilzsammlerin | `Sammler` | alle Pilze der drei Beerenfelder (bis 6) | Sammeln | 5 s | 0,4 | Pilze 1, 100 % | Ablage | – | Korb |
-| Kind_M (200°) | Nüsse sammelndes Kind | `Sammler` | die 5 lagernächsten Laubbäume | Sammeln | 4 s | 0,42 | Nuesse 2, 100 % | Ablage | – | – |
-| Teen_W (260°) | Feuerstein- und Ockersucherin | `Sammler` | die 3 Felsen (`Fels`) | Sammeln | 6 s | 0,48 | Feuerstein 1, 70 %; Ocker 1, 20 % | Ablage | – | – |
-| Frau_02 (320°) | Wasserträgerin | `Sammler`, `Abstand = 0,7` | 3 Wasserstellen am Flussufer | Knien | 3 s | 0,5 | Wasser 6, 100 % | Ablage | – | – |
+| Frau_01 (20°) | Beerensammlerin | `Sammler` | 5 Beerensträucher des Feldes 1 (7,5, −6) | Sammeln | 4 s | 0,5 | Beeren 3, 100 % | Beerenkorb | – | Korb (LeftHand) |
+| Frau_01 (80°) | Beerensammlerin | `Sammler` | 5 Beerensträucher des Feldes 2 (−8, −4,5) | Sammeln | 4 s | 0,5 | Beeren 3, 100 % | Beerenkorb | – | Korb |
+| Alt_W (140°) | Pilzsammlerin | `Sammler` | alle Pilze der drei Beerenfelder (bis 6) | Sammeln | 5 s | 0,4 | Pilze 1, 100 % | Pilzkorb | – | Korb |
+| Kind_M (200°) | Nüsse sammelndes Kind | `Sammler` | die 5 lagernächsten Laubbäume | Sammeln | 4 s | 0,42 | Nuesse 2, 100 % | Vorratsgrube | – | – |
+| Teen_W (260°) | Feuerstein- und Ockersucherin | `Sammler` | die 3 Felsen (`Fels`) | Sammeln | 6 s | 0,48 | Feuerstein 1, 70 %; Ocker 1, 20 % | Werkplatz | – | – |
+| Frau_02 (320°) | Wasserträgerin | `Sammler`, `Abstand = 0,7` | 3 Wasserstellen am Flussufer | Knien | 3 s | 0,5 | Wasser 6, 100 % | Wasserschläuche | – | – |
 | Mann_01 (50°) | Holzsammler | `Sammler` | die 8 nächsten Bäume zum Holzstapel, die mehr als 5 entfernt sind | Sammeln | 5 s | 0,55 | Holz 3, 100 % | Holzstapel (2,1, −3,6), 4,2 m vom Feuer | `Faustkeile`, 10 % | – |
-| Teen_M (110°) | Fischer | `Sammler`, `Abstand = 0,6` | 3 Fischplätze am Seeufer | Stehen | 9 s | 0,5 | Fisch 2, 80 % | Ablage | – | Harpune (RightHand) |
-| Mann_02 (170°) | Jäger | `Sammler` | 3 Jagdplätze (Rentiere, Wildpferde, Wildschweine) | Jagen | 7 s | 0,6 | Fleisch 3, 100 %; Fell 1, 50 %; Knochen 1, 60 % | Ablage | `Speere`, 25 % | Speer (RightHand) |
+| Teen_M (110°) | Fischer | `Sammler`, `Abstand = 0,6` | 3 Fischplätze am Seeufer | Stehen | 9 s | 0,5 | Fisch 2, 80 % | Trockengestell | – | Harpune (RightHand) |
+| Mann_02 (170°) | Jäger | `Sammler` | 3 Jagdplätze (Rentiere, Wildpferde, Wildschweine) | Jagen | 7 s | 0,6 | Fleisch 3, 100 %; Fell 1, 50 %; Knochen 1, 60 % | Trockengestell | `Speere`, 25 % | Speer (RightHand) |
 | Alt_M | Handwerker | `Handwerker` | – (sitzt bei (−1,3, 0,9), Blick zum Feuer) | Knien | je Rezept | – | Rezepte, siehe [[Wirtschaft]] | – | – | – |
 | Kleinkind_W | Kleinkind (2–4 Jahre) | `ClipSpieler`, `Begleiter` | startet bei (1,5, −0,7), folgt dann immer einer Frau (siehe Begleiter) | Stehen | – | – | – | – | – | – |
 | Kind_W | spielendes Kind (6–11 Jahre) | `Streuner`, `Begleiter` (zählt nicht als Wildtier: der Fackelring lässt es ins Lager, bis 13.12.2026 sperrte er es aus); bis 7 Jahre schaltet der Begleiter das Spielen ab und es folgt einer Frau | Kreis Radius 2,2 um (−2,6, −1,6) | Ruhe: Stehen, Springen (1–3 s) | – | 0,45 | – | – | – | – |

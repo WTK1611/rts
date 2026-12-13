@@ -553,6 +553,36 @@ namespace Landschaft.Tests
             StringAssert.Contains(erwartet, Befehle.Beschreibung(objekt));
         }
 
+        [TestCase(0, 60, 5, 0)]
+        [TestCase(1, 60, 5, 1)]
+        [TestCase(30, 60, 5, 3)]
+        [TestCase(60, 60, 5, 5)]
+        [TestCase(200, 60, 5, 5)]
+        public void Speicher_SichtbareStueckeFolgenDemVorrat(int bestand, int grenze, int plaetze, int erwartet)
+        {
+            Assert.AreEqual(erwartet, Speicher.Sichtbar(bestand, grenze, plaetze));
+        }
+
+        [TestCase("Trockengestell", "Fleisch, Fisch und Felle")]
+        [TestCase("Vorratsgrube", "Nüsse und Honig")]
+        [TestCase("Beerenkorb_Vorrat", "Beeren")]
+        [TestCase("Wasserschlaeuche", "Wasser")]
+        [TestCase("Werkplatz", "Feuerstein und Ocker")]
+        public void Speicher_BeschreibungStimmt(string objekt, string erwartet)
+        {
+            StringAssert.Contains(erwartet, Befehle.Beschreibung(objekt));
+        }
+
+        [Test]
+        public void Speicher_OrtInDerMeldung()
+        {
+            Assert.AreEqual("in den Beerenkorb", Sammler.Speicherort("Beerenkorb"));
+            Assert.AreEqual("ans Trockengestell", Sammler.Speicherort("Trockengestell"));
+            Assert.AreEqual("in die Vorratsgrube", Sammler.Speicherort("Vorratsgrube"));
+            Assert.AreEqual("auf den Holzstapel", Sammler.Speicherort("Holzstapel"));
+            Assert.AreEqual("Nüsse", Auswahl.Speichername("Nuesse")); Assert.AreEqual("Kräuter", Auswahl.Speichername("Kraeuter"));
+        }
+
         [Test]
         public void Befehle_AufgabenDeckenWeltobjekteAb()
         {

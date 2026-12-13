@@ -85,7 +85,7 @@ Alle Objekte werden auf Geländehöhe gesetzt, nur an Land, nicht zu steil, mit 
 
 | Was | Menge | Wo |
 |---|---|---|
-| Lager | Lagerfeuer + Flamme_Mittel bei (0, 0) in der Mitte; 3 Zelte (`Zelt_01`) gleichmäßig darum im Radius 3,4 bei 90°, 210°, 330°, Eingang zum Feuer; 6 Fackeln als äußerer Ring im Radius 5,2 bei 30°, 90°, … 330° (je mit eigenem `Feuer`, Staerke 0,35); dazwischen Vorratsgrube (3,9 @ 30°), Holzstapel (4,2 @ 150°, Ablage der Holzsammler), Trockengestell (4,1 @ 270°); Totem_02 außerhalb des Fackelrings (6,2 @ 180°); Beerenkorb und Fellbündel am Feuer (1,3 @ 60° / 300°). Nachtplätze im Ring 1,7, Wache im Ring 1,4–2,0 |
+| Lager | Lagerfeuer + Flamme_Mittel bei (0, 0) in der Mitte; 3 Zelte (`Zelt_01`) gleichmäßig darum im Radius 3,4 bei 90°, 210°, 330°, Eingang zum Feuer; 6 Fackeln als äußerer Ring im Radius 5,2 bei 30°, 90°, … 330° (je mit eigenem `Feuer`, Staerke 0,35); dazwischen die Speicher ([[Lager]]): Vorratsgrube (3,9 @ 30°), Wasserschläuche (4,6 @ 52°), Holzstapel (4,2 @ 150°), Knochenhaufen (4,75 @ 247°), Trockengestell (4,1 @ 270°), Kräutergestell (4,4 @ 0°), Werkplatz (2,25 @ 284°); Totem_02 außerhalb des Fackelrings (6,2 @ 180°); Beerenkorb und Pilzkorb (1,3 @ 60° / 82°) und Fellbündel (1,3 @ 300°) am Feuer. Nachtplätze im Ring 1,7, Wache im Ring 1,4–2,0 |
 | Nordwald | 40 Nadelbäume, 26 Laubbäume in (−24, 13, 48, 12); 2 Totbäume, 5 Totholz, 6 Baumstümpfe, 10 Farne, 8 Pilze | Nordrand |
 | Ostwald | 22 Nadelbäume, 16 Laubbäume in (13, −24, 12, 37) | Ostrand |
 | Wiese | 5 Laubbäume, 3 Nadelbäume, 2 Baumstümpfe einzeln in (−24, −24, 48, 48) | überall |

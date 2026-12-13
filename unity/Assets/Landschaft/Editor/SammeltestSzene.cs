@@ -139,11 +139,8 @@ namespace Landschaft.EditorTools
                     var ff = fg.AddComponent<Feuer>(); ff.Staerke = 0.35f; ff.Reichweite = 5f; ff.Helligkeit = 1.6f; fackelFeuer.Add(ff);   // Abendlicht: etwa ein Viertel des Lagerfeuers
                 }
             }
-            { var hs = Setze("Lager", "Holzstapel", Kreis(feuer, 4.2f, 150f), 150f + 90f); if (hs != null) { hs.AddComponent<Holzstapel>(); foreach (var tr in hs.GetComponentsInChildren<Transform>(true)) tr.gameObject.isStatic = false; } }   // wächst mit dem Holzvorrat
-            Setze("Lager", "Trockengestell", Kreis(feuer, 4.1f, 270f), 0f);        // zwischen den Zelten bei 210° und 330°
-            Setze("Lager", "Vorratsgrube", Kreis(feuer, 3.9f, 30f), 0f);           // zwischen den Zelten bei 330° und 90°
+            Speicherorte(feuer);   // Holzstapel, Trockengestell, Vorratsgrube, Körbe, Schläuche, Knochen, Werkplatz, Kräutergestell   // wächst mit dem Holzvorrat
             Setze("Lager", "Totem_02", Kreis(feuer, 6.2f, 180f), 0f);              // außerhalb des Fackelrings, frei
-            Setze("Gegenstaende", "Beerenkorb", Kreis(feuer, 1.3f, 60f), 40f);
             Setze("Gegenstaende", "Fellbuendel", Kreis(feuer, 1.3f, 300f), 0f);
 
             // ---------------------------------------------------------------- See: Schilf am Ufer, Seerosen und Fische im Tiefen, Einbaum am Strand
@@ -993,6 +990,149 @@ namespace Landschaft.EditorTools
         }
 
         // ================================================================== Helfer zum Setzen
+        // ---------------------------------------------------------------- Speicher im Lager
+        /// <summary>
+        /// Die Speicher des Lagers (Wiki: Lager): je Rohstoff ein fester Ort, an dem abgeladen wird und der den Vorrat zeigt.
+        /// Plätze in lokalen Modellmetern (Unity-Achsen: x entlang, y hoch, z Tiefe); Stücke in Weltmaßstab.
+        /// </summary>
+        static void Speicherorte(Vector3 feuer)
+        {
+            // Holz: der vorhandene Holzstapel wächst mit dem Vorrat
+            var hs = Setze("Lager", "Holzstapel", Kreis(feuer, 4.2f, 150f), 150f + 90f);
+            if (hs != null) { var sp = MitSpeicher(hs, "Holzstapel", feuer, "Holz"); sp.Wachsen = true; }
+
+            // Fleisch, Fisch, Fell: das vorhandene Trockengestell, jetzt leer gebaut; Ware hängt je nach Vorrat daran
+            var tg = Setze("Lager", "Trockengestell", Kreis(feuer, 4.1f, 270f), 0f);
+            if (tg != null)
+            {
+                var sp = MitSpeicher(tg, "Trockengestell", feuer, "Fleisch", "Fisch", "Fell");
+                Reihe(sp, "Fleisch", "Gegenstaende", "Fleischstreifen", Linie(-0.56f, -0.08f, 5, 0.87f, 0.01f), Quaternion.identity, 1f);
+                Reihe(sp, "Fell", "Gegenstaende", "Fell_Haut", Linie(0.14f, 0.48f, 3, 0.89f, 0.03f), Quaternion.Euler(90f, 0f, 0f), 0.75f);
+                Reihe(sp, "Fisch", "Gegenstaende", "Fisch_Beute", Linie(-0.5f, 0.5f, 5, 0.49f, 0.115f), Quaternion.Euler(0f, 0f, 90f), 0.85f);
+            }
+            // Knochen: Haufen neben dem Trockengestell
+            {
+                var kh = Haufen("Knochenhaufen", Kreis(feuer, 4.75f, 247f), 0.35f);
+                var sp = MitSpeicher(kh, "Knochenhaufen", feuer, "Knochen");
+                Reihe(sp, "Knochen", "Gegenstaende", "Knochen", Stapel(8, 0.16f, 0.045f, 3), null, 1f);
+            }
+            // Nüsse und Honig: die vorhandene Vorratsgrube, offen (Felldecke eingerollt am Rand)
+            var vg = Setze("Lager", "Vorratsgrube", Kreis(feuer, 3.9f, 30f), 0f);
+            if (vg != null)
+            {
+                var sp = MitSpeicher(vg, "Vorratsgrube", feuer, "Nuesse", "Honig");
+                Reihe(sp, "Nuesse", "Gegenstaende", "Nuesse", new[] { new Vector3(-0.07f, -0.09f, 0.05f), new Vector3(0.06f, -0.08f, 0.07f), new Vector3(-0.1f, -0.05f, -0.09f), new Vector3(0.02f, -0.02f, 0.0f) }, null, 0.8f);
+                Reihe(sp, "Honig", "Gegenstaende", "Honigwabe", new[] { new Vector3(0.08f, -0.08f, -0.06f), new Vector3(0.12f, -0.04f, 0.1f), new Vector3(-0.02f, 0.0f, -0.08f) }, null, 0.8f);
+            }
+            // Wasser: Wasserschläuche auf einem Fell neben der Grube
+            {
+                var ws = Haufen("Wasserschlaeuche", Kreis(feuer, 4.6f, 52f), 0.4f);
+                Stueck(ws.transform, "Gegenstaende", "Fell_Haut", new Vector3(0f, 0.005f, -0.27f), Quaternion.identity, 1.3f);
+                var sp = MitSpeicher(ws, "Wasserschläuche", feuer, "Wasser");
+                Reihe(sp, "Wasser", "Gegenstaende", "Lederbeutel", new[] { new Vector3(-0.15f, 0.01f, -0.1f), new Vector3(0.0f, 0.01f, -0.12f), new Vector3(0.15f, 0.01f, -0.1f), new Vector3(-0.08f, 0.01f, 0.1f), new Vector3(0.08f, 0.01f, 0.1f), new Vector3(0.0f, 0.01f, 0.0f) }, null, 1.6f);
+            }
+            // Beeren und Pilze: der Beerenkorb (wie bisher am Feuer, größer) und ein zweiter Korb; die Füllung steigt im Korb
+            foreach (var (titel, schluessel, fuellung, winkel) in new[] { ("Beerenkorb", "Beeren", "Fuellung_Beeren", 60f), ("Pilzkorb", "Pilze", "Fuellung_Pilze", 82f) })
+            {
+                var korb = Setze("Gegenstaende", "Korb_Leer", Kreis(feuer, 1.3f, winkel), 40f, 2.2f);
+                if (korb == null) continue;
+                korb.name = titel + "_Vorrat";
+                var sp = MitSpeicher(korb, titel, feuer, schluessel);
+                var fu = Stueck(korb.transform, "Gegenstaende", fuellung, Vector3.zero, Quaternion.identity, 2.2f);
+                if (fu != null) { fu.transform.localPosition = new Vector3(0f, 0.115f, 0f); fu.transform.localRotation = Quaternion.identity; fu.transform.localScale = Vector3.one; sp.Fuellung = fu.transform; sp.FuellungUnten = 0.02f; sp.FuellungOben = 0.115f; }
+            }
+            // Feuerstein und Ocker: Werkplatz des Handwerkers (er kniet bei 1,6 m / 305°), Knollen und Brocken auf einem Fell
+            {
+                var wp = Haufen("Werkplatz", Kreis(feuer, 2.25f, 284f), 0.4f);
+                Stueck(wp.transform, "Gegenstaende", "Fell_Haut", new Vector3(0f, 0.005f, -0.3f), Quaternion.identity, 1.45f);
+                var sp = MitSpeicher(wp, "Werkplatz", feuer, "Feuerstein", "Ocker");
+                var st = Stapel(6, 0.12f, 0.08f, 3); for (int i = 0; i < st.Length; i++) st[i] += new Vector3(-0.13f, 0.01f, 0f);
+                Reihe(sp, "Feuerstein", "Gegenstaende", "Feuerstein_Knolle", st, null, 1f);
+                var ok = Stapel(4, 0.07f, 0.04f, 3); for (int i = 0; i < ok.Length; i++) ok[i] += new Vector3(0.17f, 0.01f, 0.02f);
+                Reihe(sp, "Ocker", "Gegenstaende", "Ocker", ok, null, 1f);
+            }
+            // Kräuter: ein zweites, kleineres Trockengestell; die Bündel hängen an der oberen Stange
+            var kg = Setze("Lager", "Trockengestell", Kreis(feuer, 4.4f, 0f), 90f, 0.6f);
+            if (kg != null)
+            {
+                kg.name = "Kraeutergestell";
+                var sp = MitSpeicher(kg, "Kräutergestell", feuer, "Kraeuter");
+                Reihe(sp, "Kraeuter", "Gegenstaende", "Kraeuterbuendel", Linie(-0.5f, 0.5f, 6, 0.87f, 0f), null, 0.8f);
+            }
+        }
+
+        /// <summary>Speicher an ein Lagerteil hängen: Titel, Schlüssel, Ablage 0,5 m vor dem Rand auf der Feuerseite; nicht statisch (Stücke schalten).</summary>
+        static Speicher MitSpeicher(GameObject go, string titel, Vector3 feuer, params string[] schluessel)
+        {
+            foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.isStatic = false;
+            var sp = go.AddComponent<Speicher>(); sp.Titel = titel; sp.Schluessel = schluessel;
+            var rs = go.GetComponentsInChildren<Renderer>(); float rad = 0.3f;
+            if (rs.Length > 0) { var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds); rad = 0.5f * Mathf.Max(b.size.x, b.size.z); }
+            var zu = feuer - go.transform.position; zu.y = 0f; zu = zu.sqrMagnitude > 1e-4f ? zu.normalized : Vector3.forward;
+            var ab = new GameObject("Ablage"); ab.transform.SetParent(go.transform, true);
+            ab.transform.position = Gelaende.AufBoden(go.transform.position + zu * Mathf.Min(rad + 0.5f, Vector3.Distance(feuer, go.transform.position) - 1.2f));
+            sp.Ablage = ab.transform;
+            return sp;
+        }
+
+        /// <summary>Leerer Lagerplatz ohne eigenes Modell (Knochenhaufen, Schläuche, Werkplatz): belegt Platz und ist ein Hindernis.</summary>
+        static GameObject Haufen(string name, Vector3 pos, float r)
+        {
+            pos.y = gel.Hoehe(pos.x, pos.z);
+            var go = new GameObject(name); go.transform.SetParent(welt); go.transform.position = pos;
+            var zu = -pos; zu.y = 0f; if (zu.sqrMagnitude > 1e-4f) go.transform.rotation = Quaternion.LookRotation(zu.normalized, Vector3.up);
+            belegt.Add((pos, r)); if (hind != null) hind.Fuege(pos, r);
+            return go;
+        }
+
+        /// <summary>Ein Stück (Gegenstand) an einem Platz des Speichers: lokale Lage im Modell, Drehung, Weltmaßstab; ohne Hindernis.</summary>
+        static GameObject Stueck(Transform halter, string gruppe, string prefix, Vector3 lokal, Quaternion drehung, float masstab)
+        {
+            var m = Modell(gruppe, prefix); var src = m != null ? (m.Single ?? m.Variants.FirstOrDefault(v => v != null)) : null;
+            if (src == null) { Debug.LogWarning($"[Landschaft] Sammeltest: kein Modell {gruppe}/{prefix}*"); return null; }
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(src);
+            inst.name = prefix; inst.transform.SetParent(halter, true);
+            inst.transform.position = halter.TransformPoint(lokal); inst.transform.rotation = halter.rotation * drehung;
+            var ps = halter.lossyScale; inst.transform.localScale = new Vector3(masstab / Mathf.Max(1e-4f, ps.x), masstab / Mathf.Max(1e-4f, ps.y), masstab / Mathf.Max(1e-4f, ps.z));
+            foreach (var c in inst.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
+            return inst;
+        }
+
+        /// <summary>Eine Reihe gleicher Stücke für einen Schlüssel; ohne feste Drehung zufällig um die Hochachse gedreht.</summary>
+        static void Reihe(Speicher sp, string schluessel, string gruppe, string prefix, Vector3[] plaetze, Quaternion? drehung, float masstab)
+        {
+            var liste = new List<GameObject>();
+            foreach (var p in plaetze)
+            {
+                var d = drehung ?? Quaternion.Euler(0f, Zufall() * 360f, 0f);
+                if (drehung.HasValue) d = Quaternion.Euler(0f, (Zufall() - 0.5f) * 8f, 0f) * d;   // hängt nicht ganz gleich
+                var st = Stueck(sp.transform, gruppe, prefix, p, d, masstab * (0.92f + 0.16f * Zufall()));
+                if (st != null) { st.name = "Platz_" + schluessel + "_" + liste.Count; liste.Add(st); }
+            }
+            var r = new List<Speicher.Reihe>(sp.Reihen) { new Speicher.Reihe { Schluessel = schluessel, Stuecke = liste.ToArray() } };
+            sp.Reihen = r.ToArray();
+        }
+
+        /// <summary>n Plätze gleichmäßig entlang x (von a bis b) in Höhe y und Tiefe z.</summary>
+        static Vector3[] Linie(float a, float b, int n, float y, float z)
+        {
+            var p = new Vector3[n];
+            for (int i = 0; i < n; i++) p[i] = new Vector3(n > 1 ? Mathf.Lerp(a, b, i / (float)(n - 1)) : 0.5f * (a + b), y, z);
+            return p;
+        }
+
+        /// <summary>Haufen: n Plätze in Lagen (je Lage höchstens jeLage, Ring mit Halbmesser r), jede Lage um h höher und enger.</summary>
+        static Vector3[] Stapel(int n, float r, float h, int jeLage)
+        {
+            var p = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                int lage = i / jeLage, k = i % jeLage; float rr = r * Mathf.Pow(0.55f, lage), a = (k / (float)jeLage + lage * 0.3f) * Mathf.PI * 2f;
+                p[i] = new Vector3(Mathf.Cos(a) * rr, lage * h, Mathf.Sin(a) * rr);
+            }
+            return p;
+        }
+
         static float Zufall() => (float)rng.NextDouble();
 
         static Vector3 Kreis(Vector3 mitte, float r, float grad)

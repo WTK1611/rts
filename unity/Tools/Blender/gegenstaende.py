@@ -7,9 +7,10 @@ Keine Jahreszeiten (ein Mesh je Gegenstand). Nur Materialfarben, keine Texturen.
 
 Modelle: Faustkeil_01, Steinbeil_01, Klinge_01, Schaber_01, Knochennadel_01, Pfeil_01,
 Schleuder_01, Reuse_01, Angel_01, Lederbeutel_01, Fellbuendel_01, Fleischstueck_01,
-Fisch_Beute_01, Beerenkorb_01, Nuesse_01, Honigwabe_01, Feuerbohrer_01, Zunder_01, Feuerstein_Knolle_01, Ocker_01
+Fisch_Beute_01, Beerenkorb_01, Nuesse_01, Honigwabe_01, Feuerbohrer_01, Zunder_01, Feuerstein_Knolle_01, Ocker_01,
+Speicherteile: Korb_Leer_01, Fuellung_Beeren_01, Fuellung_Pilze_01, Knochen_01, Kraeuterbuendel_01, Fell_Haut_01, Fleischstreifen_01
 
-Aufruf: python3 gegenstaende.py [--render] [--only Name]
+Aufruf: python3 gegenstaende.py [--render] [--only Name[,Name…]]   (genaue Namen, mit Komma getrennt)
 """
 import argparse, math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -30,6 +31,8 @@ COLORS = {
     "Beere_Rot": (0.84, 0.16, 0.20), "Beere_Blau": (0.26, 0.30, 0.62), "Nuss": (0.56, 0.36, 0.18), "Nuss_Hell": (0.72, 0.52, 0.30),
     "Wachs": (0.94, 0.76, 0.28), "Honig": (0.90, 0.58, 0.14), "Zunder": (0.46, 0.40, 0.30), "Zunder_Hell": (0.70, 0.62, 0.48),
     "Glut": (0.96, 0.44, 0.10), "Ocker": (0.80, 0.44, 0.16), "Ocker_Hell": (0.90, 0.60, 0.28), "Feder": (0.86, 0.84, 0.78), "Feder_Dunkel": (0.30, 0.26, 0.22),
+    "Pilz_Hut": (0.62, 0.38, 0.22), "Pilz_Stiel": (0.90, 0.86, 0.76), "Kraut": (0.40, 0.56, 0.26), "Kraut_Dunkel": (0.28, 0.40, 0.18),
+    "Bluete": (0.74, 0.62, 0.88), "Fleisch_Trocken": (0.52, 0.20, 0.16),
 }
 MATS = list(COLORS.keys())
 
@@ -157,6 +160,71 @@ def build(name, rng):
         quad(b, (-0.10, 0.0, 0.13), (-0.085, 0.0, 0.13), (-0.01, 0.0, 0.26), (-0.03, 0.0, 0.26), "Korb_Dunkel")
         quad(b, (0.085, 0.0, 0.13), (0.10, 0.0, 0.13), (0.03, 0.0, 0.26), (0.01, 0.0, 0.26), "Korb_Dunkel")
         box(b, 0, 0, 0.255, 0.265, 0.03, 0.012, 0.03, 0.012, "Korb_Dunkel")
+    elif name == "Korb_Leer_01":      # Vorratskorb: Form des Beerenkorbs, aber leer und tief (die Füllung kommt als eigenes Modell)
+        a = b.ring(8, 0.07, 0.0); m = b.ring(8, 0.11, 0.10); t = b.ring(8, 0.105, 0.14)
+        b.fan(a, b.v(0, 0, 0.0), "Korb_Dunkel", flip=True); b.tube(a, m, "Korb"); b.tube(m, t, "Korb_Dunkel")
+        inner = b.ring(8, 0.092, 0.13); deep = b.ring(8, 0.062, 0.015)
+        b.tube(t, inner, "Korb_Dunkel"); b.tube(inner, deep, "Korb_Dunkel"); b.fan(deep, b.v(0, 0, 0.012), "Korb_Dunkel", flip=True)
+        for k in range(8):   # Flechtstreifen außen
+            a2 = k * 6.283 / 8 + 0.2
+            quad(b, (math.cos(a2) * 0.111, math.sin(a2) * 0.111, 0.095), (math.cos(a2 + 0.25) * 0.111, math.sin(a2 + 0.25) * 0.111, 0.095),
+                 (math.cos(a2 + 0.25) * 0.08, math.sin(a2 + 0.25) * 0.08, 0.025), (math.cos(a2) * 0.08, math.sin(a2) * 0.08, 0.025), "Korb")
+        quad(b, (-0.10, 0.0, 0.13), (-0.085, 0.0, 0.13), (-0.01, 0.0, 0.26), (-0.03, 0.0, 0.26), "Korb_Dunkel")
+        quad(b, (0.085, 0.0, 0.13), (0.10, 0.0, 0.13), (0.03, 0.0, 0.26), (0.01, 0.0, 0.26), "Korb_Dunkel")
+        box(b, 0, 0, 0.255, 0.265, 0.03, 0.012, 0.03, 0.012, "Korb_Dunkel")
+    elif name in ("Fuellung_Beeren_01", "Fuellung_Pilze_01"):   # Haufen in Korbbreite (Ø 0,19), Ursprung unten; Unity hebt ihn mit dem Füllstand
+        beeren = name == "Fuellung_Beeren_01"
+        ring = b.ring(8, 0.095, 0.0); top = b.ring(8, 0.06, 0.022)
+        b.fan(ring, b.v(0, 0, 0.0), "Korb_Dunkel", flip=True); b.tube(ring, top, "Beere_Rot" if beeren else "Pilz_Stiel")
+        b.fan(top, b.v(0, 0, 0.03), "Beere_Rot" if beeren else "Pilz_Stiel")
+        if beeren:
+            for k in range(18):
+                a2 = rng.uniform(0, 6.283); r = rng.uniform(0, 0.08); z = 0.022 * (1 - r / 0.095)
+                stick(b, 0.014, z, z + 0.026, "Beere_Rot" if k % 3 else "Beere_Blau", 5, math.cos(a2) * r, math.sin(a2) * r)
+        else:
+            for k in range(7):
+                a2 = k * 0.9 + rng.uniform(-0.2, 0.2); r = 0.0 if k == 0 else rng.uniform(0.035, 0.07); z = 0.022 * (1 - r / 0.095)
+                cx, cy = math.cos(a2) * r, math.sin(a2) * r
+                stick(b, 0.008, z, z + 0.025, "Pilz_Stiel", 5, cx, cy)
+                hut = b.ring(6, 0.026, z + 0.022, cx, cy); b.fan(hut, b.v(cx, cy, z + 0.048), "Pilz_Hut"); b.fan(hut, b.v(cx, cy, z + 0.02), "Pilz_Stiel", flip=True)
+    elif name == "Knochen_01":        # Röhrenknochen, liegt entlang x, 0,3 lang, Gelenkknollen an beiden Enden
+        n = 6; r = 0.017
+        a = [b.v(-0.11, math.cos(k / n * 6.283) * r, 0.03 + math.sin(k / n * 6.283) * r) for k in range(n)]
+        m = [b.v(0.0, math.cos(k / n * 6.283) * r * 0.85, 0.03 + math.sin(k / n * 6.283) * r * 0.85) for k in range(n)]
+        t = [b.v(0.11, math.cos(k / n * 6.283) * r, 0.03 + math.sin(k / n * 6.283) * r) for k in range(n)]
+        b.tube(a, m, "Knochen"); b.tube(m, t, "Knochen")
+        for x in (-0.13, 0.13):
+            rock(b, rng, x, 0.012, 0.032, 0.03, 0.026, 0.026, "Knochen", "Kreide", n=6)
+            rock(b, rng, x, -0.014, 0.03, 0.026, 0.022, 0.024, "Kreide", "Knochen", n=6)
+    elif name == "Kraeuterbuendel_01":   # hängender Strauß, Ursprung oben an der Schnur, reicht 0,3 nach unten
+        stick(b, 0.004, -0.05, 0.0, "Schnur", 4)
+        stick(b, 0.016, -0.075, -0.05, "Schnur", 6)
+        s0 = b.ring(6, 0.013, -0.075); s1 = b.ring(6, 0.022, -0.15); b.tube(s0, s1, "Kraut_Dunkel")
+        l0 = b.ring(8, 0.03, -0.15, wave=0.7); l1 = b.ring(8, 0.075, -0.25, wave=0.6)
+        b.tube(s1, l0, "Kraut_Dunkel"); b.tube(l0, l1, "Kraut"); b.fan(l1, b.v(0, 0, -0.3), "Kraut_Dunkel")
+        for k in range(7):
+            a2 = k * 0.9; c, s = math.cos(a2), math.sin(a2)
+            b.face((b.v(c * 0.03, s * 0.03, -0.16), b.v(c * 0.085 - s * 0.02, s * 0.085 + c * 0.02, -0.22),
+                    b.v(c * 0.09, s * 0.09, -0.29), b.v(c * 0.085 + s * 0.02, s * 0.085 - c * 0.02, -0.22)), "Kraut" if k % 2 else "Kraut_Dunkel", two_sided=True)
+        for k in range(5):
+            a2 = k * 1.3 + 0.4
+            rock(b, rng, math.cos(a2) * 0.06, math.sin(a2) * 0.06, -0.27, 0.012, 0.012, 0.01, "Bluete", n=5, rings=2)
+    elif name == "Fell_Haut_01":      # ausgebreitetes Fell in der x-y-Ebene, Ursprung Mitte der Oberkante; 0,34 breit, 0,42 lang (nach −y)
+        pts = [(-0.17, 0.0), (-0.12, -0.02), (-0.2, -0.08), (-0.14, -0.13), (-0.15, -0.3), (-0.21, -0.36), (-0.12, -0.38),
+               (-0.04, -0.42), (0.04, -0.42), (0.12, -0.38), (0.21, -0.36), (0.15, -0.3), (0.14, -0.13), (0.2, -0.08), (0.12, -0.02), (0.17, 0.0)]
+        top = [b.v(x, y, 0.008) for x, y in pts]; bot = [b.v(x, y, 0.0) for x, y in pts]
+        c_top = b.v(0.0, -0.2, 0.012); c_bot = b.v(0.0, -0.2, -0.004)
+        n = len(pts)
+        for i in range(n):
+            j = (i + 1) % n
+            b.face((top[i], top[j], c_top), "Fell" if i % 3 else "Fell_Hell")
+            b.face((bot[j], bot[i], c_bot), "Leder")
+            b.face((bot[i], bot[j], top[j], top[i]), "Fell_Dunkel")
+    elif name == "Fleischstreifen_01":   # Trockenfleisch, hängt am Ursprung (oben), 0,3 lang, flach
+        b.face((b.v(-0.03, 0.0, 0.0), b.v(0.03, 0.0, 0.0), b.v(0.022, 0.006, -0.3), b.v(-0.018, 0.006, -0.3)), "Fleisch_Trocken", two_sided=True)
+        b.face((b.v(0.035, -0.004, -0.02), b.v(0.07, -0.004, -0.02), b.v(0.062, 0.002, -0.26), b.v(0.034, 0.002, -0.24)), "Fleisch", two_sided=True)
+        b.face((b.v(-0.07, -0.004, -0.02), b.v(-0.035, -0.004, -0.02), b.v(-0.034, 0.002, -0.22), b.v(-0.06, 0.002, -0.24)), "Fleisch_Trocken", two_sided=True)
+        stick(b, 0.004, -0.02, 0.0, "Schnur", 4)
     elif name == "Nuesse_01":         # Haselnüsse mit Blättern, Häufchen
         for k in range(7):
             a2 = k * 0.9; r = 0.0 if k == 0 else 0.03 + 0.012 * (k % 2)
@@ -203,7 +271,8 @@ def build(name, rng):
 
 ITEMS = ["Faustkeil_01", "Steinbeil_01", "Klinge_01", "Schaber_01", "Knochennadel_01", "Pfeil_01", "Schleuder_01",
          "Reuse_01", "Angel_01", "Lederbeutel_01", "Fellbuendel_01", "Fleischstueck_01", "Fisch_Beute_01",
-         "Beerenkorb_01", "Nuesse_01", "Honigwabe_01", "Feuerbohrer_01", "Zunder_01", "Feuerstein_Knolle_01", "Ocker_01"]
+         "Beerenkorb_01", "Nuesse_01", "Honigwabe_01", "Feuerbohrer_01", "Zunder_01", "Feuerstein_Knolle_01", "Ocker_01",
+         "Korb_Leer_01", "Fuellung_Beeren_01", "Fuellung_Pilze_01", "Knochen_01", "Kraeuterbuendel_01", "Fell_Haut_01", "Fleischstreifen_01"]
 # Werkzeuge, die am Ursprung gegriffen werden und daher in der Vorschau angehoben werden
 HANDHELD = {"Steinbeil_01": 0.05, "Klinge_01": 0.0, "Pfeil_01": 0.0, "Schleuder_01": 0.0, "Angel_01": 0.15, "Knochennadel_01": 0.02}
 
@@ -214,7 +283,7 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     for name in ITEMS:
-        if a.only and a.only not in name: continue
+        if a.only and name not in a.only.split(","): continue
         lp.new_scene(); rng = random.Random(hash(name) % 1000)
         ob, cols = build(name, rng)
         lp.export(ob, a.out, name, cols, save_blend=False); print(lp.stats(ob))

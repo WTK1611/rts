@@ -106,10 +106,10 @@ Totholz und Baumstümpfe sind Ziele der Aufgabe „Holz sammeln“ (2 Holz je Ga
 | Totem_01 / _02 / _03 | `Totem_0x_<Jz>` | 1,0 × 2,5 (Totem_03 1,5 breit) | Winter Schneehaube | Totem_02 außerhalb des Fackelrings (6,2 @ 180°); `Spielerfarbe`-Material (Bänder) |
 | Zelt_01 | `Zelt_01_<Jz>` | Ø 1,6, 1,5 hoch | Winter Schnee | 3 Zelte gleichmäßig um das Feuer (Radius 3,4 bei 90°, 210°, 330°, Eingang zum Feuer); Posten „Zelte“ startet mit 3; Hindernis |
 | Windschirm | `Windschirm_<Jz>` | 1,4 breit | | nur Schauszene |
-| Holzstapel | `Holzstapel_<Jz>` | 1,1 × 0,56 × 0,9 | | 4,2 @ 150° zwischen zwei Zelten; **Ablageplatz des Holzsammlers**; Symbol für „Holz“; **wächst und schrumpft mit dem Holzvorrat** (`Holzstapel.cs`: Höhe × 0,35 leer … × 1,3 an der Obergrenze, Breite × 0,7 … 1,15; alle 0,5 s nach `Stamm.Wert("Holz")`; eigene Datei, weil Unity Komponenten nur aus gleichnamigen Dateien speichert) |
-| Trockengestell | `Trockengestell_<Jz>` | 1,4 × 1,2 | | 4,1 @ 270° zwischen zwei Zelten, Deko |
+| Holzstapel | `Holzstapel_<Jz>` | 1,0 × 0,42 × 0,67 | | 4,2 @ 150° zwischen zwei Zelten; **Speicher für Holz**; Symbol für „Holz“; **wächst und schrumpft mit dem Holzvorrat** (`Speicher.Wachsen`: Maßstab 0,6 … 1,25, leer unsichtbar; [[Lager]]) |
+| Trockengestell | `Trockengestell_<Jz>` | 1,3 × 0,9 × 0,54 | Winter Schneehaube | 4,1 @ 270°; **leer gebaut** mit zwei Stangen (oben 0,88 m, unten 0,5 m) und Schnürung; **Speicher für Fleisch, Fisch und Fell**, die je nach Vorrat daran hängen; ein zweites mit Maßstab 0,6 ist das **Kräutergestell** (4,4 @ 0°) ([[Lager]]) |
 | Kochgrube | `Kochgrube_<Jz>` | Ø 0,8 | | nur Schauszene |
-| Vorratsgrube | `Vorratsgrube_<Jz>` | Ø 0,8 | | 3,9 @ 30° zwischen zwei Zelten, Deko |
+| Vorratsgrube | `Vorratsgrube_<Jz>` | Ø 0,8 | Winter Schneehaube | 3,9 @ 30°; **offen**, die Felldecke liegt eingerollt am Rand; **Speicher für Nüsse und Honig** ([[Lager]]) |
 | Einbaum | `Einbaum_<Jz>` | 2,2 × 0,5 | | am Seestrand Richtung Lager; Hindernis `Width · 0,4` |
 | Mammutknochenhuette, Grubenhaus, Langhaus, Hoehleneingang, Abri | `<Name>_<Jz>` | Ø 2,4 / 2,2 × 1,8 / 4,0 × 1,8 × 1,7 / 3,0 × 2,0 / 3,0 × 1,6 | Winter Schnee auf Dächern | nur Schauszene („spätere Stufen“) |
 
@@ -134,10 +134,16 @@ Skript `gegenstaende.py`. Werkzeuge haben den Griff am Ursprung und liegen entla
 | Schleuder_01 | 0,31 | nur Schauszene |
 | Reuse_01, Angel_01 | 0,52 / 0,75 | nur Schauszene |
 | Lederbeutel_01 | 0,17 | nur Schauszene |
-| Fellbuendel_01 | 0,24 | Lagerdeko 1,3 m vom Feuer bei 60° (1,1, 0,65); Symbol „Fell“ |
+| Fellbuendel_01 | 0,24 | Lagerdeko 1,3 m vom Feuer bei 300°; Symbol „Fell“ |
 | Fleischstueck_01 | 0,18 | Symbol „Fleisch“ |
 | Fisch_Beute_01 | 0,40 | Symbol „Fisch“ |
-| Beerenkorb_01 | 0,26 | Lagerdeko 1,3 m vom Feuer bei 300° (−1,1, 0,65); Symbol „Beeren“ |
+| Beerenkorb_01 | 0,26 | Symbol „Beeren“ (im Lager ersetzt durch `Korb_Leer_01` + `Fuellung_Beeren_01`) |
+| Korb_Leer_01 | 0,26 | leerer, tiefer Korb in der Form des Beerenkorbs; im Lager × 2,2 als Beerenkorb (1,3 @ 60°) und Pilzkorb (1,3 @ 82°) |
+| Fuellung_Beeren_01, Fuellung_Pilze_01 | 0,05 | flacher Haufen Ø 0,19, Ursprung unten; steigt mit dem Vorrat im Korb |
+| Knochen_01 | 0,32 lang | Röhrenknochen mit Gelenkenden; bis 8 im Knochenhaufen |
+| Kraeuterbuendel_01 | 0,3 | gebundener Strauß mit Blüten, hängend, Ursprung oben; bis 6 am Kräutergestell |
+| Fell_Haut_01 | 0,42 × 0,42 | ausgebreitete Haut, Ursprung Mitte der Oberkante; hängt am Trockengestell, liegt als Unterlage bei Schläuchen und Werkplatz |
+| Fleischstreifen_01 | 0,3 | hängender Trockenfleischstreifen, Ursprung oben; bis 5 am Trockengestell |
 | Nuesse_01 | 0,03 | Symbol „Nüsse“ |
 | Honigwabe_01 | 0,03 | Symbol „Honig“ |
 | Feuerbohrer_01, Zunder_01 | 0,33 / 0,08 | nur Schauszene |

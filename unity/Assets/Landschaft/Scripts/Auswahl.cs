@@ -41,6 +41,8 @@ namespace Landschaft
         [Tooltip("Balken für Tempo und Kraft: Alter mal Leistung (nur bei Menschen)")] public Image TempoBalken, KraftBalken;
         [Tooltip("Balken Energie (Hunger) und Müdigkeit, dazu die Zeile mit kcal und Bedarf")] public Image EnergieBalken, MuedeBalken;
         public Text KoerperText;
+        [Tooltip("Bis zu drei Zeilen mit dem Vorrat eines gewählten Speichers: Name, Balken, Bestand / Obergrenze")] public Image[] SpeicherBalken = new Image[0];
+        public Text[] SpeicherTitel = new Text[0], SpeicherWert = new Text[0];
         [Tooltip("Licht, das nur beim Rendern von Porträt und Kacheln brennt")] public Light Portraetlicht;
         public Color EnergieFarbe = new Color(0.45f, 0.8f, 0.35f);
         [Tooltip("Geschlechtszeichen hinter dem Namen (nur bei Menschen)")] public Image GeschlechtBild;
@@ -77,7 +79,7 @@ namespace Landschaft
                 float top = 0f; foreach (var r in s.GetComponentsInChildren<Renderer>()) top = Mathf.Max(top, r.bounds.max.y - s.transform.position.y);
                 return new Ziel { T = s.transform, S = s, Hoehe = Mathf.Max(0.3f, top) };
             }
-            public string Name => P != null ? P.Name : Objekt ? Art(T.name) : Tierart(S.name);
+            public string Name { get { if (P != null) return P.Name; if (Objekt) { var sp = T != null ? T.GetComponent<Speicher>() : null; return sp != null && !string.IsNullOrEmpty(sp.Titel) ? sp.Titel : Art(T.name); } return Tierart(S.name); } }
             public string Alter => P != null ? P.Alter + " Jahre" : Objekt ? Jahreszeit(T.name) : "Tier";
             public string Gruppe => P != null ? P.Altersklasse : Objekt ? Umriss.size.y.ToString("F1") + " m hoch, " + Mathf.Max(Umriss.size.x, Umriss.size.z).ToString("F1") + " m breit" : S.Art == Streuner.Wesen.Raubtier ? "Raubtier" : S.Art == Streuner.Wesen.Beute ? "Beutetier" : "Tier";
             public float Verfassung => P != null ? P.Verfassung() : 1f;
@@ -99,6 +101,12 @@ namespace Landschaft
                         }
                         if (ertrag != null) return "Sammelziel: " + ertrag + (unterwegs > 0 ? " (" + unterwegs + " dabei)" : "");
                         var f = FeuerVon(T); if (f != null) return f.Staerke > 0.5f ? "Brennt, wärmt und schützt" : "Fackel, brennt";
+                        var sp = T.GetComponent<Speicher>();
+                        if (sp != null)
+                        {   // wer gerade hierher trägt
+                            int bringen = 0; foreach (var sm in FindObjectsByType<Sammler>(FindObjectsSortMode.None)) if (sm.enabled && sm.Tut == "Zurueck" && sm.Abladeort == sp) bringen++;
+                            return "Lager des Stammes" + (bringen > 0 ? " (" + bringen + " bringen gerade etwas)" : "");
+                        }
                         return "Teil der Landschaft";
                     }
                     { var hund = S.GetComponent<Hund>(); if (hund != null && hund.enabled) return hund.Tut; }
@@ -112,7 +120,7 @@ namespace Landschaft
                 get
                 {
                     if (P != null) { var sm = P.GetComponent<Sammler>(); var hw = P.GetComponent<Handwerker>(); return hw != null ? "Handwerker am Feuer" : sm != null ? Aufgabenzeile(sm) : ""; }
-                    if (Objekt) return Befehle.Beschreibung(T.name);
+                    if (Objekt) { var sp = T != null ? T.GetComponent<Speicher>() : null; return sp != null ? Befehle.SpeicherText(sp) : Befehle.Beschreibung(T.name); }
                     return Befehle.Beschreibung(S);
                 }
             }
@@ -144,6 +152,30 @@ namespace Landschaft
             ringMesh = RingMesh(0.30f, 0.38f, 40);
         }
 
+        readonly System.Collections.Generic.Dictionary<int, (Mesh netz, Transform fuer, float r)> objektringe = new System.Collections.Generic.Dictionary<int, (Mesh, Transform, float)>();
+
+        /// <summary>Auswahlring für ein Objekt: innen r, 0,1 m breit, jeder Punkt 4 cm über dem Gelände (auf Hängen nicht eingegraben).
+        /// Wird nur neu gebaut, wenn ein anderes Objekt gewählt ist oder sein Umriss sich ändert (wachsender Holzstapel).</summary>
+        Mesh Objektring(int i, Transform fuer, Vector3 mitte, float r)
+        {
+            if (objektringe.TryGetValue(i, out var alt) && alt.fuer == fuer && Mathf.Abs(alt.r - r) < 0.02f) return alt.netz;
+            var m = alt.netz != null ? alt.netz : new Mesh { name = "Objektring" + i };
+            const int n = 48; float aussen = r + 0.1f;
+            var v = new Vector3[n * 2]; var t = new int[n * 6];
+            for (int k = 0; k < n; k++)
+            {
+                float w = k * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(w), 0f, Mathf.Sin(w));
+                var pi = mitte + d * r; var pa = mitte + d * aussen;
+                v[k * 2] = d * r + Vector3.up * (Gelaende.HoeheBei(pi) - mitte.y + 0.04f);
+                v[k * 2 + 1] = d * aussen + Vector3.up * (Gelaende.HoeheBei(pa) - mitte.y + 0.04f);
+                int a = k * 2, b = ((k + 1) % n) * 2;   // Umlaufsinn so, dass die Fläche nach oben zeigt
+                t[k * 6] = a; t[k * 6 + 1] = b; t[k * 6 + 2] = a + 1; t[k * 6 + 3] = b; t[k * 6 + 4] = b + 1; t[k * 6 + 5] = a + 1;
+            }
+            m.Clear(); m.vertices = v; m.triangles = t; m.RecalculateNormals(); m.RecalculateBounds();
+            objektringe[i] = (m, fuer, r);
+            return m;
+        }
+
         /// <summary>Flacher Ring (Kreisring) in der xz-Ebene.</summary>
         static Mesh RingMesh(float innen, float aussen, int n)
         {
@@ -153,7 +185,7 @@ namespace Landschaft
                 float w = i * Mathf.PI * 2f / n; var d = new Vector3(Mathf.Cos(w), 0f, Mathf.Sin(w));
                 v[i * 2] = d * innen; v[i * 2 + 1] = d * aussen;
                 int a = i * 2, b = ((i + 1) % n) * 2;
-                t[i * 6] = a; t[i * 6 + 1] = a + 1; t[i * 6 + 2] = b; t[i * 6 + 3] = b; t[i * 6 + 4] = a + 1; t[i * 6 + 5] = b + 1;
+                t[i * 6] = a; t[i * 6 + 1] = b; t[i * 6 + 2] = a + 1; t[i * 6 + 3] = b; t[i * 6 + 4] = b + 1; t[i * 6 + 5] = a + 1;   // Fläche nach oben
             }
             var m = new Mesh { name = "Auswahlring" }; m.vertices = v; m.triangles = t; m.RecalculateNormals(); m.RecalculateBounds();
             return m;
@@ -285,6 +317,9 @@ namespace Landschaft
             WaehleAlle(Gewaehlte.FindAll(z => z != null && z.T != t));
         }
 
+        /// <summary>Anzeigename eines Schlüssels: Nüsse, Kräuter … (Umlaute statt ue/ae).</summary>
+        public static string Speichername(string k) => k == "Nuesse" ? "Nüsse" : k == "Kraeuter" ? "Kräuter" : k == "Koerbe" ? "Körbe" : k;
+
         static void Balken(Image b, bool an, float wert)
         {
             if (b == null) return;
@@ -376,6 +411,15 @@ namespace Landschaft
 
         static readonly string[] SchmuckNamen = { "Gras", "Trockengras", "Kiesel", "Schilf", "Seerosen", "Bodenplatte" };
         static bool Schmuck(string n) { foreach (var s in SchmuckNamen) if (n.StartsWith(s)) return true; return false; }
+
+        /// <summary>Ein Weltobjekt wählen (z. B. den Speicher eines Rohstoffs nach Klick in der Statusleiste).</summary>
+        public void WaehleObjekt(Transform t)
+        {
+            if (t == null) return;
+            var r = System.Array.FindAll(t.GetComponentsInChildren<Renderer>(), x => !(x is ParticleSystemRenderer));
+            var b = r.Length > 0 ? r[0].bounds : new Bounds(t.position, Vector3.one * 0.5f); for (int i = 1; i < r.Length; i++) b.Encapsulate(r[i].bounds);
+            WaehleAlle(new System.Collections.Generic.List<Ziel> { Ziel.VonObjekt(t, b) });
+        }
 
         public void Waehle(Person p) => WaehleAlle(p != null ? new System.Collections.Generic.List<Ziel> { Ziel.Von(p) } : new System.Collections.Generic.List<Ziel>());
 
@@ -477,9 +521,19 @@ namespace Landschaft
             for (int i = 0; i < Gewaehlte.Count && i < ringe.Count; i++)
                 if (Gewaehlte[i] != null && Gewaehlte[i].T != null)
                 {
-                    var g = Gewaehlte[i];
-                    ringe[i].transform.position = (g.Objekt ? new Vector3(g.Umriss.center.x, g.Umriss.min.y, g.Umriss.center.z) : g.T.position) + Vector3.up * 0.03f;
-                    ringe[i].transform.localScale = Vector3.one * (g.Objekt ? Mathf.Clamp(Mathf.Max(g.Umriss.size.x, g.Umriss.size.z) * 1.6f, 0.8f, 12f) : g.S != null ? Mathf.Clamp(g.Hoehe * 1.4f, 0.8f, 4f) : 1f);
+                    var g = Gewaehlte[i]; var mf = ringe[i].GetComponent<MeshFilter>();
+                    if (g.Objekt)
+                    {   // Objekte: Ring außen um den Umriss (nicht unter dem Zelt versteckt), dem Gelände angeschmiegt
+                        var mitte = new Vector3(g.Umriss.center.x, Gelaende.HoeheBei(g.Umriss.center), g.Umriss.center.z);
+                        ringe[i].transform.position = mitte; ringe[i].transform.localScale = Vector3.one; ringe[i].transform.rotation = Quaternion.identity;
+                        mf.sharedMesh = Objektring(i, g.T, mitte, Mathf.Clamp(0.5f * Mathf.Max(g.Umriss.size.x, g.Umriss.size.z) + 0.12f, 0.3f, 8f));
+                    }
+                    else
+                    {
+                        if (mf.sharedMesh != ringMesh) mf.sharedMesh = ringMesh;
+                        ringe[i].transform.position = g.T.position + Vector3.up * 0.03f;
+                        ringe[i].transform.localScale = Vector3.one * (g.S != null ? Mathf.Clamp(g.Hoehe * 1.4f, 0.8f, 4f) : 1f);
+                    }
                 }
             bool mensch = p.P != null;
             if (NameText != null) NameText.text = mensch ? p.Name + " (" + p.P.Alter + ")" : p.Name;
@@ -512,6 +566,25 @@ namespace Landschaft
                     v = noetig > 0f ? Mathf.Clamp01(holz / noetig) : 1f; feuerBalken = true;
                     verfassung = (holz >= noetig ? "Brennt die Nacht durch" : "Erlischt vor dem Morgen") + "  ·  Holz " + holz + " / " + Mathf.CeilToInt(noetig);
                 }
+            }
+            var sp = p.Objekt && p.T != null ? p.T.GetComponent<Speicher>() : null;
+            if (sp != null)
+            {   // Speicher: statt „Verfassung“ der Vorrat, je Schlüssel eine Zeile mit Balken
+                int summe = 0, grenzen = 0; foreach (var (_, b, g) in sp.Bestaende()) { summe += Mathf.Min(b, g); grenzen += g; }
+                verfassung = "Vorrat: " + Mathf.RoundToInt(100f * summe / Mathf.Max(1, grenzen)) + " % voll";
+            }
+            for (int i = 0; i < SpeicherBalken.Length; i++)
+            {
+                var b = SpeicherBalken[i]; if (b == null) continue;
+                bool an = sp != null && i < sp.Schluessel.Length;
+                var zeile = b.transform.parent.parent.gameObject; if (zeile.activeSelf != an) zeile.SetActive(an);
+                if (!an) continue;
+                var st = Stamm.Aktiv; string k = sp.Schluessel[i]; int bestand = st != null ? st.Wert(k) : 0, grenze = st != null ? Mathf.Max(1, st.Obergrenze(k)) : 1;
+                float f = Mathf.Clamp01((float)bestand / grenze);
+                var rt3 = b.rectTransform; rt3.anchorMin = Vector2.zero; rt3.anchorMax = new Vector2(f, 1f); rt3.offsetMin = rt3.offsetMax = Vector2.zero;
+                b.color = bestand <= 0 ? Schlecht : f < 0.25f ? Mittel : Gut;
+                if (i < SpeicherTitel.Length && SpeicherTitel[i] != null) SpeicherTitel[i].text = Speichername(k);
+                if (i < SpeicherWert.Length && SpeicherWert[i] != null) SpeicherWert[i].text = bestand + " / " + grenze;
             }
             if (VerfassungText != null) VerfassungText.text = verfassung;
             if (VerfassungBalken != null)

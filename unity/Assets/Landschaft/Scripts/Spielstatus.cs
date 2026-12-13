@@ -232,6 +232,12 @@ namespace Landschaft
                 var aw = UnityEngine.Object.FindFirstObjectByType<Auswahl>(); string k = Eintraege[treffer].Schluessel;
                 int gruppe = k == "Maenner" ? 2 : k == "Frauen" ? 3 : k == "Kinder" ? 4 : 0;
                 if (aw != null && gruppe > 0) aw.WaehleGruppe(gruppe);
+                var sp = gruppe == 0 ? Speicher.Fuer(k) : null;
+                if (aw != null && sp != null)
+                {   // Rohstoff: seinen Speicher im Lager wählen und die Kamera hinfahren
+                    aw.WaehleObjekt(sp.transform);
+                    var kam = Camera.main != null ? Camera.main.GetComponent<Spielkamera>() : null; if (kam != null) kam.Ziel = sp.transform.position;
+                }
             }
             if (treffer != gezeigt)
             {
@@ -428,6 +434,7 @@ namespace Landschaft
             int grenze = stamm != null ? stamm.Obergrenze(e.Schluessel) : 0;
             string t = $"<b>{e.Titel}</b>   Bestand {wert}{(grenze > 0 ? " / " + grenze : "")}   letzte Minute {bilanz}\n{e.Hinweis}";
             if (grenze > 0 && wert >= grenze) t += "\n<color=#ffb347>Vorrat voll: mehr passt nicht ins Lager, Überschuss verfällt.</color>";
+            { var lager = Speicher.Fuer(e.Schluessel); if (lager != null) t += "\n<color=#c8b48a>Lager: " + lager.Titel + " (Klick zeigt es)</color>"; }
             if (stamm != null)
             {
                 float kcal = Ernaehrung.Kcal(e.Schluessel);

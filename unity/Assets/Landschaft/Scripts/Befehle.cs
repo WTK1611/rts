@@ -126,6 +126,16 @@ namespace Landschaft
         }
 
         /// <summary>Was ein Weltobjekt bietet, schützt oder speichert, für das Auswahlfenster.</summary>
+        /// <summary>Text im Auswahlfenster für einen Speicher: was er hält und wer hier ablädt (aus den Aufgaben).</summary>
+        public static string SpeicherText(Speicher sp)
+        {
+            var namen = new List<string>(); foreach (var k in sp.Schluessel) namen.Add(Auswahl.Speichername(k));
+            var wer = new List<string>();
+            foreach (var (_, a) in Aufgaben)
+                if (a.Ertraege != null && a.Ertraege.Length > 0 && System.Array.IndexOf(sp.Schluessel, a.Ertraege[0].Schluessel) >= 0 && !wer.Contains(a.Name)) wer.Add(a.Name);
+            return "Speichert: " + string.Join(", ", namen) + (wer.Count > 0 ? "\nHier laden ab: " + string.Join(", ", wer) : "");
+        }
+
         public static string Beschreibung(string objektName)
         {
             string n = objektName;
@@ -141,9 +151,15 @@ namespace Landschaft
             if (Ist("Lagerfeuer", "Feuer")) return "Schutz: hält Raubtiere im Umkreis von 4,5 m fern, solange es brennt\nHeilung: Verletzte erholen sich hier 5-mal schneller" + Holzlage();
             if (Ist("Fackel")) return "Schutz: hält Raubtiere im Umkreis von 4,5 m fern, Licht am Abend\nVerbraucht: 1 Holz je Nacht";
             if (Ist("Zelt")) return "Schutz: Schlafplatz für 4, nachts sicher vor Raubtieren\nErholung: Verletzte heilen im Schlaf wie am Feuer" + Bewohner(objektName);
-            if (Ist("Holzstapel")) return "Speichert: Holz (Ablage der Holzsammler)";
-            if (Ist("Trockengestell")) return "Speichert: Fleisch, Fisch und Felle zum Trocknen";
-            if (Ist("Vorratsgrube")) return "Speichert: Beeren, Pilze, Nüsse, Honig und Wasser";
+            if (Ist("Holzstapel")) return "Speichert: Holz";
+            if (Ist("Trockengestell")) return "Speichert: Fleisch, Fisch und Felle";
+            if (Ist("Vorratsgrube")) return "Speichert: Nüsse und Honig";
+            if (Ist("Kraeutergestell")) return "Speichert: Kräuter";
+            if (Ist("Beerenkorb")) return "Speichert: Beeren";
+            if (Ist("Pilzkorb")) return "Speichert: Pilze";
+            if (Ist("Wasserschlaeuche")) return "Speichert: Wasser";
+            if (Ist("Knochenhaufen")) return "Speichert: Knochen";
+            if (Ist("Werkplatz")) return "Speichert: Feuerstein und Ocker";
             if (Ist("Totem")) return "Heiliger Ort: Festplatz, beim Feiern (F) tanzt der Stamm hier im Reigen";
             if (Ist("Steinkreis", "Opferstein", "Monolith", "Hoehlenmalerei")) return "Heiliger Ort: Versammlungsplatz, ohne Wirkung";
             if (Ist("Einbaum")) return "Boot am Ufer, noch ohne Verwendung";

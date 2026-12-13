@@ -146,7 +146,7 @@ namespace Landschaft.Tests
         [Test]
         public void Lager_KeineUeberlappungen()
         {
-            var teile = TestHilfen.Weltobjekte("Zelt", "Holzstapel", "Trockengestell", "Vorratsgrube", "Totem", "Lagerfeuer").ToList();
+            var teile = TestHilfen.Weltobjekte("Zelt", "Holzstapel", "Trockengestell", "Vorratsgrube", "Totem", "Lagerfeuer", "Kraeutergestell", "Wasserschlaeuche", "Knochenhaufen", "Werkplatz").ToList();
             teile.AddRange(TestHilfen.Finde("Fackel").Where(t => t.name == "Fackel"));
             var konflikte = new List<string>();
             for (int i = 0; i < teile.Count; i++) for (int j = i + 1; j < teile.Count; j++)
@@ -159,10 +159,36 @@ namespace Landschaft.Tests
             Assert.IsEmpty(konflikte, "Lagerteile stehen ineinander: " + string.Join(", ", konflikte));
         }
 
+        /// <summary>Rohstoffe der Statusleiste, die einen Speicher im Lager haben (Hergestelltes nicht).</summary>
+        static readonly string[] Rohstoffe = { "Holz", "Beeren", "Pilze", "Nuesse", "Honig", "Wasser", "Fleisch", "Fisch", "Fell", "Knochen", "Feuerstein", "Ocker", "Kraeuter" };
+
+        [Test]
+        public void Lager_JederRohstoffHatGenauEinenSpeicher()
+        {
+            var alle = Object.FindObjectsByType<Speicher>(FindObjectsSortMode.None);
+            var feuer = TestHilfen.Weltobjekte("Lagerfeuer").First().transform.position;
+            foreach (var k in Rohstoffe)
+            {
+                var t = alle.Where(s => s.Schluessel.Contains(k)).ToList();
+                Assert.AreEqual(1, t.Count, k + ": nicht genau ein Speicher (" + string.Join(", ", t.Select(s => s.Titel)) + ")");
+                var sp = t[0];
+                Assert.IsFalse(string.IsNullOrEmpty(sp.Titel), k + ": Speicher ohne Titel");
+                Assert.IsNotNull(sp.Ablage, sp.Titel + ": keine Ablage");
+                Assert.Less(TestHilfen.FlachAbstand(sp.transform.position, feuer), 6f, sp.Titel + " steht nicht im Lager");
+                Assert.Greater(TestHilfen.FlachAbstand(sp.Ablage.position, feuer), 0.9f, sp.Titel + ": Ablage liegt im Feuer");
+                bool zeigt = sp.Wachsen || (sp.Fuellung != null && sp.Schluessel[0] == k) || sp.Reihen.Any(r => r.Schluessel == k && r.Stuecke.Length > 0 && r.Stuecke.All(x => x != null && x.GetComponentInChildren<Renderer>(true) != null));
+                Assert.IsTrue(zeigt, sp.Titel + " zeigt den Vorrat an " + k + " nicht");
+                Assert.IsFalse(sp.gameObject.isStatic, sp.Titel + " ist statisch (Stücke könnten nicht schalten)");
+            }
+            // kein Speicher steht in einem Zelt
+            foreach (var z in TestHilfen.Weltobjekte("Zelt"))
+                foreach (var sp in alle) Assert.Greater(TestHilfen.FlachAbstand(sp.transform.position, z.transform.position), 1.4f, sp.Titel + " steht im " + z.name);
+        }
+
         [Test]
         public void Lager_HolzstapelUndFeuer()
         {
-            var hs = TestHilfen.Weltobjekte("Holzstapel").FirstOrDefault(); Assert.IsNotNull(hs); Assert.IsNotNull(hs.GetComponent<Holzstapel>(), "Holzstapel wächst nicht mit dem Vorrat");
+            var hs = TestHilfen.Weltobjekte("Holzstapel").FirstOrDefault(); Assert.IsNotNull(hs); var hsp = hs.GetComponent<Speicher>(); Assert.IsNotNull(hsp, "Holzstapel ist kein Speicher"); Assert.IsTrue(hsp.Wachsen, "Holzstapel wächst nicht mit dem Vorrat");
             var w = Eine<Wirtschaft>(); Assert.IsNotNull(w.Lagerfeuer, "Wirtschaft kennt das Lagerfeuer nicht"); Assert.AreEqual(6, w.Fackeln.Length);
             Assert.AreEqual(1f, w.Lagerfeuer.Staerke, 1e-3f); foreach (var f in w.Fackeln) { Assert.IsNotNull(f); Assert.Less(f.Staerke, 0.5f, "Fackel heller als ein halbes Lagerfeuer"); }
             Assert.AreSame(w.Lagerfeuer, Auswahl.Ziel.FeuerVon(TestHilfen.Weltobjekte("Lagerfeuer").First()), "Klick aufs Lagerfeuer findet seine Flammen nicht");

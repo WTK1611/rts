@@ -203,11 +203,88 @@ namespace Landschaft.Tests
         [UnityTest, Order(6)]
         public IEnumerator Holzstapel_WaechstUndSchrumpftMitDemVorrat()
         {
-            var hs = Object.FindFirstObjectByType<Holzstapel>(); Assert.IsNotNull(hs);
+            var hs = Speicher.Fuer("Holz"); Assert.IsNotNull(hs); Assert.IsTrue(hs.Wachsen);
             St.Setze("Holz", St.Obergrenze("Holz")); yield return TestHilfen.Laufe(1.2f); float voll = hs.transform.localScale.y;
             St.Setze("Holz", 2); yield return TestHilfen.Laufe(1.2f); float leer = hs.transform.localScale.y;
             St.Setze("Holz", 40);
             Assert.Greater(voll, leer * 1.8f, "Holzstapel ändert seine Größe kaum");
+        }
+
+        [UnityTest, Order(6)]
+        public IEnumerator Speicher_ZeigenDenVorratImLagerUndImFenster()
+        {
+            var tg = Speicher.Fuer("Fisch"); Assert.IsNotNull(tg, "kein Speicher für Fisch"); Assert.AreEqual("Trockengestell", tg.Titel);
+            CollectionAssert.AreEquivalent(new[] { "Fleisch", "Fisch", "Fell" }, tg.Schluessel);
+            var alt = tg.Schluessel.ToDictionary(k => k, k => St.Wert(k));
+            // leer: nichts hängt; voll: alles
+            foreach (var k in tg.Schluessel) St.Setze(k, 0);
+            yield return TestHilfen.Laufe(0.8f);
+            Assert.IsTrue(tg.Reihen.SelectMany(r => r.Stuecke).All(x => !x.activeSelf), "leeres Trockengestell zeigt Ware");
+            StelleKamera(tg.transform.position, 5f, 0f); yield return TestHilfen.Laufe(1.5f);
+            var leer = TestHilfen.Rendere(Camera.main); TestHilfen.Speichere(leer, "speicher_leer");
+            foreach (var k in tg.Schluessel) St.Setze(k, St.Obergrenze(k));
+            yield return TestHilfen.Laufe(0.8f);
+            Assert.IsTrue(tg.Reihen.SelectMany(r => r.Stuecke).All(x => x.activeSelf), "volles Trockengestell zeigt nicht alles");
+            var voll = TestHilfen.Rendere(Camera.main); TestHilfen.Speichere(voll, "speicher_voll");
+            St.Setze("Fisch", St.Obergrenze("Fisch") / 2); St.Setze("Fell", 1);
+            yield return TestHilfen.Laufe(0.8f);
+            var fische = tg.Reihen.First(r => r.Schluessel == "Fisch").Stuecke; var felle = tg.Reihen.First(r => r.Schluessel == "Fell").Stuecke;
+            Assert.AreEqual(Speicher.Sichtbar(St.Wert("Fisch"), St.Obergrenze("Fisch"), fische.Length), fische.Count(x => x.activeSelf), "halbe Fische");
+            Assert.AreEqual(1, felle.Count(x => x.activeSelf), "ein Fell");
+            // im linken Kasten: drei Zeilen mit Bestand / Obergrenze
+            var aw = Object.FindFirstObjectByType<Auswahl>(); aw.WaehleObjekt(tg.transform); yield return TestHilfen.Laufe(0.6f);
+            Assert.AreEqual("Trockengestell", aw.NameText.text);
+            // Auswahlring: sichtbar von oben (Fläche nach oben) und außen um das Gestell
+            var ring = Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).FirstOrDefault(m => m.name == "Auswahlring" && m.gameObject.activeInHierarchy);
+            Assert.IsNotNull(ring, "kein Auswahlring um das Trockengestell");
+            Assert.Greater(ring.sharedMesh.normals[0].y, 0.5f, "Auswahlring zeigt nach unten (von oben unsichtbar)");
+            var umr = TestHilfen.Umriss(tg.transform);
+            Assert.Greater(ring.sharedMesh.bounds.extents.x, 0.5f * Mathf.Max(umr.size.x, umr.size.z), "Auswahlring liegt unter dem Gestell");
+            Assert.Greater(Object.FindFirstObjectByType<Auswahl>().Ringnetz.normals[0].y, 0.5f, "Ring für Menschen zeigt nach unten");
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.IsTrue(aw.SpeicherBalken[i].transform.parent.parent.gameObject.activeSelf, "Zeile " + i + " fehlt");
+                string k = tg.Schluessel[i];
+                Assert.AreEqual(k, aw.SpeicherTitel[i].text); Assert.AreEqual(St.Wert(k) + " / " + St.Obergrenze(k), aw.SpeicherWert[i].text);
+                Assert.AreEqual(Mathf.Clamp01((float)St.Wert(k) / St.Obergrenze(k)), aw.SpeicherBalken[i].rectTransform.anchorMax.x, 0.02f, k + ": Balken");
+            }
+            StringAssert.Contains("Vorrat", aw.VerfassungText.text); StringAssert.Contains("Speichert: Fleisch, Fisch, Fell", aw.AngebotText.text);
+            StelleKamera(tg.transform.position + Vector3.right * 0.4f, 6f, 0f); yield return TestHilfen.Laufe(1.5f);
+            yield return TestHilfen.Bildschirmfoto("speicher_trockengestell");
+            // ein Mensch gewählt: die Zeilen verschwinden
+            aw.Waehle(Person.Alle.First(p => p != null)); yield return TestHilfen.Laufe(0.3f);
+            Assert.IsFalse(aw.SpeicherBalken[0].transform.parent.parent.gameObject.activeSelf, "Speicherzeile bei einem Menschen");
+            aw.WaehleAlle(new List<Auswahl.Ziel>());
+            foreach (var kv in alt) St.Setze(kv.Key, kv.Value);
+            // Korb: die Füllung steigt mit dem Vorrat
+            var korb = Speicher.Fuer("Beeren"); Assert.AreEqual("Beerenkorb", korb.Titel); Assert.IsNotNull(korb.Fuellung);
+            int beeren = St.Wert("Beeren");
+            St.Setze("Beeren", 0); yield return TestHilfen.Laufe(0.8f); Assert.IsFalse(korb.Fuellung.gameObject.activeSelf, "leerer Korb zeigt Beeren");
+            St.Setze("Beeren", 3); yield return TestHilfen.Laufe(0.8f); float wenig = korb.Fuellung.localPosition.y; Assert.IsTrue(korb.Fuellung.gameObject.activeSelf);
+            St.Setze("Beeren", St.Obergrenze("Beeren")); yield return TestHilfen.Laufe(0.8f); float viel = korb.Fuellung.localPosition.y;
+            Assert.Greater(viel, wenig + 0.04f, "Beeren steigen im Korb nicht");
+            St.Setze("Beeren", beeren);
+            // Übersicht des Lagers
+            StelleKamera(Mitte, 14f, 200f); yield return TestHilfen.Laufe(2f);
+            yield return TestHilfen.Bildschirmfoto("speicher_lager");
+        }
+
+        [UnityTest, Order(6)]
+        public IEnumerator Speicher_SammlerLadenAmPassendenSpeicherAb()
+        {
+            int geprueft = 0;
+            foreach (var s in Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None))
+            {
+                var k = s.Hauptertrag; if (k == null) continue;
+                var sp = s.Abladeort; Assert.IsNotNull(sp, s.name + ": kein Speicher für " + k);
+                CollectionAssert.Contains(sp.Schluessel, k, s.name + " lädt " + k + " am " + sp.Titel + " ab"); geprueft++;
+            }
+            Assert.Greater(geprueft, 4, "zu wenige Sammler mit Ertrag");
+            // wer gerade heimträgt, geht zum Speicher, nicht zum alten Ablageplatz am Feuer
+            var traeger = Object.FindObjectsByType<Sammler>(FindObjectsSortMode.None).Where(s => s.Hauptertrag != null).ToList();
+            Sammler erster = null; yield return TestHilfen.Laufe(90f, () => (erster = traeger.FirstOrDefault(s => s.Tut == "Abladen")) != null);
+            Assert.IsNotNull(erster, "niemand hat in 90 s abgeladen");
+            Assert.Less(TestHilfen.FlachAbstand(erster.transform.position, erster.Abladeort.Ablage.position), 1.6f, erster.name + " lädt nicht am " + erster.Abladeort.Titel + " ab");
         }
 
         // ================================================================ 7 Feuer

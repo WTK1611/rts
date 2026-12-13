@@ -36,6 +36,24 @@ namespace Landschaft.EditorTools
             return f;
         }
 
+        /// <summary>Zeile für einen Speicher: Name, Balken, „6 / 60“ (Name und Zahl setzt Auswahl je Schlüssel).</summary>
+        static (Image balken, Text titel, Text wert) Speicherzeile(Transform eltern, Font font, int i)
+        {
+            var zeile = new GameObject("Speicherzeile" + i, typeof(RectTransform)); zeile.transform.SetParent(eltern, false);
+            var hl = zeile.AddComponent<HorizontalLayoutGroup>(); hl.spacing = 6f; hl.childAlignment = TextAnchor.MiddleLeft;
+            hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = false; hl.childForceExpandHeight = false;
+            var t = SpielstatusBauer.Schrift(zeile.transform, "Fleisch", font, new Color(0.8f, 0.78f, 0.72f), FontStyle.Normal);
+            t.gameObject.AddComponent<LayoutElement>().preferredWidth = 58f;
+            var spur = SpielstatusBauer.Bild(zeile.transform, "Spur", new Color(1f, 1f, 1f, 0.15f));
+            var le = spur.gameObject.AddComponent<LayoutElement>(); le.preferredHeight = 5f; le.flexibleWidth = 1f;
+            var f = SpielstatusBauer.Bild(spur.transform, "Fuellung", new Color(0.45f, 0.78f, 0.35f));
+            var rt = f.rectTransform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var w = SpielstatusBauer.Schrift(zeile.transform, "6 / 60", font, new Color(0.9f, 0.88f, 0.8f), FontStyle.Normal);
+            w.alignment = TextAnchor.MiddleRight; w.gameObject.AddComponent<LayoutElement>().preferredWidth = 52f;
+            zeile.SetActive(false);
+            return (f, t, w);
+        }
+
         /// <summary>Abstand eines Punkts zur Strecke a–b (für die Geschlechtszeichen).</summary>
         static float Strecke(Vector2 p, Vector2 a, Vector2 b) { var ab = b - a; float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude); return Vector2.Distance(p, a + ab * t); }
         static float Linie(float d, float breite) => Mathf.Clamp01(breite / 2f - d + 0.5f);
@@ -109,6 +127,7 @@ namespace Landschaft.EditorTools
             spur.gameObject.AddComponent<LayoutElement>().preferredHeight = 6f;
             var fuellung = SpielstatusBauer.Bild(spur.transform, "Fuellung", new Color(0.45f, 0.78f, 0.35f));
             var frt2 = fuellung.rectTransform; frt2.anchorMin = Vector2.zero; frt2.anchorMax = Vector2.one; frt2.offsetMin = frt2.offsetMax = Vector2.zero;
+            var speicher = new[] { Speicherzeile(fenster.transform, font, 0), Speicherzeile(fenster.transform, font, 1), Speicherzeile(fenster.transform, font, 2) };   // Vorrat eines Speichers (Trockengestell: Fleisch, Fisch, Fell)
             var tut = SpielstatusBauer.Schrift(fenster.transform, "Arbeitet", font, new Color(0.75f, 0.9f, 0.7f), FontStyle.Italic);
             var angebot = SpielstatusBauer.Schrift(fenster.transform, "Bietet: Holz", font, new Color(0.85f, 0.78f, 0.6f), FontStyle.Normal);
             angebot.horizontalOverflow = HorizontalWrapMode.Wrap; angebot.verticalOverflow = VerticalWrapMode.Overflow;
@@ -160,6 +179,7 @@ namespace Landschaft.EditorTools
             a.Kacheln = kachelnGo.GetComponent<RectTransform>(); a.Kachelkamera = kachelKam; a.Schrift = font;
             a.GeschlechtBild = geschlecht; a.ZeichenMaennlich = Maennlich(); a.ZeichenWeiblich = Weiblich();
             a.TempoBalken = tempo; a.KraftBalken = kraft; a.EnergieBalken = energie; a.MuedeBalken = muede; a.KoerperText = koerper; a.Portraetlicht = licht;
+            a.SpeicherBalken = System.Array.ConvertAll(speicher, z => z.balken); a.SpeicherTitel = System.Array.ConvertAll(speicher, z => z.titel); a.SpeicherWert = System.Array.ConvertAll(speicher, z => z.wert);
             return a;
         }
     }

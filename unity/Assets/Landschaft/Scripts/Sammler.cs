@@ -418,11 +418,22 @@ namespace Landschaft
             else { eilt = false; Schau(gp); Spiele(clips != null && clips.Hat("Jagen") ? "Jagen" : "Stehen"); }
         }
 
+        /// <summary>Was dieser Gang hauptsächlich bringt: der erste Ertrag mit Menge (Jäger: Fleisch, Holzsammler: Holz).</summary>
+        public string Hauptertrag { get { if (Ertraege != null) foreach (var e in Ertraege) if (e.Menge > 0) return e.Schluessel; return null; } }
+        /// <summary>Der Speicher, an dem dieser Gang abgeladen wird (Beerenkorb, Trockengestell …), sonst null.</summary>
+        public Speicher Abladeort => Hauptertrag != null ? Speicher.Fuer(Hauptertrag, Lager) : null;
+
         void HeimTragen()
         {
             zustand = Zustand.Zurueck;
-            double a = rng.NextDouble() * Mathf.PI * 2.0; float r = 0.6f + (float)rng.NextDouble() * 0.6f;
-            ziel = Lager + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r); ziel.y = transform.position.y;
+            var sp = Abladeort;
+            if (sp != null) ziel = sp.Ablageplatz(rng);   // zum Speicher dieses Rohstoffs
+            else
+            {
+                double a = rng.NextDouble() * Mathf.PI * 2.0; float r = 0.6f + (float)rng.NextDouble() * 0.6f;
+                ziel = Lager + new Vector3(Mathf.Cos((float)a) * r, 0f, Mathf.Sin((float)a) * r);
+            }
+            ziel.y = transform.position.y;
             ziel = Hindernisse.Schiebe(ziel, Koerper + 0.2f);                 // Ablageplatz nie im Feuer oder Zelt
             Neu(); clips?.Spiele(Zurueck);
         }
@@ -617,11 +628,26 @@ namespace Landschaft
             {   // Meldung über der Statusleiste: „Monika hat Beeren gesammelt (+3 Beeren)“
                 var teile = new System.Collections.Generic.List<string>(); foreach (var (k, n) in gebracht) teile.Add("+" + n + " " + k);
                 string wer = person != null ? person.Name : name;
-                Meldungen.Melde(wer + " " + (erlegt != null ? "hat " + erlegt + " gejagt" : Meldungen.Getan(Aufgabe)) + " (" + string.Join(", ", teile) + ")");
+                var sp = Abladeort; string wohin = sp != null && !string.IsNullOrEmpty(sp.Titel) ? ", " + Speicherort(sp.Titel) : "";
+                Meldungen.Melde(wer + " " + (erlegt != null ? "hat " + erlegt + " gejagt" : Meldungen.Getan(Aufgabe)) + " (" + string.Join(", ", teile) + wohin + ")");
             }
             erlegt = null;
             vorkommen = null; geerntet = -1;
             if (!string.IsNullOrEmpty(Braucht) && Verschleiss > 0f && rng.NextDouble() < Verschleiss) s.Nimm(Braucht, 1);   // Speer zerbrochen
+        }
+
+        /// <summary>„in den Beerenkorb“, „ans Trockengestell“, „in die Vorratsgrube“ … für die Meldung beim Abliefern.</summary>
+        public static string Speicherort(string titel)
+        {
+            switch (titel)
+            {
+                case "Beerenkorb": case "Pilzkorb": return "in den " + titel;
+                case "Vorratsgrube": return "in die Vorratsgrube";
+                case "Wasserschläuche": return "in die Wasserschläuche";
+                case "Knochenhaufen": case "Holzstapel": return "auf den " + titel;
+                case "Werkplatz": return "zum Werkplatz";
+                default: return "ans " + titel;   // Trockengestell, Kräutergestell
+            }
         }
 
         void Schau(Vector3 p)
