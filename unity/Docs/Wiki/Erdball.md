@@ -116,7 +116,7 @@ Die Listen mit Alter und Fund stehen in `erde_eiszeit.py` (`MENSCHEN`, `SPAETER`
 
 ## Bedienung
 
-`ErdballKamera.cs` (Input System): **linke Maustaste ziehen** dreht, **Mausrad** (oder Bild ↑/↓) zoomt von gut 5 Erdradien bis knapp über die Berge (über dem Flicken in Frankreich bis 220 km), **Pfeiltasten** drehen. **1–4** Jahreszeit (Nord: Frühling … Winter), **Leertaste** Zeit anhalten, **+ / −** Zeitraffer (× 0,25 bis × 16), **N** Namen ein/aus, **M** nächster Fundort, **J** Ebene jüngere Steinzeit, **K** heutige Küste im Flicken, **S** mit der Sonne mitdrehen (Tagseite bleibt vorn), **H** Anzeige aus. Oben links stehen Tag, Uhrzeit in Greenwich, Sonnenstand, Jahreszeiten beider Halbkugeln, Zahl der Regen-, Gewitter- und Sturmwolken und was unter der Bildmitte liegt (Zone, Höhe). Namen erscheinen je nach Abstand: Meere und Eisschilde von weit, Gebirge, Länder und Seen näher, Fundorte aus der Nähe.
+`ErdballKamera.cs` (Input System): **linke Maustaste ziehen** dreht, **Mausrad** (oder Bild ↑/↓) zoomt von gut 5 Erdradien bis knapp über die Berge (über dem Flicken in Frankreich bis 220 km), **Pfeiltasten** drehen. **1–4** Jahreszeit (Nord: Frühling … Winter), **Leertaste** Zeit anhalten, **+ / −** Zeitraffer (× 0,25 bis × 16), **N** Namen ein/aus, **M** nächster Fundort, **J** Ebene jüngere Steinzeit, **K** heutige Küste im Flicken, **V** Pflanzen im Flicken, **S** mit der Sonne mitdrehen (Tagseite bleibt vorn), **H** Anzeige aus. Oben links stehen Tag, Uhrzeit in Greenwich, Sonnenstand, Jahreszeiten beider Halbkugeln, Zahl der Regen-, Gewitter- und Sturmwolken und was unter der Bildmitte liegt (Zone, Höhe). Namen erscheinen je nach Abstand: Meere und Eisschilde von weit, Gebirge, Länder und Seen näher, Fundorte aus der Nähe.
 
 ![Beringia: die Landbrücke zwischen Sibirien und Alaska, eisfrei, Kordilleren-Eisschild](../Erde/Erdball_Beringia.jpg)
 ![Nordpol im Sommer: Eisschilde, ganzjähriges Meereis](../Erde/Erdball_Nordpol.jpg)
@@ -177,12 +177,28 @@ So passt der Flicken auf die Kugel:
 - **Fundorte:** Kommt die Kamera näher als 1,25 Erdradien (`FlickenNah`), zeigt der Flicken die 39 Fundorte der Wanderkarte mit kleinem Feuer. Dafür verschwinden die groben Sammelorte des Erdballs samt großem Feuer, etwa „Lascaux und Dordogne“. Überdecken sich zwei feine Namen auf dem Bildschirm, bleibt nur der erste stehen. Taste **M** springt weiter nur die groben Fundorte an.
 - **Kamera:** Sie startet über Frankreich (47° N, 1,5° O, Abstand 1,3 Erdradien). Über dem Flicken darf sie bis 2,2 Einheiten (220 km) an den Meeresspiegel heran, sonst bis 6 Einheiten. So nah bleibt sie über dem Flicken: Drehen über seinen Rand hinaus wird zurückgenommen. Erst wer weiter als `MinAbstand` herauszoomt, kann wieder um die ganze Erde drehen.
 - **Stamm zum Größenvergleich:** In Nordfrankreich an der Somme (49,9° N, 2,3° O, `StammLager`) steht ein Stamm mit 25 Menschen: Feuer und Name, darum zwei orange Ringe für **einen Tag zu Fuß (25 km)** und eine **Jahresrunde (150 km)**. Die Menschen selbst wären auf dem Erdball nur Millionstel einer Einheit groß, die Ringe zeigen die Größe. Der Name bleibt bei Überdeckung immer stehen.
+- **Pflanzen:** Jedes Feld trägt Sinnbilder nach seiner Zone (`ErdballPflanzen.cs`), wie die Bäume der Wanderkarte. Zusammen sind es rund 288 000 Pflanzen mit 2,9 Millionen Ecken, je 64 × 64 Felder zu einem Mesh gefasst. Sie liegen im Material des Bodens und werden deshalb wie das Gelände beleuchtet. Aus der Ferne (weiter als 1,25 Erdradien) sind sie ausgeblendet, Taste **V** schaltet sie ab.
+
+| Zone | Pflanzen je Feld (Erwartung) |
+|---|---|
+| Mammutsteppe | Trockengras 0,8, Gras 0,4, Kräuter (Beifuß) 0,25, Zwergstrauch 0,05 |
+| Tundra | Zwergstrauch (Zwergbirke, Weide) 0,6, Gras 0,5, Kräuter 0,1, einzelne Birken und Kiefern |
+| Kiefern und Birken | Kiefer 1,0, Birke 0,5, Zwergstrauch 0,2, Gras 0,25 |
+| Wald | Birke 1,2, Kiefer 0,7, Strauch 0,4, Gras und Kräuter |
+| Schotterebene, Gebirge | vereinzelt Trockengras, Gras, Zwergstrauch |
+| Meer, See, Eis | keine |
+
+  Die Formen sind schlicht: Kiefer als fünfseitiger Kegel, Birke als Krone (Doppelpyramide), Gräser, Kräuter und Sträucher als dreiseitige Pyramiden. Ein Baum ist 1 Feld hoch (2,5 km, Sinnbild), Sträucher und Gräser 0,3 bis 0,45 Felder. Die Farben wechseln mit der Jahreszeit: im Herbst gelbe Birken und rote Zwergsträucher, im Winter Schnee auf Sträuchern und Gräsern, die Birken kahl.
 - **Abfragen:** `Punkt(breite, länge)` liefert im Flicken die feine Höhe, so stehen Namen, Feuer und Steinmale auf dem feinen Gelände. `ImFlicken`, `FlickenFeld`, `FlickenGrad` und `FlickenHoehe` rechnen zwischen Breite/Länge und den Feldern der Wanderkarte um, mit derselben Projektion wie `wanderkarte.py`.
 
 ![Vézère-Tal aus 260 km Höhe: Lascaux, Font-de-Gaume, Cussac, Flüsse der Wanderkarte, rechts die Gletscher des Zentralmassivs](../Erde/Erdball_Flicken_dordogne.jpg)
 ![Alpen im Flicken: Eisstromnetz mit Graten und Tälern](../Erde/Erdball_Flicken_alpen.jpg)
 ![Stamm an der Somme mit den Ringen für einen Tag zu Fuß (25 km) und eine Jahresrunde (150 km); links der trockene Ärmelkanal, Bretagne und Cornwall an der hellen Linie der heutigen Küste](../Erde/Erdball_Flicken_stamm.jpg)
 ![Der Stamm aus der Nähe: der Tagesring misst 50 km im Durchmesser](../Erde/Erdball_Flicken_stamm_nah.jpg)
+![Pflanzen in Aquitanien aus der Nähe: Kiefern-Birken-Wälder an den Flüssen, dazwischen Steppe mit Gräsern](../Erde/Erdball_Pflanzen_aquitanien.jpg)
+![Pflanzen an der Somme: Tundra mit Zwergsträuchern und Gras rund um den Stamm](../Erde/Erdball_Pflanzen_somme.jpg)
+![Aquitanien im Herbst: Birken gelb, Zwergsträucher rot](../Erde/Erdball_Pflanzen_herbst.jpg)
+![Aquitanien im Winter: Schnee, die Kiefern dunkel, die Birken kahl](../Erde/Erdball_Pflanzen_winter.jpg)
 ![Bretagne aus der Nähe: die heutige Küste als helle Linie, vor 21 000 Jahren war ringsum Land](../Erde/Erdball_Flicken_bretagne.jpg)
 ![Westrand: Keltische Ebene vor Cornwall, Sandrücken am Schelfrand, dahinter der Atlantik; oben der Rand des Eisschilds über Irland](../Erde/Erdball_Flicken_westen.jpg)
 ![Westeuropa von weiter weg: der Flicken in der groben Kugel](../Erde/Erdball_Flicken_europa.jpg)
@@ -198,6 +214,7 @@ Die Daten liest der Erdball mit derselben Funktion wie die Wanderkarte (`Wanderk
 | `Scripts/ErdballHimmel.cs` | Erddrehung, Sonne mit Achsneigung, Mond, Sterne |
 | `Scripts/ErdballWetter.cs` | Wolken, Windgürtel, Regen, Schnee, Gewitter, Wirbelstürme |
 | `Scripts/ErdballFlicken.cs` | Flicken: Wanderkarte Frankreich fein auf der Kugel (Gelände, Flüsse, Fundorte, Umrechnung) |
+| `Scripts/ErdballPflanzen.cs` | Pflanzen im Flicken: Sinnbilder je Feld nach Zone, Farben je Jahreszeit |
 | `Scripts/ErdballKamera.cs` | Drehen, Zoomen (über dem Flicken näher), Tasten, Anzeige |
 | `Editor/ErdballSzene.cs` | Szene bauen, Farben aus den Bodenplatten lesen (`Palette()`) |
 | `Shader/Vertexfarbe.shader`, `Shader/Atmosphaere.shader` | Erde (Vertexfarben, Sonne, dunkle Nacht), Lufthülle |

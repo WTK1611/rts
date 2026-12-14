@@ -148,6 +148,7 @@ namespace Landschaft
             teile.Clear();
             if (gebaut != null) DestroyImmediate(gebaut.gameObject);
             gebaut = null; angewandt = -1; Orte.Clear();
+            RaeumePflanzen();
         }
 
         public void Baue()
@@ -167,6 +168,7 @@ namespace Landschaft
             BaueFlickenFluesse();
             BaueFlickenKueste();
             BaueFlickenStamm();
+            BaueFlickenPflanzen();
             BaueLufthuelle();
             BaueOrte();
             ZeigeEbenen();
@@ -489,6 +491,7 @@ namespace Landschaft
             var cam = Camera.main;
             if (cam == null) return;
             var cp = cam.transform.position; float abst = (cp - transform.position).magnitude;
+            ZeigePflanzen(abst);
             belegt.Clear();
             foreach (var o in Orte)
             {
@@ -551,6 +554,7 @@ namespace Landschaft
             int n = JahreszeitNord, s = JahreszeitSued;
             if (eisNord != null) eisNord.SetActive(n == 3 || n == 0);   // Winter und Frühling: größte Ausdehnung
             if (eisSued != null) eisSued.SetActive(s == 3 || s == 0);
+            FaerbePflanzen();
         }
 
         public bool MeereisNordSichtbar => eisNord != null && eisNord.activeSelf;

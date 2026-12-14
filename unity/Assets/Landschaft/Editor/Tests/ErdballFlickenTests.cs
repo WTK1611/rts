@@ -35,6 +35,28 @@ namespace Landschaft.Tests
             karte.Daten = erde.FlickenDaten; karte.Info = erde.FlickenInfo; karte.Lade(true);
         }
 
+        [Test]
+        public void Pflanzen_NachZone()
+        {
+            // Sinnbilder je Feld: Steppe voller Gräser, Bäume nur in Kiefern-Birken-Gebieten und Wäldern, nichts auf Meer und Eis
+            Assert.Greater(erde.PflanzenAnzahl, 50000, "Frankreich voller Pflanzen");
+            int baeume = erde.PflanzenDerArt(Erdball.KIEFER) + erde.PflanzenDerArt(Erdball.BIRKE);
+            Assert.Greater(baeume, 3000, "Bäume in Aquitanien und am Mittelmeer");
+            Assert.Greater(erde.PflanzenDerArt(Erdball.STEPPENGRAS), baeume, "Mammutsteppe: mehr Gras als Bäume");
+            Assert.Greater(erde.PflanzenDerArt(Erdball.BUSCH), 10000, "Zwergsträucher der Tundra");
+            Assert.Less(erde.PflanzenEcken, 4000000, "schlichte Formen: nicht zu viele Ecken");
+            Assert.IsNotNull(go.transform.Find("Gebaut/Flicken_Pflanzen"));
+            Assert.IsNull(Erdball.PflanzenDichte(Erdball.MEER)); Assert.IsNull(Erdball.PflanzenDichte(Erdball.EIS)); Assert.IsNull(Erdball.PflanzenDichte(Erdball.SEE));
+            Assert.Greater(Erdball.PflanzenDichte(Erdball.WALD)[Erdball.BIRKE], Erdball.PflanzenDichte(Erdball.TUNDRA)[Erdball.BIRKE]);
+            Assert.AreEqual(0f, Erdball.PflanzenDichte(Erdball.STEPPE)[Erdball.KIEFER], "keine Kiefern in der Mammutsteppe");
+            // aus der Ferne ausgeblendet, aus der Nähe zu sehen, Taste V schaltet ab
+            var zeige = typeof(Erdball).GetMethod("ZeigePflanzen", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            zeige.Invoke(erde, new object[] { erde.Radius * 3f }); Assert.IsFalse(erde.PflanzenSichtbar, "von weit weg keine Pflanzen");
+            zeige.Invoke(erde, new object[] { erde.Radius * 1.05f }); Assert.IsTrue(erde.PflanzenSichtbar, "aus der Nähe Pflanzen");
+            erde.Pflanzen = false; zeige.Invoke(erde, new object[] { erde.Radius * 1.05f }); Assert.IsFalse(erde.PflanzenSichtbar, "Taste V");
+            erde.Pflanzen = true;
+        }
+
         [OneTimeTearDown] public void Weg() { if (go != null) Object.DestroyImmediate(go); if (kgo != null) Object.DestroyImmediate(kgo); }
 
         [Test]

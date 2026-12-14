@@ -63,6 +63,7 @@ namespace Landschaft
                 if (kb.mKey.wasPressedThisFrame) NaechsterFundort();
                 if (kb.jKey.wasPressedThisFrame && Erde != null) { Erde.Jungsteinzeit = !Erde.Jungsteinzeit; fundort = -1; }
                 if (kb.kKey.wasPressedThisFrame && Erde != null) Erde.ZeigeKueste(!Erde.HeutigeKueste);
+                if (kb.vKey.wasPressedThisFrame && Erde != null) Erde.Pflanzen = !Erde.Pflanzen;
             }
 #endif
             BleibUeberFlicken();
