@@ -36,7 +36,15 @@ namespace Landschaft.Tests
         public void Massstab_EinFeldZweieinhalbKilometer()
         {
             Assert.AreEqual(2.5f, karte.Km, 1e-4f);
-            Assert.AreEqual(440, karte.Breite); Assert.AreEqual(416, karte.Tiefe);
+            Assert.AreEqual(640, karte.Breite); Assert.AreEqual(700, karte.Tiefe);
+            Assert.AreEqual(Wanderkarte.MEERZ, Zone(-12f, 50f), "Westrand hinter der Schelfkante im Atlantik");
+            // seit 14.12.2026 mit der Keltischen Ebene, Cornwall, Südengland, Doggerland und Jütland; im Norden bis 58° N die Eisschilde
+            Assert.AreNotEqual(Wanderkarte.MEERZ, Zone(-6.6f, 49.6f), "Keltische Ebene trocken");
+            Assert.AreNotEqual(Wanderkarte.MEERZ, Zone(3.0f, 54.9f), "Doggerland trocken");
+            Assert.AreNotEqual(Wanderkarte.MEERZ, Zone(9.0f, 56.5f), "Jütland Land"); Assert.AreNotEqual(Wanderkarte.EIS, Zone(9.0f, 56.5f), "Jütland eisfrei");
+            Assert.AreEqual(Wanderkarte.EIS, Zone(-3.2f, 55.95f), "Schottland unter dem Eisschild");
+            Assert.AreEqual(Wanderkarte.EIS, Zone(-4.0f, 53.0f), "Wales unter dem Eisschild");
+            Assert.AreNotEqual(Wanderkarte.EIS, Zone(-0.13f, 51.5f), "London eisfrei");
             // Paris – Lyon: 392 km Luftlinie
             float km = karte.AbstandKm(karte.Punkt(2.35f, 48.86f), karte.Punkt(4.84f, 45.76f));
             Assert.AreEqual(392f, km, 392f * 0.03f, "Paris–Lyon");
@@ -64,7 +72,7 @@ namespace Landschaft.Tests
             for (int i = 0; i < karte.Tiefe; i += 2) for (int j = 0; j < karte.Breite; j += 2)
                 { int z = karte.ZoneFeld(j, i); if (z == Wanderkarte.EIS) eis++; else if (z == Wanderkarte.MEERZ) meer++; else land++; }
             float n = eis + meer + land;
-            Assert.That(eis / n, Is.InRange(0.06f, 0.2f), "Anteil Gletscher"); Assert.That(meer / n, Is.InRange(0.06f, 0.2f), "Anteil Meer");
+            Assert.That(eis / n, Is.InRange(0.06f, 0.35f), "Anteil Gletscher (seit der Karte bis 58° N liegt das obere Drittel unter den Eisschilden)"); Assert.That(meer / n, Is.InRange(0.06f, 0.3f), "Anteil Meer (der Westrand liegt seit dem 14.12.2026 im Atlantik hinter der Schelfkante)");
         }
 
         [Test]
@@ -87,9 +95,10 @@ namespace Landschaft.Tests
             {
                 Assert.AreNotEqual(Wanderkarte.MEERZ, karte.ZoneBei(o.x, o.z), o.name + " im Meer");
                 // jüngere Fundorte (nach 18 000 Jahren) durften dort liegen, wo das Eis schon geschmolzen war
-                // bei 2,5 km je Feld darf ein Fundort am Gletscherrand (Gargas bei Montréjeau) auf dem Randfeld liegen, wenn ein Nachbarfeld eisfrei ist
+                // bei 2,5 km je Feld darf ein Fundort am Gletscherrand (Gargas bei Montréjeau) im Eis liegen, wenn höchstens 2 Felder (5 km)
+                // weiter eisfreies Land beginnt: die Eisränder sind von Hand gesetzt, das Raster verschiebt sie um ein Feld
                 bool eisfrei = false;
-                for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) eisfrei |= karte.ZoneBei(o.x + a, o.z + b) != Wanderkarte.EIS;
+                for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) eisfrei |= karte.ZoneBei(o.x + a, o.z + b) != Wanderkarte.EIS;
                 if (o.alter >= 18000) Assert.IsTrue(eisfrei, o.name + " unter dem Eis");
             }
             Assert.IsTrue(karte.Orte.Any(o => o.art == "Jungsteinzeit" && o.name == "Carnac"), "Carnac in der Ebene J");

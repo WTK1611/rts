@@ -62,6 +62,7 @@ namespace Landschaft.EditorTools
             erde.Lufthuelle = Mat("Erdball_Lufthuelle", "Landschaft/Atmosphaere", new Color(0.35f, 0.62f, 1f));
             erde.Markierung = Mat("Erdball_Feuer", "Landschaft/Himmel", new Color(1f, 0.55f, 0.15f));
             erde.Stein = Lit("Erdball_Steinmal", new Color(0.62f, 0.60f, 0.66f));
+            erde.KuestenLinie = Mat("Erdball_Kueste", "Landschaft/Himmel", new Color(0.96f, 0.95f, 0.88f));
 
             // Himmel: Sonnenscheibe, Mond, Sterne
             var himmelGo = new GameObject("Himmel"); var himmel = himmelGo.AddComponent<ErdballHimmel>();
@@ -95,7 +96,7 @@ namespace Landschaft.EditorTools
             cam.nearClipPlane = 0.3f; cam.farClipPlane = 4200f; cam.fieldOfView = 40f;
             camGo.AddComponent<AudioListener>();
             var k = camGo.AddComponent<ErdballKamera>(); k.Erde = erde; k.Himmel = himmel; k.Wetter = wetter; k.Jahr = jahr;
-            k.Abstand = radius * 3f; k.MinAbstand = radius * 1.09f; k.MaxAbstand = radius * 8f; k.Breite = 35f; k.Laenge = 15f;
+            k.Abstand = radius * 1.3f; k.MinAbstand = radius * 1.09f; k.MaxAbstand = radius * 8f; k.Breite = 47f; k.Laenge = 1.5f;   // Start über Frankreich (Flicken)
             himmel.Stelle(); k.Stelle();
 
             EditorSceneManager.SaveScene(scene, ScenePath);

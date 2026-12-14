@@ -229,6 +229,7 @@ namespace Landschaft
                 if (kb.nKey.wasPressedThisFrame) Karte.Beschriftung = !Karte.Beschriftung;
                 if (kb.jKey.wasPressedThisFrame) { Karte.Jungsteinzeit = !Karte.Jungsteinzeit; fundort = -1; }
                 if (kb.mKey.wasPressedThisFrame) NaechsterFundort();
+                if (kb.kKey.wasPressedThisFrame) Karte.ZeigeKueste(!Karte.HeutigeKueste);
                 if (kb.pageUpKey.wasPressedThisFrame) Blaettern(1);
                 if (kb.pageDownKey.wasPressedThisFrame) Blaettern(-1);
                 if (Jahr != null)

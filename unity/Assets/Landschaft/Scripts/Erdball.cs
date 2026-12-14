@@ -165,6 +165,8 @@ namespace Landschaft
             BaueSeen();
             BaueFluesse();
             BaueFlickenFluesse();
+            BaueFlickenKueste();
+            BaueFlickenStamm();
             BaueLufthuelle();
             BaueOrte();
             ZeigeEbenen();
@@ -475,7 +477,7 @@ namespace Landschaft
             if (liste.namen != null) foreach (var o in liste.namen) Schild(o, o.art);
             if (liste.menschen != null) foreach (var o in liste.menschen) Schild(o, "Menschen");
             if (liste.spaeter != null) foreach (var o in liste.spaeter) Schild(o, "Jungsteinzeit");
-            foreach (var o in FlickenFundorte()) Schild(o, "Menschen");
+            foreach (var o in FlickenOrte()) Schild(o, o.art);
         }
 
         readonly List<Rect> belegt = new List<Rect>();
@@ -497,14 +499,15 @@ namespace Landschaft
                     : o.art == "Gebirge" ? abst < Radius * 2.8f : abst < Radius * 3.6f);
                 // nah über dem Flicken: die feinen Fundorte der Wanderkarte statt der groben Sammelorte des Erdballs
                 if (o.Fein) sichtbar = Beschriftung && vorn && abst < Radius * FlickenNah;
-                else if (o.ImFlicken && o.art == "Menschen")
-                {
+                else if (o.ImFlicken && o.art != "Jungsteinzeit")
+                {   // grobe Namen und Sammelorte im Flicken weichen aus der Nähe den feinen der Wanderkarte
                     bool fern = abst >= Radius * FlickenNah; sichtbar &= fern;
-                    for (int c = 0; c < o.Schild.childCount; c++) { var ch = o.Schild.GetChild(c).gameObject; if (ch.activeSelf != fern) ch.SetActive(fern); }   // auch das große Feuer
+                    if (o.art == "Menschen")
+                        for (int c = 0; c < o.Schild.childCount; c++) { var ch = o.Schild.GetChild(c).gameObject; if (ch.activeSelf != fern) ch.SetActive(fern); }   // auch das große Feuer
                 }
                 if (o.Fein && sichtbar)
                 {   // feine Namen, die einen schon gezeigten auf dem Bildschirm überdecken, bleiben verborgen
-                    var sp = cam.WorldToScreenPoint(p); float px = 18f;
+                    var sp = cam.WorldToScreenPoint(p); float px = o.art == "Menschen" ? 18f : 30f;
                     var r = new Rect(sp.x - o.name.Length * px * 0.28f, sp.y, (o.name.Length + 2) * px * 0.56f, px * 1.2f);
                     foreach (var b in belegt) if (b.Overlaps(r)) { sichtbar = false; break; }
                     if (sichtbar) belegt.Add(r);

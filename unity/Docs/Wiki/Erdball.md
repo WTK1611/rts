@@ -116,7 +116,7 @@ Die Listen mit Alter und Fund stehen in `erde_eiszeit.py` (`MENSCHEN`, `SPAETER`
 
 ## Bedienung
 
-`ErdballKamera.cs` (Input System): **linke Maustaste ziehen** dreht, **Mausrad** (oder Bild ↑/↓) zoomt von gut 5 Erdradien bis knapp über die Berge (über dem Flicken in Frankreich bis 220 km), **Pfeiltasten** drehen. **1–4** Jahreszeit (Nord: Frühling … Winter), **Leertaste** Zeit anhalten, **+ / −** Zeitraffer (× 0,25 bis × 16), **N** Namen ein/aus, **M** nächster Fundort, **J** Ebene jüngere Steinzeit, **S** mit der Sonne mitdrehen (Tagseite bleibt vorn), **H** Anzeige aus. Oben links stehen Tag, Uhrzeit in Greenwich, Sonnenstand, Jahreszeiten beider Halbkugeln, Zahl der Regen-, Gewitter- und Sturmwolken und was unter der Bildmitte liegt (Zone, Höhe). Namen erscheinen je nach Abstand: Meere und Eisschilde von weit, Gebirge, Länder und Seen näher, Fundorte aus der Nähe.
+`ErdballKamera.cs` (Input System): **linke Maustaste ziehen** dreht, **Mausrad** (oder Bild ↑/↓) zoomt von gut 5 Erdradien bis knapp über die Berge (über dem Flicken in Frankreich bis 220 km), **Pfeiltasten** drehen. **1–4** Jahreszeit (Nord: Frühling … Winter), **Leertaste** Zeit anhalten, **+ / −** Zeitraffer (× 0,25 bis × 16), **N** Namen ein/aus, **M** nächster Fundort, **J** Ebene jüngere Steinzeit, **K** heutige Küste im Flicken, **S** mit der Sonne mitdrehen (Tagseite bleibt vorn), **H** Anzeige aus. Oben links stehen Tag, Uhrzeit in Greenwich, Sonnenstand, Jahreszeiten beider Halbkugeln, Zahl der Regen-, Gewitter- und Sturmwolken und was unter der Bildmitte liegt (Zone, Höhe). Namen erscheinen je nach Abstand: Meere und Eisschilde von weit, Gebirge, Länder und Seen näher, Fundorte aus der Nähe.
 
 ![Beringia: die Landbrücke zwischen Sibirien und Alaska, eisfrei, Kordilleren-Eisschild](../Erde/Erdball_Beringia.jpg)
 ![Nordpol im Sommer: Eisschilde, ganzjähriges Meereis](../Erde/Erdball_Nordpol.jpg)
@@ -141,32 +141,50 @@ Die Spielwelt ist auf dem Globus also kleiner als ein Pixel. Einbinden ließe si
 
 Daraus ist die [[Wanderkarte]] geworden: 1 Einheit = 2,5 km (genau 1 000 × größer als im Lager), Höhen aus ETOPO 2022 mit 15″, Dünkirchen bis Pyrenäen in 10 Bildschirmseiten. Das ergibt drei Stufen: **Erdball** (Überblick) → **Wanderkarte** (der Stamm zieht als Gruppe über Steppe, Flüsse und an den Eisrand) → **Lager** (die Sammel-Testszene, 1 Einheit = 2,5 m).
 
+### Warum die Küsten anders aussehen als heute
+
+Der Erdball zeigt die Erde vor 21 000 Jahren, auf dem Höhepunkt der letzten Eiszeit. Damals war so viel Wasser als Eis an Land gebunden, dass der Meeresspiegel rund **120 m tiefer** lag. Alles Meer, das heute flacher als 120 m ist, war trockenes Land:
+
+- **Ärmelkanal und Nordsee** waren eine Ebene. England hing am Festland, ein großer Fluss (Ärmelkanal-Strom aus Seine, Somme und Themse) floss nach Westen in den Atlantik.
+- **Doggerland** verband England mit den Niederlanden und Dänemark.
+- Vor der **Bretagne** und **Cornwall** lag die Keltische Ebene; die Küste der Biskaya lag weiter draußen.
+- **Britannien und Irland** lagen bis etwa auf Höhe von Wales unter einem Eisschild, Skandinavien unter einem noch größeren.
+
+Damit man trotzdem weiß, wo man ist, zeigt der Flicken die **heutige Küste als helle Linie** (Taste K).
+
 ### Flicken: die Wanderkarte auf dem Erdball
 
 Über Frankreich liegt die [[Wanderkarte]] als feiner **Flicken** auf der Kugel. Dort ist jedes Viereck 2,5 km breit statt rund 39 km, also etwa 15-mal feiner. Die Höhen stammen aus ETOPO 2022 (15″) statt ETOPO5. Ein Flicken für die ganze Erde in dieser Auflösung bräuchte rund 100 Millionen Vierecke und etwa 10 GB Höhendaten, deshalb gibt es ihn nur dort, wo die Wanderkarte schon gerechnet ist.
 
 | | grobe Kugel | Flicken |
 |---|---|---|
-| Fläche | ganze Erde | Dünkirchen bis Pyrenäen, Biskaya bis Alpen (1 100 × 1 040 km) |
+| Fläche | ganze Erde | Pyrenäen bis Schottland und Jütland, Atlantik (12,5° W) bis Alpen (1 600 × 1 750 km) |
 | Viereck | rund 39 km | 2,5 km (ein Feld der Wanderkarte) |
-| Vierecke | 6 × 256 × 256 = 393 216 | 440 × 416 = 183 040 |
+| Vierecke | 6 × 256 × 256 = 393 216 | 640 × 700 = 448 000 |
 | Höhendaten | ETOPO5 (5′) | ETOPO 2022 (15″) |
 
-![Frankreich auf dem Erdball: links und rechts die grobe Kugel, in der Mitte der Flicken mit Flüssen, Gletschern und Fundorten](../Erde/Erdball_Flicken_frankreich.jpg)
+![Westeuropa vor 21 000 Jahren auf dem Erdball: in der Mitte der Flicken von den Pyrenäen bis 58° N mit Eisschild über Britannien, Doggerland, Flüssen und der hellen Linie der heutigen Küste](../Erde/Erdball_Flicken_frankreich.jpg)
 
 So passt der Flicken auf die Kugel:
 
-- **Aussparen:** Grobe Vierecke, deren vier Ecken alle im Flicken liegen, werden nicht gebaut (bei Auflösung 256 sind es 763). Seen und Flüsse der Kugel fallen im Flicken weg; dort zeigt die Wanderkarte ihre eigenen 201 Flüsse.
+- **Aussparen:** Grobe Vierecke, deren vier Ecken alle im Flicken liegen, werden nicht gebaut (bei Auflösung 256 sind es 1 961). Seen und Flüsse der Kugel fallen im Flicken weg; dort zeigt die Wanderkarte ihre eigenen 322 Flüsse.
 - **Höhe:** Die große Form kommt von der Kugel, also dieselbe Höhe mit derselben Überhöhung (Land 25-fach). Dazu kommen die feinen Täler und Grate der Wanderkarte, 8-fach überhöht (`FlickenUeberhoehung`). Mit 25-fach wären 2,5 km breite Täler senkrechte Schluchten.
 - **Rand:** Auf den äußeren 20 Feldern (50 km, `FlickenRand`) gehen die Einzelheiten gegen null. So schließt der Flicken ohne Stufe an die Kugel an. Ganz am Rand liegt er knapp unter der Kugel, deren Randvierecke dort ein Stück überstehen.
-- **Küste:** Land liegt über, Meer unter dem eiszeitlichen Meeresspiegel. Es gilt die Küste der Wanderkarte; das Meer ist nach der Tiefe getönt wie auf der Kugel.
+- **Küste:** Land liegt über, Meer unter dem eiszeitlichen Meeresspiegel. Es gilt die Küste der Wanderkarte; das Meer ist nach der Tiefe getönt wie auf der Kugel. Ecken zwischen Land und Meer liegen genau auf der Wasserlinie. Vorher kippten schmale Sandrücken mit ihren Ecken unter Wasser und wirkten als schwarze Zacken.
+- **Heutige Küste:** Eine feine helle Linie zeigt die Küste von heute (Taste **K**), damit Bretagne, Cornwall und die Niederlande zu erkennen sind. Über dem eiszeitlichen Meer liegt sie knapp über dem Wasser.
+- **Namen:** Aus der Nähe zeigt der Flicken auch die Namen der Wanderkarte (Bretagne, Cornwall, Keltische Ebene, Doggerland, Jütland, Ärmelkanal-Strom …). Die groben Namen der Kugel im Flicken weichen ihnen.
 - **Farben und Jahreszeiten:** Zone und Stufe kommen aus der Wanderkarte, die Farben aus derselben Palette der Bodenplatten. Der Flicken färbt sich mit der Kugel um.
 - **Fundorte:** Kommt die Kamera näher als 1,25 Erdradien (`FlickenNah`), zeigt der Flicken die 39 Fundorte der Wanderkarte mit kleinem Feuer. Dafür verschwinden die groben Sammelorte des Erdballs samt großem Feuer, etwa „Lascaux und Dordogne“. Überdecken sich zwei feine Namen auf dem Bildschirm, bleibt nur der erste stehen. Taste **M** springt weiter nur die groben Fundorte an.
-- **Kamera:** Über dem Flicken darf sie bis 2,2 Einheiten (220 km) an den Meeresspiegel heran, sonst bis 6 Einheiten. Wer den Flicken verlässt, wird wieder hochgehoben.
+- **Kamera:** Sie startet über Frankreich (47° N, 1,5° O, Abstand 1,3 Erdradien). Über dem Flicken darf sie bis 2,2 Einheiten (220 km) an den Meeresspiegel heran, sonst bis 6 Einheiten. So nah bleibt sie über dem Flicken: Drehen über seinen Rand hinaus wird zurückgenommen. Erst wer weiter als `MinAbstand` herauszoomt, kann wieder um die ganze Erde drehen.
+- **Stamm zum Größenvergleich:** In Nordfrankreich an der Somme (49,9° N, 2,3° O, `StammLager`) steht ein Stamm mit 25 Menschen: Feuer und Name, darum zwei orange Ringe für **einen Tag zu Fuß (25 km)** und eine **Jahresrunde (150 km)**. Die Menschen selbst wären auf dem Erdball nur Millionstel einer Einheit groß, die Ringe zeigen die Größe. Der Name bleibt bei Überdeckung immer stehen.
 - **Abfragen:** `Punkt(breite, länge)` liefert im Flicken die feine Höhe, so stehen Namen, Feuer und Steinmale auf dem feinen Gelände. `ImFlicken`, `FlickenFeld`, `FlickenGrad` und `FlickenHoehe` rechnen zwischen Breite/Länge und den Feldern der Wanderkarte um, mit derselben Projektion wie `wanderkarte.py`.
 
 ![Vézère-Tal aus 260 km Höhe: Lascaux, Font-de-Gaume, Cussac, Flüsse der Wanderkarte, rechts die Gletscher des Zentralmassivs](../Erde/Erdball_Flicken_dordogne.jpg)
 ![Alpen im Flicken: Eisstromnetz mit Graten und Tälern](../Erde/Erdball_Flicken_alpen.jpg)
+![Stamm an der Somme mit den Ringen für einen Tag zu Fuß (25 km) und eine Jahresrunde (150 km); links der trockene Ärmelkanal, Bretagne und Cornwall an der hellen Linie der heutigen Küste](../Erde/Erdball_Flicken_stamm.jpg)
+![Der Stamm aus der Nähe: der Tagesring misst 50 km im Durchmesser](../Erde/Erdball_Flicken_stamm_nah.jpg)
+![Bretagne aus der Nähe: die heutige Küste als helle Linie, vor 21 000 Jahren war ringsum Land](../Erde/Erdball_Flicken_bretagne.jpg)
+![Westrand: Keltische Ebene vor Cornwall, Sandrücken am Schelfrand, dahinter der Atlantik; oben der Rand des Eisschilds über Irland](../Erde/Erdball_Flicken_westen.jpg)
 ![Westeuropa von weiter weg: der Flicken in der groben Kugel](../Erde/Erdball_Flicken_europa.jpg)
 
 Die Daten liest der Erdball mit derselben Funktion wie die Wanderkarte (`Wanderkarte.LeseRaster`). Ändert sich die Wanderkarte (`python3 wanderkarte.py`), ändert sich der Flicken mit.

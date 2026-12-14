@@ -41,7 +41,9 @@ namespace Landschaft.Tests
         public void Flicken_LiegtAufFrankreich()
         {
             Assert.IsTrue(erde.HatFlicken, "Wanderkarte als Flicken gelesen");
-            Assert.AreEqual(440 * 416, erde.FlickenVierecke, "ein Viereck je Feld der Wanderkarte");
+            Assert.AreEqual(karte.Breite * karte.Tiefe, erde.FlickenVierecke, "ein Viereck je Feld der Wanderkarte");
+            Assert.AreEqual(karte.Breite, erde.FlickenBreite); Assert.AreEqual(karte.Tiefe, erde.FlickenTiefe);
+            Assert.IsTrue(erde.ImFlicken(49.6f, -6.6f), "Keltische Ebene im Flicken"); Assert.IsTrue(erde.ImFlicken(54.9f, 3.0f), "Doggerland im Flicken"); Assert.IsTrue(erde.ImFlicken(57.5f, 2f), "Nordsee bis 58° N im Flicken");
             Assert.IsTrue(erde.ImFlicken(44.94f, 1.01f), "Vézère-Tal im Flicken");
             Assert.IsTrue(erde.ImFlicken(51.0f, 2.4f), "Dünkirchen im Flicken");
             Assert.IsFalse(erde.ImFlicken(52.5f, 13.4f), "Berlin nicht im Flicken");
@@ -72,8 +74,8 @@ namespace Landschaft.Tests
         {
             // am Rand (Gewicht 0) folgt der Flicken der groben Kugel, keine Stufe
             float abw = 0f;
-            for (int j = 0; j <= 440; j += 20)
-                foreach (int i in new[] { 0, 416 })
+            for (int j = 0; j <= erde.FlickenBreite; j += 20)
+                foreach (int i in new[] { 0, erde.FlickenTiefe })
                 {
                     erde.FlickenGrad(j, i, out float b, out float l);
                     if (!erde.IstLand(b, l) || erde.FlickenZone(j, i) == Erdball.MEER) continue;
@@ -81,7 +83,7 @@ namespace Landschaft.Tests
                     abw = Mathf.Max(abw, Mathf.Abs(erde.Punkt(b, l).magnitude - grob));
                 }
             Assert.Less(abw, 0.05f, "Rand des Flickens springt gegen die Kugel");
-            Assert.AreEqual(0f, erde.FlickenGewicht(0f, 200f)); Assert.AreEqual(1f, erde.FlickenGewicht(220f, 208f));
+            Assert.AreEqual(0f, erde.FlickenGewicht(0f, 200f)); Assert.AreEqual(1f, erde.FlickenGewicht(erde.FlickenBreite / 2f, erde.FlickenTiefe / 2f));
         }
 
         [Test]
@@ -102,7 +104,11 @@ namespace Landschaft.Tests
         {
             Assert.Greater(erde.FlickenFluesse, 150, "Flüsse der Wanderkarte");
             Assert.IsNotNull(go.transform.Find("Gebaut/Flicken_Fluesse"));
-            var fein = erde.Orte.Where(o => o.Fein).ToList();
+            var fein = erde.Orte.Where(o => o.Fein && o.art == "Menschen" && !o.name.StartsWith("Stamm: ")).ToList();
+            Assert.IsTrue(erde.Orte.Any(o => o.Fein && o.name == "Bretagne"), "Name Bretagne im Flicken");
+            Assert.IsTrue(erde.Orte.Any(o => o.Fein && o.name.StartsWith("Stamm: 25 Menschen")), "Stamm in Nordfrankreich zum Größenvergleich");
+            Assert.IsTrue(erde.ImFlicken(erde.StammLager.x, erde.StammLager.y)); Assert.Greater(erde.StammLager.x, 49f, "Stamm im Norden");
+            Assert.IsTrue(erde.ImFlicken(48.39f, -4.49f), "Brest im Flicken"); Assert.Greater(erde.Punkt(48.39f, -4.49f).magnitude, erde.Radius, "Bretagne ist Land");
             Assert.AreEqual(karte.Orte.Count(o => o.art == "Menschen"), fein.Count, "jeder Fundort der Wanderkarte");
             Assert.IsTrue(fein.Any(o => o.name == "Bonn-Oberkassel") && fein.Any(o => o.name == "Lascaux"));
             foreach (var o in fein)
@@ -118,6 +124,13 @@ namespace Landschaft.Tests
                 for (int n = 0; n < 60; n++) { kam.NaechsterFundort(); StringAssert.DoesNotContain("Bonn-Oberkassel", kam.Fundort ?? ""); }
                 kam.Breite = 45f; kam.Laenge = 1f; Assert.Less(kam.NaechsterAbstand, kam.MinAbstand, "über dem Flicken näher heran");
                 kam.Breite = 0f; kam.Laenge = 100f; Assert.AreEqual(kam.MinAbstand, kam.NaechsterAbstand, "sonst nicht");
+                // nah über Frankreich bleibt die Kamera über dem Flicken, von weit weg darf sie überall hin
+                kam.MinAbstand = 70f; kam.Abstand = 67f; kam.Breite = 46.5f; kam.Laenge = 2.5f; kam.BleibUeberFlicken();
+                kam.Laenge = 40f; kam.BleibUeberFlicken();
+                Assert.IsTrue(erde.ImFlicken(kam.Breite, kam.Laenge), "nah: Kamera verlässt Frankreich nicht");
+                Assert.AreEqual(2.5f, kam.Laenge, 1e-4f);
+                kam.Abstand = 150f; kam.Laenge = 40f; kam.BleibUeberFlicken();
+                Assert.AreEqual(40f, kam.Laenge, 1e-4f, "weit weg: frei drehen");
             }
             finally { Object.DestroyImmediate(kam.gameObject); }
         }

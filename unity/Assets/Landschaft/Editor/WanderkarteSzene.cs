@@ -57,6 +57,7 @@ namespace Landschaft.EditorTools
             karte.Fluss.SetFloat("_Smoothness", 0.7f);
             karte.Markierung = ErdballSzene.Mat("Wanderkarte_Feuer", "Landschaft/Himmel", new Color(1f, 0.55f, 0.15f));
             karte.Stein = ErdballSzene.Lit("Wanderkarte_Steinmal", new Color(0.62f, 0.60f, 0.66f));
+            karte.KuestenLinie = ErdballSzene.Mat("Wanderkarte_Kueste", "Landschaft/Himmel", new Color(0.96f, 0.95f, 0.88f));
             for (int s = 0; s < 4; s++)
             {
                 karte.Nadelbaum[s] = AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Baeume/Nadelbaum_01_{Jz[s]}.fbx");

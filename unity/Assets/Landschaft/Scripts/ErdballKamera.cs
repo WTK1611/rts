@@ -7,7 +7,7 @@ namespace Landschaft
 {
     /// <summary>
     /// Kamera um den Erdball (Wiki: Erdball): linke Maustaste ziehen dreht, Mausrad zoomt (bis knapp über die Berge),
-    /// Pfeiltasten drehen auch. Über Frankreich (Flicken der Wanderkarte) geht es näher heran. Tasten: 1–4 Jahreszeit der Nordhalbkugel (Frühling … Winter), Leertaste Zeit anhalten,
+    /// Pfeiltasten drehen auch. Über Frankreich (Flicken der Wanderkarte) geht es näher heran; so nah bleibt die Kamera über Frankreich. Tasten: 1–4 Jahreszeit der Nordhalbkugel (Frühling … Winter), Leertaste Zeit anhalten,
     /// + und − Zeitraffer, N Namen ein/aus, M Fundorte der Menschen ansteuern, S mit der Sonne mitdrehen. Oben links
     /// eine Anzeige mit Zeit, Jahreszeiten und Wetter.
     /// </summary>
@@ -24,9 +24,9 @@ namespace Landschaft
         public bool Anzeige = true;
         [Range(0f, 16f)] public float Zeitraffer = 1f;
         int fundort = -1;
-        float zielAbstand;
+        float zielAbstand, flickenBreite, flickenLaenge;
 
-        void Start() { zielAbstand = Abstand; Time.timeScale = Zeitraffer; }
+        void Start() { zielAbstand = Abstand; flickenBreite = Breite; flickenLaenge = Laenge; Time.timeScale = Zeitraffer; }
 
         void LateUpdate()
         {
@@ -62,9 +62,11 @@ namespace Landschaft
                 if (kb.hKey.wasPressedThisFrame) Anzeige = !Anzeige;
                 if (kb.mKey.wasPressedThisFrame) NaechsterFundort();
                 if (kb.jKey.wasPressedThisFrame && Erde != null) { Erde.Jungsteinzeit = !Erde.Jungsteinzeit; fundort = -1; }
+                if (kb.kKey.wasPressedThisFrame && Erde != null) Erde.ZeigeKueste(!Erde.HeutigeKueste);
             }
 #endif
-            zielAbstand = Mathf.Max(zielAbstand, NaechsterAbstand);   // wer den Flicken verlässt, wird wieder auf MinAbstand gehoben
+            BleibUeberFlicken();
+            zielAbstand = Mathf.Max(zielAbstand, NaechsterAbstand);
             if (Application.isPlaying) Time.timeScale = Zeitraffer;
             Abstand = Mathf.Lerp(Abstand, zielAbstand, 1f - Mathf.Exp(-8f * dt));
             Stelle();
@@ -72,6 +74,16 @@ namespace Landschaft
 
         /// <summary>Über dem Flicken (Wanderkarte, 2,5 km) darf die Kamera bis 2 Einheiten (200 km) an den Boden heran, sonst bis <see cref="MinAbstand"/>.</summary>
         public float NaechsterAbstand => Erde != null && Erde.ImFlicken(Breite, Laenge) ? Mathf.Min(MinAbstand, Erde.Radius * 1.035f) : MinAbstand;
+
+        /// <summary>Nah über dem Flicken (näher als <see cref="MinAbstand"/>) bleibt die Kamera über Frankreich: Drehen über den Rand
+        /// des Flickens hinaus wird zurückgenommen. Erst wer herauszoomt, kann wieder über die ganze Erde drehen.</summary>
+        public void BleibUeberFlicken()
+        {
+            if (Erde == null || !Erde.HatFlicken) return;
+            bool nah = (zielAbstand > 0f ? Mathf.Min(zielAbstand, Abstand) : Abstand) < MinAbstand - 0.01f;
+            if (Erde.ImFlicken(Breite, Laenge)) { flickenBreite = Breite; flickenLaenge = Laenge; }
+            else if (nah && Erde.ImFlicken(flickenBreite, flickenLaenge)) { Breite = flickenBreite; Laenge = flickenLaenge; }
+        }
 
         public void NaechsterFundort()
         {

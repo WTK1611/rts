@@ -1,6 +1,6 @@
 # Wanderkarte Frankreich
 
-Frankreich vor 21 000 Jahren als Karte, über die der Stamm wandert: **1 Feld = 1 Bodenplatte = 2,5 km**, 440 × 416 Felder (1 100 × 1 040 km), von England bis zu den Pyrenäen und von der Bretagne bis an die Alpen. Von Dünkirchen bis zu den Pyrenäen sind es **10 Bildschirmseiten**. Szene `Assets/Landschaft/Szenen/Wanderkarte_Frankreich.unity`, Menü **Landschaft → Wanderkarte Frankreich bauen**.
+Frankreich vor 21 000 Jahren als Karte, über die der Stamm wandert: **1 Feld = 1 Bodenplatte = 2,5 km**, 640 × 700 Felder (1 600 × 1 750 km), von den Pyrenäen bis Schottland und Jütland und vom Atlantik hinter der Schelfkante (12,5° W) bis an die Alpen. Am 14.12.2026 wurde sie nach Westen und Norden vergrößert (vorher 440 × 416 Felder, England bis Pyrenäen). Von Dünkirchen bis zu den Pyrenäen sind es **10 Bildschirmseiten**. Szene `Assets/Landschaft/Szenen/Wanderkarte_Frankreich.unity`, Menü **Landschaft → Wanderkarte Frankreich bauen**.
 
 Sie ist die mittlere von drei Stufen: [[Erdball]] (die ganze Erde) → **Wanderkarte** (1 Einheit = 2,5 km) → Lager, die Sammel-Testszene ([[Welt]], 1 Einheit = 2,5 m). Zwischen Karte und Lager liegt genau der Faktor 1 000. Auf dem Erdball liegt die Wanderkarte als feiner Flicken über Frankreich (siehe [[Erdball]], Abschnitt Flicken).
 
@@ -25,9 +25,12 @@ Eine Bildschirmseite misst die Kamera senkrecht in der Bildmitte (oberer bis unt
 
 `Tools/Erde/wanderkarte.py` (siehe [[Werkzeuge]]) rechnet aus:
 
-- **Höhen:** ETOPO 2022 mit 15 Bogensekunden (NOAA, gemeinfrei, etwa 460 m je Zelle). Vier 15°-Kacheln, zusammen 112 MB; sie liegen nicht im Repo und werden bei Bedarf geladen. Je Feld zählen 6 × 6 Stichproben (halb Mittel, halb Höchstwert, damit Gipfel nicht wegmitteln). Die Projektion ist sinusförmig um 2° O: Nord–Süd-Strecken und Flächen stimmen.
+- **Höhen:** ETOPO 2022 mit 15 Bogensekunden (NOAA, gemeinfrei, etwa 460 m je Zelle). Vier 15°-Kacheln, zusammen 112 MB; sie liegen nicht im Repo und werden bei Bedarf geladen. Je Feld zählen 6 × 6 Stichproben (halb Mittel, halb Höchstwert, damit Gipfel nicht wegmitteln). Die Projektion ist sinusförmig um 1,3° W: Nord–Süd-Strecken und Flächen stimmen.
 - **Meer:** 120 m tiefer als heute. Der Ärmelkanal und die Straße von Dover sind trocken, die Küste der Biskaya liegt weiter draußen, die Grotte Cosquer hat ihren Eingang an Land.
 - **Gletscher:** Schneegrenze, Eisgefälle und größte Eisdicke an Stützpunkten (Alpen 1 250–1 350 m, Pyrenäen 1 600–1 900 m, Zentralmassiv 1 200 m, Vogesen 950 m …). Das Eis fließt von allen Feldern über der Schneegrenze bergab, bis seine Oberfläche unter das Gelände fällt. Unterhalb der Schneegrenze wird es dünner, darum bleiben Talgletscher in den Tälern. Gipfel 900 m über der Schneegrenze tragen Eiskappen. Ergebnis: Der Rhônegletscher endet vor Lyon, die Pyrenäengletscher reichen bis ins Vorland (Lourdes, Montréjeau), im Zentralmassiv liegen kleine Eiskappen (Cantal, Mont-Dore, Margeride).
+- **Eisschilde:** Der Britisch-Irische und der Skandinavische Eisschild folgen dem Umriss `EURASIEN` aus `erde_eiszeit.py`, wie auf dem [[Erdball]]. Die Eisoberfläche wächst mit der Wurzel aus dem Abstand zum Eisrand (Dicke = √(13,3 · Abstand in m)), auch über der Irischen See. Wales und Schottland liegen unter dem Eis, London und Jütland nicht.
+- **Neues Land im Westen und Norden:** Die **Keltische Ebene** zwischen Bretagne und Cornwall ist trocken und reicht bis etwa 10° W. Davor liegen lange Sandrücken am Schelfrand. **Doggerland** verbindet England mit dem Festland bis 56° N.
+- **Heutige Küste:** Die 0-m-Linie von heute ist eine feine helle Linie (Taste **K** schaltet sie ein und aus). An ihr erkennt man Bretagne, Cornwall, Ärmelkanal und Niederlande, obwohl dort vor 21 000 Jahren trockenes Land lag. Die Linie wird aus denselben Höhen gerechnet (Marching Squares, Douglas-Peucker), kleine Ringe unter 25 km fallen weg.
 - **Zonen:** Tundra im atlantischen Norden und in der Höhe, Mammutsteppe in der Mitte, Kiefern und Birken in Aquitanien und im Süden, Wald in den Rückzugsgebieten am Mittelmeer und an der Biskaya, Schotterebenen vor dem Eis, Fels über der Schneegrenze. Die Farben kommen aus den Bodenplatten, je Zone, Jahreszeit und Stufe, wie beim [[Erdball]].
 
 Eine Liste von 354 echten Fundorten und heiligen Plätzen mit Koordinaten, Kultur und Feldkoordinaten dieser Karte steht in [[Fundstaetten]] (Datei `unity/Tools/Erde/fundstaetten.csv`). Dort steht auch, welche davon sich zum Ergänzen eignen.
@@ -36,13 +39,13 @@ Eine Liste von 354 echten Fundorten und heiligen Plätzen mit Koordinaten, Kultu
 
 | Zone | Anteil |
 |---|---|
-| Tundra | 35 % |
-| Mammutsteppe | 32 % |
-| Gletscher | 12 % |
-| Meer | 12 % |
-| Kiefern und Birken | 4 % |
-| Wald | 2 % |
+| Tundra | 30 % |
+| Gletscher und Eisschilde | 28 % |
+| Meer | 24 % |
+| Mammutsteppe | 14 % |
+| Kiefern und Birken | 2 % |
 | Schotterebene vor dem Eis | 2 % |
+| Wald | 1 % |
 
 ![Kartenbild aus wanderkarte.py](../Erde/Wanderkarte_Frankreich_Karte.jpg)
 

@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 namespace Landschaft
 {
     /// <summary>
-    /// Wanderkarte Frankreich vor 21 000 Jahren: eine Einheit = 2,5 km = eine Bodenplatte, 440 × 416 Felder (1100 × 1040 km).
+    /// Wanderkarte Frankreich vor 21 000 Jahren: eine Einheit = 2,5 km = eine Bodenplatte, 640 × 700 Felder (1600 × 1750 km, Atlantik hinter der Schelfkante, Biskaya und Keltische Ebene bis Alpen, Pyrenäen bis Schottland und Jütland).
     /// Daten aus Tools/Erde/wanderkarte.py (ETOPO 2022, Meer 120 m tiefer, Gletscher, Zonen, Flüsse, Fundorte).
     /// Baut beim Laden Gelände (Vierecke mit den Farben der Bodenplatten je Zone, Jahreszeit und Stufe), Meer, Flüsse,
     /// Bäume (Low-Poly-Modelle der Jahreszeit, zu Blöcken zusammengefasst), Namen und Fundorte. Gebautes wird nicht gespeichert.
@@ -28,6 +28,8 @@ namespace Landschaft
         [Tooltip("km je Einheit (eine Bodenplatte)")] public float Km = 2.5f;
         [Tooltip("Höhen überhöht, damit Gebirge und Täler zu sehen sind")] public float Ueberhoehung = 5f;
         public Material Boden, Meer, Fluss, Markierung, Stein;
+        [Tooltip("Heutige Küste als feine helle Linie (Taste K); leer = keine")] public Material KuestenLinie;
+        [Tooltip("Heutige Küste zeigen (Taste K)")] public bool HeutigeKueste = true;
         [Tooltip("Farben je Zone, Jahreszeit und Stufe wie beim Erdball: [Zone·12 + Jahreszeit·3 + Stufe]")] public Color[] Farben;
         [Tooltip("Nadelbaum je Jahreszeit (Frühling, Sommer, Herbst, Winter)")] public GameObject[] Nadelbaum = new GameObject[4];
         [Tooltip("Laubbaum (Birke) je Jahreszeit")] public GameObject[] Laubbaum = new GameObject[4];
@@ -40,7 +42,7 @@ namespace Landschaft
         [Serializable] public class Ort { public string art, name, fund; public float x, z; public int alter; [NonSerialized] public Transform Schild; }
         [Serializable] class Lauf { public float breite; public float[] p; }
         [Serializable] public class Startpunkt { public string name; public float x, z; }
-        [Serializable] class Inhalt { public int breite, hoehe; public float km, lon0, lat0, meer; public Startpunkt start; public Lauf[] fluesse; public Ort[] namen; public Ort[] orte; }
+        [Serializable] class Inhalt { public int breite, hoehe; public float km, lon0, lat0, meer; public Startpunkt start; public Lauf[] fluesse, kueste; public Ort[] namen; public Ort[] orte; }
 
         public int Breite { get; private set; }
         public int Tiefe { get; private set; }
@@ -71,7 +73,7 @@ namespace Landschaft
             LeseRaster(Daten.bytes, out int w, out int h, out ecke, out zone, out stufe);
             Breite = w; Tiefe = h;
             var inh = JsonUtility.FromJson<Inhalt>(Info.text);
-            Lon0 = inh.lon0; Lat0 = inh.lat0; Km = inh.km > 0 ? inh.km : Km; Start = inh.start; laeufe = inh.fluesse;
+            Lon0 = inh.lon0; Lat0 = inh.lat0; Km = inh.km > 0 ? inh.km : Km; Start = inh.start; laeufe = inh.fluesse; kuestenLaeufe = inh.kueste;
             Orte.Clear();
             if (inh.namen != null) Orte.AddRange(inh.namen);
             if (inh.orte != null) Orte.AddRange(inh.orte);
@@ -160,6 +162,7 @@ namespace Landschaft
             BaueGelaende();
             BaueMeer();
             BaueFluesse();
+            BaueKueste();
             BaueOrte();
             Faerbe();
             BaueBaeume(JahreszeitJetzt());
@@ -254,6 +257,46 @@ namespace Landschaft
             teile.Add(new Teil { Mesh = mesh });
             Objekt("Fluesse", mesh, Fluss);
         }
+
+        GameObject kuesteObjekt; Lauf[] kuestenLaeufe;
+        /// <summary>Linienzüge der heutigen Küste.</summary>
+        public int Kuesten { get; private set; }
+
+        /// <summary>Heutige Küste (0 m) als schmales helles Band zur Orientierung; über dem eiszeitlichen Meer knapp über dem Wasser.</summary>
+        void BaueKueste()
+        {
+            Kuesten = 0; kuesteObjekt = null;
+            if (KuestenLinie == null || kuestenLaeufe == null) return;
+            var v = new List<Vector3>(); var t = new List<int>(); const float halb = 0.18f;
+            foreach (var l in kuestenLaeufe)
+            {
+                if (l.p == null || l.p.Length < 4) continue;
+                var q = new List<Vector2> { new Vector2(l.p[0], l.p[1]) };
+                for (int i = 2; i + 1 < l.p.Length; i += 2)
+                {
+                    var a = q[q.Count - 1]; var c = new Vector2(l.p[i], l.p[i + 1]);
+                    int n = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, c) / 0.4f));
+                    for (int s = 1; s <= n; s++) q.Add(Vector2.Lerp(a, c, s / (float)n));
+                }
+                for (int i = 0; i < q.Count; i++)
+                {
+                    var r = i + 1 < q.Count ? q[i + 1] - q[Mathf.Max(0, i - 1)] : q[i] - q[i - 1];
+                    var n = new Vector2(-r.y, r.x).normalized * halb; var a = q[i] + n; var b = q[i] - n;
+                    float y = Mathf.Max(0.02f, Mathf.Max(HoeheBei(q[i].x, q[i].y), Mathf.Max(HoeheBei(a.x, a.y), HoeheBei(b.x, b.y)))) + 0.06f;
+                    int k = v.Count; v.Add(new Vector3(a.x, y, a.y)); v.Add(new Vector3(b.x, y, b.y));
+                    if (i > 0) { t.Add(k - 2); t.Add(k); t.Add(k + 1); t.Add(k - 2); t.Add(k + 1); t.Add(k - 1); }
+                }
+                Kuesten++;
+            }
+            var mesh = new Mesh { name = "Kueste", hideFlags = HideFlags.DontSave, indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(v); mesh.SetTriangles(t, 0);
+            var nor = new Vector3[v.Count]; for (int i = 0; i < nor.Length; i++) nor[i] = Vector3.up; mesh.normals = nor; mesh.RecalculateBounds();
+            kuesteObjekt = Objekt("Kueste", mesh, KuestenLinie);
+            kuesteObjekt.SetActive(HeutigeKueste);
+        }
+
+        /// <summary>Heutige Küste ein- oder ausschalten (Taste K).</summary>
+        public void ZeigeKueste(bool an) { HeutigeKueste = an; if (kuesteObjekt != null) kuesteObjekt.SetActive(an); }
 
         // ------------------------------------------------------------------ Namen und Fundorte
         static Mesh pyramide, steinmal;

@@ -46,7 +46,7 @@ Für die Arbeit direkt in Blender mit Viewport-Bildern beschreibt `unity/Docs/Mo
 
 ## Wanderkarte (`Tools/Erde/wanderkarte.py`)
 
-Rechnet die [[Wanderkarte]] Frankreich vor 21 000 Jahren: 440 × 416 Felder zu 2,5 km aus ETOPO 2022 (15″), Meer 120 m tiefer, Gletscher aus Schneegrenze, Eisgefälle und Eisdicke je Gebirge, Zonen, Flüsse (Priority-Flood mit eingebrannten Natural-Earth-Flüssen), Namen und Fundorte (nutzt `erde_eiszeit.py`). Aufruf `python3 -I wanderkarte.py` (gut 3 s). Fehlen die vier Kacheln `ETOPO2022/ETOPO_2022_v1_15s_*_surface.tif` (112 MB, nicht im Repo), lädt das Skript sie von NOAA. Ausgabe `Assets/Landschaft/Erde/Wanderkarte_Frankreich.{bytes,json}` und die Prüfkarte `Docs/Erde/Wanderkarte_Frankreich_Karte.jpg`. Danach in Unity **Landschaft → Wanderkarte Frankreich bauen**.
+Rechnet die [[Wanderkarte]] Frankreich vor 21 000 Jahren: 640 × 700 Felder zu 2,5 km (Pyrenäen bis 58° N, Atlantik bis Alpen) aus ETOPO 2022 (15″), Meer 120 m tiefer, Gletscher aus Schneegrenze, Eisgefälle und Eisdicke je Gebirge, Zonen, Flüsse (Priority-Flood mit eingebrannten Natural-Earth-Flüssen), Namen und Fundorte (nutzt `erde_eiszeit.py`). Aufruf `python3 -I wanderkarte.py` (gut 3 s). Fehlen die vier Kacheln `ETOPO2022/ETOPO_2022_v1_15s_*_surface.tif` (112 MB, nicht im Repo), lädt das Skript sie von NOAA. Ausgabe `Assets/Landschaft/Erde/Wanderkarte_Frankreich.{bytes,json}` und die Prüfkarte `Docs/Erde/Wanderkarte_Frankreich_Karte.jpg`. Danach in Unity **Landschaft → Wanderkarte Frankreich bauen**.
 
 ## Erdball-Daten (`Tools/Erde/erde_eiszeit.py`)
 
