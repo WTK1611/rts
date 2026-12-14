@@ -2,7 +2,7 @@
 
 Frankreich vor 21 000 Jahren als Karte, über die der Stamm wandert: **1 Feld = 1 Bodenplatte = 2,5 km**, 440 × 416 Felder (1 100 × 1 040 km), von England bis zu den Pyrenäen und von der Bretagne bis an die Alpen. Von Dünkirchen bis zu den Pyrenäen sind es **10 Bildschirmseiten**. Szene `Assets/Landschaft/Szenen/Wanderkarte_Frankreich.unity`, Menü **Landschaft → Wanderkarte Frankreich bauen**.
 
-Sie ist die mittlere von drei Stufen: [[Erdball]] (die ganze Erde) → **Wanderkarte** (1 Einheit = 2,5 km) → Lager, die Sammel-Testszene ([[Welt]], 1 Einheit = 2,5 m). Zwischen Karte und Lager liegt genau der Faktor 1 000.
+Sie ist die mittlere von drei Stufen: [[Erdball]] (die ganze Erde) → **Wanderkarte** (1 Einheit = 2,5 km) → Lager, die Sammel-Testszene ([[Welt]], 1 Einheit = 2,5 m). Zwischen Karte und Lager liegt genau der Faktor 1 000. Auf dem Erdball liegt die Wanderkarte als feiner Flicken über Frankreich (siehe [[Erdball]], Abschnitt Flicken).
 
 ![Übersicht: Frankreich vor 21 000 Jahren, trockener Ärmelkanal, Alpen- und Pyrenäengletscher, Eiskappen im Zentralmassiv](../Erde/Wanderkarte_Uebersicht.jpg)
 

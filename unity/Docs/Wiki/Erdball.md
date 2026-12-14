@@ -116,7 +116,7 @@ Die Listen mit Alter und Fund stehen in `erde_eiszeit.py` (`MENSCHEN`, `SPAETER`
 
 ## Bedienung
 
-`ErdballKamera.cs` (Input System): **linke Maustaste ziehen** dreht, **Mausrad** (oder Bild ↑/↓) zoomt von gut 5 Erdradien bis knapp über die Berge, **Pfeiltasten** drehen. **1–4** Jahreszeit (Nord: Frühling … Winter), **Leertaste** Zeit anhalten, **+ / −** Zeitraffer (× 0,25 bis × 16), **N** Namen ein/aus, **M** nächster Fundort, **J** Ebene jüngere Steinzeit, **S** mit der Sonne mitdrehen (Tagseite bleibt vorn), **H** Anzeige aus. Oben links stehen Tag, Uhrzeit in Greenwich, Sonnenstand, Jahreszeiten beider Halbkugeln, Zahl der Regen-, Gewitter- und Sturmwolken und was unter der Bildmitte liegt (Zone, Höhe). Namen erscheinen je nach Abstand: Meere und Eisschilde von weit, Gebirge, Länder und Seen näher, Fundorte aus der Nähe.
+`ErdballKamera.cs` (Input System): **linke Maustaste ziehen** dreht, **Mausrad** (oder Bild ↑/↓) zoomt von gut 5 Erdradien bis knapp über die Berge (über dem Flicken in Frankreich bis 220 km), **Pfeiltasten** drehen. **1–4** Jahreszeit (Nord: Frühling … Winter), **Leertaste** Zeit anhalten, **+ / −** Zeitraffer (× 0,25 bis × 16), **N** Namen ein/aus, **M** nächster Fundort, **J** Ebene jüngere Steinzeit, **S** mit der Sonne mitdrehen (Tagseite bleibt vorn), **H** Anzeige aus. Oben links stehen Tag, Uhrzeit in Greenwich, Sonnenstand, Jahreszeiten beider Halbkugeln, Zahl der Regen-, Gewitter- und Sturmwolken und was unter der Bildmitte liegt (Zone, Höhe). Namen erscheinen je nach Abstand: Meere und Eisschilde von weit, Gebirge, Länder und Seen näher, Fundorte aus der Nähe.
 
 ![Beringia: die Landbrücke zwischen Sibirien und Alaska, eisfrei, Kordilleren-Eisschild](../Erde/Erdball_Beringia.jpg)
 ![Nordpol im Sommer: Eisschilde, ganzjähriges Meereis](../Erde/Erdball_Nordpol.jpg)
@@ -141,6 +141,36 @@ Die Spielwelt ist auf dem Globus also kleiner als ein Pixel. Einbinden ließe si
 
 Daraus ist die [[Wanderkarte]] geworden: 1 Einheit = 2,5 km (genau 1 000 × größer als im Lager), Höhen aus ETOPO 2022 mit 15″, Dünkirchen bis Pyrenäen in 10 Bildschirmseiten. Das ergibt drei Stufen: **Erdball** (Überblick) → **Wanderkarte** (der Stamm zieht als Gruppe über Steppe, Flüsse und an den Eisrand) → **Lager** (die Sammel-Testszene, 1 Einheit = 2,5 m).
 
+### Flicken: die Wanderkarte auf dem Erdball
+
+Über Frankreich liegt die [[Wanderkarte]] als feiner **Flicken** auf der Kugel. Dort ist jedes Viereck 2,5 km breit statt rund 39 km, also etwa 15-mal feiner. Die Höhen stammen aus ETOPO 2022 (15″) statt ETOPO5. Ein Flicken für die ganze Erde in dieser Auflösung bräuchte rund 100 Millionen Vierecke und etwa 10 GB Höhendaten, deshalb gibt es ihn nur dort, wo die Wanderkarte schon gerechnet ist.
+
+| | grobe Kugel | Flicken |
+|---|---|---|
+| Fläche | ganze Erde | Dünkirchen bis Pyrenäen, Biskaya bis Alpen (1 100 × 1 040 km) |
+| Viereck | rund 39 km | 2,5 km (ein Feld der Wanderkarte) |
+| Vierecke | 6 × 256 × 256 = 393 216 | 440 × 416 = 183 040 |
+| Höhendaten | ETOPO5 (5′) | ETOPO 2022 (15″) |
+
+![Frankreich auf dem Erdball: links und rechts die grobe Kugel, in der Mitte der Flicken mit Flüssen, Gletschern und Fundorten](../Erde/Erdball_Flicken_frankreich.jpg)
+
+So passt der Flicken auf die Kugel:
+
+- **Aussparen:** Grobe Vierecke, deren vier Ecken alle im Flicken liegen, werden nicht gebaut (bei Auflösung 256 sind es 763). Seen und Flüsse der Kugel fallen im Flicken weg; dort zeigt die Wanderkarte ihre eigenen 201 Flüsse.
+- **Höhe:** Die große Form kommt von der Kugel, also dieselbe Höhe mit derselben Überhöhung (Land 25-fach). Dazu kommen die feinen Täler und Grate der Wanderkarte, 8-fach überhöht (`FlickenUeberhoehung`). Mit 25-fach wären 2,5 km breite Täler senkrechte Schluchten.
+- **Rand:** Auf den äußeren 20 Feldern (50 km, `FlickenRand`) gehen die Einzelheiten gegen null. So schließt der Flicken ohne Stufe an die Kugel an. Ganz am Rand liegt er knapp unter der Kugel, deren Randvierecke dort ein Stück überstehen.
+- **Küste:** Land liegt über, Meer unter dem eiszeitlichen Meeresspiegel. Es gilt die Küste der Wanderkarte; das Meer ist nach der Tiefe getönt wie auf der Kugel.
+- **Farben und Jahreszeiten:** Zone und Stufe kommen aus der Wanderkarte, die Farben aus derselben Palette der Bodenplatten. Der Flicken färbt sich mit der Kugel um.
+- **Fundorte:** Kommt die Kamera näher als 1,25 Erdradien (`FlickenNah`), zeigt der Flicken die 39 Fundorte der Wanderkarte mit kleinem Feuer. Dafür verschwinden die groben Sammelorte des Erdballs samt großem Feuer, etwa „Lascaux und Dordogne“. Überdecken sich zwei feine Namen auf dem Bildschirm, bleibt nur der erste stehen. Taste **M** springt weiter nur die groben Fundorte an.
+- **Kamera:** Über dem Flicken darf sie bis 2,2 Einheiten (220 km) an den Meeresspiegel heran, sonst bis 6 Einheiten. Wer den Flicken verlässt, wird wieder hochgehoben.
+- **Abfragen:** `Punkt(breite, länge)` liefert im Flicken die feine Höhe, so stehen Namen, Feuer und Steinmale auf dem feinen Gelände. `ImFlicken`, `FlickenFeld`, `FlickenGrad` und `FlickenHoehe` rechnen zwischen Breite/Länge und den Feldern der Wanderkarte um, mit derselben Projektion wie `wanderkarte.py`.
+
+![Vézère-Tal aus 260 km Höhe: Lascaux, Font-de-Gaume, Cussac, Flüsse der Wanderkarte, rechts die Gletscher des Zentralmassivs](../Erde/Erdball_Flicken_dordogne.jpg)
+![Alpen im Flicken: Eisstromnetz mit Graten und Tälern](../Erde/Erdball_Flicken_alpen.jpg)
+![Westeuropa von weiter weg: der Flicken in der groben Kugel](../Erde/Erdball_Flicken_europa.jpg)
+
+Die Daten liest der Erdball mit derselben Funktion wie die Wanderkarte (`Wanderkarte.LeseRaster`). Ändert sich die Wanderkarte (`python3 wanderkarte.py`), ändert sich der Flicken mit.
+
 ## Dateien
 
 | Datei | Aufgabe |
@@ -149,14 +179,16 @@ Daraus ist die [[Wanderkarte]] geworden: 1 Einheit = 2,5 km (genau 1 000 × grö
 | `Scripts/Erdball.cs` | Kugel, Meer, Meereis, Seen, Flüsse, Lufthülle, Beschriftung, Jahreszeitenfarben; Abfragen `HoeheBei`, `ZoneBei`, `MeereisBei`, `Punkt` |
 | `Scripts/ErdballHimmel.cs` | Erddrehung, Sonne mit Achsneigung, Mond, Sterne |
 | `Scripts/ErdballWetter.cs` | Wolken, Windgürtel, Regen, Schnee, Gewitter, Wirbelstürme |
-| `Scripts/ErdballKamera.cs` | Drehen, Zoomen, Tasten, Anzeige |
+| `Scripts/ErdballFlicken.cs` | Flicken: Wanderkarte Frankreich fein auf der Kugel (Gelände, Flüsse, Fundorte, Umrechnung) |
+| `Scripts/ErdballKamera.cs` | Drehen, Zoomen (über dem Flicken näher), Tasten, Anzeige |
 | `Editor/ErdballSzene.cs` | Szene bauen, Farben aus den Bodenplatten lesen (`Palette()`) |
 | `Shader/Vertexfarbe.shader`, `Shader/Atmosphaere.shader` | Erde (Vertexfarben, Sonne, dunkle Nacht), Lufthülle |
-| `Editor/Tests/ErdballTests.cs` | Tests (siehe [[Tests]]) |
+| `Editor/Tests/ErdballTests.cs`, `Editor/Tests/ErdballFlickenTests.cs` | Tests (siehe [[Tests]]) |
 
 ## Noch offen
 
-- Die Kacheln selbst (Halme, Kiesel, Spalten) sind bei 39 km je Viereck nicht zu sehen; erst ein näherer Erdball (Radius 637 oder Ausschnitte) kann die Bodenplatten als Modelle zeigen.
+- Die Kacheln selbst (Halme, Kiesel, Spalten) sind bei 39 km je Viereck nicht zu sehen; erst ein näherer Erdball (Radius 637 oder Ausschnitte) kann die Bodenplatten als Modelle zeigen. Ein erster Ausschnitt ist der Flicken über Frankreich (2,5 km).
+- Feine Flicken gibt es nur über Frankreich. Weitere Gegenden bräuchten je eine eigene Wanderkarte; für die ganze Erde wären Kacheln nötig, die beim Heranzoomen feiner werden.
 - Die Eisumrisse sind von Hand nach Karten gesetzt (rund 50 Punkte je Schild), keine Modellrechnung.
 - Die Wolken zeigen das Klima, kein gerechnetes Wetter.
 - Dicht beieinander liegende Orte überlagern sich mit den Namen (Jericho und ʿAin Ghazal, Göbekli Tepe und Nevalı Çori, die beiden Malta-Orte).

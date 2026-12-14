@@ -16,7 +16,7 @@ namespace Landschaft
     /// bleiben im Sommerkleid, Schnee nur in kalten Gegenden. Das Meereis wächst im Winter der jeweiligen Halbkugel.
     /// </summary>
     [ExecuteAlways]
-    public sealed class Erdball : MonoBehaviour
+    public sealed partial class Erdball : MonoBehaviour
     {
         public const int W = 1440, H = 720, Zonen = 14;
         public const float Meeresspiegel = -120f;
@@ -50,7 +50,9 @@ namespace Landschaft
         public int AnzahlSeen { get; private set; }
         public readonly List<Ort> Orte = new List<Ort>();
 
-        [Serializable] public class Ort { public string art, name, fund; public float laenge, breite; public int alter; [NonSerialized] public Transform Schild; }
+        [Serializable] public class Ort { public string art, name, fund; public float laenge, breite; public int alter; [NonSerialized] public Transform Schild;
+            /// <summary>Fein: Fundort der Wanderkarte (nur nah zu sehen). ImFlicken: Ort des Erdballs, der im Flicken liegt.</summary>
+            [NonSerialized] public bool Fein, ImFlicken; }
         [Serializable] class FlussListe { public Fluss[] fluesse; }
         [Serializable] class Fluss { public int rang, schelf; public float[] p; }
         [Serializable] class SeeListe { public See[] seen; }
@@ -132,6 +134,7 @@ namespace Landschaft
         /// <summary>Punkt auf der Oberfläche (lokal), <paramref name="ueber"/> Einheiten darüber.</summary>
         public Vector3 Punkt(float breite, float laenge, float ueber = 0f)
         {
+            if (FlickenFeld(breite, laenge, out float fx, out float fz)) return Richtung(breite, laenge) * (FeinRadius(fx, fz) + ueber);
             float h = HoeheBei(breite, laenge);
             int z = ZoneBei(breite, laenge);
             float r = z == MEER ? Mathf.Max(Radius, Abstand(h)) : Mathf.Max(Abstand(h), Radius + 0.04f);
@@ -153,12 +156,15 @@ namespace Landschaft
             for (int i = transform.childCount - 1; i >= 0; i--) if (transform.GetChild(i).name == "Gebaut") DestroyImmediate(transform.GetChild(i).gameObject);
             Lade();
             if (!Geladen) return;
+            LadeFlicken();
             var go = new GameObject("Gebaut") { hideFlags = HideFlags.DontSave };
             gebaut = go.transform; gebaut.SetParent(transform, false);
             BaueOberflaeche();
+            BaueFlicken();
             BaueMeer();
             BaueSeen();
             BaueFluesse();
+            BaueFlickenFluesse();
             BaueLufthuelle();
             BaueOrte();
             ZeigeEbenen();
@@ -227,12 +233,13 @@ namespace Landschaft
                     {
                         int nx = Mathf.Min(C, N - cx), ny = Mathf.Min(C, N - cy);
                         // Ecken mit Höhen
-                        var ecke = new Vector3[(nx + 1) * (ny + 1)];
+                        var ecke = new Vector3[(nx + 1) * (ny + 1)]; var drin = new bool[ecke.Length];
                         for (int y = 0; y <= ny; y++)
                             for (int x = 0; x <= nx; x++)
                             {
                                 var d = Wuerfelpunkt(seite, (cx + x) * 2f / N - 1f, (cy + y) * 2f / N - 1f);
                                 BreiteLaenge(d, out float b, out float l);
+                                drin[y * (nx + 1) + x] = ImFlicken(b, l);
                                 float h = HoeheBei(b, l);
                                 int z = ZoneBei(b, l);
                                 float r = Abstand(h);
@@ -255,7 +262,9 @@ namespace Landschaft
                                     uint s = (Streu(c / 5, rz / 5) % 100 * 6 + Streu(c / 2 + 7, rz / 2 + 3) % 100 * 3 + Streu(c, rz) % 100) / 10;
                                     stufe = (byte)(s < 33 ? 0 : s < 70 ? 1 : 2);
                                 }
-                                L.Viereck(p00, p10, p11, p01, (byte)z, stufe, KlimaBei(z, b, h));
+                                // ganz im Flicken: hier liegt die feine Wanderkarte, das grobe Viereck fällt weg
+                                bool weg = drin[y * (nx + 1) + x] && drin[y * (nx + 1) + x + 1] && drin[(y + 1) * (nx + 1) + x + 1] && drin[(y + 1) * (nx + 1) + x];
+                                if (weg) GrobAusgespart++; else L.Viereck(p00, p10, p11, p01, (byte)z, stufe, KlimaBei(z, b, h));
                                 if (z == MEER)
                                 {
                                     int e = MeereisBei(b, l);
@@ -371,6 +380,7 @@ namespace Landschaft
                 for (int k = 0; k + 5 < s.d.Length; k += 6)
                 {
                     float b = (s.d[k + 1] + s.d[k + 3] + s.d[k + 5]) / 3f;
+                    if (ImFlicken(b, (s.d[k] + s.d[k + 2] + s.d[k + 4]) / 3f)) continue;   // im Flicken zeigt die Wanderkarte die Seen
                     var kl = KlimaBei(SEE, b, s.spiegel);
                     L.Dreieck(Richtung(s.d[k + 1], s.d[k]) * r, Richtung(s.d[k + 3], s.d[k + 2]) * r, Richtung(s.d[k + 5], s.d[k + 4]) * r, SEE, 1, kl);
                 }
@@ -394,6 +404,7 @@ namespace Landschaft
                 for (int i = 0; i < n - 1; i++)
                 {
                     Vector3 a = pkt[i], c = pkt[i + 1];
+                    if (ImFlicken(f.p[i * 2 + 1], f.p[i * 2]) && ImFlicken(f.p[i * 2 + 3], f.p[i * 2 + 2])) continue;   // im Flicken: feine Flüsse
                     var seitA = Vector3.Cross(a.normalized, (c - a)).normalized * breite * 0.5f;
                     Vector3 rueck = i > 0 ? pkt[i - 1] : a, vor = i + 2 < n ? pkt[i + 2] : c;
                     var sa = Vector3.Cross(a.normalized, c - rueck).normalized * breite * 0.5f;
@@ -421,10 +432,12 @@ namespace Landschaft
                 bool mensch = art == "Menschen", spaet = art == "Jungsteinzeit", ort = mensch || spaet;
                 var go = new GameObject(o.name) { hideFlags = HideFlags.DontSave };
                 go.transform.SetParent(halter, false);
-                go.transform.localPosition = Punkt(o.breite, o.laenge, ort ? 0.55f : 0.9f);
+                float kf = o.Fein ? 0.12f : 1f;   // Fundorte der Wanderkarte: klein, nur aus der Nähe
+                o.ImFlicken = !o.Fein && ImFlicken(o.breite, o.laenge);
+                go.transform.localPosition = Punkt(o.breite, o.laenge, (ort ? 0.55f : 0.9f) * kf);
                 var tm = go.AddComponent<TextMesh>();
                 tm.text = mensch ? "▲ " + o.name : spaet ? "■ " + o.name + " (vor " + o.alter.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("de-DE")) + " J.)" : o.name;
-                tm.font = schrift; tm.fontSize = 48; tm.characterSize = (ort ? 0.2f : 0.34f) * Radius / 64f;
+                tm.font = schrift; tm.fontSize = 48; tm.characterSize = (ort ? 0.2f : 0.34f) * Radius / 64f * (o.Fein ? 0.25f : 1f);
                 tm.anchor = TextAnchor.LowerCenter; tm.alignment = TextAlignment.Center;
                 tm.color = o.art == "Eis" ? new Color(0.75f, 0.9f, 1f) : o.art == "Meer" ? new Color(0.6f, 0.8f, 1f) : o.art == "Gebirge" ? new Color(0.92f, 0.9f, 0.86f)
                     : o.art == "See" ? new Color(0.65f, 0.88f, 1f) : mensch ? new Color(1f, 0.72f, 0.3f) : spaet ? new Color(0.85f, 0.8f, 1f) : new Color(1f, 0.95f, 0.75f);
@@ -434,7 +447,7 @@ namespace Landschaft
                 if (mensch && Markierung != null)
                 {
                     // Lagerfeuer: kleine leuchtende Pyramide, nachts sichtbar
-                    var p = Punkt(o.breite, o.laenge, 0f); var up = p.normalized; var s = 0.22f * Radius / 64f;
+                    var p = Punkt(o.breite, o.laenge, 0f); var up = p.normalized; var s = 0.22f * Radius / 64f * kf;
                     var q = Quaternion.FromToRotation(Vector3.up, up);
                     var v = new List<Vector3> { Vector3.up * s * 1.6f, new Vector3(-s, 0, -s), new Vector3(s, 0, -s), new Vector3(s, 0, s), new Vector3(-s, 0, s) };
                     var mesh = new Mesh { name = "Feuer", hideFlags = HideFlags.DontSave };
@@ -462,7 +475,10 @@ namespace Landschaft
             if (liste.namen != null) foreach (var o in liste.namen) Schild(o, o.art);
             if (liste.menschen != null) foreach (var o in liste.menschen) Schild(o, "Menschen");
             if (liste.spaeter != null) foreach (var o in liste.spaeter) Schild(o, "Jungsteinzeit");
+            foreach (var o in FlickenFundorte()) Schild(o, "Menschen");
         }
+
+        readonly List<Rect> belegt = new List<Rect>();
 
         void LateUpdate()
         {
@@ -471,6 +487,7 @@ namespace Landschaft
             var cam = Camera.main;
             if (cam == null) return;
             var cp = cam.transform.position; float abst = (cp - transform.position).magnitude;
+            belegt.Clear();
             foreach (var o in Orte)
             {
                 if (o.Schild == null) continue;
@@ -478,10 +495,25 @@ namespace Landschaft
                 bool vorn = Vector3.Dot(n, (cp - p).normalized) > 0.2f;
                 bool sichtbar = Beschriftung && vorn && (o.art == "Menschen" || o.art == "Jungsteinzeit" ? abst < Radius * 2.4f : o.art == "Meer" || o.art == "Eis" ? abst > Radius * 1.6f
                     : o.art == "Gebirge" ? abst < Radius * 2.8f : abst < Radius * 3.6f);
+                // nah über dem Flicken: die feinen Fundorte der Wanderkarte statt der groben Sammelorte des Erdballs
+                if (o.Fein) sichtbar = Beschriftung && vorn && abst < Radius * FlickenNah;
+                else if (o.ImFlicken && o.art == "Menschen")
+                {
+                    bool fern = abst >= Radius * FlickenNah; sichtbar &= fern;
+                    for (int c = 0; c < o.Schild.childCount; c++) { var ch = o.Schild.GetChild(c).gameObject; if (ch.activeSelf != fern) ch.SetActive(fern); }   // auch das große Feuer
+                }
+                if (o.Fein && sichtbar)
+                {   // feine Namen, die einen schon gezeigten auf dem Bildschirm überdecken, bleiben verborgen
+                    var sp = cam.WorldToScreenPoint(p); float px = 18f;
+                    var r = new Rect(sp.x - o.name.Length * px * 0.28f, sp.y, (o.name.Length + 2) * px * 0.56f, px * 1.2f);
+                    foreach (var b in belegt) if (b.Overlaps(r)) { sichtbar = false; break; }
+                    if (sichtbar) belegt.Add(r);
+                }
                 var mr = o.Schild.GetComponent<MeshRenderer>();
                 if (mr.enabled != sichtbar) mr.enabled = sichtbar;
                 if (sichtbar) o.Schild.rotation = Quaternion.LookRotation(p - cp, cam.transform.up);
                 float g = Mathf.Clamp(abst / (Radius * 2.2f), 0.45f, 1.6f);
+                if (o.Fein) g = Vector3.Distance(cp, p) / (Radius * 0.3f);   // gleich groß auf dem Bildschirm (rund 18 Bildpunkte)
                 o.Schild.localScale = Vector3.one * g;
             }
         }

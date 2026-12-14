@@ -68,24 +68,31 @@ namespace Landschaft
         public void Lade(bool neu = false)
         {
             if (Daten == null || Info == null || (ecke != null && !neu)) return;
-            using (var ms = new MemoryStream(Daten.bytes))
-            using (var gz = new GZipStream(ms, CompressionMode.Decompress))
-            using (var aus = new MemoryStream())
-            {
-                gz.CopyTo(aus);
-                var b = aus.ToArray();
-                int w = BitConverter.ToInt32(b, 0), h = BitConverter.ToInt32(b, 4), o = 8;
-                Breite = w; Tiefe = h;
-                ecke = new short[(w + 1) * (h + 1)];
-                Buffer.BlockCopy(b, o, ecke, 0, ecke.Length * 2); o += ecke.Length * 2;
-                zone = new byte[w * h]; Buffer.BlockCopy(b, o, zone, 0, zone.Length); o += zone.Length;
-                stufe = new byte[w * h]; Buffer.BlockCopy(b, o, stufe, 0, stufe.Length);
-            }
+            LeseRaster(Daten.bytes, out int w, out int h, out ecke, out zone, out stufe);
+            Breite = w; Tiefe = h;
             var inh = JsonUtility.FromJson<Inhalt>(Info.text);
             Lon0 = inh.lon0; Lat0 = inh.lat0; Km = inh.km > 0 ? inh.km : Km; Start = inh.start; laeufe = inh.fluesse;
             Orte.Clear();
             if (inh.namen != null) Orte.AddRange(inh.namen);
             if (inh.orte != null) Orte.AddRange(inh.orte);
+        }
+
+        /// <summary>Liest Wanderkarte_*.bytes (gzip): Breite, Tiefe (int32), Eckhöhen in m (int16, (w+1)·(h+1)), Zone und Stufe je Feld.
+        /// Auch der Erdball liest so die Wanderkarte als feinen Flicken.</summary>
+        public static void LeseRaster(byte[] gzip, out int w, out int h, out short[] ecke, out byte[] zone, out byte[] stufe)
+        {
+            using (var ms = new MemoryStream(gzip))
+            using (var gz = new GZipStream(ms, CompressionMode.Decompress))
+            using (var aus = new MemoryStream())
+            {
+                gz.CopyTo(aus);
+                var b = aus.ToArray();
+                w = BitConverter.ToInt32(b, 0); h = BitConverter.ToInt32(b, 4); int o = 8;
+                ecke = new short[(w + 1) * (h + 1)];
+                Buffer.BlockCopy(b, o, ecke, 0, ecke.Length * 2); o += ecke.Length * 2;
+                zone = new byte[w * h]; Buffer.BlockCopy(b, o, zone, 0, zone.Length); o += zone.Length;
+                stufe = new byte[w * h]; Buffer.BlockCopy(b, o, stufe, 0, stufe.Length);
+            }
         }
 
         /// <summary>Höhe in m über dem heutigen Meer (Gletscher: Eisoberfläche), genau wie das Gelände-Mesh zerlegt.</summary>

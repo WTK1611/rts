@@ -7,7 +7,7 @@ namespace Landschaft
 {
     /// <summary>
     /// Kamera um den Erdball (Wiki: Erdball): linke Maustaste ziehen dreht, Mausrad zoomt (bis knapp über die Berge),
-    /// Pfeiltasten drehen auch. Tasten: 1–4 Jahreszeit der Nordhalbkugel (Frühling … Winter), Leertaste Zeit anhalten,
+    /// Pfeiltasten drehen auch. Über Frankreich (Flicken der Wanderkarte) geht es näher heran. Tasten: 1–4 Jahreszeit der Nordhalbkugel (Frühling … Winter), Leertaste Zeit anhalten,
     /// + und − Zeitraffer, N Namen ein/aus, M Fundorte der Menschen ansteuern, S mit der Sonne mitdrehen. Oben links
     /// eine Anzeige mit Zeit, Jahreszeiten und Wetter.
     /// </summary>
@@ -41,14 +41,14 @@ namespace Landschaft
                     Laenge -= d.x * f; Breite = Mathf.Clamp(Breite - d.y * f, -85f, 85f);
                 }
                 float rad = ms.scroll.ReadValue().y;
-                if (Mathf.Abs(rad) > 0.01f) zielAbstand = Mathf.Clamp(zielAbstand * Mathf.Pow(0.9f, Mathf.Sign(rad)), MinAbstand, MaxAbstand);
+                if (Mathf.Abs(rad) > 0.01f) zielAbstand = Mathf.Clamp(zielAbstand * Mathf.Pow(0.9f, Mathf.Sign(rad)), NaechsterAbstand, MaxAbstand);
             }
             if (kb != null)
             {
                 float t = 60f * dt * Mathf.Clamp(Abstand / 200f, 0.15f, 1.5f);
                 if (kb.leftArrowKey.isPressed) Laenge -= t; if (kb.rightArrowKey.isPressed) Laenge += t;
                 if (kb.upArrowKey.isPressed) Breite = Mathf.Min(85f, Breite + t); if (kb.downArrowKey.isPressed) Breite = Mathf.Max(-85f, Breite - t);
-                if (kb.pageUpKey.isPressed) zielAbstand = Mathf.Max(MinAbstand, zielAbstand * (1f - dt)); if (kb.pageDownKey.isPressed) zielAbstand = Mathf.Min(MaxAbstand, zielAbstand * (1f + dt));
+                if (kb.pageUpKey.isPressed) zielAbstand = Mathf.Max(NaechsterAbstand, zielAbstand * (1f - dt)); if (kb.pageDownKey.isPressed) zielAbstand = Mathf.Min(MaxAbstand, zielAbstand * (1f + dt));
                 if (Jahr != null)
                 {
                     if (kb.digit1Key.wasPressedThisFrame) Jahr.Setze(0); if (kb.digit2Key.wasPressedThisFrame) Jahr.Setze(1);
@@ -64,10 +64,14 @@ namespace Landschaft
                 if (kb.jKey.wasPressedThisFrame && Erde != null) { Erde.Jungsteinzeit = !Erde.Jungsteinzeit; fundort = -1; }
             }
 #endif
+            zielAbstand = Mathf.Max(zielAbstand, NaechsterAbstand);   // wer den Flicken verlässt, wird wieder auf MinAbstand gehoben
             if (Application.isPlaying) Time.timeScale = Zeitraffer;
             Abstand = Mathf.Lerp(Abstand, zielAbstand, 1f - Mathf.Exp(-8f * dt));
             Stelle();
         }
+
+        /// <summary>Über dem Flicken (Wanderkarte, 2,5 km) darf die Kamera bis 2 Einheiten (200 km) an den Boden heran, sonst bis <see cref="MinAbstand"/>.</summary>
+        public float NaechsterAbstand => Erde != null && Erde.ImFlicken(Breite, Laenge) ? Mathf.Min(MinAbstand, Erde.Radius * 1.035f) : MinAbstand;
 
         public void NaechsterFundort()
         {
@@ -79,7 +83,7 @@ namespace Landschaft
         }
 
         /// <summary>Ziele für Taste M: die Fundorte um 21 000 Jahre, mit Ebene J die Orte der jüngeren Steinzeit.</summary>
-        System.Collections.Generic.List<Erdball.Ort> Fundorte() => Erde.Orte.FindAll(o => o.art == (Erde.Jungsteinzeit ? "Jungsteinzeit" : "Menschen"));
+        System.Collections.Generic.List<Erdball.Ort> Fundorte() => Erde.Orte.FindAll(o => !o.Fein && o.art == (Erde.Jungsteinzeit ? "Jungsteinzeit" : "Menschen"));
 
         public string Fundort
         {

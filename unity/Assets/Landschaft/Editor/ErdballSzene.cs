@@ -52,6 +52,9 @@ namespace Landschaft.EditorTools
             erde.Fluesse = AssetDatabase.LoadAssetAtPath<TextAsset>(Erde + "/Erde_Eiszeit_Fluesse.json");
             erde.Seen = AssetDatabase.LoadAssetAtPath<TextAsset>(Erde + "/Erde_Eiszeit_Seen.json");
             erde.Namen = AssetDatabase.LoadAssetAtPath<TextAsset>(Erde + "/Erde_Eiszeit_Namen.json");
+            // Flicken: die Wanderkarte Frankreich (2,5 km je Feld) liegt fein auf der Kugel
+            erde.FlickenDaten = AssetDatabase.LoadAssetAtPath<TextAsset>(Erde + "/Wanderkarte_Frankreich.bytes");
+            erde.FlickenInfo = AssetDatabase.LoadAssetAtPath<TextAsset>(Erde + "/Wanderkarte_Frankreich.json");
             erde.Radius = radius; erde.Aufloesung = aufloesung; erde.Jahr = jahr;
             erde.Farben = Palette();
             erde.Boden = Mat("Erdball_Boden", "Landschaft/Vertexfarbe", Color.white);
