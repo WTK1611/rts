@@ -42,16 +42,16 @@ Unser Stamm lebt vor 21 000 Jahren im **Solutréen**. Für ihn haben die Orte dr
 
 ## Abgleich mit der Wanderkarte
 
-Die [[Wanderkarte]] (`unity/Tools/Erde/wanderkarte.py`) kennt heute 22 Fundorte (`FUNDORTE`) und 8 Orte der Jungsteinzeit (`SPAET`). In den Tabellen unten sind sie in der Spalte **Spiel** mit ✔ markiert. Die Koordinaten im Spiel sind auf 0,01° gerundet und stimmen mit Wikidata auf wenige Kilometer überein.
+Die [[Wanderkarte]] (`unity/Tools/Erde/wanderkarte.py`) kennt 39 Fundorte (`FUNDORTE`) und 8 Orte der Jungsteinzeit (`SPAET`). In den Tabellen unten sind sie in der Spalte **Spiel** mit ✔ markiert. Die Koordinaten im Spiel sind auf 0,01° gerundet und stimmen mit Wikidata auf wenige Kilometer überein.
 
-Gut zum Ergänzen, weil sie unsere Zeit oder die Kunst davor zeigen:
+Am 14.12.2026 kamen 17 Orte dazu (jetzt 39 Fundorte der Eiszeit): Pair-non-Pair, La Gravette, Goyet, Tête du Lion, Grotte Chabot, Gorge d'Enfer, Fourneau du Diable, Roc-de-Sers, Le Placard, Chufín, El Mirón, Erralla, Ekain, Les Combarelles, Teyjat, Verberie und Bonn-Oberkassel. Ausgewählt wurden alle Orte auf der Karte, deren Kultur oder Alter aus den gelesenen Wikipedia-Artikeln stammt (Quelle **W**). Fehlt das Jahr, gilt die Mitte der Kultur (Gravettien 26 000, Solutréen 20 000, Magdalénien 15 000). Einzelheiten stehen in [[Wanderkarte]].
+
+Noch nicht auf der Karte, weil ihr Alter nur aus dem Gedächtnis stammt (Quelle **F**) und erst geprüft werden sollte:
 
 | Ort | Warum |
 |---|---|
-| Grotte de la Tête du Lion, Roc-de-Sers, Fourneau du Diable, Grotte du Placard, Grotte Chabot, Cueva de Chufín, El Mirón | Solutréen-Fundorte, also unsere Zeit |
-| Abri Pataud, Abri de Cro-Magnon, Abri du Poisson, Cougnac, Pair-non-Pair, La Gravette | Gravettien und älter, nahe am Startgebiet |
-| Erralla | erster unbestrittener Hund (rund 17 500) |
-| Les Combarelles, Cap Blanc, Les Trois-Frères, Tuc d'Audoubert, Roc-aux-Sorciers | später bemalt, gute Kandidaten für „Höhle, die der Stamm bemalen kann“ |
+| Abri Pataud, Abri de Cro-Magnon, Abri du Poisson, Cougnac | Gravettien und älter, nahe am Startgebiet |
+| Cap Blanc, Les Trois-Frères, Tuc d'Audoubert, Roc-aux-Sorciers | später bemalt, gute Kandidaten für „Höhle, die der Stamm bemalen kann“ |
 | Grotte de Spy, La Ferrassie, Le Moustier | Neandertaler-Orte für Ereignisse mit alten Knochen |
 
 ## Alle Orte
@@ -102,7 +102,7 @@ Viel älter als unsere Zeit: Lagerplätze des Homo heidelbergensis und der Neand
 | Vogelherdhöhle | Fundplatz | Aurignacien | 40 000 | kleine Tierfiguren aus Elfenbein | 48.5586, 10.1943 | außerhalb |  | F | [Q2529989](https://www.wikidata.org/wiki/Q2529989) |
 | Kents Cavern | Fundplatz | Aurignacien | 41 000 | Kieferrest eines frühen Homo sapiens | 50.4682, -3.5030 | 64.0, 365.8 |  | F | [Q835378](https://www.wikidata.org/wiki/Q835378) |
 | Hohlenstein-Stadel | Fundplatz | Aurignacien | 40 000 | Löwenmensch | 48.5493, 10.1724 | außerhalb |  | F | [Q1498134](https://www.wikidata.org/wiki/Q1498134) |
-| Höhle von Pair-non-Pair | Bilderhöhle | Gravettien | 30 000 | Gravuren | 45.0390, -0.5018 | 141.3, 125.6 |  | W | [Q1643799](https://www.wikidata.org/wiki/Q1643799) |
+| Höhle von Pair-non-Pair | Bilderhöhle | Gravettien | 30 000 | Gravuren | 45.0390, -0.5018 | 141.3, 125.6 | ✔ | W | [Q1643799](https://www.wikidata.org/wiki/Q1643799) |
 | Fisch-Abri | Bilderhöhle | Gravettien | 25 000 | Lachs als Relief an der Decke | 44.9442, 0.9983 | 188.4, 121.4 |  | F | [Q480763](https://www.wikidata.org/wiki/Q480763) |
 | Rock of Solutré | Fundplatz | Gravettien, Solutréen | 20 000 | Fels über dem Pferdejagdplatz; Knochenlager über 1 ha | 46.2992, 4.7192 | 303.7, 181.3 | ✔ | W | [Q3437539](https://www.wikidata.org/wiki/Q3437539) |
 | Maisières | Fundplatz | Gravettien | 33 000 | Maisières-Canal (Koordinate des Orts) | 50.4902, 3.9628 | 275.6, 366.8 |  | F | [Q3278531](https://www.wikidata.org/wiki/Q3278531) |
@@ -117,7 +117,7 @@ Viel älter als unsere Zeit: Lagerplätze des Homo heidelbergensis und der Neand
 | abri de Laussel | Fundplatz | Gravettien | 25 000 | Venus mit dem Horn | 44.9500, 1.1500 | 193.2, 121.7 | ✔ | S | [Q106206549](https://www.wikidata.org/wiki/Q106206549) |
 | Grotte du Pape | Fundplatz | Gravettien | 25 000 | Dame von Brassempouy, ältestes Gesicht aus Elfenbein | 43.6294, -0.7185 | 132.4, 63.2 | ✔ | S | [Q18005444](https://www.wikidata.org/wiki/Q18005444) |
 | Abri Blanchard | Fundplatz | Aurignacien |  | Wohnplatz | 45.0002, 1.1010 | 191.7, 123.9 |  | F | [Q22988132](https://www.wikidata.org/wiki/Q22988132) |
-| La Gravette | Fundplatz | Gravettien |  | Namensgeber des Gravettien | 44.8044, 0.7323 | 179.9, 115.2 |  | W | [Q11752440](https://www.wikidata.org/wiki/Q11752440) |
+| La Gravette | Fundplatz | Gravettien |  | Namensgeber des Gravettien | 44.8044, 0.7323 | 179.9, 115.2 | ✔ | W | [Q11752440](https://www.wikidata.org/wiki/Q11752440) |
 | Trou Magrite | Fundplatz | Aurignacien |  | Höhle | 50.2222, 4.9136 | 303.0, 354.9 |  | F | [Q104836757](https://www.wikidata.org/wiki/Q104836757) |
 
 ### Solutréen (13)
@@ -128,17 +128,17 @@ Viel älter als unsere Zeit: Lagerplätze des Homo heidelbergensis und der Neand
 |---|---|---|---|---|---|---|---|---|---|
 | Höhle von Altamira | Bilderhöhle | Solutréen, Magdalénien | 36 000–13 000 | Decke mit Wisenten (um 18 500) | 43.3833, -4.1167 | 22.1, 52.3 | ✔ | S | [Q133575](https://www.wikidata.org/wiki/Q133575) |
 | El-Castillo-Höhle | Bilderhöhle | Aurignacien bis Magdalénien | über 40 000 | rote Scheiben, älteste Höhlenkunst Europas | 43.2923, -3.9655 | 26.7, 48.3 | ✔ | S | [Q770666](https://www.wikidata.org/wiki/Q770666) |
-| Höhle von Chufín | Bilderhöhle | Solutréen |  | Bilderhöhle des Solutréen | 43.2906, -4.4581 | 10.7, 48.2 |  | W | [Q5054949](https://www.wikidata.org/wiki/Q5054949) |
+| Höhle von Chufín | Bilderhöhle | Solutréen |  | Bilderhöhle des Solutréen | 43.2906, -4.4581 | 10.7, 48.2 | ✔ | W | [Q5054949](https://www.wikidata.org/wiki/Q5054949) |
 | Laugerie-Haute | Bilderhöhle | Solutréen | 21 000 | Felsdach der Solutréen-Jäger | 44.9532, 1.0033 | 188.6, 121.8 | ✔ | S | [Q555427](https://www.wikidata.org/wiki/Q555427) |
 | Höhlen von Isturitz und Oxocelhaya | Bilderhöhle | Aurignacien bis Magdalénien | 22 000 | Flöten aus Geierknochen | 43.3528, -1.2061 | 116.2, 51.0 | ✔ | S | [Q770589](https://www.wikidata.org/wiki/Q770589) |
 | Abri Pataud | Fundplatz | Aurignacien bis Solutréen | 22 000 | Felsdach mit vielen Schichten | 44.9370, 1.0127 | 188.9, 121.1 |  | F | [Q331390](https://www.wikidata.org/wiki/Q331390) |
-| El Mirón Cave | Fundplatz | Solutréen, Magdalénien |  | Öhrnadel des oberen Solutréen | 43.2465, -3.4512 | 43.2, 46.3 |  | W | [Q16554326](https://www.wikidata.org/wiki/Q16554326) |
-| grotte Chabot | Bilderhöhle | Solutréen |  | Gravuren | 44.3217, 4.5441 | 301.0, 93.9 |  | W | [Q3117092](https://www.wikidata.org/wiki/Q3117092) |
-| Roc-de-Sers | Bilderhöhle | Solutréen | 19 000 | Steinfries mit Reliefs | 45.5750, 0.3294 | 167.9, 149.3 |  | W | [Q2160122](https://www.wikidata.org/wiki/Q2160122) |
-| Grotte du Placard | Bilderhöhle | Solutréen, Magdalénien |  | Spitzen, Gravuren | 45.6897, 0.4197 | 170.8, 154.4 |  | W | [Q3117243](https://www.wikidata.org/wiki/Q3117243) |
+| El Mirón Cave | Fundplatz | Solutréen, Magdalénien |  | Öhrnadel des oberen Solutréen | 43.2465, -3.4512 | 43.2, 46.3 | ✔ | W | [Q16554326](https://www.wikidata.org/wiki/Q16554326) |
+| grotte Chabot | Bilderhöhle | Solutréen |  | Gravuren | 44.3217, 4.5441 | 301.0, 93.9 | ✔ | W | [Q3117092](https://www.wikidata.org/wiki/Q3117092) |
+| Roc-de-Sers | Bilderhöhle | Solutréen | 19 000 | Steinfries mit Reliefs | 45.5750, 0.3294 | 167.9, 149.3 | ✔ | W | [Q2160122](https://www.wikidata.org/wiki/Q2160122) |
+| Grotte du Placard | Bilderhöhle | Solutréen, Magdalénien |  | Spitzen, Gravuren | 45.6897, 0.4197 | 170.8, 154.4 | ✔ | W | [Q3117243](https://www.wikidata.org/wiki/Q3117243) |
 | Cueva del Parpalló | Fundplatz | Solutréen |  | rund 5 000 bemalte Steinplatten | 39.0042, -0.2717 | außerhalb |  | W | [Q8464929](https://www.wikidata.org/wiki/Q8464929) |
-| Fourneau du Diable | Fundplatz | Solutréen |  | Relief, Werkplatz | 45.3349, 0.5950 | 176.0, 138.7 |  | W | [Q1440044](https://www.wikidata.org/wiki/Q1440044) |
-| grotte de la Tête du Lion | Bilderhöhle | Solutréen | 21 000 | rotes Wildrind | 44.3276, 4.5484 | 301.2, 94.1 |  | W | [Q2377720](https://www.wikidata.org/wiki/Q2377720) |
+| Fourneau du Diable | Fundplatz | Solutréen |  | Relief, Werkplatz | 45.3349, 0.5950 | 176.0, 138.7 | ✔ | W | [Q1440044](https://www.wikidata.org/wiki/Q1440044) |
+| grotte de la Tête du Lion | Bilderhöhle | Solutréen | 21 000 | rotes Wildrind | 44.3276, 4.5484 | 301.2, 94.1 | ✔ | W | [Q2377720](https://www.wikidata.org/wiki/Q2377720) |
 
 ### Magdalénien und Azilien (43)
 
@@ -148,17 +148,17 @@ Jünger als unsere Zeit (ab etwa 18 000). Lascaux, Niaux und Font-de-Gaume sind 
 |---|---|---|---|---|---|---|---|---|---|
 | Höhle von Lascaux | Fundplatz | Magdalénien | 17 000 | Pferde, Stiere, Hirsche; Seil und Fettlampen gefunden | 45.0538, 1.1710 | 193.9, 126.3 | ✔ | W | [Q172125](https://www.wikidata.org/wiki/Q172125) |
 | Andernach | Fundplatz | Magdalénien | 15 500 | Lager am Martinsberg (Koordinate der Stadt) | 50.4397, 7.4017 | 373.2, 364.5 |  | F | [Q490058](https://www.wikidata.org/wiki/Q490058) |
-| Verberie | Fundplatz | Magdalénien |  | Jägerlager (Koordinate des Orts) | 49.3106, 2.7314 | 241.2, 314.6 |  | W | [Q815701](https://www.wikidata.org/wiki/Q815701) |
+| Verberie | Fundplatz | Magdalénien |  | Jägerlager (Koordinate des Orts) | 49.3106, 2.7314 | 241.2, 314.6 | ✔ | W | [Q815701](https://www.wikidata.org/wiki/Q815701) |
 | Gönnersdorf | Fundplatz | Magdalénien | 15 500 | Zeltlager, Zelte bis 8 m, gravierte Schieferplatten (Koordinate des Orts) | 50.4817, 7.2664 | 369.2, 366.4 | ✔ | W | [Q572490](https://www.wikidata.org/wiki/Q572490) |
 | Font-de-Gaume | Bilderhöhle | Magdalénien | 17 000 | mehrfarbige Wisente | 44.9347, 1.0289 | 189.4, 121.0 | ✔ | S | [Q914743](https://www.wikidata.org/wiki/Q914743) |
 | La Madeleine | Bilderhöhle | Magdalénien | 15 000 | Felsdach, Namensgeber des Magdalénien | 44.9669, 1.0364 | 189.6, 122.4 | ✔ | S | [Q551959](https://www.wikidata.org/wiki/Q551959) |
 | Höhle von Rouffignac | Bilderhöhle | Magdalénien | 13 000 | Höhle der hundert Mammuts | 45.0088, 0.9876 | 188.1, 124.3 | ✔ | S | [Q550252](https://www.wikidata.org/wiki/Q550252) |
 | Höhle von Niaux | Bilderhöhle | Magdalénien | 14 000–13 000 | Salon noir mit Wisenten | 42.8208, 1.5936 | 206.7, 27.5 | ✔ | W | [Q264242](https://www.wikidata.org/wiki/Q264242) |
 | Drei-Brüder-Höhle | Bilderhöhle | Magdalénien | 14 000 | „Zauberer“, ein Mischwesen aus Mensch und Tier | 43.0322, 1.2121 | 194.4, 36.8 |  | F | [Q736006](https://www.wikidata.org/wiki/Q736006) |
-| Les Combarelles | Fundplatz | Magdalénien | 13 000 | Hunderte Gravuren | 44.9436, 1.0422 | 189.8, 121.4 |  | W | [Q1487492](https://www.wikidata.org/wiki/Q1487492) |
+| Les Combarelles | Fundplatz | Magdalénien | 13 000 | Hunderte Gravuren | 44.9436, 1.0422 | 189.8, 121.4 | ✔ | W | [Q1487492](https://www.wikidata.org/wiki/Q1487492) |
 | Cueva de Tito Bustillo | Bilderhöhle | Magdalénien |  | Bilderhöhle | 43.4608, -5.0678 | außerhalb |  | F | [Q8352475](https://www.wikidata.org/wiki/Q8352475) |
 | Creswell Crags | Fundplatz | Magdalénien | 13 000 | Gravuren, nördlichste Höhlenkunst | 53.2612, -1.1979 | außerhalb |  | F | [Q2580424](https://www.wikidata.org/wiki/Q2580424) |
-| Höhle von Ekain | Bilderhöhle | Magdalénien | 14 000 | Pferde | 43.2367, -2.2756 | 81.3, 45.9 |  | W | [Q1414019](https://www.wikidata.org/wiki/Q1414019) |
+| Höhle von Ekain | Bilderhöhle | Magdalénien | 14 000 | Pferde | 43.2367, -2.2756 | 81.3, 45.9 | ✔ | W | [Q1414019](https://www.wikidata.org/wiki/Q1414019) |
 | Grotte de Santimamiñe | Bilderhöhle | Magdalénien |  | Bilderhöhle | 43.3467, -2.6367 | 69.9, 50.7 |  | F | [Q2993079](https://www.wikidata.org/wiki/Q2993079) |
 | Mezhyrich | Fundplatz | Epigravettien | 15 000 | Hütten aus Mammutknochen | 49.6150, 31.4342 | außerhalb |  | F | [Q959420](https://www.wikidata.org/wiki/Q959420) |
 | Höhle von Mas d’Azil | Bilderhöhle | Magdalénien, Azilien | 13 000 | Höhle, durch die ein Fluss fließt; Namensgeber des Azilien | 43.0694, 1.3547 | 199.0, 38.5 | ✔ | S | [Q1232844](https://www.wikidata.org/wiki/Q1232844) |
@@ -174,11 +174,11 @@ Jünger als unsere Zeit (ab etwa 18 000). Lascaux, Niaux und Font-de-Gaume sind 
 | Pincevent | Fundplatz | Magdalénien | 14 000 | Rentierjäger-Lager mit Feuerstellen | 48.3680, 2.8932 | 246.4, 272.9 | ✔ | S | [Q3388631](https://www.wikidata.org/wiki/Q3388631) |
 | Roc de Saint-Cirq | Bilderhöhle | Magdalénien |  | Gravur eines Mischwesens | 44.9261, 0.9675 | 187.4, 120.6 |  | F | [Q1163298](https://www.wikidata.org/wiki/Q1163298) |
 | Höhle von Tuc d’Audoubert | Bilderhöhle | Magdalénien | 14 000 | zwei Wisente aus Lehm | 43.0322, 1.2022 | 194.0, 36.8 |  | F | [Q1643818](https://www.wikidata.org/wiki/Q1643818) |
-| Höhle von Teyjat | Bilderhöhle | Magdalénien |  | Gravuren | 45.5861, 0.5714 | 175.5, 149.8 |  | W | [Q1643811](https://www.wikidata.org/wiki/Q1643811) |
+| Höhle von Teyjat | Bilderhöhle | Magdalénien |  | Gravuren | 45.5861, 0.5714 | 175.5, 149.8 | ✔ | W | [Q1643811](https://www.wikidata.org/wiki/Q1643811) |
 | Grotte von Bernifal | Bilderhöhle | Magdalénien |  | Bilderhöhle | 44.9311, 1.0675 | 190.6, 120.8 |  | F | [Q549339](https://www.wikidata.org/wiki/Q549339) |
 | Kesslerloch | Fundplatz | Magdalénien | 14 000 | weidendes Rentier auf Lochstab | 47.7454, 8.6936 | 420.4, 245.3 |  | F | [Q1739831](https://www.wikidata.org/wiki/Q1739831) |
 | La Marche (Höhle) | Bilderhöhle | Magdalénien | 15 000 | Gesichter auf Kalkplatten | 46.4062, 0.7246 | 180.8, 186.1 |  | F | [Q3117136](https://www.wikidata.org/wiki/Q3117136) |
-| Bonn-Oberkassel | Fundplatz | spätes Jungpaläolithikum | 14 200 | Doppelgrab mit Hund (Koordinate des Bahnhofs) | 50.7150, 7.1593 | 365.5, 376.7 |  | W | [Q800555](https://www.wikidata.org/wiki/Q800555) |
+| Bonn-Oberkassel | Fundplatz | spätes Jungpaläolithikum | 14 200 | Doppelgrab mit Hund (Koordinate des Bahnhofs) | 50.7150, 7.1593 | 365.5, 376.7 | ✔ | W | [Q800555](https://www.wikidata.org/wiki/Q800555) |
 | Roc-aux-Sorciers | Fundplatz | Magdalénien | 15 000 | Steinfries mit Frauen und Tieren | 46.7048, 0.8774 | 185.7, 199.3 |  | F | [Q3437324](https://www.wikidata.org/wiki/Q3437324) |
 | grotte de la Vache | Bilderhöhle | Magdalénien |  | Wohnhöhle | 42.8214, 1.5878 | 206.5, 27.5 |  | F | [Q3117204](https://www.wikidata.org/wiki/Q3117204) |
 | Höhle von Enlène | Bilderhöhle | Magdalénien |  | gravierte Platten | 43.0320, 1.2127 | 194.4, 36.8 |  | F | [Q1643784](https://www.wikidata.org/wiki/Q1643784) |
@@ -187,7 +187,7 @@ Jünger als unsere Zeit (ab etwa 18 000). Lascaux, Niaux und Font-de-Gaume sind 
 | grottes de Labastide | Bilderhöhle | Magdalénien |  | Pferd | 43.0328, 0.3458 | 166.2, 36.8 |  | F | [Q3117262](https://www.wikidata.org/wiki/Q3117262) |
 | grotte de Gabillou | Bilderhöhle | Magdalénien |  | Gravuren | 45.0398, 0.3807 | 169.1, 125.6 |  | F | [Q105025740](https://www.wikidata.org/wiki/Q105025740) |
 | site archéologique à Étiolles | Fundplatz | Magdalénien | 14 000 | Rentierjäger-Lager an der Seine | 48.6331, 2.4655 | 233.7, 284.6 | ✔ | S | [Q127416542](https://www.wikidata.org/wiki/Q127416542) |
-| Erralla | Fundplatz | Magdalénien | 17 500 | erster unbestrittener Hund | 43.2083, -2.1822 | 84.3, 44.6 |  | W | [Q16517059](https://www.wikidata.org/wiki/Q16517059) |
+| Erralla | Fundplatz | Magdalénien | 17 500 | erster unbestrittener Hund | 43.2083, -2.1822 | 84.3, 44.6 | ✔ | W | [Q16517059](https://www.wikidata.org/wiki/Q16517059) |
 
 Weitere, ohne Alter und Fund:
 
@@ -207,11 +207,11 @@ Bilderhöhlen und Fundplätze, deren Kultur Wikidata nicht nennt und die hier ni
 | Villars-Höhle | Bilderhöhle | Jungpaläolithikum |  | Bilderhöhle | 45.4423, 0.7852 | 182.0, 143.4 |  | F | [Q177657](https://www.wikidata.org/wiki/Q177657) |
 | Höhle von Las Chimeneas | Bilderhöhle | Jungpaläolithikum |  | Höhle im Monte Castillo | 43.2894, -3.9644 | 26.7, 48.2 |  | F | [Q3813716](https://www.wikidata.org/wiki/Q3813716) |
 | Combe-Capelle | Fundplatz | Jungpaläolithikum |  | Grab | 44.7528, 0.8486 | 183.6, 112.9 |  | F | [Q1113596](https://www.wikidata.org/wiki/Q1113596) |
-| Goyet Caves | Fundplatz | Jungpaläolithikum | 36 000 | Hundeschädel (umstritten) | 50.4467, 5.0089 | 305.3, 364.8 |  | W | [Q3117255](https://www.wikidata.org/wiki/Q3117255) |
+| Goyet Caves | Fundplatz | Jungpaläolithikum | 36 000 | Hundeschädel (umstritten) | 50.4467, 5.0089 | 305.3, 364.8 | ✔ | W | [Q3117255](https://www.wikidata.org/wiki/Q3117255) |
 | Cueva de Candamo | Fundplatz | Jungpaläolithikum |  | Bilderhöhle | 43.4857, -6.0369 | außerhalb |  | F | [Q555702](https://www.wikidata.org/wiki/Q555702) |
 | grotte de la Mouthe | Bilderhöhle | Jungpaläolithikum |  | erste anerkannte Bilderhöhle (1895) | 44.9247, 1.0206 | 189.1, 120.5 |  | F | [Q3117201](https://www.wikidata.org/wiki/Q3117201) |
 | grotte de l'Arbreda | Fundplatz | Jungpaläolithikum |  | Höhle mit langer Schichtfolge | 42.1609, 2.7464 | außerhalb |  | F | [Q20875763](https://www.wikidata.org/wiki/Q20875763) |
-| Gorge d'Enfer | Fundplatz | Jungpaläolithikum |  | Solutréen-Fundort laut Artikel | 44.9438, 0.9991 | 188.5, 121.4 |  | W | [Q1538191](https://www.wikidata.org/wiki/Q1538191) |
+| Gorge d'Enfer | Fundplatz | Jungpaläolithikum |  | Solutréen-Fundort laut Artikel | 44.9438, 0.9991 | 188.5, 121.4 | ✔ | W | [Q1538191](https://www.wikidata.org/wiki/Q1538191) |
 
 Weitere, ohne Alter und Fund:
 
@@ -475,6 +475,7 @@ Zu jung, nur der Vollständigkeit halber.
 |---|---|---|---|---|---|---|---|---|---|
 | Boscawen-ûn | Steinkreis | Bronzezeit |  | Steinkreis | 50.0898, -5.6193 | 2.3, 349.0 |  | F | [Q894360](https://www.wikidata.org/wiki/Q894360) |
 | The Hurlers | Steinkreis | Bronzezeit |  | drei Steinkreise | 50.5163, -4.4582 | 37.1, 367.9 |  | F | [Q120836](https://www.wikidata.org/wiki/Q120836) |
+
 
 ## Quellen
 

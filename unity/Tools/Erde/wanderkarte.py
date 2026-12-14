@@ -283,6 +283,25 @@ FUNDORTE = [
     ("Altamira", -4.12, 43.38, 18500, "Decke mit Wisenten"),
     ("El Castillo", -3.97, 43.29, 40000, "rote Scheiben, älteste Höhlenkunst Europas"),
     ("Isturitz", -1.21, 43.36, 22000, "Flöten aus Geierknochen"),
+    # ergänzt am 14.12.2026 aus der Fundstätten-Liste (Wiki „Fundstaetten“): Koordinaten aus Wikidata, Alter oder Kultur aus
+    # Wikipedia; steht nur die Kultur fest, ist das Alter ihre Mitte (Gravettien 26 000, Solutréen 20 000, Magdalénien 15 000)
+    ("Pair-non-Pair", -0.5, 45.04, 30000, "Gravuren"),
+    ("La Gravette", 0.73, 44.8, 26000, "Felsdach, Namensgeber des Gravettien"),
+    ("Goyet", 5.01, 50.45, 36000, "Hundeschädel, ob schon ein Hund, ist umstritten"),
+    ("Tête du Lion", 4.55, 44.33, 21000, "rotes Wildrind, gemalt im Solutréen"),
+    ("Grotte Chabot", 4.54, 44.32, 20000, "Gravuren aus dem Solutréen"),
+    ("Gorge d'Enfer", 1.0, 44.94, 20000, "Fundplatz des Solutréen bei Les Eyzies"),
+    ("Fourneau du Diable", 0.6, 45.33, 20000, "Werkplatz und Relief des Solutréen"),
+    ("Roc-de-Sers", 0.33, 45.58, 19000, "Steinfries mit Tieren als Relief"),
+    ("Le Placard", 0.42, 45.69, 19000, "Spitzen des Solutréen, Gravuren"),
+    ("Chufín", -4.46, 43.29, 20000, "Bilderhöhle des Solutréen"),
+    ("El Mirón", -3.45, 43.25, 19000, "Öhrnadel aus dem oberen Solutréen"),
+    ("Erralla", -2.18, 43.21, 17500, "erster unbestrittener Hund"),
+    ("Ekain", -2.28, 43.24, 14000, "Pferde"),
+    ("Les Combarelles", 1.04, 44.94, 13000, "Hunderte Gravuren"),
+    ("Teyjat", 0.57, 45.59, 15000, "Gravuren"),
+    ("Verberie", 2.73, 49.31, 15000, "Rentierjäger-Lager an der Oise"),
+    ("Bonn-Oberkassel", 7.16, 50.72, 14200, "Doppelgrab mit Hund"),
 ]
 SPAET = [("Carnac", -3.08, 47.59, 6500), ("Gavrinis", -2.9, 47.57, 6200), ("Barnenez", -3.86, 48.67, 6800),
     ("Stonehenge", -1.83, 51.18, 5000), ("Avebury", -1.85, 51.43, 4600), ("Langweiler (Rheinland)", 6.3, 50.9, 7300),
@@ -364,7 +383,8 @@ def main():
     gross = {o[0] for o in FUNDORTE}
     for name, lo, la, alter, fund in FUNDORTE + [m for m in E.MENSCHEN if m[0] not in gross]:
         x, z = nach_xz(lo, la)
-        if 1 <= x < W - 1 and 1 <= z < H - 1 and not any(name.split(" ")[0] in g for g in gross if g != name):
+        doppelt = name not in gross and any(name.split(" ")[0] in g for g in gross)   # nur Sammelorte des Erdballs prüfen
+        if 1 <= x < W - 1 and 1 <= z < H - 1 and not doppelt:
             orte.append({"art": "Menschen", "name": name, "x": round(x, 2), "z": round(z, 2), "alter": alter, "fund": fund})
     spaet_fund = {s[0]: s[4] for s in E.SPAETER}
     for name, lo, la, alter in SPAET:

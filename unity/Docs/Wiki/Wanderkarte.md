@@ -52,14 +52,17 @@ Taste **M** springt von Fundort zu Fundort, oben links stehen Name, Alter und Fu
 
 | Gegend | Fundorte der Eiszeit (Jahre vor heute) |
 |---|---|
-| Vézère-Tal (Dordogne) | Lascaux (17 000), Font-de-Gaume (17 000), Rouffignac (13 000), Laugerie-Haute (21 000), La Madeleine (15 000), Laussel (25 000), Cussac (28 000) |
-| Quercy, Pyrenäen | Pech Merle (25 000), Gargas (27 000), Niaux (14 000), Mas d'Azil (13 000), Brassempouy (25 000), Isturitz (22 000) |
-| Rhônetal, Provence | Chauvet (36 000), Grotte Cosquer (27 000), Solutré (20 000) |
-| Norden | Arcy-sur-Cure (28 000), Étiolles (14 000), Pincevent (14 000), Gönnersdorf (15 500) |
-| Kantabrien | Altamira (18 500), El Castillo (40 000) |
+| Vézère-Tal (Dordogne) | Lascaux (17 000), Font-de-Gaume (17 000), Rouffignac (13 000), Laugerie-Haute (21 000), La Madeleine (15 000), Laussel (25 000), Cussac (28 000), **Gorge d'Enfer (20 000), Les Combarelles (13 000), La Gravette (26 000)** |
+| Quercy, Pyrenäen, Baskenland | Pech Merle (25 000), Gargas (27 000), Niaux (14 000), Mas d'Azil (13 000), Brassempouy (25 000), Isturitz (22 000), **Erralla (17 500), Ekain (14 000)** |
+| Charente, Périgord, Gironde | **Roc-de-Sers (19 000), Le Placard (19 000), Fourneau du Diable (20 000), Teyjat (15 000), Pair-non-Pair (30 000)** |
+| Rhônetal, Provence | Chauvet (36 000), Grotte Cosquer (27 000), Solutré (20 000), **Tête du Lion (21 000), Grotte Chabot (20 000)** |
+| Norden | Arcy-sur-Cure (28 000), Étiolles (14 000), Pincevent (14 000), Gönnersdorf (15 500), **Verberie (15 000), Goyet (36 000), Bonn-Oberkassel (14 200)** |
+| Kantabrien | Altamira (18 500), El Castillo (40 000), **Chufín (20 000), El Mirón (19 000)** |
 | Jüngere Steinzeit (J) | Carnac, Gavrinis, Barnenez, Stonehenge, Avebury, Langweiler, Pfahlbauten am Bodensee, Chassey |
 
-Zwei Fundorte liegen am Eis, und das stimmt so: Gargas lag am Rand des Garonne-Gletschers, der wenige Kilometer daneben bei Montréjeau endete; bei 2,5 km je Feld fällt die Höhle auf das Randfeld. Niaux liegt unter dem Eis von vor 21 000 Jahren, die Bilder entstanden erst vor 14 000 Jahren, als das Eis geschmolzen war.
+Fett gedruckt sind die 17 Fundorte, die am 14.12.2026 aus der Liste [[Fundstaetten]] dazukamen (39 statt 22). Ihre Koordinaten stammen aus Wikidata, Alter und Kultur aus den Wikipedia-Artikeln. Steht dort nur die Kultur, ist das Alter deren Mitte: Gravettien 26 000, Solutréen 20 000, Magdalénien 15 000. Dabei fiel ein alter Fehler auf: La Madeleine stand in der Liste, wurde aber nie angezeigt. Die Prüfung gegen doppelte Sammelorte des Erdballs verwarf jeden Fundort, dessen erstes Wort in einem anderen Namen vorkam („La“ in „Laugerie-Haute“). Sie gilt jetzt nur noch für die Sammelorte.
+
+Drei Fundorte liegen am Eis, und das stimmt so: Gargas lag am Rand des Garonne-Gletschers, der wenige Kilometer daneben bei Montréjeau endete; bei 2,5 km je Feld fällt die Höhle auf das Randfeld. Ebenso fällt Chufín (Tal der Nansa, Kantabrien) auf ein Randfeld des Gebirgseises der Karte. Niaux liegt unter dem Eis von vor 21 000 Jahren, die Bilder entstanden erst vor 14 000 Jahren, als das Eis geschmolzen war.
 
 ## Der Stamm
 
