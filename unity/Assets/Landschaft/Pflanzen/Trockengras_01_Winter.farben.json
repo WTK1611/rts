@@ -1,0 +1,34 @@
+{
+  "Halm_Winter": {
+    "srgb": [
+      0.7,
+      0.64,
+      0.48
+    ],
+    "hex": "#B2A37A"
+  },
+  "Halm_Hell_Winter": {
+    "srgb": [
+      0.82,
+      0.78,
+      0.64
+    ],
+    "hex": "#D1C7A3"
+  },
+  "Aehre_Winter": {
+    "srgb": [
+      0.88,
+      0.86,
+      0.8
+    ],
+    "hex": "#E0DBCC"
+  },
+  "Schnee_Winter": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  }
+}

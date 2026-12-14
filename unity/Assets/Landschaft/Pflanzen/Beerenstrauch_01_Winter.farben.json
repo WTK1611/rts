@@ -1,0 +1,26 @@
+{
+  "Zweig_Winter": {
+    "srgb": [
+      0.34,
+      0.24,
+      0.16
+    ],
+    "hex": "#573D29"
+  },
+  "Schnee_Winter": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  },
+  "Beere_Rot_Winter": {
+    "srgb": [
+      0.62,
+      0.1,
+      0.14
+    ],
+    "hex": "#9E1A24"
+  }
+}

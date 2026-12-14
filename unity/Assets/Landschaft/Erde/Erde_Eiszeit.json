@@ -1,0 +1,135 @@
+{
+ "zeit": "21 000 Jahre vor heute (Letztes Glaziales Maximum)",
+ "meeresspiegel": -120.0,
+ "breite": 1440,
+ "hoehe": 720,
+ "zelle_grad": 0.25,
+ "zonen": [
+  {
+   "code": 0,
+   "name": "Meer",
+   "platte": "Wasser",
+   "warm": false
+  },
+  {
+   "code": 1,
+   "name": "See",
+   "platte": "Wasser",
+   "warm": false
+  },
+  {
+   "code": 2,
+   "name": "Eis",
+   "platte": "Eis",
+   "warm": false
+  },
+  {
+   "code": 3,
+   "name": "Polarwüste",
+   "platte": "Kies",
+   "warm": false
+  },
+  {
+   "code": 4,
+   "name": "Tundra",
+   "platte": "Tundra",
+   "warm": false
+  },
+  {
+   "code": 5,
+   "name": "Mammutsteppe",
+   "platte": "Steppe",
+   "warm": false
+  },
+  {
+   "code": 6,
+   "name": "Taiga",
+   "platte": "Moos",
+   "warm": false
+  },
+  {
+   "code": 7,
+   "name": "Wald",
+   "platte": "Gras",
+   "warm": false
+  },
+  {
+   "code": 8,
+   "name": "Savanne",
+   "platte": "Steppe",
+   "warm": true
+  },
+  {
+   "code": 9,
+   "name": "Halbwüste",
+   "platte": "Erde",
+   "warm": true
+  },
+  {
+   "code": 10,
+   "name": "Wüste",
+   "platte": "Sand",
+   "warm": true
+  },
+  {
+   "code": 11,
+   "name": "Regenwald",
+   "platte": "Regenwald",
+   "warm": true
+  },
+  {
+   "code": 12,
+   "name": "Gebirge",
+   "platte": "Stein",
+   "warm": false
+  },
+  {
+   "code": 13,
+   "name": "Trockenwald",
+   "platte": "Gras",
+   "warm": true
+  }
+ ],
+ "seen": [
+  {
+   "name": "Neuer Euxinischer See (Schwarzes Meer)",
+   "laenge": 34,
+   "breite": 43,
+   "spiegel": -110,
+   "zellen": 576
+  },
+  {
+   "name": "Kaspisches Meer",
+   "laenge": 51,
+   "breite": 42,
+   "spiegel": -25,
+   "zellen": 821
+  },
+  {
+   "name": "Lake Carpentaria",
+   "laenge": 139,
+   "breite": -14,
+   "spiegel": -55,
+   "zellen": 173
+  }
+ ],
+ "landanteil_prozent": 34.8,
+ "zonenanteil_prozent": {
+  "See": 0.9,
+  "Eis": 24.4,
+  "Polarwüste": 0.9,
+  "Tundra": 7.4,
+  "Mammutsteppe": 15.6,
+  "Taiga": 1.7,
+  "Wald": 3.2,
+  "Savanne": 13.3,
+  "Halbwüste": 4.2,
+  "Wüste": 15.0,
+  "Regenwald": 5.1,
+  "Gebirge": 4.0,
+  "Trockenwald": 4.4
+ },
+ "fluesse": 1063,
+ "seen_dreiecke": 587,
+ "quelle": "NOAA ETOPO5 (5'), Natural Earth 1:10 Mio. (Seen, eiszeitliche Seen, Flüsse), Umrisse und Regeln siehe erde_eiszeit.py"
+}

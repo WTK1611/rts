@@ -1,0 +1,42 @@
+{
+  "Boden_Gras_Dunkel": {
+    "srgb": [
+      0.86,
+      0.89,
+      0.93
+    ],
+    "hex": "#DBE3ED"
+  },
+  "Boden_Gras_Mittel": {
+    "srgb": [
+      0.92,
+      0.94,
+      0.97
+    ],
+    "hex": "#EBF0F7"
+  },
+  "Boden_Gras_Hell": {
+    "srgb": [
+      0.97,
+      0.98,
+      1.0
+    ],
+    "hex": "#F7FAFF"
+  },
+  "Boden_Gras_Halm": {
+    "srgb": [
+      0.72,
+      0.7,
+      0.58
+    ],
+    "hex": "#B8B294"
+  },
+  "Boden_Gras_Bluete": {
+    "srgb": [
+      0.8,
+      0.78,
+      0.66
+    ],
+    "hex": "#CCC7A8"
+  }
+}

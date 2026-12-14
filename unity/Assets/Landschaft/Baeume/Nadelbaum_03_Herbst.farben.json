@@ -1,0 +1,58 @@
+{
+  "Rinde_Herbst": {
+    "srgb": [
+      0.4,
+      0.25,
+      0.13
+    ],
+    "hex": "#664021"
+  },
+  "Nadeln_Dunkel_Herbst": {
+    "srgb": [
+      0.16,
+      0.38,
+      0.25
+    ],
+    "hex": "#296140"
+  },
+  "Nadeln_Hell_Herbst": {
+    "srgb": [
+      0.3,
+      0.5,
+      0.28
+    ],
+    "hex": "#4C8047"
+  },
+  "Nadeln_Unterseite_Herbst": {
+    "srgb": [
+      0.11,
+      0.27,
+      0.19
+    ],
+    "hex": "#1C4530"
+  },
+  "Nadeln_Spitze_Herbst": {
+    "srgb": [
+      0.42,
+      0.55,
+      0.24
+    ],
+    "hex": "#6B8C3D"
+  },
+  "Nadeln_Dunkel_Oben_Herbst": {
+    "srgb": [
+      0.16,
+      0.38,
+      0.25
+    ],
+    "hex": "#296140"
+  },
+  "Nadeln_Hell_Oben_Herbst": {
+    "srgb": [
+      0.3,
+      0.5,
+      0.28
+    ],
+    "hex": "#4C8047"
+  }
+}

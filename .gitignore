@@ -7,3 +7,11 @@ dist
 data/
 tsconfig.tsbuildinfo
 .tmp-*
+
+# Gebaute Wiki-Landing-Page (scripts/wiki-bauen.py)
+public/wiki/
+# Rohdaten für den Erdball (unity/Tools/Erde/erde_eiszeit.py lädt sie bei Bedarf)
+unity/Tools/Erde/ETOPO5.DAT
+unity/Tools/Erde/*.geojson
+unity/Tools/Erde/__pycache__/
+unity/Tools/Erde/ETOPO2022/

@@ -129,6 +129,7 @@ Auto-Sammeln, Tribe-Tod) findet sich in [docs/GAMEPLAY.md](docs/GAMEPLAY.md).
 │   ├── protocol.ts      # Nachrichten-Typen, Konstanten
 │   ├── worldgen.ts      # deterministische Welt aus Seed
 │   └── pathfinding.ts   # A* auf Tile-Grid
+├── unity/               # Unity-Client (Voxel-Low-Poly), siehe unity/README.md
 ├── scripts/dev-server.sh
 ├── Dockerfile / docker-compose.yml
 └── docs/
@@ -138,6 +139,11 @@ Auto-Sammeln, Tribe-Tod) findet sich in [docs/GAMEPLAY.md](docs/GAMEPLAY.md).
 
 ## Weiterführende Doku
 
+- [unity/README.md](unity/README.md) — Unity-Client im Voxel-Low-Poly-Stil
+  (Desktop, Mobil, WebGL): gleiche Welt per Seed, Voxel-Gelände, -Tiere und
+  -Menschen, Jahreszeiten, Tag und Nacht, MagicaVoxel-Workflow.
+- [docs/GRAFIK-NEU.md](docs/GRAFIK-NEU.md) — Konzept „Lebendiges Diorama“:
+  neue 3D-Grafik (Three.js) inkl. spielbarem Prototyp unter `/proto3d.html`.
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — VPS-Pfade und rsync+docker-Deploy
   für `js.tobis.io`.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Architektur, Netzwerkprotokoll,

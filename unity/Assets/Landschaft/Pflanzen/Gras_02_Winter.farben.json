@@ -1,0 +1,42 @@
+{
+  "Gras_Dunkel_Winter": {
+    "srgb": [
+      0.72,
+      0.68,
+      0.56
+    ],
+    "hex": "#B8AD8F"
+  },
+  "Gras_Hell_Winter": {
+    "srgb": [
+      0.85,
+      0.81,
+      0.66
+    ],
+    "hex": "#D9CFA8"
+  },
+  "Stiel_Winter": {
+    "srgb": [
+      0.7,
+      0.66,
+      0.52
+    ],
+    "hex": "#B2A885"
+  },
+  "Bluete_Winter": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  },
+  "Bluete_Mitte_Winter": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  }
+}

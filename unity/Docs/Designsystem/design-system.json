@@ -1,0 +1,287 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Entwuerfe": {
+      "files": {
+        "Unterleiste_Entwuerfe.png": {
+          "blob": "8d5cca68c73338b68082f7b84c12f091",
+          "name": "Unterleiste_Entwuerfe.png",
+          "size": 986997,
+          "type": "image/png"
+        }
+      },
+      "name": "Entwuerfe",
+      "order": [
+        "Unterleiste_Entwuerfe.png"
+      ],
+      "tile": "l"
+    },
+    "Rahmen": {
+      "files": {
+        "Kompassring.png": {
+          "blob": "3f65b51e9169705a354522925be40c5b",
+          "name": "Kompassring.png",
+          "size": 140672,
+          "type": "image/png"
+        },
+        "Rahmen.png": {
+          "blob": "8b977bd2155734efd5fe94d8e9165a35",
+          "name": "Rahmen.png",
+          "size": 27017,
+          "type": "image/png"
+        }
+      },
+      "name": "Rahmen",
+      "order": [
+        "Rahmen.png",
+        "Kompassring.png"
+      ],
+      "tile": "m"
+    },
+    "Statuskacheln": {
+      "files": {
+        "Beeren.png": {
+          "blob": "1f7bbe68109bb243eef4b3f3968e82f4",
+          "name": "Beeren.png",
+          "size": 20695,
+          "type": "image/png"
+        },
+        "Einstellungen.png": {
+          "blob": "082912148f8ee6e518cbafa73ff0fd12",
+          "name": "Einstellungen.png",
+          "size": 19885,
+          "type": "image/png"
+        },
+        "Faustkeile.png": {
+          "blob": "983921f425bdb0dbff828c165979a8dd",
+          "name": "Faustkeile.png",
+          "size": 19549,
+          "type": "image/png"
+        },
+        "Fell.png": {
+          "blob": "8c8de70ef8fbbc45485b44e69a48bab2",
+          "name": "Fell.png",
+          "size": 21765,
+          "type": "image/png"
+        },
+        "Feuerstein.png": {
+          "blob": "f82c7c87d93ae7b1ce6e650d33225c3c",
+          "name": "Feuerstein.png",
+          "size": 21579,
+          "type": "image/png"
+        },
+        "Fisch.png": {
+          "blob": "3f5b26ab8844ae63430363dbbdf15325",
+          "name": "Fisch.png",
+          "size": 19806,
+          "type": "image/png"
+        },
+        "Fleisch.png": {
+          "blob": "d7ccf377c864020fb76b816ce682ebf5",
+          "name": "Fleisch.png",
+          "size": 18731,
+          "type": "image/png"
+        },
+        "Frauen.png": {
+          "blob": "c428edac404d036930a7f858cddcd197",
+          "name": "Frauen.png",
+          "size": 19190,
+          "type": "image/png"
+        },
+        "Holz.png": {
+          "blob": "1c64ace5ded763d074d0d5f60543d6dc",
+          "name": "Holz.png",
+          "size": 22472,
+          "type": "image/png"
+        },
+        "Honig.png": {
+          "blob": "8e6ef18e6283afd5ad5c5afa33bc318d",
+          "name": "Honig.png",
+          "size": 20072,
+          "type": "image/png"
+        },
+        "Kinder.png": {
+          "blob": "a09bc1d6ba8f138c7cadb62f5b13521f",
+          "name": "Kinder.png",
+          "size": 19228,
+          "type": "image/png"
+        },
+        "Klingen.png": {
+          "blob": "41cb420c6bd4489541c2362938558de1",
+          "name": "Klingen.png",
+          "size": 20804,
+          "type": "image/png"
+        },
+        "Knochen.png": {
+          "blob": "92001fe3cb247a4530d8b43d0dab6f70",
+          "name": "Knochen.png",
+          "size": 20684,
+          "type": "image/png"
+        },
+        "Koerbe.png": {
+          "blob": "daac0f32d4df50445c0eaf1e8d07b6e5",
+          "name": "Koerbe.png",
+          "size": 21207,
+          "type": "image/png"
+        },
+        "Kraeuter.png": {
+          "blob": "7530d7139c3a67048e0dc56a00f1b516",
+          "name": "Kraeuter.png",
+          "size": 20912,
+          "type": "image/png"
+        },
+        "Maenner.png": {
+          "blob": "e304e4930923b623d957157fbc5fd044",
+          "name": "Maenner.png",
+          "size": 17652,
+          "type": "image/png"
+        },
+        "Nuesse.png": {
+          "blob": "587d13195fa19a534c7b8b44b971da6e",
+          "name": "Nuesse.png",
+          "size": 20024,
+          "type": "image/png"
+        },
+        "Ocker.png": {
+          "blob": "dfe9f5ae577e9aaa0f7acb0ccb3a8d91",
+          "name": "Ocker.png",
+          "size": 19032,
+          "type": "image/png"
+        },
+        "Pilze.png": {
+          "blob": "55e5aaa1ec3ca92de7e7c9195c07019d",
+          "name": "Pilze.png",
+          "size": 20595,
+          "type": "image/png"
+        },
+        "Speere.png": {
+          "blob": "d51c732e9ad6867e9e95b5ef74d6116c",
+          "name": "Speere.png",
+          "size": 19002,
+          "type": "image/png"
+        },
+        "Wasser.png": {
+          "blob": "91f03c4f3c776522312c2706c4d80282",
+          "name": "Wasser.png",
+          "size": 19778,
+          "type": "image/png"
+        },
+        "Zelte.png": {
+          "blob": "39694049bc32c3814782a94349de1963",
+          "name": "Zelte.png",
+          "size": 19608,
+          "type": "image/png"
+        }
+      },
+      "name": "Statuskacheln",
+      "order": [
+        "Beeren.png",
+        "Einstellungen.png",
+        "Faustkeile.png",
+        "Fell.png",
+        "Feuerstein.png",
+        "Fisch.png",
+        "Fleisch.png",
+        "Frauen.png",
+        "Holz.png",
+        "Honig.png",
+        "Kinder.png",
+        "Klingen.png",
+        "Knochen.png",
+        "Koerbe.png",
+        "Kraeuter.png",
+        "Maenner.png",
+        "Nuesse.png",
+        "Ocker.png",
+        "Pilze.png",
+        "Speere.png",
+        "Wasser.png",
+        "Zelte.png"
+      ],
+      "tile": "s"
+    },
+    "Strategien": {
+      "files": {
+        "Erholen.png": {
+          "blob": "d4de5f646435dda03eba1b0f5037b005",
+          "name": "Erholen.png",
+          "size": 31265,
+          "type": "image/png"
+        },
+        "Jagen.png": {
+          "blob": "b0ddc4ec8a64b8cd7c24e976920ba688",
+          "name": "Jagen.png",
+          "size": 30196,
+          "type": "image/png"
+        },
+        "Lager.png": {
+          "blob": "ac01c83ad5024152b93b766389d9c3c2",
+          "name": "Lager.png",
+          "size": 31716,
+          "type": "image/png"
+        },
+        "Sammeln.png": {
+          "blob": "0a54088a4907f912d39b8a7aa0d48230",
+          "name": "Sammeln.png",
+          "size": 37264,
+          "type": "image/png"
+        },
+        "Selbst.png": {
+          "blob": "55ca09e7af6eb62e4319821220b95708",
+          "name": "Selbst.png",
+          "size": 34211,
+          "type": "image/png"
+        },
+        "Verteidigen.png": {
+          "blob": "1f3e903a03654fdb5ae4c50db8cdad86",
+          "name": "Verteidigen.png",
+          "size": 33742,
+          "type": "image/png"
+        },
+        "Zelte.png": {
+          "blob": "2b04b552dbbe735cdf2e5988f562fcde",
+          "name": "Zelte.png",
+          "size": 34893,
+          "type": "image/png"
+        }
+      },
+      "name": "Strategien",
+      "order": [
+        "Lager.png",
+        "Verteidigen.png",
+        "Sammeln.png",
+        "Jagen.png",
+        "Erholen.png",
+        "Zelte.png",
+        "Selbst.png"
+      ],
+      "tile": "s"
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-12-13T13:20:16Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [
+    "Statuskacheln",
+    "Strategien",
+    "Rahmen",
+    "Entwuerfe"
+  ],
+  "lastChange": {
+    "at": "2026-12-13T13:20:16Z",
+    "by": "Claude",
+    "note": "Erste Fassung aus Gestaltung.cs, Wiki und den gemalten UI-Bildern",
+    "via": "Claude Code"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "Staemme",
+  "sections": {},
+  "title": "Stämme – Gestaltung"
+}

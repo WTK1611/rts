@@ -1,0 +1,4 @@
+{"modell": "meshy-t2 smart-topology, 3000 Dreiecke, ohne Textur, je 5 Credits; Eingabe: Vorderansicht <Typ>_vorn.png",
+ "Stangenzelt": {"vorlage": "Stangenzelt_1", "task": "01a27126-f4ca-7032-a0ca-2659a3eb13c7"},
+ "Mammutknochenhuette": {"vorlage": "Mammutknochenhuette_1", "task": "01a27127-015e-7291-bc51-317af5733bf3"},
+ "Kuppelhuette": {"vorlage": "Kuppelhuette_2", "task": "01a27127-0c51-75b0-a8e8-40973ce70325"}}

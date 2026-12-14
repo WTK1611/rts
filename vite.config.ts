@@ -8,6 +8,14 @@ const buildNumber = existsSync("./VERSION")
 
 export default defineConfig({
   server: { host: true, port: 5173 },
+  build: {
+    rollupOptions: {
+      input: {
+        main: "index.html",
+        proto3d: "proto3d.html",
+      },
+    },
+  },
   define: {
     __APP_VERSION__: JSON.stringify(buildNumber),
   },
@@ -56,8 +64,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,ico,webmanifest}"],
-        globIgnores: ["**/image/*.png"],
-        navigateFallbackDenylist: [/^\/ws/, /^\/api/],
+        globIgnores: ["**/image/*.png", "wiki/**"],
+        navigateFallbackDenylist: [/^\/ws/, /^\/api/, /^\/wiki/],
       },
     }),
   ],

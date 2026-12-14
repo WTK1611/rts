@@ -1,0 +1,799 @@
+{
+"namen": [
+{
+"art": "Gebirge",
+"name": "Alpen",
+"laenge": 10,
+"breite": 46.3
+},
+{
+"art": "Gebirge",
+"name": "Pyrenäen",
+"laenge": 0.5,
+"breite": 42.7
+},
+{
+"art": "Gebirge",
+"name": "Kaukasus",
+"laenge": 44,
+"breite": 42.7
+},
+{
+"art": "Gebirge",
+"name": "Himalaya",
+"laenge": 84,
+"breite": 28.3
+},
+{
+"art": "Gebirge",
+"name": "Karakorum",
+"laenge": 76.5,
+"breite": 35.8
+},
+{
+"art": "Gebirge",
+"name": "Hindukusch",
+"laenge": 70,
+"breite": 35.8
+},
+{
+"art": "Gebirge",
+"name": "Tian Shan",
+"laenge": 80,
+"breite": 42
+},
+{
+"art": "Gebirge",
+"name": "Altai",
+"laenge": 89,
+"breite": 49.5
+},
+{
+"art": "Gebirge",
+"name": "Ural",
+"laenge": 59,
+"breite": 60
+},
+{
+"art": "Gebirge",
+"name": "Zagros",
+"laenge": 49,
+"breite": 32.5
+},
+{
+"art": "Gebirge",
+"name": "Atlas",
+"laenge": -4,
+"breite": 31.5
+},
+{
+"art": "Gebirge",
+"name": "Äthiopisches Hochland",
+"laenge": 39,
+"breite": 10
+},
+{
+"art": "Gebirge",
+"name": "Hochland von Tibet",
+"laenge": 88,
+"breite": 33
+},
+{
+"art": "Gebirge",
+"name": "Rocky Mountains",
+"laenge": -108,
+"breite": 40
+},
+{
+"art": "Gebirge",
+"name": "Sierra Madre",
+"laenge": -104,
+"breite": 23
+},
+{
+"art": "Gebirge",
+"name": "Appalachen",
+"laenge": -80,
+"breite": 37.5
+},
+{
+"art": "Gebirge",
+"name": "Anden",
+"laenge": -68,
+"breite": -22
+},
+{
+"art": "Gebirge",
+"name": "Great Dividing Range",
+"laenge": 148,
+"breite": -30
+},
+{
+"art": "Gebirge",
+"name": "Drakensberge",
+"laenge": 29.5,
+"breite": -29.5
+},
+{
+"art": "Gebirge",
+"name": "Karpaten",
+"laenge": 24,
+"breite": 47.5
+},
+{
+"art": "Gebirge",
+"name": "Werchojansker Gebirge",
+"laenge": 128,
+"breite": 66
+},
+{
+"art": "Gebirge",
+"name": "Neuguinea-Hochland",
+"laenge": 141,
+"breite": -5
+},
+{
+"art": "Gebirge",
+"name": "Neuseeländische Alpen",
+"laenge": 170.5,
+"breite": -43.5
+},
+{
+"art": "Eis",
+"name": "Laurentidischer Eisschild",
+"laenge": -85,
+"breite": 60
+},
+{
+"art": "Eis",
+"name": "Kordilleren-Eisschild",
+"laenge": -126,
+"breite": 55
+},
+{
+"art": "Eis",
+"name": "Fennoskandischer Eisschild",
+"laenge": 20,
+"breite": 64
+},
+{
+"art": "Eis",
+"name": "Britisch-Irischer Eisschild",
+"laenge": -4,
+"breite": 56
+},
+{
+"art": "Eis",
+"name": "Barents-Kara-Eisschild",
+"laenge": 50,
+"breite": 76
+},
+{
+"art": "Eis",
+"name": "Grönland",
+"laenge": -40,
+"breite": 73
+},
+{
+"art": "Eis",
+"name": "Antarktis",
+"laenge": 0,
+"breite": -80
+},
+{
+"art": "Eis",
+"name": "Patagonischer Eisschild",
+"laenge": -72.5,
+"breite": -47
+},
+{
+"art": "Land",
+"name": "Beringia",
+"laenge": -170,
+"breite": 64
+},
+{
+"art": "Land",
+"name": "Doggerland",
+"laenge": 3.5,
+"breite": 53
+},
+{
+"art": "Land",
+"name": "Sundaland",
+"laenge": 108,
+"breite": 2
+},
+{
+"art": "Land",
+"name": "Sahul",
+"laenge": 135,
+"breite": -10
+},
+{
+"art": "Land",
+"name": "Mammutsteppe",
+"laenge": 75,
+"breite": 56
+},
+{
+"art": "Land",
+"name": "Sahara",
+"laenge": 10,
+"breite": 23
+},
+{
+"art": "Land",
+"name": "Amazonien",
+"laenge": -62,
+"breite": -4
+},
+{
+"art": "Land",
+"name": "Kongobecken",
+"laenge": 21,
+"breite": 0
+},
+{
+"art": "See",
+"name": "Lake Bonneville",
+"laenge": -113,
+"breite": 40.5
+},
+{
+"art": "See",
+"name": "Neuer Euxinischer See",
+"laenge": 34,
+"breite": 43.5
+},
+{
+"art": "See",
+"name": "Kaspisches Meer",
+"laenge": 51,
+"breite": 42
+},
+{
+"art": "See",
+"name": "Baikalsee",
+"laenge": 108,
+"breite": 53.5
+},
+{
+"art": "See",
+"name": "Lake Carpentaria",
+"laenge": 139,
+"breite": -14
+},
+{
+"art": "Meer",
+"name": "Pazifik",
+"laenge": -150,
+"breite": 5
+},
+{
+"art": "Meer",
+"name": "Atlantik",
+"laenge": -35,
+"breite": 25
+},
+{
+"art": "Meer",
+"name": "Indischer Ozean",
+"laenge": 75,
+"breite": -20
+},
+{
+"art": "Meer",
+"name": "Nordpolarmeer",
+"laenge": 0,
+"breite": 86
+},
+{
+"art": "Meer",
+"name": "Mittelmeer",
+"laenge": 18,
+"breite": 35
+}
+],
+"menschen": [
+{
+"name": "Lascaux und Dordogne (Solutréen)",
+"laenge": 1.2,
+"breite": 45.0,
+"alter": 20000,
+"fund": "Höhlenmalerei, Lorbeerblattspitzen; Rückzugsgebiet Südwestfrankreich"
+},
+{
+"name": "Altamira und Kantabrien",
+"laenge": -4.1,
+"breite": 43.4,
+"alter": 18500,
+"fund": "Höhlenmalerei; Rückzugsgebiet Nordspanien"
+},
+{
+"name": "Parpalló (Valencia)",
+"laenge": -0.2,
+"breite": 39.0,
+"alter": 21000,
+"fund": "tausende bemalte Steinplatten"
+},
+{
+"name": "Dolní Věstonice (Mähren)",
+"laenge": 16.6,
+"breite": 48.9,
+"alter": 26000,
+"fund": "Mammutjäger, Venusfigur aus gebranntem Ton (kurz vor dem Kältemaximum)"
+},
+{
+"name": "Kostenki (Don)",
+"laenge": 39.0,
+"breite": 51.4,
+"alter": 22000,
+"fund": "Mammutknochen-Hütten, Venusfiguren"
+},
+{
+"name": "Mesyn und Meschyritsch (Ukraine)",
+"laenge": 31.0,
+"breite": 49.8,
+"alter": 18000,
+"fund": "Hütten aus Mammutknochen"
+},
+{
+"name": "Sungir (bei Wladimir)",
+"laenge": 40.4,
+"breite": 56.2,
+"alter": 32000,
+"fund": "Gräber mit tausenden Elfenbeinperlen (vor dem Kältemaximum)"
+},
+{
+"name": "Mal'ta (Baikal)",
+"laenge": 103.0,
+"breite": 52.9,
+"alter": 24000,
+"fund": "Mammutjäger, Elfenbeinfiguren; Verwandte der ersten Amerikaner"
+},
+{
+"name": "Yana (Nordsibirien)",
+"laenge": 135.4,
+"breite": 70.7,
+"alter": 32000,
+"fund": "Lager weit nördlich des Polarkreises (vor dem Kältemaximum)"
+},
+{
+"name": "Ohalo II (See Genezareth)",
+"laenge": 35.6,
+"breite": 32.7,
+"alter": 23000,
+"fund": "Grashütten, älteste Sammelnutzung von Wildgetreide"
+},
+{
+"name": "Wadi Kubbaniya (Nil)",
+"laenge": 32.8,
+"breite": 24.1,
+"alter": 19000,
+"fund": "Fischer und Knollensammler im Niltal"
+},
+{
+"name": "Ishango (Kongo, Edwardsee)",
+"laenge": 29.6,
+"breite": -0.1,
+"alter": 20000,
+"fund": "Knochenwerkzeuge mit Kerben, Fischfang"
+},
+{
+"name": "Border Cave und Südafrika",
+"laenge": 31.9,
+"breite": -27.0,
+"alter": 24000,
+"fund": "Werkzeuge der Jäger und Sammler"
+},
+{
+"name": "Zhoukoudian, Obere Höhle",
+"laenge": 115.9,
+"breite": 39.7,
+"alter": 30000,
+"fund": "Gräber, Schmuck aus Muscheln (vor dem Kältemaximum)"
+},
+{
+"name": "Xianrendong (China)",
+"laenge": 117.0,
+"breite": 28.7,
+"alter": 20000,
+"fund": "älteste bekannte Tonscherben der Welt"
+},
+{
+"name": "Japan (Paläolithikum)",
+"laenge": 138.0,
+"breite": 36.0,
+"alter": 21000,
+"fund": "geschliffene Steinbeile, Fallgruben"
+},
+{
+"name": "Niah-Höhle (Borneo)",
+"laenge": 113.8,
+"breite": 3.8,
+"alter": 30000,
+"fund": "Jäger im Regenwald von Sundaland"
+},
+{
+"name": "Lake Mungo (Australien)",
+"laenge": 143.0,
+"breite": -33.7,
+"alter": 21000,
+"fund": "Fußspuren am See, Feuerstellen; Sahul"
+},
+{
+"name": "Neuguinea-Hochland (Ivane-Tal)",
+"laenge": 147.1,
+"breite": -8.2,
+"alter": 20000,
+"fund": "Pandanus-Nüsse, Yams"
+},
+{
+"name": "Tasmanien (Warreen-Höhle)",
+"laenge": 146.3,
+"breite": -42.7,
+"alter": 21000,
+"fund": "südlichste Menschen der Eiszeit, über Land von Australien erreicht"
+},
+{
+"name": "White Sands (New Mexico)",
+"laenge": -106.4,
+"breite": 32.9,
+"alter": 22000,
+"fund": "Fußspuren am Eiszeitsee Otero: Menschen in Amerika schon zum Kältemaximum"
+},
+{
+"name": "Bluefish-Höhlen (Yukon, Beringia)",
+"laenge": -140.8,
+"breite": 67.1,
+"alter": 24000,
+"fund": "geschnittene Knochen in Beringia (umstritten)"
+},
+{
+"name": "Chauvet-Höhle",
+"laenge": 4.42,
+"breite": 44.39,
+"alter": 36000,
+"fund": "älteste große Höhlenmalerei: Löwen, Nashörner, Mammuts"
+},
+{
+"name": "Grotte Cosquer",
+"laenge": 5.45,
+"breite": 43.2,
+"alter": 27000,
+"fund": "Höhle mit Malereien, deren Eingang heute 37 m unter dem Meer liegt"
+},
+{
+"name": "Hohle Fels (Schwäbische Alb)",
+"laenge": 9.75,
+"breite": 48.38,
+"alter": 40000,
+"fund": "Venus vom Hohle Fels, Flöten aus Geierknochen"
+},
+{
+"name": "Willendorf (Wachau)",
+"laenge": 15.4,
+"breite": 48.32,
+"alter": 30000,
+"fund": "Venus von Willendorf"
+},
+{
+"name": "Předmostí (Mähren)",
+"laenge": 17.43,
+"breite": 49.45,
+"alter": 27000,
+"fund": "Mammutjäger, frühe Hunde"
+},
+{
+"name": "Gönnersdorf (Rhein)",
+"laenge": 7.4,
+"breite": 50.45,
+"alter": 15500,
+"fund": "Zeltlager mit gravierten Schieferplatten"
+},
+{
+"name": "Pincevent (Seine)",
+"laenge": 2.87,
+"breite": 48.4,
+"alter": 14000,
+"fund": "Rentierjäger-Lager mit Feuerstellen"
+},
+{
+"name": "Taforalt (Marokko)",
+"laenge": -2.4,
+"breite": 34.8,
+"alter": 15000,
+"fund": "Höhle mit Gräbern, Eicheln und Pinienkernen"
+},
+{
+"name": "Haua Fteah (Libyen)",
+"laenge": 22.05,
+"breite": 32.9,
+"alter": 20000,
+"fund": "Höhle an der Küste, über 100 000 Jahre bewohnt"
+},
+{
+"name": "Apollo-11-Höhle (Namibia)",
+"laenge": 17.1,
+"breite": -27.75,
+"alter": 27000,
+"fund": "bemalte Steinplatten mit Tieren"
+},
+{
+"name": "Shuidonggou (Gelber Fluss)",
+"laenge": 106.5,
+"breite": 38.3,
+"alter": 30000,
+"fund": "Klingen und Straußeneiperlen"
+},
+{
+"name": "Afontova Gora (Jenissei)",
+"laenge": 92.8,
+"breite": 56.0,
+"alter": 16000,
+"fund": "Mammut- und Rentierjäger in Sibirien"
+},
+{
+"name": "Ushki-See (Kamtschatka)",
+"laenge": 159.4,
+"breite": 56.2,
+"alter": 13000,
+"fund": "Wohngruben, Gräber, früher Hund"
+},
+{
+"name": "Meadowcroft (Pennsylvania)",
+"laenge": -80.5,
+"breite": 40.47,
+"alter": 16000,
+"fund": "Felsdach, eine der ältesten Spuren in Nordamerika"
+},
+{
+"name": "Paisley-Höhlen (Oregon)",
+"laenge": -120.5,
+"breite": 42.75,
+"alter": 14300,
+"fund": "versteinerter Kot mit menschlicher DNA"
+},
+{
+"name": "Monte Verde (Chile)",
+"laenge": -73.2,
+"breite": -41.5,
+"alter": 14500,
+"fund": "Lager mit Holzhütten und Heilpflanzen"
+},
+{
+"name": "Fell-Höhle (Patagonien)",
+"laenge": -69.62,
+"breite": -52.06,
+"alter": 12000,
+"fund": "Jäger von Guanakos und Riesenfaultieren"
+},
+{
+"name": "Madjedbebe (Arnhemland)",
+"laenge": 132.9,
+"breite": -12.5,
+"alter": 65000,
+"fund": "ältester Fundort Australiens, Ocker und Mahlsteine"
+},
+{
+"name": "Devil's Lair (Westaustralien)",
+"laenge": 115.1,
+"breite": -34.1,
+"alter": 45000,
+"fund": "Höhle mit Perlen aus Knochen"
+},
+{
+"name": "Liang Bua (Flores)",
+"laenge": 120.46,
+"breite": -8.53,
+"alter": 20000,
+"fund": "Höhle des „Hobbits“ (Homo floresiensis), später moderne Menschen"
+}
+],
+"spaeter": [
+{
+"name": "Göbekli Tepe",
+"laenge": 38.92,
+"breite": 37.22,
+"alter": 11600,
+"fund": "älteste bekannte Kultanlage: Steinpfeiler mit Tierreliefs, von Jägern und Sammlern gebaut"
+},
+{
+"name": "Jericho",
+"laenge": 35.44,
+"breite": 31.87,
+"alter": 11000,
+"fund": "eine der ältesten Siedlungen, Steinturm und Mauer"
+},
+{
+"name": "Çatalhöyük",
+"laenge": 32.83,
+"breite": 37.67,
+"alter": 9100,
+"fund": "Stadt aus Lehmhäusern ohne Gassen, Eingang durchs Dach"
+},
+{
+"name": "Mehrgarh",
+"laenge": 67.6,
+"breite": 29.4,
+"alter": 9000,
+"fund": "frühe Bauern Südasiens: Gerste, Weizen, Ziegen"
+},
+{
+"name": "Jiahu",
+"laenge": 113.67,
+"breite": 33.6,
+"alter": 9000,
+"fund": "Reisbauern, die ältesten spielbaren Flöten aus Kranichknochen"
+},
+{
+"name": "Carnac",
+"laenge": -3.08,
+"breite": 47.59,
+"alter": 6500,
+"fund": "Steinreihen mit über 3 000 Menhiren"
+},
+{
+"name": "Ötzi (Tisenjoch)",
+"laenge": 10.84,
+"breite": 46.78,
+"alter": 5300,
+"fund": "Gletschermumie eines Mannes mit Kupferbeil"
+},
+{
+"name": "Newgrange",
+"laenge": -6.48,
+"breite": 53.69,
+"alter": 5200,
+"fund": "Ganggrab, zur Wintersonnenwende fällt Licht in die Kammer"
+},
+{
+"name": "Skara Brae",
+"laenge": -3.34,
+"breite": 59.05,
+"alter": 5100,
+"fund": "Steindorf auf Orkney mit Steinmöbeln"
+},
+{
+"name": "Stonehenge",
+"laenge": -1.83,
+"breite": 51.18,
+"alter": 5000,
+"fund": "Steinkreis, ausgerichtet auf die Sonnenwenden"
+},
+{
+"name": "Karnak",
+"laenge": 32.66,
+"breite": 25.72,
+"alter": 4000,
+"fund": "Tempel in Ägypten – schon Bronzezeit, keine Steinzeit mehr (zum Vergleich)"
+},
+{
+"name": "Nevalı Çori",
+"laenge": 38.6,
+"breite": 37.5,
+"alter": 10400,
+"fund": "Kultbau mit T-Pfeilern, heute im Stausee"
+},
+{
+"name": "ʿAin Ghazal (Jordanien)",
+"laenge": 35.98,
+"breite": 31.99,
+"alter": 10000,
+"fund": "große Dorfsiedlung, Statuen aus Kalkputz"
+},
+{
+"name": "Lepenski Vir (Donau)",
+"laenge": 22.03,
+"breite": 44.56,
+"alter": 9000,
+"fund": "Fischerdorf mit Fischmenschen-Skulpturen"
+},
+{
+"name": "Kuk-Sumpf (Neuguinea)",
+"laenge": 144.33,
+"breite": -5.78,
+"alter": 9000,
+"fund": "Gräben und Beete: früher Feldbau mit Taro und Banane"
+},
+{
+"name": "Guilá Naquitz (Oaxaca)",
+"laenge": -96.4,
+"breite": 16.9,
+"alter": 10000,
+"fund": "älteste angebaute Kürbisse Amerikas"
+},
+{
+"name": "Hemudu (Jangtse-Mündung)",
+"laenge": 121.35,
+"breite": 30.0,
+"alter": 7000,
+"fund": "Reisbauern in Pfahlhäusern"
+},
+{
+"name": "Banpo (Xi'an)",
+"laenge": 109.05,
+"breite": 34.27,
+"alter": 6500,
+"fund": "Dorf mit Rundhäusern und bemalter Keramik"
+},
+{
+"name": "Nabta Playa (Sahara)",
+"laenge": 30.7,
+"breite": 22.5,
+"alter": 7000,
+"fund": "Steinkreis in der damals grünen Sahara"
+},
+{
+"name": "Varna (Schwarzes Meer)",
+"laenge": 27.92,
+"breite": 43.2,
+"alter": 6500,
+"fund": "Gräberfeld mit dem ältesten verarbeiteten Gold"
+},
+{
+"name": "Langweiler (Rheinland)",
+"laenge": 6.3,
+"breite": 50.9,
+"alter": 7300,
+"fund": "Langhäuser der ersten Bauern Mitteleuropas (Bandkeramik)"
+},
+{
+"name": "Pfahlbauten am Bodensee",
+"laenge": 9.2,
+"breite": 47.72,
+"alter": 5900,
+"fund": "Dörfer auf Pfählen am Seeufer"
+},
+{
+"name": "Ġgantija (Gozo, Malta)",
+"laenge": 14.27,
+"breite": 36.05,
+"alter": 5600,
+"fund": "Tempel aus riesigen Steinblöcken"
+},
+{
+"name": "Hypogäum Ħal Saflieni (Malta)",
+"laenge": 14.51,
+"breite": 35.87,
+"alter": 5500,
+"fund": "unterirdische Grabanlage aus dem Fels gehauen"
+},
+{
+"name": "Los Millares (Andalusien)",
+"laenge": -2.52,
+"breite": 36.96,
+"alter": 5200,
+"fund": "befestigtes Dorf mit Kuppelgräbern"
+},
+{
+"name": "Avebury",
+"laenge": -1.85,
+"breite": 51.43,
+"alter": 4600,
+"fund": "größter Steinkreis der Welt"
+},
+{
+"name": "Sannai-Maruyama (Japan)",
+"laenge": 140.7,
+"breite": 40.81,
+"alter": 5900,
+"fund": "Jōmon-Dorf mit großem Pfostenbau"
+},
+{
+"name": "Caral (Peru)",
+"laenge": -77.52,
+"breite": -10.89,
+"alter": 5000,
+"fund": "Pyramiden und Plätze der ältesten Stadt Amerikas, ohne Metall"
+},
+{
+"name": "Poverty Point (Louisiana)",
+"laenge": -91.4,
+"breite": 32.64,
+"alter": 3500,
+"fund": "Erdwälle von Jägern, Fischern und Sammlern"
+}
+]
+}

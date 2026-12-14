@@ -1,0 +1,42 @@
+{
+  "Boden_Steppe_Dunkel": {
+    "srgb": [
+      0.66,
+      0.54,
+      0.31
+    ],
+    "hex": "#A88A4F"
+  },
+  "Boden_Steppe_Mittel": {
+    "srgb": [
+      0.75,
+      0.63,
+      0.37
+    ],
+    "hex": "#BFA15E"
+  },
+  "Boden_Steppe_Hell": {
+    "srgb": [
+      0.83,
+      0.72,
+      0.45
+    ],
+    "hex": "#D4B873"
+  },
+  "Boden_Steppe_Halm": {
+    "srgb": [
+      0.78,
+      0.64,
+      0.36
+    ],
+    "hex": "#C7A35C"
+  },
+  "Boden_Steppe_Bluete": {
+    "srgb": [
+      0.7,
+      0.5,
+      0.3
+    ],
+    "hex": "#B2804C"
+  }
+}

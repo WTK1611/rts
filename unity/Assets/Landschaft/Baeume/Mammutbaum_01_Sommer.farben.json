@@ -1,0 +1,50 @@
+{
+  "Rinde_Sommer": {
+    "srgb": [
+      0.76,
+      0.42,
+      0.18
+    ],
+    "hex": "#C26B2E"
+  },
+  "Rinde_Dunkel_Sommer": {
+    "srgb": [
+      0.58,
+      0.3,
+      0.12
+    ],
+    "hex": "#944C1F"
+  },
+  "Nadeln_Dunkel_Sommer": {
+    "srgb": [
+      0.17,
+      0.44,
+      0.24
+    ],
+    "hex": "#2B703D"
+  },
+  "Nadeln_Hell_Sommer": {
+    "srgb": [
+      0.3,
+      0.6,
+      0.28
+    ],
+    "hex": "#4C9947"
+  },
+  "Nadeln_Unterseite_Sommer": {
+    "srgb": [
+      0.11,
+      0.3,
+      0.18
+    ],
+    "hex": "#1C4C2E"
+  },
+  "Nadeln_Spitze_Sommer": {
+    "srgb": [
+      0.3,
+      0.6,
+      0.28
+    ],
+    "hex": "#4C9947"
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "Fell_Saebelzahnkatze": {
+    "srgb": [
+      0.7,
+      0.52,
+      0.3
+    ],
+    "hex": "#B2854C"
+  },
+  "Fell_Hell_Saebelzahnkatze": {
+    "srgb": [
+      0.84,
+      0.7,
+      0.46
+    ],
+    "hex": "#D6B275"
+  },
+  "Fell_Dunkel_Saebelzahnkatze": {
+    "srgb": [
+      0.4,
+      0.28,
+      0.16
+    ],
+    "hex": "#664729"
+  },
+  "Bauch_Saebelzahnkatze": {
+    "srgb": [
+      0.9,
+      0.82,
+      0.66
+    ],
+    "hex": "#E6D1A8"
+  },
+  "Nase_Saebelzahnkatze": {
+    "srgb": [
+      0.15,
+      0.11,
+      0.09
+    ],
+    "hex": "#261C17"
+  },
+  "Auge_Saebelzahnkatze": {
+    "srgb": [
+      0.1,
+      0.08,
+      0.06
+    ],
+    "hex": "#1A140F"
+  },
+  "Horn_Saebelzahnkatze": {
+    "srgb": [
+      0.82,
+      0.76,
+      0.62
+    ],
+    "hex": "#D1C29E"
+  },
+  "Horn_Dunkel_Saebelzahnkatze": {
+    "srgb": [
+      0.3,
+      0.25,
+      0.2
+    ],
+    "hex": "#4C4033"
+  },
+  "Huf_Saebelzahnkatze": {
+    "srgb": [
+      0.25,
+      0.2,
+      0.15
+    ],
+    "hex": "#403326"
+  },
+  "Zahn_Saebelzahnkatze": {
+    "srgb": [
+      0.94,
+      0.9,
+      0.8
+    ],
+    "hex": "#F0E6CC"
+  },
+  "Geweih_Saebelzahnkatze": {
+    "srgb": [
+      0.74,
+      0.62,
+      0.46
+    ],
+    "hex": "#BD9E75"
+  },
+  "Feder_Saebelzahnkatze": {
+    "srgb": [
+      0.35,
+      0.26,
+      0.18
+    ],
+    "hex": "#59422E"
+  },
+  "Feder_Hell_Saebelzahnkatze": {
+    "srgb": [
+      0.85,
+      0.8,
+      0.7
+    ],
+    "hex": "#D9CCB2"
+  },
+  "Schnabel_Saebelzahnkatze": {
+    "srgb": [
+      0.9,
+      0.7,
+      0.25
+    ],
+    "hex": "#E6B240"
+  },
+  "Kopf_Gruen_Saebelzahnkatze": {
+    "srgb": [
+      0.18,
+      0.45,
+      0.25
+    ],
+    "hex": "#2E7340"
+  },
+  "Weiss_Saebelzahnkatze": {
+    "srgb": [
+      0.95,
+      0.95,
+      0.93
+    ],
+    "hex": "#F2F2ED"
+  },
+  "Grau_Saebelzahnkatze": {
+    "srgb": [
+      0.55,
+      0.55,
+      0.52
+    ],
+    "hex": "#8C8C85"
+  },
+  "Schwarz_Saebelzahnkatze": {
+    "srgb": [
+      0.12,
+      0.11,
+      0.1
+    ],
+    "hex": "#1F1C1A"
+  },
+  "Zunge_Saebelzahnkatze": {
+    "srgb": [
+      0.8,
+      0.4,
+      0.4
+    ],
+    "hex": "#CC6666"
+  }
+}

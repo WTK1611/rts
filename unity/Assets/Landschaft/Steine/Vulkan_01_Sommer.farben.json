@@ -1,0 +1,114 @@
+{
+  "Stein_Sommer": {
+    "srgb": [
+      0.6,
+      0.58,
+      0.55
+    ],
+    "hex": "#99948C"
+  },
+  "Stein_Hell_Sommer": {
+    "srgb": [
+      0.72,
+      0.7,
+      0.66
+    ],
+    "hex": "#B8B2A8"
+  },
+  "Stein_Dunkel_Sommer": {
+    "srgb": [
+      0.45,
+      0.43,
+      0.41
+    ],
+    "hex": "#736E69"
+  },
+  "Kreide_Sommer": {
+    "srgb": [
+      0.86,
+      0.84,
+      0.76
+    ],
+    "hex": "#DBD6C2"
+  },
+  "Kreide_Hell_Sommer": {
+    "srgb": [
+      0.93,
+      0.91,
+      0.84
+    ],
+    "hex": "#EDE8D6"
+  },
+  "Kreide_Dunkel_Sommer": {
+    "srgb": [
+      0.7,
+      0.68,
+      0.6
+    ],
+    "hex": "#B2AD99"
+  },
+  "Feuerstein_Sommer": {
+    "srgb": [
+      0.17,
+      0.16,
+      0.16
+    ],
+    "hex": "#2B2929"
+  },
+  "Feuerstein_Hell_Sommer": {
+    "srgb": [
+      0.32,
+      0.3,
+      0.29
+    ],
+    "hex": "#524C4A"
+  },
+  "Vulkan_Fels_Sommer": {
+    "srgb": [
+      0.27,
+      0.23,
+      0.22
+    ],
+    "hex": "#453B38"
+  },
+  "Vulkan_Fels_Dunkel_Sommer": {
+    "srgb": [
+      0.19,
+      0.16,
+      0.15
+    ],
+    "hex": "#302926"
+  },
+  "Lava_Sommer": {
+    "srgb": [
+      1.0,
+      0.42,
+      0.1
+    ],
+    "hex": "#FF6B1A"
+  },
+  "Lava_Hell_Sommer": {
+    "srgb": [
+      1.0,
+      0.69,
+      0.23
+    ],
+    "hex": "#FFB03B"
+  },
+  "Decke_Sommer": {
+    "srgb": [
+      0.42,
+      0.62,
+      0.24
+    ],
+    "hex": "#6B9E3D"
+  },
+  "Asche_Sommer": {
+    "srgb": [
+      0.42,
+      0.39,
+      0.37
+    ],
+    "hex": "#6B635E"
+  }
+}

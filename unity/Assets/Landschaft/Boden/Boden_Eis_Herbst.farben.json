@@ -1,0 +1,42 @@
+{
+  "Boden_Eis_Dunkel": {
+    "srgb": [
+      0.68,
+      0.79,
+      0.87
+    ],
+    "hex": "#ADC9DE"
+  },
+  "Boden_Eis_Mittel": {
+    "srgb": [
+      0.82,
+      0.9,
+      0.95
+    ],
+    "hex": "#D1E6F2"
+  },
+  "Boden_Eis_Hell": {
+    "srgb": [
+      0.94,
+      0.97,
+      1.0
+    ],
+    "hex": "#F0F7FF"
+  },
+  "Boden_Eis_Spalte": {
+    "srgb": [
+      0.38,
+      0.56,
+      0.71
+    ],
+    "hex": "#618FB5"
+  },
+  "Boden_Eis_Firn": {
+    "srgb": [
+      0.97,
+      0.98,
+      1.0
+    ],
+    "hex": "#F7FAFF"
+  }
+}

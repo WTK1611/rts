@@ -1,0 +1,210 @@
+{
+  "Stein_Winter": {
+    "srgb": [
+      0.58,
+      0.59,
+      0.6
+    ],
+    "hex": "#949699"
+  },
+  "Stein_Hell_Winter": {
+    "srgb": [
+      0.7,
+      0.71,
+      0.72
+    ],
+    "hex": "#B2B5B8"
+  },
+  "Stein_Dunkel_Winter": {
+    "srgb": [
+      0.43,
+      0.44,
+      0.46
+    ],
+    "hex": "#6E7075"
+  },
+  "Erde_Winter": {
+    "srgb": [
+      0.46,
+      0.34,
+      0.2
+    ],
+    "hex": "#755733"
+  },
+  "Erde_Hell_Winter": {
+    "srgb": [
+      0.86,
+      0.88,
+      0.9
+    ],
+    "hex": "#DBE0E6"
+  },
+  "Gras_Winter": {
+    "srgb": [
+      0.9,
+      0.93,
+      0.96
+    ],
+    "hex": "#E6EDF5"
+  },
+  "Holz_Winter": {
+    "srgb": [
+      0.52,
+      0.36,
+      0.2
+    ],
+    "hex": "#855C33"
+  },
+  "Holz_Dunkel_Winter": {
+    "srgb": [
+      0.36,
+      0.24,
+      0.13
+    ],
+    "hex": "#5C3D21"
+  },
+  "Knochen_Winter": {
+    "srgb": [
+      0.9,
+      0.86,
+      0.74
+    ],
+    "hex": "#E6DBBD"
+  },
+  "Feder_Winter": {
+    "srgb": [
+      0.88,
+      0.86,
+      0.8
+    ],
+    "hex": "#E0DBCC"
+  },
+  "Feder_Rot_Winter": {
+    "srgb": [
+      0.82,
+      0.22,
+      0.18
+    ],
+    "hex": "#D1382E"
+  },
+  "Schnur_Winter": {
+    "srgb": [
+      0.62,
+      0.52,
+      0.34
+    ],
+    "hex": "#9E8557"
+  },
+  "Asche_Winter": {
+    "srgb": [
+      0.4,
+      0.38,
+      0.36
+    ],
+    "hex": "#66615C"
+  },
+  "Glut_Winter": {
+    "srgb": [
+      1.0,
+      0.45,
+      0.12
+    ],
+    "hex": "#FF731F"
+  },
+  "Flamme_Winter": {
+    "srgb": [
+      1.0,
+      0.5,
+      0.1
+    ],
+    "hex": "#FF801A"
+  },
+  "Flamme_Hell_Winter": {
+    "srgb": [
+      1.0,
+      0.84,
+      0.3
+    ],
+    "hex": "#FFD64C"
+  },
+  "Ocker_Winter": {
+    "srgb": [
+      0.74,
+      0.36,
+      0.14
+    ],
+    "hex": "#BD5C24"
+  },
+  "Ocker_Dunkel_Winter": {
+    "srgb": [
+      0.52,
+      0.22,
+      0.1
+    ],
+    "hex": "#85381A"
+  },
+  "Kohle_Winter": {
+    "srgb": [
+      0.16,
+      0.14,
+      0.13
+    ],
+    "hex": "#292421"
+  },
+  "Fels_Wand_Winter": {
+    "srgb": [
+      0.66,
+      0.58,
+      0.48
+    ],
+    "hex": "#A8947A"
+  },
+  "Fels_Wand_Hell_Winter": {
+    "srgb": [
+      0.78,
+      0.7,
+      0.58
+    ],
+    "hex": "#C7B294"
+  },
+  "Bernstein_Winter": {
+    "srgb": [
+      0.94,
+      0.66,
+      0.2
+    ],
+    "hex": "#F0A833"
+  },
+  "Beere_Rot_Winter": {
+    "srgb": [
+      0.84,
+      0.16,
+      0.2
+    ],
+    "hex": "#D62933"
+  },
+  "Feuerstein_Winter": {
+    "srgb": [
+      0.2,
+      0.2,
+      0.22
+    ],
+    "hex": "#333338"
+  },
+  "Schnee_Winter": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  },
+  "Decke_Winter": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  }
+}

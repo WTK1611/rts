@@ -1,0 +1,36 @@
+# Wiki von „Stämme – Jäger und Sammler“ auf netcup: eigenes Verzeichnis (/opt/rts-wiki), eigenes Compose-Projekt,
+# eigener Container. Der gemeinsame Caddy (soapify-caddy-1) erreicht ihn über das Netz ops-edge als rts-wiki:80.
+#
+#   cd /opt/rts-wiki && docker compose up -d --build
+name: rts-wiki
+
+services:
+  rts-wiki:
+    build: .
+    image: rts-wiki:latest
+    container_name: rts-wiki
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8790:80"
+    mem_limit: 128m
+    cpus: 0.5
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /config
+      - /data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    networks:
+      - ops-edge
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+networks:
+  ops-edge:
+    external: true

@@ -1,0 +1,42 @@
+{
+  "Gras_Dunkel_Sommer": {
+    "srgb": [
+      0.36,
+      0.58,
+      0.19
+    ],
+    "hex": "#5C9430"
+  },
+  "Gras_Hell_Sommer": {
+    "srgb": [
+      0.52,
+      0.75,
+      0.28
+    ],
+    "hex": "#85BF47"
+  },
+  "Stiel_Sommer": {
+    "srgb": [
+      0.35,
+      0.6,
+      0.23
+    ],
+    "hex": "#59993B"
+  },
+  "Bluete_Sommer": {
+    "srgb": [
+      0.91,
+      0.27,
+      0.23
+    ],
+    "hex": "#E8453B"
+  },
+  "Bluete_Mitte_Sommer": {
+    "srgb": [
+      0.97,
+      0.82,
+      0.24
+    ],
+    "hex": "#F7D13D"
+  }
+}

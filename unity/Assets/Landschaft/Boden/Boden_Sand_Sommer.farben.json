@@ -1,0 +1,26 @@
+{
+  "Boden_Sand_Dunkel": {
+    "srgb": [
+      0.82,
+      0.72,
+      0.48
+    ],
+    "hex": "#D1B87A"
+  },
+  "Boden_Sand_Mittel": {
+    "srgb": [
+      0.9,
+      0.81,
+      0.56
+    ],
+    "hex": "#E6CF8F"
+  },
+  "Boden_Sand_Hell": {
+    "srgb": [
+      0.96,
+      0.9,
+      0.68
+    ],
+    "hex": "#F5E6AD"
+  }
+}

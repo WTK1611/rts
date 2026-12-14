@@ -1,0 +1,58 @@
+{
+  "Rinde_Winter": {
+    "srgb": [
+      0.34,
+      0.24,
+      0.16
+    ],
+    "hex": "#573D29"
+  },
+  "Nadeln_Dunkel_Winter": {
+    "srgb": [
+      0.12,
+      0.33,
+      0.3
+    ],
+    "hex": "#1F544C"
+  },
+  "Nadeln_Hell_Winter": {
+    "srgb": [
+      0.18,
+      0.43,
+      0.36
+    ],
+    "hex": "#2E6E5C"
+  },
+  "Nadeln_Unterseite_Winter": {
+    "srgb": [
+      0.08,
+      0.23,
+      0.22
+    ],
+    "hex": "#143B38"
+  },
+  "Nadeln_Spitze_Winter": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  },
+  "Nadeln_Dunkel_Oben_Winter": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  },
+  "Nadeln_Hell_Oben_Winter": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  }
+}

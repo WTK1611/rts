@@ -1,0 +1,210 @@
+{
+  "Stein_Herbst": {
+    "srgb": [
+      0.6,
+      0.58,
+      0.55
+    ],
+    "hex": "#99948C"
+  },
+  "Stein_Hell_Herbst": {
+    "srgb": [
+      0.72,
+      0.7,
+      0.66
+    ],
+    "hex": "#B8B2A8"
+  },
+  "Stein_Dunkel_Herbst": {
+    "srgb": [
+      0.45,
+      0.43,
+      0.41
+    ],
+    "hex": "#736E69"
+  },
+  "Erde_Herbst": {
+    "srgb": [
+      0.46,
+      0.34,
+      0.2
+    ],
+    "hex": "#755733"
+  },
+  "Erde_Hell_Herbst": {
+    "srgb": [
+      0.58,
+      0.44,
+      0.26
+    ],
+    "hex": "#947042"
+  },
+  "Gras_Herbst": {
+    "srgb": [
+      0.66,
+      0.6,
+      0.3
+    ],
+    "hex": "#A8994C"
+  },
+  "Holz_Herbst": {
+    "srgb": [
+      0.52,
+      0.36,
+      0.2
+    ],
+    "hex": "#855C33"
+  },
+  "Holz_Dunkel_Herbst": {
+    "srgb": [
+      0.36,
+      0.24,
+      0.13
+    ],
+    "hex": "#5C3D21"
+  },
+  "Knochen_Herbst": {
+    "srgb": [
+      0.9,
+      0.86,
+      0.74
+    ],
+    "hex": "#E6DBBD"
+  },
+  "Feder_Herbst": {
+    "srgb": [
+      0.88,
+      0.86,
+      0.8
+    ],
+    "hex": "#E0DBCC"
+  },
+  "Feder_Rot_Herbst": {
+    "srgb": [
+      0.82,
+      0.22,
+      0.18
+    ],
+    "hex": "#D1382E"
+  },
+  "Schnur_Herbst": {
+    "srgb": [
+      0.62,
+      0.52,
+      0.34
+    ],
+    "hex": "#9E8557"
+  },
+  "Asche_Herbst": {
+    "srgb": [
+      0.4,
+      0.38,
+      0.36
+    ],
+    "hex": "#66615C"
+  },
+  "Glut_Herbst": {
+    "srgb": [
+      1.0,
+      0.45,
+      0.12
+    ],
+    "hex": "#FF731F"
+  },
+  "Flamme_Herbst": {
+    "srgb": [
+      1.0,
+      0.5,
+      0.1
+    ],
+    "hex": "#FF801A"
+  },
+  "Flamme_Hell_Herbst": {
+    "srgb": [
+      1.0,
+      0.84,
+      0.3
+    ],
+    "hex": "#FFD64C"
+  },
+  "Ocker_Herbst": {
+    "srgb": [
+      0.74,
+      0.36,
+      0.14
+    ],
+    "hex": "#BD5C24"
+  },
+  "Ocker_Dunkel_Herbst": {
+    "srgb": [
+      0.52,
+      0.22,
+      0.1
+    ],
+    "hex": "#85381A"
+  },
+  "Kohle_Herbst": {
+    "srgb": [
+      0.16,
+      0.14,
+      0.13
+    ],
+    "hex": "#292421"
+  },
+  "Fels_Wand_Herbst": {
+    "srgb": [
+      0.66,
+      0.58,
+      0.48
+    ],
+    "hex": "#A8947A"
+  },
+  "Fels_Wand_Hell_Herbst": {
+    "srgb": [
+      0.78,
+      0.7,
+      0.58
+    ],
+    "hex": "#C7B294"
+  },
+  "Bernstein_Herbst": {
+    "srgb": [
+      0.94,
+      0.66,
+      0.2
+    ],
+    "hex": "#F0A833"
+  },
+  "Beere_Rot_Herbst": {
+    "srgb": [
+      0.84,
+      0.16,
+      0.2
+    ],
+    "hex": "#D62933"
+  },
+  "Feuerstein_Herbst": {
+    "srgb": [
+      0.2,
+      0.2,
+      0.22
+    ],
+    "hex": "#333338"
+  },
+  "Schnee_Herbst": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  },
+  "Decke_Herbst": {
+    "srgb": [
+      0.6,
+      0.58,
+      0.26
+    ],
+    "hex": "#999442"
+  }
+}

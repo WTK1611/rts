@@ -1,0 +1,9 @@
+{
+ "vorlage": "Kuppelhuette_2",
+ "meshy": "Kuppelhuette",
+ "durchmesser": 1.7,
+ "hoehe": 0.984,
+ "toene": 10,
+ "winterflaechen": 770,
+ "flaechen": 2615
+}

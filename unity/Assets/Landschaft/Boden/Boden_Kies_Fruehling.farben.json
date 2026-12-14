@@ -1,0 +1,42 @@
+{
+  "Boden_Kies_Dunkel": {
+    "srgb": [
+      0.56,
+      0.52,
+      0.46
+    ],
+    "hex": "#8F8575"
+  },
+  "Boden_Kies_Mittel": {
+    "srgb": [
+      0.66,
+      0.62,
+      0.56
+    ],
+    "hex": "#A89E8F"
+  },
+  "Boden_Kies_Hell": {
+    "srgb": [
+      0.76,
+      0.72,
+      0.66
+    ],
+    "hex": "#C2B8A8"
+  },
+  "Boden_Kies_Kiesel": {
+    "srgb": [
+      0.7,
+      0.68,
+      0.64
+    ],
+    "hex": "#B2ADA3"
+  },
+  "Boden_Kies_Kiesel2": {
+    "srgb": [
+      0.52,
+      0.5,
+      0.48
+    ],
+    "hex": "#85807A"
+  }
+}

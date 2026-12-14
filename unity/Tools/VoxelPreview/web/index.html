@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jäger und Sammler – Voxel-Vorschau</title>
+<meta name="claude:search" content="Interaktive 3D-Vorschau einer Voxel-Low-Poly-Welt für ein Steinzeit-Echtzeitstrategiespiel: Lager mit Feuer, Totem und Zelt, Stamm, Mammuts, Bisons, Wälder, Flüsse, Felsplateaus und Vulkan. Man dreht und zoomt die Kamera, wechselt die Jahreszeit und stellt die Uhrzeit bis zur Nacht mit Lagerfeuerlicht ein. Eine Modell-Galerie zeigt alle Pflanzen, Tiere und Menschen einzeln. Ähnlich einem Diorama oder einem isometrischen Aufbauspiel.">
+<style>
+/* VOICE: ein ruhiges Diorama, die Welt selbst ist das Bild
+   IDEA: ein Schaukasten mit dem Modell eines Steinzeitlagers
+   PICTURE: die Voxel-Welt füllt den ganzen Schirm
+   COLOUR and TYPE: Fellbraun und Pergament auf den Bedienelementen, Systemschrift
+   LAYOUT: Info oben links, Steuerleiste unten, beides schwebend */
+  html,body{margin:0;height:100%;overflow:hidden;background:#a1c4de;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2118}
+  canvas{display:block}
+  #ui{position:fixed;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:calc(100% - 24px)}
+  #ui button,#ui label{background:rgba(250,243,230,.92);border:1px solid rgba(80,60,40,.35);border-radius:8px;padding:7px 11px;font:inherit;color:inherit;cursor:pointer}
+  #ui button[aria-pressed=true]{background:#5b4330;color:#fbf2e2;border-color:#5b4330}
+  #ui label{display:flex;gap:8px;align-items:center;cursor:default}
+  #ui input[type=range]{width:150px;accent-color:#5b4330}
+  #info{position:fixed;left:12px;top:12px;background:rgba(250,243,230,.92);border:1px solid rgba(80,60,40,.3);border-radius:10px;padding:10px 13px;max-width:330px}
+  #info b{display:block;font-size:15px;margin-bottom:2px}
+  #info small{color:#6b5a48}
+  #load{position:fixed;inset:0;display:grid;place-items:center;font-size:16px;color:#3b2e22;background:#a1c4de}
+  @media(max-width:600px){#info{max-width:calc(100% - 24px)}#ui{bottom:8px;left:8px;gap:4px}#ui button,#ui label{padding:9px 9px;min-height:44px}}
+  @media(prefers-reduced-motion:reduce){}
+</style>
+</head>
+<body>
+<div id="load">Lade Voxel-Welt …</div>
+<div id="info"><b>Jäger und Sammler – Voxel-Look</b>
+<small>Diese Meshes erzeugt der C#-Kern des Unity-Projekts (Greedy-Mesher, Palette, Seed <span id="seed">81</span>). Ziehen = drehen, Mausrad = zoomen, Rechtsklick-Ziehen = verschieben.</small>
+<div id="stats"><small></small></div></div>
+<div id="ui">
+  <button data-view="world" aria-pressed="true">Welt</button>
+  <button data-view="gallery" aria-pressed="false">Galerie</button>
+  <span style="width:8px"></span>
+  <button data-season="0" aria-pressed="false">Frühling</button>
+  <button data-season="1" aria-pressed="true">Sommer</button>
+  <button data-season="2" aria-pressed="false">Herbst</button>
+  <button data-season="3" aria-pressed="false">Winter</button>
+  <label>Uhrzeit <input id="hour" type="range" min="0" max="24" step="0.1" value="10"> <span id="hourv">10:00</span></label>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const PI = Math.PI;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = Math.pow(2, 0.15);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xa1c4de, 60, 160);
+const camera = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 1, 900);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = 1.35;
+controls.minDistance = 8; controls.maxDistance = 260;
+
+const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.5, 0.65, 1.1);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+composer.setSize(innerWidth, innerHeight);
+
+// --- lights (mirrors DayNightCycle.cs) ---
+const sun = new THREE.DirectionalLight(0xffffff, 1);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+const moon = new THREE.DirectionalLight(0x8caeff, 0);
+scene.add(moon, moon.target);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
+const amb = new THREE.AmbientLight(0xffffff, 1);
+scene.add(hemi, amb);
+const fire = new THREE.PointLight(0xff9440, 0, 10, 1.2);
+fire.castShadow = true; fire.shadow.mapSize.set(1024, 1024); fire.shadow.bias = -0.002;
+scene.add(fire);
+
+const srgb = (r, g, b) => new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace);
+const C = {
+  SunDay: srgb(1, .95, .85), SunLow: srgb(1, .6, .34),
+  BgDay: srgb(.63, .77, .87), BgLow: srgb(.96, .72, .56), BgNight: srgb(.05, .07, .15),
+  SkyDay: srgb(.58, .68, .84), SkyLow: srgb(.62, .52, .6), SkyNight: srgb(.12, .16, .32),
+  EqDay: srgb(.52, .54, .52), EqLow: srgb(.6, .45, .38), EqNight: srgb(.08, .1, .18),
+  GrDay: srgb(.34, .3, .25), GrLow: srgb(.26, .2, .18), GrNight: srgb(.04, .04, .07),
+};
+const lerpC = (a, b, t) => a.clone().lerp(b, Math.min(1, Math.max(0, t)));
+const clamp01 = x => Math.min(1, Math.max(0, x));
+// Unity forward vector of Quaternion.Euler(pitch, yaw, 0), z mirrored for three.js
+function fwd(pitchDeg, yawDeg) {
+  const p = pitchDeg * PI / 180, y = yawDeg * PI / 180;
+  return new THREE.Vector3(Math.sin(y) * Math.cos(p), -Math.sin(p), -Math.cos(y) * Math.cos(p));
+}
+
+// --- palette textures ---
+const palData = new Uint8Array(256 * 4);
+const palTex = new THREE.DataTexture(palData, 16, 16, THREE.RGBAFormat);
+palTex.colorSpace = THREE.SRGBColorSpace;
+palTex.magFilter = palTex.minFilter = THREE.NearestFilter;
+palTex.generateMipmaps = false;
+let emiTex = null, seasons = null;
+
+const matOpaque = new THREE.MeshLambertMaterial({ map: palTex, emissive: 0xffffff, emissiveIntensity: 2.2 });
+const matCutout = new THREE.MeshLambertMaterial({ map: palTex, alphaTest: 0.5, emissive: 0xffffff, emissiveIntensity: 2.2 });
+const matWater = new THREE.MeshPhongMaterial({ map: palTex, transparent: true, depthWrite: false, shininess: 90, specular: 0x6a7a88 });
+const shadowDepthCutout = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: palTex, alphaTest: 0.5 });
+const shadowDistCutout = new THREE.MeshDistanceMaterial({ map: palTex, alphaTest: 0.5 });
+
+function setSeason(s) {
+  palData.set(seasons[s]);
+  palTex.needsUpdate = true;
+  state.season = s;
+  document.querySelectorAll('[data-season]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.season === s)));
+  applyTime();
+}
+
+// --- loading the exported binary ---
+async function fetchWithProgress(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + ': ' + res.status);
+  const total = +res.headers.get('Content-Length') || 0;
+  if (!res.body) return res.arrayBuffer();
+  const reader = res.body.getReader(), parts = []; let got = 0;
+  const el = document.getElementById('load');
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length;
+    if (el) el.textContent = `Lade Voxel-Welt … ${(got / 1048576).toFixed(1)} MB` + (total ? ` von ${(total / 1048576).toFixed(1)} MB` : '');
+  }
+  const out = new Uint8Array(got); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out.buffer;
+}
+const views = {};
+async function loadView(name) {
+  if (views[name]) return views[name];
+  const buf = await fetchWithProgress(name + '.bin');
+  const dv = new DataView(buf);
+  const hl = dv.getInt32(4, true);
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, hl)));
+  const base = 8 + hl;
+  if (!seasons) {
+    seasons = [0, 1, 2, 3].map(s => new Uint8Array(buf.slice(base + head.pal + s * 1024, base + head.pal + s * 1024 + 1024)));
+    const emi = new Uint8Array(buf.slice(base + head.pal + 4096, base + head.pal + 5120));
+    emiTex = new THREE.DataTexture(emi, 16, 16, THREE.RGBAFormat);
+    emiTex.colorSpace = THREE.SRGBColorSpace;
+    emiTex.magFilter = emiTex.minFilter = THREE.NearestFilter; emiTex.needsUpdate = true;
+    matOpaque.emissiveMap = emiTex; matCutout.emissiveMap = emiTex;
+    matOpaque.needsUpdate = matCutout.needsUpdate = true;
+  }
+  const group = new THREE.Group();
+  let verts = 0, tris = 0;
+  for (const it of head.items) {
+    const q = it.q, n = q * 4;
+    const pq = new Uint16Array(buf, base + it.po, n * 3);
+    const nc = new Int8Array(buf, base + it.no, q * 4), ncu = new Uint8Array(buf, base + it.no, q * 4);
+    const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+    const idx = new Uint32Array(q * 6);
+    const [ox, oy, oz] = it.o, [kx, ky, kz] = it.k;
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = ox + pq[i * 3] * kx; pos[i * 3 + 1] = oy + pq[i * 3 + 1] * ky;
+      pos[i * 3 + 2] = -(oz + pq[i * 3 + 2] * kz);      // left-handed (Unity) -> right-handed (three)
+    }
+    for (let k = 0; k < q; k++) {
+      const nx = nc[k * 4] / 127, ny = nc[k * 4 + 1] / 127, nz = -nc[k * 4 + 2] / 127, c = ncu[k * 4 + 3];
+      const u = ((c % 16) + .5) / 16, v = ((c >> 4) + .5) / 16;
+      for (let j = 0; j < 4; j++) { const t = k * 4 + j; nrm[t * 3] = nx; nrm[t * 3 + 1] = ny; nrm[t * 3 + 2] = nz; uv[t * 2] = u; uv[t * 2 + 1] = v; }
+      // Pick the winding whose geometric normal matches the stored normal (front face in three = CCW).
+      const b0 = k * 4 * 3;
+      const ax = pos[b0 + 3] - pos[b0], ay = pos[b0 + 4] - pos[b0 + 1], az = pos[b0 + 5] - pos[b0 + 2];
+      const bx = pos[b0 + 6] - pos[b0], by = pos[b0 + 7] - pos[b0 + 1], bz = pos[b0 + 8] - pos[b0 + 2];
+      const d = (ay * bz - az * by) * nx + (az * bx - ax * bz) * ny + (ax * by - ay * bx) * nz;
+      const v0 = k * 4, o = k * 6;
+      if (d >= 0) { idx[o] = v0; idx[o + 1] = v0 + 1; idx[o + 2] = v0 + 2; idx[o + 3] = v0; idx[o + 4] = v0 + 2; idx[o + 5] = v0 + 3; }
+      else { idx[o] = v0; idx[o + 1] = v0 + 2; idx[o + 2] = v0 + 1; idx[o + 3] = v0; idx[o + 4] = v0 + 3; idx[o + 5] = v0 + 2; }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
+    g.computeBoundingSphere();
+    const mat = it.m === 0 ? matOpaque : it.m === 1 ? matCutout : matWater;
+    const mesh = new THREE.Mesh(g, mat);
+    mesh.name = it.n; mesh.userData.tag = it.t;
+    mesh.castShadow = !!it.s && it.m !== 2; mesh.receiveShadow = true;
+    if (it.m === 1) { mesh.customDepthMaterial = shadowDepthCutout; mesh.customDistanceMaterial = shadowDistCutout; }
+    if (it.m === 2) mesh.renderOrder = 2;
+    group.add(mesh);
+    verts += n; tris += q * 2;
+  }
+  const camp = head.meta.camp;
+  const v = { group, camp: new THREE.Vector3(camp[0], camp[1], -camp[2]), verts, tris, gallery: !!head.meta.gallery, seed: head.meta.seed };
+  if (v.gallery) {
+    const plat = new THREE.Mesh(new THREE.BoxGeometry(48, 0.25, 22), new THREE.MeshLambertMaterial({ color: srgb(.47, .6, .3) }));
+    plat.position.set(22, -0.125, -9); plat.receiveShadow = true; group.add(plat);
+  }
+  views[name] = v;
+  return v;
+}
+
+const state = { season: 1, hour: 10, view: null };
+
+function applyTime() {
+  const h = state.hour, s = state.season;
+  // hour -> arc as in DayNightCycle.ClockHours (6 = sunrise, 18 = sunset)
+  const arc = (h >= 6 && h < 18) ? (h - 6) / 12 : -(((h + 6) % 24) / 12);
+  const maxElev = s === 1 ? 62 : s === 3 ? 34 : 50;
+  const sunT = arc >= 0 ? arc : 0, sunSin = arc >= 0 ? Math.sin(sunT * PI) : 0;
+  const moonT = arc < 0 ? -arc : 0, moonSin = arc < 0 ? Math.sin(moonT * PI) : 0;
+  const day = clamp01(sunSin * 3.2), low = 1 - clamp01(sunSin * 2.2);
+  const night = arc < 0 ? clamp01(moonSin * 6 + .35) : 0;
+  const daylight = arc >= 0 ? clamp01(sunSin * 5 + .15) : 0;
+  const focus = controls.target;
+  const sd = fwd(Math.max(6, maxElev * sunSin), -20 + 210 * sunT);
+  sun.position.copy(focus).addScaledVector(sd, -120); sun.target.position.copy(focus);
+  sun.color.copy(lerpC(C.SunDay, C.SunLow, low));
+  sun.intensity = (arc >= 0 ? 1.45 * clamp01(sunSin * 4) : 0) * PI;
+  const md = fwd(Math.max(10, 48 * moonSin), -30 + 200 * moonT);
+  moon.position.copy(focus).addScaledVector(md, -120); moon.target.position.copy(focus);
+  moon.intensity = night * 0.32 * PI;
+  let bg, sky, eq, gr;
+  if (arc >= 0) {
+    bg = lerpC(C.BgLow, C.BgDay, day); sky = lerpC(C.SkyLow, C.SkyDay, day); eq = lerpC(C.EqLow, C.EqDay, day); gr = lerpC(C.GrLow, C.GrDay, day);
+    const dusk = 1 - clamp01(sunSin * 8);
+    bg.lerp(C.BgNight, dusk * .6); sky.lerp(C.SkyNight, dusk * .6); eq.lerp(C.EqNight, dusk * .6); gr.lerp(C.GrNight, dusk * .6);
+  } else {
+    bg = lerpC(C.BgLow, C.BgNight, .6 + .4 * clamp01(moonSin * 6)); sky = C.SkyNight.clone(); eq = C.EqNight.clone(); gr = C.GrNight.clone();
+  }
+  if (s === 3) { const m = Math.max(sky.r, sky.g, sky.b); sky.lerp(srgb(.75, .82, .95).multiplyScalar(m), .3); const mb = Math.max(bg.r, bg.g, bg.b); bg.lerp(srgb(.82, .86, .92).multiplyScalar(mb), .35); }
+  // Unity trilight ~ hemisphere(sky, ground) + a share of the equator colour
+  hemi.color.copy(sky); hemi.groundColor.copy(gr); hemi.intensity = 0.75 * PI;
+  amb.color.copy(eq); amb.intensity = 0.35 * PI;
+  scene.background = bg; scene.fog.color.copy(bg);
+  bloom.strength = 1.3 + ((s === 3 ? 0.25 : 0.45) - 1.3) * daylight;
+  const flick = 1;
+  fire.userData.base = (0.8 + (4.2 - 0.8) * (arc < 0 ? 1 : 1 - daylight)) * flick * PI;
+  fire.intensity = fire.userData.base;
+  fire.distance = 5 + 5 * (arc < 0 ? 1 : 1 - daylight);
+  fire.visible = !state.view?.gallery;
+  const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+  document.getElementById('hourv').textContent = `${String(hh).padStart(2, '0')}:${String(mm % 60).padStart(2, '0')}`;
+}
+
+function frameSun() {
+  // Shadow frustum around the focus (like URP cascades near the camera)
+  const r = Math.min(70, camera.position.distanceTo(controls.target) * 0.75 + 12);
+  const c = sun.shadow.camera; c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.near = 1; c.far = 300; c.updateProjectionMatrix();
+}
+
+async function showView(name, opts = {}) {
+  const v = await loadView(name);
+  if (state.view) scene.remove(state.view.group);
+  scene.add(v.group); state.view = v;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+  const zoom = opts.zoom ?? (v.gallery ? 30 : 26), yaw = opts.yaw ?? 45, pitch = opts.pitch ?? 40;
+  const dist = zoom * 0.5 / Math.tan(12 * PI / 180);
+  const focus = v.camp.clone().add(new THREE.Vector3(opts.dx ?? 0, 0, -(opts.dz ?? 0)));
+  controls.target.copy(focus);
+  camera.position.copy(focus).addScaledVector(fwd(pitch, yaw), -dist);
+  camera.lookAt(focus);
+  fire.position.copy(v.camp).add(new THREE.Vector3(0, 0.6, 0));
+  const R = zoom * 1.25 + 6;
+  scene.fog.near = dist + R * 0.35; scene.fog.far = dist + R * 1.15;
+  document.querySelector('#stats small').textContent = `${(v.verts / 1000).toFixed(0)}k Vertices · ${(v.tris / 1000).toFixed(0)}k Dreiecke · ${v.group.children.length} Meshes`;
+  if (v.seed) document.getElementById('seed').textContent = v.seed;
+  frameSun(); applyTime();
+}
+
+document.querySelectorAll('[data-season]').forEach(b => b.onclick = () => setSeason(+b.dataset.season));
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => showView(b.dataset.view));
+const hourEl = document.getElementById('hour');
+hourEl.oninput = () => { state.hour = +hourEl.value; applyTime(); };
+controls.addEventListener('change', () => { frameSun(); applyTime(); });
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+});
+
+let t0 = performance.now();
+function loop(t) {
+  requestAnimationFrame(loop);
+  controls.update();
+  // fire flicker
+  if (state.view && !state.view.gallery) {
+    const f = 0.85 + 0.15 * Math.sin(t * 0.013) * Math.sin(t * 0.0071 + 1.3);
+    fire.intensity = fire.userData.base ? fire.userData.base * f : fire.intensity;
+  }
+  composer.render();
+}
+
+// test hook
+window.preview = { showView, setSeason, setHour: h => { state.hour = h; hourEl.value = h; applyTime(); }, ready: false };
+try {
+  await showView('world');
+  setSeason(1);
+  document.getElementById('load').remove();
+} catch (e) {
+  document.getElementById('load').textContent = 'Die Welt konnte nicht geladen werden: ' + e.message;
+  throw e;
+}
+window.preview.ready = true;
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

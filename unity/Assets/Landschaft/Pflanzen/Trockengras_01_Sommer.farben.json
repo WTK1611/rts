@@ -1,0 +1,34 @@
+{
+  "Halm_Sommer": {
+    "srgb": [
+      0.78,
+      0.66,
+      0.3
+    ],
+    "hex": "#C7A84C"
+  },
+  "Halm_Hell_Sommer": {
+    "srgb": [
+      0.9,
+      0.8,
+      0.42
+    ],
+    "hex": "#E6CC6B"
+  },
+  "Aehre_Sommer": {
+    "srgb": [
+      0.82,
+      0.66,
+      0.34
+    ],
+    "hex": "#D1A857"
+  },
+  "Schnee_Sommer": {
+    "srgb": [
+      0.93,
+      0.96,
+      0.98
+    ],
+    "hex": "#EDF5FA"
+  }
+}

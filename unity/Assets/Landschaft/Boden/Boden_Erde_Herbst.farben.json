@@ -1,0 +1,42 @@
+{
+  "Boden_Erde_Dunkel": {
+    "srgb": [
+      0.42,
+      0.29,
+      0.16
+    ],
+    "hex": "#6B4A29"
+  },
+  "Boden_Erde_Mittel": {
+    "srgb": [
+      0.52,
+      0.37,
+      0.21
+    ],
+    "hex": "#855E36"
+  },
+  "Boden_Erde_Hell": {
+    "srgb": [
+      0.62,
+      0.46,
+      0.27
+    ],
+    "hex": "#9E7545"
+  },
+  "Boden_Erde_Klumpen": {
+    "srgb": [
+      0.46,
+      0.32,
+      0.18
+    ],
+    "hex": "#75522E"
+  },
+  "Boden_Erde_Steinchen": {
+    "srgb": [
+      0.6,
+      0.57,
+      0.52
+    ],
+    "hex": "#999185"
+  }
+}

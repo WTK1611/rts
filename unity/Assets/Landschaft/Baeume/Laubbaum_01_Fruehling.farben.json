@@ -1,0 +1,42 @@
+{
+  "Rinde_Fruehling": {
+    "srgb": [
+      0.45,
+      0.29,
+      0.15
+    ],
+    "hex": "#734A26"
+  },
+  "Laub_Dunkel_Fruehling": {
+    "srgb": [
+      0.42,
+      0.66,
+      0.22
+    ],
+    "hex": "#6BA838"
+  },
+  "Laub_Hell_Fruehling": {
+    "srgb": [
+      0.62,
+      0.82,
+      0.3
+    ],
+    "hex": "#9ED14C"
+  },
+  "Laub_Unterseite_Fruehling": {
+    "srgb": [
+      0.3,
+      0.5,
+      0.17
+    ],
+    "hex": "#4C802B"
+  },
+  "Laub_Akzent_Fruehling": {
+    "srgb": [
+      0.96,
+      0.72,
+      0.8
+    ],
+    "hex": "#F5B8CC"
+  }
+}

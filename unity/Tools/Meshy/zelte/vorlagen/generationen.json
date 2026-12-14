@@ -1,0 +1,9 @@
+{
+ "flow": "y7YvIRoEZTZm6zcNqkF0",
+ "modell": "gpt-image-2.5-sunburst, 16:9, 1K, high; 190 Credits je Bild",
+ "zelte": {
+  "Stangenzelt": {"knoten": "WCYAaTwk6KNJP7b0O5Jk", "generationen": ["WNI1K6pExFKr128IY8wR", "wUXofQkWA6fkF5ADRse0", "C0mHUjmmcCAIxm6Gl0hr", "YQ382L5TQR7jygvaoKxs"]},
+  "Mammutknochenhuette": {"knoten": "FfSgb2tOjIX7xlrlwz1t", "generationen": ["NJkHPdKl1dGyXlZIvSO2", "1wT5hkxi0X33aMf2Fzt1", "xUqyh6o1stGp074pXLi5", "5waFYvJs4uLMewINrQuH"]},
+  "Kuppelhuette": {"knoten": "mBwv9E22fhCTHGz9qbUN", "generationen": ["KODy268Ktq1yqMFaKdyu", "hoLslnfNDqqP11y9BD7k", "y9GCcPk9KpDH47GNyblz", "QJkBmnHd5HpQUxZvogo9"]}
+ }
+}

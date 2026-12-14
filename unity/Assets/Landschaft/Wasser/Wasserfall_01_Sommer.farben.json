@@ -1,0 +1,170 @@
+{
+  "Wasser_Sommer": {
+    "srgb": [
+      0.28,
+      0.64,
+      0.72
+    ],
+    "hex": "#47A3B8"
+  },
+  "Wasser_Hell_Sommer": {
+    "srgb": [
+      0.42,
+      0.76,
+      0.8
+    ],
+    "hex": "#6BC2CC"
+  },
+  "Wasser_Tief_Sommer": {
+    "srgb": [
+      0.16,
+      0.44,
+      0.6
+    ],
+    "hex": "#297099"
+  },
+  "Gischt_Sommer": {
+    "srgb": [
+      0.92,
+      0.96,
+      0.97
+    ],
+    "hex": "#EBF5F7"
+  },
+  "Eis_Sommer": {
+    "srgb": [
+      0.78,
+      0.88,
+      0.94
+    ],
+    "hex": "#C7E0F0"
+  },
+  "Eis_Hell_Sommer": {
+    "srgb": [
+      0.9,
+      0.95,
+      0.98
+    ],
+    "hex": "#E6F2FA"
+  },
+  "Eis_Dunkel_Sommer": {
+    "srgb": [
+      0.62,
+      0.76,
+      0.86
+    ],
+    "hex": "#9EC2DB"
+  },
+  "Fels_Sommer": {
+    "srgb": [
+      0.5,
+      0.48,
+      0.44
+    ],
+    "hex": "#807A70"
+  },
+  "Fels_Hell_Sommer": {
+    "srgb": [
+      0.62,
+      0.6,
+      0.55
+    ],
+    "hex": "#9E998C"
+  },
+  "Fels_Dunkel_Sommer": {
+    "srgb": [
+      0.36,
+      0.34,
+      0.31
+    ],
+    "hex": "#5C574F"
+  },
+  "Sinter_Sommer": {
+    "srgb": [
+      0.9,
+      0.84,
+      0.7
+    ],
+    "hex": "#E6D6B2"
+  },
+  "Sinter_Hell_Sommer": {
+    "srgb": [
+      0.96,
+      0.92,
+      0.82
+    ],
+    "hex": "#F5EBD1"
+  },
+  "Sinter_Orange_Sommer": {
+    "srgb": [
+      0.86,
+      0.6,
+      0.3
+    ],
+    "hex": "#DB994C"
+  },
+  "Moos_Sommer": {
+    "srgb": [
+      0.4,
+      0.58,
+      0.28
+    ],
+    "hex": "#669447"
+  },
+  "Dampf_Sommer": {
+    "srgb": [
+      0.93,
+      0.93,
+      0.95
+    ],
+    "hex": "#EDEDF2"
+  },
+  "Fisch_Sommer": {
+    "srgb": [
+      0.48,
+      0.56,
+      0.44
+    ],
+    "hex": "#7A8F70"
+  },
+  "Fisch_Hell_Sommer": {
+    "srgb": [
+      0.86,
+      0.84,
+      0.7
+    ],
+    "hex": "#DBD6B2"
+  },
+  "Fisch_Rot_Sommer": {
+    "srgb": [
+      0.8,
+      0.36,
+      0.3
+    ],
+    "hex": "#CC5C4C"
+  },
+  "Fisch_Punkte_Sommer": {
+    "srgb": [
+      0.22,
+      0.2,
+      0.18
+    ],
+    "hex": "#38332E"
+  },
+  "Flosse_Sommer": {
+    "srgb": [
+      0.4,
+      0.44,
+      0.36
+    ],
+    "hex": "#66705C"
+  },
+  "Auge_Sommer": {
+    "srgb": [
+      0.1,
+      0.08,
+      0.06
+    ],
+    "hex": "#1A140F"
+  }
+}
