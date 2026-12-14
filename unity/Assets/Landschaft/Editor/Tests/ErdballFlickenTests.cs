@@ -128,8 +128,9 @@ namespace Landschaft.Tests
             Assert.IsNotNull(go.transform.Find("Gebaut/Flicken_Fluesse"));
             var fein = erde.Orte.Where(o => o.Fein && o.art == "Menschen" && !o.name.StartsWith("Stamm: ")).ToList();
             Assert.IsTrue(erde.Orte.Any(o => o.Fein && o.name == "Bretagne"), "Name Bretagne im Flicken");
-            Assert.IsTrue(erde.Orte.Any(o => o.Fein && o.name.StartsWith("Stamm: 25 Menschen")), "Stamm in Nordfrankreich zum Größenvergleich");
-            Assert.IsTrue(erde.ImFlicken(erde.StammLager.x, erde.StammLager.y)); Assert.Greater(erde.StammLager.x, 49f, "Stamm im Norden");
+            Assert.IsTrue(erde.Orte.Any(o => o.Fein && o.name.StartsWith("Stamm: 25 Menschen")), "Stamm zum Größenvergleich");
+            Assert.IsTrue(erde.ImFlicken(erde.StammLager.x, erde.StammLager.y));
+            Assert.AreEqual(Zoomkette.StammOrt.x, erde.StammLager.x, 0.01f, "derselbe Stamm wie auf der Wanderkarte (Vézère-Tal)"); Assert.AreEqual(Zoomkette.StammOrt.y, erde.StammLager.y, 0.01f);
             Assert.IsTrue(erde.ImFlicken(48.39f, -4.49f), "Brest im Flicken"); Assert.Greater(erde.Punkt(48.39f, -4.49f).magnitude, erde.Radius, "Bretagne ist Land");
             Assert.AreEqual(karte.Orte.Count(o => o.art == "Menschen"), fein.Count, "jeder Fundort der Wanderkarte");
             Assert.IsTrue(fein.Any(o => o.name == "Bonn-Oberkassel") && fein.Any(o => o.name == "Lascaux"));
@@ -156,5 +157,28 @@ namespace Landschaft.Tests
             }
             finally { Object.DestroyImmediate(kam.gameObject); }
         }
-    }
+    
+        [Test]
+        public void Zoomkette_ErdballUndWanderkarte()
+        {
+            // Erdball: ganz nah über dem Stamm geht es weiter hinein auf die Wanderkarte, über der Sahara nicht
+            var kam = new GameObject("Zoom_Kamera").AddComponent<ErdballKamera>(); kam.Erde = erde;
+            try
+            {
+                var s = Zoomkette.StammOrt;
+                kam.Setze(s.x, s.y, kam.NaechsterAbstandBei(s.x, s.y), 0f);
+                Assert.IsTrue(kam.AmFlickenRand, "nah über dem Stamm: weiter zur Wanderkarte");
+                kam.Setze(s.x, s.y, kam.MinAbstand * 1.5f, kam.MinAbstand * 1.5f);
+                Assert.IsFalse(kam.AmFlickenRand, "noch weit oben");
+                kam.Setze(25f, 10f, kam.NaechsterAbstandBei(25f, 10f), 0f);
+                Assert.IsFalse(kam.AmFlickenRand, "außerhalb Frankreichs keine Wanderkarte");
+            }
+            finally { Object.DestroyImmediate(kam.gameObject); }
+            // dieselbe Stelle auf der Wanderkarte: der Stamm steht am Startpunkt, hin und zurück ändert nichts
+            var p = karte.Punkt(Zoomkette.StammOrt.y, Zoomkette.StammOrt.x);
+            Assert.Less(Vector2.Distance(new Vector2(p.x, p.z), new Vector2(karte.Start.x, karte.Start.z)), 2f, "Stamm am Start der Wanderkarte");
+            var lb = karte.LaengeBreite(p.x, p.z);
+            Assert.AreEqual(Zoomkette.StammOrt.y, lb.x, 0.01f); Assert.AreEqual(Zoomkette.StammOrt.x, lb.y, 0.01f);
+        }
+}
 }

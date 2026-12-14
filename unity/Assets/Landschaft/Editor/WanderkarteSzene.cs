@@ -77,7 +77,7 @@ namespace Landschaft.EditorTools
             float seite = stamm.NordSuedKm / karte.Km / stamm.Seiten;
             k.Mitte = new Vector3(karte.Breite / 2f, 0, karte.Tiefe / 2f); k.Grenze = Mathf.Max(karte.Breite, karte.Tiefe) / 2f;
             k.Neigung = Neigung; k.Abstand = Wanderstamm.AbstandFuerSeite(seite, Neigung, Sichtwinkel);
-            k.MinAbstand = 6f; k.MaxAbstand = 260f; k.Tempo = 110f; k.MinHoehe = 1.5f; k.Ziel = start;
+            k.MinAbstand = 6f; k.MaxAbstand = 260f; k.Tempo = 110f; k.MinHoehe = 1.5f; k.Ziel = start; k.Zoomstufe = Zoomkette.Stufe.Wanderkarte;
             camGo.transform.rotation = Quaternion.Euler(Neigung, 0, 0); camGo.transform.position = start - camGo.transform.forward * k.Abstand;
 
             // Stamm: vergrößerte Figuren im Kreis, Lagerfeuer in der Mitte
@@ -112,6 +112,7 @@ namespace Landschaft.EditorTools
             licht.type = LightType.Point; licht.color = new Color(1f, 0.6f, 0.25f); licht.range = 3f; licht.intensity = 2f;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+            ZoomketteEditor.InBuildListe();
             AssetDatabase.SaveAssets();
             Debug.Log($"Wanderkarte gebaut: {karte.Breite} × {karte.Tiefe} Felder, Flüsse {karte.AnzahlFluesse}, Bäume {karte.AnzahlBaeume}, Orte {karte.Orte.Count}, Kameraabstand {k.Abstand:0.0}");
         }

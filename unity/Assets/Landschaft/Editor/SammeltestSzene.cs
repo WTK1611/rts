@@ -473,7 +473,7 @@ namespace Landschaft.EditorTools
             if (S > 1f)
             {   // große Welt: Spielkamera von oben seitlich (WASD schieben, Q/E drehen, Mausrad Abstand)
                 var spiel = cam.gameObject.AddComponent<Spielkamera>();
-                spiel.Ziel = new Vector3(0f, 0f, 0f); spiel.Mitte = Vector3.zero; spiel.Grenze = 40f * S; spiel.Abstand = 28f; spiel.Drehung = 0f;
+                spiel.Ziel = new Vector3(0f, 0f, 0f); spiel.Mitte = Vector3.zero; spiel.Grenze = 40f * S; spiel.Abstand = 28f; spiel.Drehung = 0f; spiel.Zoomstufe = Zoomkette.Stufe.Lager;
                 float hoechsterBaum = 0f;   // Kamera kommt der Erde höchstens bis zum höchsten Baum + 20 % nahe
                 foreach (var b in baeumeListe) { if (b == null) continue; foreach (var r in b.GetComponentsInChildren<Renderer>()) hoechsterBaum = Mathf.Max(hoechsterBaum, r.bounds.max.y - b.position.y); }
                 spiel.MinHoehe = hoechsterBaum * 1.2f; spiel.MinAbstand = Mathf.Max(spiel.MinAbstand, spiel.MinHoehe);
@@ -490,6 +490,7 @@ namespace Landschaft.EditorTools
             cam.gameObject.AddComponent<Schaerfe>().Volume = volume;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+            ZoomketteEditor.InBuildListe();
             AssetDatabase.SaveAssets();
             Debug.Log($"[Landschaft] Sammel-Testszene erzeugt (Größe {S}×): {ScenePath} ({welt.childCount} Weltobjekte, {tiere.childCount} Tiere, {menschen.childCount} Menschen). Play drücken.");
             Selection.activeGameObject = root;

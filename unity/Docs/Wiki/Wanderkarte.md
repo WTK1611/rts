@@ -83,7 +83,7 @@ Sieben Figuren der Low-Poly-Menschen, vergrößert, stehen im Vézère-Tal bei L
 |---|---|
 | Linksklick | Stamm wandert dorthin |
 | W A S D, Pfeile, Maus am Rand | Karte schieben (wie in der Sammel-Testszene, [[Steuerung]]) |
-| Mausrad, Q/E, rechte Maustaste | Zoom, Drehen, Neigen |
+| Mausrad, Q/E, rechte Maustaste | Zoom, Drehen, Neigen; ganz nah führt eine weitere Raste ins Lager des Stamms, ganz weit zum Erdball ([[Zoomkette]]) |
 | Bild↑ / Bild↓ | eine Bildschirmseite nach Norden / Süden |
 | F | dem Stamm folgen (an/aus) |
 | Pos1 | zum Stamm |

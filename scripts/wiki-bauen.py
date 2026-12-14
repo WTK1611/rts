@@ -16,7 +16,7 @@ QUELLE = WURZEL / "unity" / "Docs" / "Wiki"
 ZIEL = WURZEL / "public" / "wiki"
 BILDER = ZIEL / "bilder"
 
-REIHENFOLGE = ["Start", "Welt", "Erdball", "Wanderkarte", "Steinzeit-Leben", "Alltag", "Steinzeit-Wirtschaft", "Fundstaetten", "Objekte", "Menschen", "Ernaehrung", "Tiere", "Wirtschaft", "Technologie", "Lager", "Oberflaeche", "Statusleiste",
+REIHENFOLGE = ["Start", "Welt", "Erdball", "Wanderkarte", "Zoomkette", "Steinzeit-Leben", "Alltag", "Steinzeit-Wirtschaft", "Fundstaetten", "Objekte", "Menschen", "Ernaehrung", "Tiere", "Wirtschaft", "Technologie", "Lager", "Oberflaeche", "Statusleiste",
                "Wetter-und-Zeit", "Effekte", "Steuerung", "Strategien", "Geraeusche", "Gestaltung", "Designsystem", "Regeln-Webspiel", "Werkzeuge", "Tests", "Bilder", "Unklar"]
 
 STIL = """
@@ -65,6 +65,7 @@ KARTEN_TEXT = {
     "Welt": "Insel, Gelände, See, Fluss, Meer, Himmel, Bodenplatten, große Welt",
     "Erdball": "Die Erde vor 21 000 Jahren: Eiszeit, Klimazonen, Flüsse, Seen, Wetter, wo Menschen lebten",
     "Wanderkarte": "Frankreich vor 21 000 Jahren, 1 Feld = 2,5 km: der Stamm wandert über Steppe, Flüsse und an den Eisrand",
+    "Zoomkette": "Vom Erdball über die Wanderkarte bis ins Lager des Stamms und zurück, mit dem Mausrad",
     "Steinzeit-Leben": "Wie Jäger und Sammler lebten (nach Harari): Gruppe, Arbeit, Essen, Kinder, Glaube, Jagd – und was das Spiel daraus machen kann",
     "Alltag": "Tageslauf, Arbeit und freie Zeit, Arbeitsteilung, Rollen wie Kundschafter und Großmutter, Erkundung neuer Plätze",
     "Steinzeit-Wirtschaft": "Einkommen und Verbrauch, Verarbeitungsketten, Rezepte und Technologiebaum für das Solutréen",

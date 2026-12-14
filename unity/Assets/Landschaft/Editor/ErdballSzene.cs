@@ -100,6 +100,7 @@ namespace Landschaft.EditorTools
             himmel.Stelle(); k.Stelle();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+            ZoomketteEditor.InBuildListe();
             AssetDatabase.SaveAssets();
             Debug.Log($"Erdball-Szene erzeugt: {ScenePath}, Flüsse {erde.AnzahlFluesse}, Seen {erde.AnzahlSeen}, Orte {erde.Orte.Count}");
         }

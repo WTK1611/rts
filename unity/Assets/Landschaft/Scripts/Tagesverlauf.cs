@@ -172,7 +172,9 @@ namespace Landschaft
             // Nebel bei Bewölkung und Regen: Ferne verschwimmt in der Horizontfarbe
             // immer ein leichter Dunst (Luftperspektive), bei Wolken und Regen dichter; die Kuppel bleibt dank eigenem Shader nebelfrei
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = horizont;
-            RenderSettings.fogStartDistance = Mathf.Lerp(NebelNah, 8f, Truebung); RenderSettings.fogEndDistance = Mathf.Lerp(NebelFern, 60f, Truebung);
+            // von hoch oben (Zoomkette, Mausrad weit heraus) bleibt der Boden unter der Kamera sichtbar: der Nebel rückt mit der Höhe hinaus
+            float ueber = Kamera != null ? Mathf.Max(0f, Kamera.transform.position.y - 12f) : 0f;
+            RenderSettings.fogStartDistance = Mathf.Lerp(NebelNah, 8f, Truebung) + ueber * 0.8f; RenderSettings.fogEndDistance = Mathf.Lerp(NebelFern, 60f, Truebung) + ueber * 1.4f;
             if (Kamera != null) Kamera.backgroundColor = horizont;
         }
     }

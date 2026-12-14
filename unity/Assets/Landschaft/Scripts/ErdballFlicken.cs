@@ -21,7 +21,7 @@ namespace Landschaft
         [Tooltip("Feine Fundorte zeigen, wenn die Kamera näher als so viele Erdradien ist")] public float FlickenNah = 1.25f;
         [Tooltip("Heutige Küste als feine helle Linie (Taste K); leer = keine")] public Material KuestenLinie;
         [Tooltip("Heutige Küste zeigen (Taste K)")] public bool HeutigeKueste = true;
-        [Tooltip("Ein Stamm zum Größenvergleich: Lager (Breite, Länge); x = 0 und y = 0: keiner")] public Vector2 StammLager = new Vector2(49.9f, 2.3f);
+        [Tooltip("Ein Stamm zum Größenvergleich: Lager (Breite, Länge); x = 0 und y = 0: keiner")] public Vector2 StammLager = new Vector2(44.94f, 1.01f);
         [Tooltip("Menschen im Stamm (nur für den Namen)")] public int StammMenschen = 25;
         [Tooltip("Ringe um das Lager in km: ein Tag zu Fuß, eine Jahresrunde")] public float StammTag = 25f, StammJahr = 150f;
 

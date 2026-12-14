@@ -116,7 +116,7 @@ Die Listen mit Alter und Fund stehen in `erde_eiszeit.py` (`MENSCHEN`, `SPAETER`
 
 ## Bedienung
 
-`ErdballKamera.cs` (Input System): **linke Maustaste ziehen** dreht, **Mausrad** (oder Bild ↑/↓) zoomt von gut 5 Erdradien bis knapp über die Berge (über dem Flicken in Frankreich bis 220 km), **Pfeiltasten** drehen. **1–4** Jahreszeit (Nord: Frühling … Winter), **Leertaste** Zeit anhalten, **+ / −** Zeitraffer (× 0,25 bis × 16), **N** Namen ein/aus, **M** nächster Fundort, **J** Ebene jüngere Steinzeit, **K** heutige Küste im Flicken, **V** Pflanzen im Flicken, **S** mit der Sonne mitdrehen (Tagseite bleibt vorn), **H** Anzeige aus. Oben links stehen Tag, Uhrzeit in Greenwich, Sonnenstand, Jahreszeiten beider Halbkugeln, Zahl der Regen-, Gewitter- und Sturmwolken und was unter der Bildmitte liegt (Zone, Höhe). Namen erscheinen je nach Abstand: Meere und Eisschilde von weit, Gebirge, Länder und Seen näher, Fundorte aus der Nähe.
+`ErdballKamera.cs` (Input System): **linke Maustaste ziehen** dreht, **Mausrad** (oder Bild ↑/↓) zoomt von gut 5 Erdradien bis knapp über die Berge (über dem Flicken in Frankreich bis 220 km; dort führt eine weitere Raste auf die Wanderkarte, [[Zoomkette]]), **Pfeiltasten** drehen. **1–4** Jahreszeit (Nord: Frühling … Winter), **Leertaste** Zeit anhalten, **+ / −** Zeitraffer (× 0,25 bis × 16), **N** Namen ein/aus, **M** nächster Fundort, **J** Ebene jüngere Steinzeit, **K** heutige Küste im Flicken, **V** Pflanzen im Flicken, **S** mit der Sonne mitdrehen (Tagseite bleibt vorn), **H** Anzeige aus. Oben links stehen Tag, Uhrzeit in Greenwich, Sonnenstand, Jahreszeiten beider Halbkugeln, Zahl der Regen-, Gewitter- und Sturmwolken und was unter der Bildmitte liegt (Zone, Höhe). Namen erscheinen je nach Abstand: Meere und Eisschilde von weit, Gebirge, Länder und Seen näher, Fundorte aus der Nähe.
 
 ![Beringia: die Landbrücke zwischen Sibirien und Alaska, eisfrei, Kordilleren-Eisschild](../Erde/Erdball_Beringia.jpg)
 ![Nordpol im Sommer: Eisschilde, ganzjähriges Meereis](../Erde/Erdball_Nordpol.jpg)
@@ -139,7 +139,7 @@ Die Spielwelt ist auf dem Globus also kleiner als ein Pixel. Einbinden ließe si
 
 ### Beispiel: in 10 Bildschirmseiten durch Frankreich
 
-Daraus ist die [[Wanderkarte]] geworden: 1 Einheit = 2,5 km (genau 1 000 × größer als im Lager), Höhen aus ETOPO 2022 mit 15″, Dünkirchen bis Pyrenäen in 10 Bildschirmseiten. Das ergibt drei Stufen: **Erdball** (Überblick) → **Wanderkarte** (der Stamm zieht als Gruppe über Steppe, Flüsse und an den Eisrand) → **Lager** (die Sammel-Testszene, 1 Einheit = 2,5 m).
+Daraus ist die [[Wanderkarte]] geworden: 1 Einheit = 2,5 km (genau 1 000 × größer als im Lager), Höhen aus ETOPO 2022 mit 15″, Dünkirchen bis Pyrenäen in 10 Bildschirmseiten. Das ergibt drei Stufen: **Erdball** (Überblick) → **Wanderkarte** (der Stamm zieht als Gruppe über Steppe, Flüsse und an den Eisrand) → **Lager** (die Sammel-Testszene, 1 Einheit = 2,5 m). Mit dem Mausrad geht es durch alle drei hindurch: [[Zoomkette]].
 
 ### Warum die Küsten anders aussehen als heute
 
@@ -176,7 +176,7 @@ So passt der Flicken auf die Kugel:
 - **Farben und Jahreszeiten:** Zone und Stufe kommen aus der Wanderkarte, die Farben aus derselben Palette der Bodenplatten. Der Flicken färbt sich mit der Kugel um.
 - **Fundorte:** Kommt die Kamera näher als 1,25 Erdradien (`FlickenNah`), zeigt der Flicken die 39 Fundorte der Wanderkarte mit kleinem Feuer. Dafür verschwinden die groben Sammelorte des Erdballs samt großem Feuer, etwa „Lascaux und Dordogne“. Überdecken sich zwei feine Namen auf dem Bildschirm, bleibt nur der erste stehen. Taste **M** springt weiter nur die groben Fundorte an.
 - **Kamera:** Sie startet über Frankreich (47° N, 1,5° O, Abstand 1,3 Erdradien). Über dem Flicken darf sie bis 2,2 Einheiten (220 km) an den Meeresspiegel heran, sonst bis 6 Einheiten. So nah bleibt sie über dem Flicken: Drehen über seinen Rand hinaus wird zurückgenommen. Erst wer weiter als `MinAbstand` herauszoomt, kann wieder um die ganze Erde drehen.
-- **Stamm zum Größenvergleich:** In Nordfrankreich an der Somme (49,9° N, 2,3° O, `StammLager`) steht ein Stamm mit 25 Menschen: Feuer und Name, darum zwei orange Ringe für **einen Tag zu Fuß (25 km)** und eine **Jahresrunde (150 km)**. Die Menschen selbst wären auf dem Erdball nur Millionstel einer Einheit groß, die Ringe zeigen die Größe. Der Name bleibt bei Überdeckung immer stehen.
+- **Stamm zum Größenvergleich:** Im Vézère-Tal bei Les Eyzies (44,94° N, 1,01° O, `StammLager`; bis 14.12.2026 an der Somme) steht derselbe Stamm wie auf der Wanderkarte und im Lager ([[Zoomkette]]), 25 Menschen: Feuer und Name, darum zwei orange Ringe für **einen Tag zu Fuß (25 km)** und eine **Jahresrunde (150 km)**. Die Menschen selbst wären auf dem Erdball nur Millionstel einer Einheit groß, die Ringe zeigen die Größe. Der Name bleibt bei Überdeckung immer stehen.
 - **Pflanzen:** Jedes Feld trägt Sinnbilder nach seiner Zone (`ErdballPflanzen.cs`), wie die Bäume der Wanderkarte. Zusammen sind es rund 288 000 Pflanzen mit 2,9 Millionen Ecken, je 64 × 64 Felder zu einem Mesh gefasst. Sie liegen im Material des Bodens und werden deshalb wie das Gelände beleuchtet. Aus der Ferne (weiter als 1,25 Erdradien) sind sie ausgeblendet, Taste **V** schaltet sie ab.
 
 | Zone | Pflanzen je Feld (Erwartung) |
@@ -193,10 +193,11 @@ So passt der Flicken auf die Kugel:
 
 ![Vézère-Tal aus 260 km Höhe: Lascaux, Font-de-Gaume, Cussac, Flüsse der Wanderkarte, rechts die Gletscher des Zentralmassivs](../Erde/Erdball_Flicken_dordogne.jpg)
 ![Alpen im Flicken: Eisstromnetz mit Graten und Tälern](../Erde/Erdball_Flicken_alpen.jpg)
-![Stamm an der Somme mit den Ringen für einen Tag zu Fuß (25 km) und eine Jahresrunde (150 km); links der trockene Ärmelkanal, Bretagne und Cornwall an der hellen Linie der heutigen Küste](../Erde/Erdball_Flicken_stamm.jpg)
-![Der Stamm aus der Nähe: der Tagesring misst 50 km im Durchmesser](../Erde/Erdball_Flicken_stamm_nah.jpg)
+![Stamm an seinem ersten Platz an der Somme mit den Ringen für einen Tag zu Fuß (25 km) und eine Jahresrunde (150 km); links der trockene Ärmelkanal, Bretagne und Cornwall an der hellen Linie der heutigen Küste](../Erde/Erdball_Flicken_stamm.jpg)
+![Der Stamm aus der Nähe (noch an der Somme): der Tagesring misst 50 km im Durchmesser](../Erde/Erdball_Flicken_stamm_nah.jpg)
+![Der Stamm im Vézère-Tal: von hier geht es mit dem Mausrad weiter auf die Wanderkarte](../Erde/Zoomkette_1_erdball.jpg)
 ![Pflanzen in Aquitanien aus der Nähe: Kiefern-Birken-Wälder an den Flüssen, dazwischen Steppe mit Gräsern](../Erde/Erdball_Pflanzen_aquitanien.jpg)
-![Pflanzen an der Somme: Tundra mit Zwergsträuchern und Gras rund um den Stamm](../Erde/Erdball_Pflanzen_somme.jpg)
+![Pflanzen an der Somme: Tundra mit Zwergsträuchern und Gras rund um den ersten Platz des Stamms](../Erde/Erdball_Pflanzen_somme.jpg)
 ![Aquitanien im Herbst: Birken gelb, Zwergsträucher rot](../Erde/Erdball_Pflanzen_herbst.jpg)
 ![Aquitanien im Winter: Schnee, die Kiefern dunkel, die Birken kahl](../Erde/Erdball_Pflanzen_winter.jpg)
 ![Bretagne aus der Nähe: die heutige Küste als helle Linie, vor 21 000 Jahren war ringsum Land](../Erde/Erdball_Flicken_bretagne.jpg)

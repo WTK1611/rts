@@ -13,6 +13,7 @@ namespace Landschaft
     /// zum Boden (<see cref="MinAbstand"/> … <see cref="MaxAbstand"/>); die Neigung bleibt dabei gleich.
     /// Mit gedrückter rechter Maustaste ändert die Maus (hoch/runter) die Neigung von Hand, (links/rechts) die Drehung.
     /// Der Zielpunkt bleibt in <see cref="Grenze"/> um <see cref="Mitte"/> und folgt der Geländehöhe.
+    /// Am Rand des Zooms führt weiteres Scrollen in die nächste Stufe der <see cref="Zoomkette"/> (Wanderkarte ↔ Lager, Wanderkarte → Erdball).
     /// Nutzt das neue Input System.
     /// </summary>
     public sealed class Spielkamera : MonoBehaviour
@@ -31,6 +32,7 @@ namespace Landschaft
         [Tooltip("Mindesthöhe der Kamera über Gelände und Wasser (Szenenbauer: höchster Baum + 20 %)")] public float MinHoehe = 7f;
         [Tooltip("Maus am Bildschirmrand schiebt die Karte wie W A S D")] public bool Randscrollen = true;
         [Tooltip("Breite des Randstreifens in Bildschirmpixeln")] public float Randbreite = 8f;
+        [Tooltip("Stufe in der Zoomkette (Erdball → Wanderkarte → Lager); Keine: am Rand des Zooms passiert nichts")] public Zoomkette.Stufe Zoomstufe = Zoomkette.Stufe.Keine;
 
         /// <summary>Boden für Szenen ohne <see cref="Gelaende"/> (Wanderkarte): liefert Gelände- oder Wasserhöhe unter einem Punkt.</summary>
         public static System.Func<Vector3, float> Bodenhoehe;
@@ -40,16 +42,29 @@ namespace Landschaft
 
         void Start() { sollDrehung = Drehung; sollAbstand = Abstand; Lege(); }
 
+        /// <summary>Kamera setzen (Zoomkette): Zielpunkt, Abstand jetzt und Abstand, zu dem sie weitergleitet.</summary>
+        public void Setze(Vector3 ziel, float abstand, float soll)
+        {
+            Ziel = ziel; Abstand = abstand; sollAbstand = Mathf.Clamp(soll, MinAbstand, MaxAbstand); Lege();
+        }
+
+        /// <summary>Am Rand des Zooms (nächster bzw. größter Abstand erreicht)? +1 innen, −1 außen, 0 dazwischen.</summary>
+        public int AmRand => sollAbstand <= MinAbstand * 1.001f && Abstand < MinAbstand * 1.04f ? 1 : sollAbstand >= MaxAbstand * 0.999f && Abstand > MaxAbstand * 0.96f ? -1 : 0;
+
         void Update()
         {
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current; var ms = Mouse.current;
             if (kb == null) return;
+            if (Zoomkette.Laeuft) { Lege(); return; }   // Wechsel in die nächste Stufe: die Zoomkette fliegt
+            int rand = AmRand;
+            if (rand != 0) Zoomkette.Hinweis(Zoomstufe, rand);
             if (kb.qKey.wasPressedThisFrame) sollDrehung -= 90f;
             if (kb.eKey.wasPressedThisFrame) sollDrehung += 90f;
             if (ms != null)
             {
                 float rad = ms.scroll.ReadValue().y;
+                if (Mathf.Abs(rad) > 0.01f && rand != 0 && (rad > 0f) == (rand > 0) && Zoomkette.Naechste(Zoomstufe, rand) != Zoomkette.Stufe.Keine) { Zoomkette.VonSpielkamera(this, rand); return; }
                 if (Mathf.Abs(rad) > 0.01f) sollAbstand = Mathf.Clamp(sollAbstand * (rad > 0f ? 1f / 1.2f : 1.2f), MinAbstand, MaxAbstand);
                 if (ms.rightButton.isPressed)
                 {   // rechte Maustaste: Neigung (hoch/runter) und Drehung (links/rechts) von Hand

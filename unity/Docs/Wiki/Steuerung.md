@@ -29,7 +29,7 @@ Blickt von oben schräg auf einen Zielpunkt `Ziel` am Boden, wie in einem Strate
 | Maus am Bildschirmrand | schiebt die Karte wie W A S D (Randscrollen); auch wenn die Maus über den Fensterrand hinaus geschoben ist; Ecken schieben schräg | Randstreifen `Randbreite = 8` px; nur mit Fensterfokus, nicht während eine Maustaste gedrückt ist (Auswahlrahmen, Drehen); `Randscrollen = false` schaltet es ab | `Rand()`, `Randrichtung()` |
 | Umschalt | schneller | × `Schnell = 2,5` | |
 | Q / E | drehen in 90°-Schritten um den Zielpunkt, weich animiert | `Drehtempo = 4` (exponentiell) | `sollDrehung ∓ 90` |
-| Mausrad | Abstand zum Boden | × 1,2 je Raste; `MinAbstand = 6` … `MaxAbstand = 90`; `Zoomtempo = 6` | |
+| Mausrad | Abstand zum Boden | × 1,2 je Raste; `MinAbstand = 6` … `MaxAbstand = 90`; `Zoomtempo = 6`. Am größten Abstand führt eine weitere Raste auf die Wanderkarte ([[Zoomkette]]) | |
 | Neigung | **bleibt beim Zoomen fest** bei `Neigung = 50°`; nur die rechte Maustaste ändert sie (als Versatz `neigungVersatz`) | `Neigung`, `MinNeigung = 15°` … `MaxNeigung = 85°` | gleicher Blickwinkel in jeder Höhe |
 | rechte Maustaste + Maus hoch/runter | Neigung von Hand | `Empfindlichkeit = 0,15°` je Pixel, begrenzt auf 15°–85° | `neigungVersatz` |
 | rechte Maustaste + Maus links/rechts | Drehung frei | beim Loslassen rastet die Drehung auf das nächste 90° ein | `Mathf.Round(sollDrehung / 90) · 90` |

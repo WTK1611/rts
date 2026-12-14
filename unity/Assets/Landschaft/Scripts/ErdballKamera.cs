@@ -9,7 +9,8 @@ namespace Landschaft
     /// Kamera um den Erdball (Wiki: Erdball): linke Maustaste ziehen dreht, Mausrad zoomt (bis knapp über die Berge),
     /// Pfeiltasten drehen auch. Über Frankreich (Flicken der Wanderkarte) geht es näher heran; so nah bleibt die Kamera über Frankreich. Tasten: 1–4 Jahreszeit der Nordhalbkugel (Frühling … Winter), Leertaste Zeit anhalten,
     /// + und − Zeitraffer, N Namen ein/aus, M Fundorte der Menschen ansteuern, S mit der Sonne mitdrehen. Oben links
-    /// eine Anzeige mit Zeit, Jahreszeiten und Wetter.
+    /// eine Anzeige mit Zeit, Jahreszeiten und Wetter. Am nächsten Abstand über Frankreich führt weiteres Hineinscrollen auf die
+    /// Wanderkarte (<see cref="Zoomkette"/>).
     /// </summary>
     public sealed class ErdballKamera : MonoBehaviour
     {
@@ -28,9 +29,21 @@ namespace Landschaft
 
         void Start() { zielAbstand = Abstand; flickenBreite = Breite; flickenLaenge = Laenge; Time.timeScale = Zeitraffer; }
 
+        /// <summary>Kamera setzen (Zoomkette): Blick auf Breite/Länge, Abstand jetzt und Abstand, zu dem sie weitergleitet.</summary>
+        public void Setze(float breite, float laenge, float abstand, float ziel)
+        {
+            Breite = breite; Laenge = laenge; flickenBreite = breite; flickenLaenge = laenge; Abstand = abstand; zielAbstand = Mathf.Clamp(ziel, NaechsterAbstand, MaxAbstand); Stelle();
+        }
+
+        /// <summary>Ganz nah über Frankreich angekommen: weiteres Hineinscrollen führt auf die Wanderkarte.</summary>
+        public bool AmFlickenRand => Erde != null && Erde.HatFlicken && Erde.ImFlicken(Breite, Laenge) && zielAbstand <= NaechsterAbstand * 1.001f && Abstand < NaechsterAbstand * 1.01f;
+
         void LateUpdate()
         {
             float dt = Time.unscaledDeltaTime;
+            if (Zoomkette.Laeuft) { Stelle(); return; }
+            bool amRand = AmFlickenRand;
+            if (amRand) Zoomkette.Hinweis(Zoomkette.Stufe.Erdball, 1);
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current; var ms = Mouse.current;
             if (ms != null)
@@ -41,6 +54,7 @@ namespace Landschaft
                     Laenge -= d.x * f; Breite = Mathf.Clamp(Breite - d.y * f, -85f, 85f);
                 }
                 float rad = ms.scroll.ReadValue().y;
+                if (rad > 0.01f && amRand) { Zoomkette.VomErdball(this); return; }
                 if (Mathf.Abs(rad) > 0.01f) zielAbstand = Mathf.Clamp(zielAbstand * Mathf.Pow(0.9f, Mathf.Sign(rad)), NaechsterAbstand, MaxAbstand);
             }
             if (kb != null)
@@ -74,7 +88,8 @@ namespace Landschaft
         }
 
         /// <summary>Über dem Flicken (Wanderkarte, 2,5 km) darf die Kamera bis 2 Einheiten (200 km) an den Boden heran, sonst bis <see cref="MinAbstand"/>.</summary>
-        public float NaechsterAbstand => Erde != null && Erde.ImFlicken(Breite, Laenge) ? Mathf.Min(MinAbstand, Erde.Radius * 1.035f) : MinAbstand;
+        public float NaechsterAbstand => NaechsterAbstandBei(Breite, Laenge);
+        public float NaechsterAbstandBei(float breite, float laenge) => Erde != null && Erde.ImFlicken(breite, laenge) ? Mathf.Min(MinAbstand, Erde.Radius * 1.035f) : MinAbstand;
 
         /// <summary>Nah über dem Flicken (näher als <see cref="MinAbstand"/>) bleibt die Kamera über Frankreich: Drehen über den Rand
         /// des Flickens hinaus wird zurückgenommen. Erst wer herauszoomt, kann wieder über die ganze Erde drehen.</summary>
