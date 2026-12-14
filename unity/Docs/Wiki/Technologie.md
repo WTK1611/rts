@@ -2,6 +2,8 @@
 
 Diese Seite ist ein **Vorschlag**. Im Spiel gibt es heute nur die fünf Rezepte unter „Im Spiel“. Alles andere ist geplant und wartet auf die Entscheidungen auf [[Unklar]] (U-30 bis U-37). Werte sind Startwerte zum Ausbalancieren.
 
+Welche dieser Techniken es vor 21 000 Jahren in Frankreich wirklich gab, welche erst später kamen und welche Verarbeitungsketten und Rezepte des Solutréen dazukommen können (Druckretusche, Lorbeerblattspitze, Birkenpech, Knochenfett, Fettlampe, Öhrnadel), steht in [[Steinzeit-Wirtschaft]].
+
 Stand: 13.12.2026.
 
 ## Im Spiel (Code, `Rezepte.Alle`)

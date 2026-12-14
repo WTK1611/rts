@@ -1,6 +1,6 @@
 # Menschen
 
-Wie Jäger und Sammler lebten (Gruppengröße, Arbeitszeit, Kinder, Lebensalter, Glaube) und was das für die Figuren bedeutet: [[Steinzeit-Leben]].
+Wie Jäger und Sammler lebten (Gruppengröße, Arbeitszeit, Kinder, Lebensalter, Glaube) und was das für die Figuren bedeutet: [[Steinzeit-Leben]]. Tageslauf, Arbeitsteilung und Rollen wie Kundschafter, Großmutter oder Heilerin als Vorschlag: [[Alltag]].
 
 Die Menschen der Unity-Szene sind FBX-Figuren aus `unity/Tools/Blender/menschen.py` (Ordner `Assets/Landschaft/Menschen/`) mit Skelett und elf Animationsclips. In der Sammel-Testszene bekommt jede Figur eine Startrolle über die Komponenten `Sammler.cs`, `Handwerker.cs` oder `Streuner.cs`. Ab dem ersten Gang wählen Sammler ohne Befehl ihre Aufgabe selbst (Abschnitt „Selbstständiges Handeln“); der Spieler kann ihnen mit der rechten Maustaste Befehle geben ([[Steuerung]]). Jedes Stammesmitglied hat einen Namen (`Person.cs`, `Namen.cs`), der als Schild über dem Kopf steht.
 

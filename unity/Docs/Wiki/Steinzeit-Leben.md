@@ -168,6 +168,51 @@ Für eine spätere Spielstufe (Ebene Jungsteinzeit, [[Erdball]] Taste J) beschre
 - **Über den Glauben (Kap. 5):** Göbekli Tepe (Südosttürkei, etwa 11 500 Jahre) bauten Jäger und Sammler: über zehn Ringanlagen bis 30 m, Pfeiler bis 5 m hoch und 7 t schwer, ein unfertiger Pfeiler von über 50 t im Steinbruch. Das brauchte Tausende Menschen aus vielen Gruppen und viel Essen; das Einkorn stammt vom Karacadağ, etwa 30 km entfernt. Vielleicht kam erst der Tempel, dann das Dorf.
 - Reihenfolge im Nahen Osten: Weizen und Ziege (um 11 500), Erbse und Linse (um 10 000), Olive (7 000), Pferd (6 000), Wein (5 500). Mammut, Trüffel und die meisten Wildarten ließen sich nie zähmen.
 
+## Weitere Quellen (Wikipedia, gelesen am 14.12.2026)
+
+Harari schreibt über Wildbeuter allgemein. Für unsere Zeit und Gegend sind die Wikipedia-Artikel zu Solutréen, Gravettien, Magdalénien, Letzteiszeitlichem Maximum, Mammutsteppe, Jäger und Sammler, Höhlenmalerei, Speerschleuder, Bogen, Knochennadel und Haushund genauer. Sie sind hier zusammengefasst. Ausführlich stehen sie auf den Seiten [[Alltag]] (Tageslauf, Arbeitsteilung, Rollen, Erkundung), [[Steinzeit-Wirtschaft]] (Verarbeitung, Rezepte, Technologiebaum) und [[Fundstaetten]] (alle Fundorte und heiligen Plätze mit Koordinaten für die Karte).
+
+### Kultur unserer Zeit: das Solutréen
+
+| Befund | Für das Spiel |
+|---|---|
+| In Frankreich und Nordspanien herrscht vor 21 000 Jahren das **Solutréen** (etwa 22 000–17 500 Jahre vor heute). Es folgt abrupt auf das Gravettien und endet mit dem Übergang zum Magdalénien (ab etwa 18 000) | unser Stamm gehört zum Solutréen; Gravettien-Orte sind für ihn „alte“ Plätze, Magdalénien-Orte gibt es noch nicht |
+| Kennzeichen sind flache, beidseitig fein bearbeitete **Lorbeerblattspitzen** (Druckretusche), später Kerbspitzen. Im Hortfund von Volgu lagen Spitzen bis 40 cm Länge und nur 5–6 mm dick, zu dünn zum Gebrauch | Steinschlagen als Kunst und Tauschgut ([[Steinzeit-Wirtschaft]]) |
+| Die **Knochennadel mit Öhr** erscheint im oberen Solutréen (El Mirón, Kantabrien) | genähte Kleidung am Ende unserer Zeit |
+| Unter dem Fels von **Solutré** liegt eine Knochenschicht von über 1 ha und bis 1 m Dicke aus Zehntausenden Pferden | Großjagd an festen Plätzen über Jahrtausende |
+| Feuerstellen bis 18 × 9 m; Knochen wurden für das Mark gespalten | Mark und Fett als Nahrung |
+| Aus dem Solutréen kennt man **keine Gräber** | Totenbrauch offen, der Stamm wählt ihn |
+| Kunst: Reliefs am Roc de Sers und im Fourneau du Diable; in Parpalló (Valencia) rund 5 000 bemalte Steinplatten; Farben aus Ocker und Mangan | heilige Orte und Kunst gibt es in unserer Zeit |
+| Jagdtiere: vor allem **Rentier**, dazu Pferd, Steinbock, Mammut, Höhlenlöwe, Nashorn, Bär, Auerochse | passt zu [[Tiere]] |
+
+### Klima: das Letzteiszeitliche Maximum
+
+| Befund | Für das Spiel |
+|---|---|
+| Höhepunkt der Vereisung etwa 24 500–18 000 v. Chr. | genau unsere Zeit |
+| Meeresspiegel 118–145 m tiefer als heute (Harari: etwa 100 m) | die [[Wanderkarte]] rechnet mit 120 m und liegt damit in der Spanne |
+| Weltweit im Mittel etwa 4,5 °C kälter, CO₂ 180–190 ppm | wenig Wald, viel Steppe |
+| Menschen zogen sich in **Refugien** zurück: Iberien, Südfrankreich, Italien, Balkan, Schwarzes Meer | Südwestfrankreich ist eines der dichtesten Siedlungsgebiete Europas, der Norden fast leer |
+| **Mammutsteppe**: Wachstumszeit rund 90 Tage, Jahresmittel höchstens −1 °C; Kräuter bis 63 %, Gräser 27 %. Tiere: Mammut, Wollnashorn, Moschusochse, Rentier, Saiga, Steppenwisent, Pferd | kurzer Sommer, viel Weide für große Herden, kaum Holz |
+
+### Abgleich mit Harari
+
+| Thema | Harari | Wikipedia | Folgerung |
+|---|---|---|---|
+| Hund | sicher ab etwa 15 000 | Zähmung vor 15 000–30 000 umstritten; erster unbestrittener Hund **Erralla** (Baskenland) rund 17 500; Bonn-Oberkassel rund 14 200–14 500; Goyet 33 000–36 000 umstritten | der Hund im Lager bleibt eine frühe Annahme |
+| Pfeil und Bogen | nennt sie unter den Erfindungen der kognitiven Revolution (70 000–30 000) | in Europa vielleicht 17 500–18 000 (Mannheim-Vogelstang, umstritten), sicher erst um 11 000 (Stellmoor) | im Spiel erst spät ([[Steinzeit-Wirtschaft]]) |
+| Nadeln, Öllampen | ebenfalls 70 000–30 000 | Öhrnadel im Westen erst im oberen Solutréen, Fettlampen sicher in Lascaux rund 17 000 | „Erfindung“ und „Ankunft in Frankreich“ trennen |
+| Gruppengröße | einige Dutzend bis wenige Hundert | 20–50, in der Vorgeschichte fast immer unter 100; Treffen mehrerer Gruppen zu bestimmten Jahreszeiten | Normalgruppe 20–50 |
+| Arbeitszeit | 35–40 h in der Woche | San 2 h Nahrungssuche, 6 h mit Verarbeitung (umstritten); Sackett 6,5 h am Tag | rund 6 h am Tag ([[Alltag]]) |
+| Lebenserwartung | 30–40 Jahre, wer die Kindheit überlebt, oft 60 und mehr | bei Geburt 21–37 Jahre, 57 % werden 15; Todesursachen 70 % Krankheit, 20 % Gewalt und Unfall, 10 % Altersleiden | passt |
+| Komplexe Gesellschaften | Ausnahme an reichen Orten | in der Dordogne um 20 000 komplexere Gesellschaften vermutet | das Vézère-Tal ist so ein reicher Ort |
+
+### Widersprüche in den Quellen
+
+- **Speerschleuder:** Der deutsche Artikel Jäger und Sammler nennt 24 000–20 000, der Artikel Speerschleuder rund 18 000 als ersten sicheren Fund (Combe Saunière). Das Wiki folgt dem Fachartikel.
+- **Daten der Bilderhöhlen** schwanken je nach Artikel. Chauvet: 36 000–31 000 oder 33 000–30 000 plus eine zweite Phase 27 000–22 000. Pech Merle: 25 000 oder 20 000–25 000. Cosquer: 27 000 und 19 000. Manche Artikel rechnen in „Jahren vor heute“, manche „v. Chr.“ (Unterschied 2 000 Jahre). Das Wiki rechnet in Jahren vor heute.
+- **Frauen als Jägerinnen:** Die Studie von 2023 (79 % der Gruppen) wurde 2024 bestritten.
+
 ## Was das Buch nicht liefert
 
-Harari nennt keinen Tagesbedarf in kcal, keinen Ertrag je km², keine Tagesstrecken und keine genaue Gruppengröße. Die Werte dafür kommen aus anderen Quellen ([[Ernaehrung]]: Schofield, MET; [[Wanderkarte]]: 25 km am Tag). Über Frankreich sagt er wenig: Lascaux, Chauvet, Muscheln im französischen Aurignacien, die Ofnet-Höhle (Bayern) und Sungir (Russland) sind die nächsten Beispiele.
+Harari nennt keinen Tagesbedarf in kcal, keinen Ertrag je km², keine Tagesstrecken und keine genaue Gruppengröße. Die Werte dafür kommen aus anderen Quellen ([[Ernaehrung]]: Schofield, MET; [[Wanderkarte]]: 25 km am Tag). Über Frankreich sagt er wenig (die Wikipedia-Funde oben füllen das): Lascaux, Chauvet, Muscheln im französischen Aurignacien, die Ofnet-Höhle (Bayern) und Sungir (Russland) sind die nächsten Beispiele.

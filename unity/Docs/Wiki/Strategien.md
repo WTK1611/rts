@@ -103,4 +103,4 @@ Ab 16 Jahren bekommen Männer bei „Tiere jagen“ und „Fische fangen“, Fra
 | X | Wintervorrat | Vorräte über die Obergrenze für den Winter anlegen |
 | C | Werkzeug | Handwerker und Helfer stellen Speere, Klingen, Körbe her |
 | N | Nah am Lager | Tagesradius verkleinern (sicher) bzw. ausschwärmen |
-| K | Erkunden | ein paar Erwachsene erkunden den Nebel des Krieges |
+| K | Erkunden | ein paar Erwachsene erkunden den Nebel des Krieges; ausgearbeitet in [[Alltag]] (Kundschafter, Nachricht erst bei Rückkehr, Jagdlager) |

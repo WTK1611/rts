@@ -1,6 +1,6 @@
 # Wirtschaft (Unity-Sammel-Testszene)
 
-Die Wirtschaft der Unity-Szene besteht aus Zählern je Schlüssel im `Stamm` (`Stamm.cs`), dem Verbrauch in `Wirtschaft.cs`, der Erzeugung durch die `Sammler`-Komponenten der Menschen ([[Menschen]]) und der Herstellung durch den `Handwerker` nach `Rezepte.Alle` (`Wirtschaft.cs`). Die Statusleiste zeigt alles an ([[Statusleiste]]). Jeder Vorrat hat eine Obergrenze (`Stamm.Grenzen`), siehe [[Statusleiste]].
+Die Wirtschaft der Unity-Szene besteht aus Zählern je Schlüssel im `Stamm` (`Stamm.cs`), dem Verbrauch in `Wirtschaft.cs`, der Erzeugung durch die `Sammler`-Komponenten der Menschen ([[Menschen]]) und der Herstellung durch den `Handwerker` nach `Rezepte.Alle` (`Wirtschaft.cs`). Die Statusleiste zeigt alles an ([[Statusleiste]]). Jeder Vorrat hat eine Obergrenze (`Stamm.Grenzen`), siehe [[Statusleiste]]. Vorschläge für Einkommen, Verbrauch, Verderb und Verarbeitungsketten der Steinzeit: [[Steinzeit-Wirtschaft]].
 
 ## Der Stamm als Zähler (`Stamm.cs`)
 

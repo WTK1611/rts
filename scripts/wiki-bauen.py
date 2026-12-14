@@ -16,7 +16,7 @@ QUELLE = WURZEL / "unity" / "Docs" / "Wiki"
 ZIEL = WURZEL / "public" / "wiki"
 BILDER = ZIEL / "bilder"
 
-REIHENFOLGE = ["Start", "Welt", "Erdball", "Wanderkarte", "Steinzeit-Leben", "Objekte", "Menschen", "Ernaehrung", "Tiere", "Wirtschaft", "Technologie", "Lager", "Oberflaeche", "Statusleiste",
+REIHENFOLGE = ["Start", "Welt", "Erdball", "Wanderkarte", "Steinzeit-Leben", "Alltag", "Steinzeit-Wirtschaft", "Fundstaetten", "Objekte", "Menschen", "Ernaehrung", "Tiere", "Wirtschaft", "Technologie", "Lager", "Oberflaeche", "Statusleiste",
                "Wetter-und-Zeit", "Effekte", "Steuerung", "Strategien", "Geraeusche", "Gestaltung", "Designsystem", "Regeln-Webspiel", "Werkzeuge", "Tests", "Bilder", "Unklar"]
 
 STIL = """
@@ -66,6 +66,9 @@ KARTEN_TEXT = {
     "Erdball": "Die Erde vor 21 000 Jahren: Eiszeit, Klimazonen, Flüsse, Seen, Wetter, wo Menschen lebten",
     "Wanderkarte": "Frankreich vor 21 000 Jahren, 1 Feld = 2,5 km: der Stamm wandert über Steppe, Flüsse und an den Eisrand",
     "Steinzeit-Leben": "Wie Jäger und Sammler lebten (nach Harari): Gruppe, Arbeit, Essen, Kinder, Glaube, Jagd – und was das Spiel daraus machen kann",
+    "Alltag": "Tageslauf, Arbeit und freie Zeit, Arbeitsteilung, Rollen wie Kundschafter und Großmutter, Erkundung neuer Plätze",
+    "Steinzeit-Wirtschaft": "Einkommen und Verbrauch, Verarbeitungsketten, Rezepte und Technologiebaum für das Solutréen",
+    "Fundstaetten": "354 echte Fundorte und heilige Plätze mit Koordinaten: Bilderhöhlen, Lagerplätze, Carnac, Stonehenge",
     "Objekte": "Alle Modelle: Bäume, Pflanzen, Steine, Lager, Gegenstände, Heilige Orte",
     "Menschen": "Altersklassen, Clips, Rollen, Tag und Nacht, Werkzeuge",
     "Ernaehrung": "Kalorien je Lebensmittel, Verbrauch nach Tätigkeit, Energie, Müdigkeit, Verfassung, Verfall und Tod",
@@ -173,6 +176,10 @@ def main():
     for name in ("icon.png", "favicon.ico", "pwa-192x192.png", "apple-touch-icon-180x180.png"):
         quelle = WURZEL / "public" / name
         if quelle.exists(): shutil.copy2(quelle, ZIEL / name)
+    # Daten zum Herunterladen, die das Wiki verlinkt (daten/…)
+    (ZIEL / "daten").mkdir(exist_ok=True)
+    for quelle in (WURZEL / "unity" / "Tools" / "Erde" / "fundstaetten.csv",):
+        if quelle.exists(): shutil.copy2(quelle, ZIEL / "daten" / quelle.name)
     namen = seiten_namen()
     for n in namen:
         md = (QUELLE / f"{n}.md").read_text(encoding="utf-8")
