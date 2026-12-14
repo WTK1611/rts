@@ -95,7 +95,7 @@ Hilfsdateien: `TestHilfen.cs` (Szene öffnen, Spiel vorantreiben, Spiegelung auf
 | Erholen | Mensch mit der Ablage am weitesten vom Feuer (Holzsammler), Verletzung 0,9, keine Kräuter, 16 m entfernt | geht bis auf 2,5 m ans Lagerfeuer, Verletzung sinkt dort |
 ## Letzter Lauf (14.12.2026, Zoomkette Erdball → Wanderkarte → Lager)
 
-Erdball, Wanderkarte und Zoomkette: **23 von 23 bestanden** (neu: `ZoomketteTests` mit 3 Tests und `ErdballFlickenTests.Zoomkette_ErdballUndWanderkarte`). Dazu ein Durchlauf im Play-Modus mit einem Treiber über `EditorApplication.update`: Erdball über dem Stamm → Wanderkarte → Lager → Wanderkarte → Erdball, an jeder Stufe ein Bild ([[Zoomkette]]). Dabei gefunden und behoben:
+Erdball, Wanderkarte und Zoomkette: **23 von 23 bestanden** (neu: `ZoomketteTests` mit 3 Tests und `ErdballFlickenTests.Zoomkette_ErdballUndWanderkarte`). Weil Spielkamera und Nebel des Lagers geändert wurden, liefen auch Logik und Szene: **107 von 107 bestanden**. Die Simulation (Eingabetests im Play-Modus) lief diesmal nicht. Dazu ein Durchlauf im Play-Modus mit einem Treiber über `EditorApplication.update`: Erdball über dem Stamm → Wanderkarte → Lager → Wanderkarte → Erdball, an jeder Stufe ein Bild ([[Zoomkette]]). Dabei gefunden und behoben:
 - **Lager von oben nur grau:** Bei Regenwetter endet der Nebel nach 60 Einheiten. Er rückt jetzt mit der Kamerahöhe hinaus.
 - **Maßstab sprang:** Die Kamera landete auf der Wanderkarte ganz oben (650 km) statt in der Höhe, in der sie den Erdball verließ. Jetzt wird die Höhe in km umgerechnet.
 - **Kamera wanderte im Test ab:** Das Randscrollen verschob die Karte, weil die Maus beim Testlauf in der Fensterecke stand. Der Treiber schaltet das Randscrollen ab; im Spiel ist es unverändert.
