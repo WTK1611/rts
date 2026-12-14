@@ -176,7 +176,7 @@ Ziel 3 Einheiten voraus in Richtung r, Lenken um Hindernisse mit 1,5-facher Dreh
 
 ## Der Hund (`Hund.cs`)
 
-Hunde waren in der Steinzeit schon domestiziert: der Wolf wurde im späten Jungpaläolithikum zum Hund, der Hund von Bonn-Oberkassel wurde vor rund 14 200 Jahren zusammen mit zwei Menschen bestattet. Der Hund der Testszene gehört zum Stamm und hat drei Aufgaben, geprüft in dieser Reihenfolge jeden Frame:
+Hunde waren in der Steinzeit schon domestiziert (für die Zeit vor 21 000 Jahren eine frühe Annahme: sichere Haushunde gibt es erst seit etwa 15 000 Jahren, siehe [[Steinzeit-Leben]]): der Wolf wurde im späten Jungpaläolithikum zum Hund, der Hund von Bonn-Oberkassel wurde vor rund 14 200 Jahren zusammen mit zwei Menschen bestattet. Der Hund der Testszene gehört zum Stamm und hat drei Aufgaben, geprüft in dieser Reihenfolge jeden Frame:
 
 | Lage | Auslöser | Verhalten | Werte |
 |---|---|---|---|
