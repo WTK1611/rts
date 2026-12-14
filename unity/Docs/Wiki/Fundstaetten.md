@@ -13,7 +13,7 @@ Echte Fundorte der Steinzeit mit Koordinaten zum Eintragen in die Karte: Bilderh
 | `gruppe` | Zeitgruppe 1–7, siehe unten |
 | `alter_quelle` | **W** = aus den gelesenen Wikipedia-Artikeln ([[Steinzeit-Leben]]); **S** = steht schon im Spiel (`wanderkarte.py`); **F** = aus dem Fachwissen, **nicht nachgeprüft**; leer = unbekannt |
 | `fund` | was dort gefunden wurde, kurz |
-| `auf_wanderkarte`, `feld_x`, `feld_z` | ob der Ort im Kartenrechteck liegt, und seine Feldkoordinaten nach der Projektion von `wanderkarte.py` (`nach_xz`, 1 Feld = 2,5 km). Ob das Feld in der Eiszeit Meer oder Eis ist, ist nicht geprüft |
+| `auf_wanderkarte`, `feld_x`, `feld_z` | ob der Ort im Kartenrechteck liegt, und seine Feldkoordinaten nach der Projektion von `wanderkarte.py` (`nach_xz`, 1 Feld = 2,5 km; auf der Wanderkarte mit 500 m je Feld das Fünffache). Ob das Feld in der Eiszeit Meer oder Eis ist, ist nicht geprüft |
 | `wikidata`, `sitelinks` | Wikidata-Kennung und Zahl der Wikipedia-Sprachen (ein Maß für die Bekanntheit) |
 
 **Wie die Liste entstand (14.12.2026):** Abfragen an den Wikidata-Abfragedienst nach den Klassen „Höhle mit vorgeschichtlicher Kunst“ (Q11269813), „Fundplatz der Altsteinzeit“ (Q12137573), Dolmen, Menhir, Steinreihe, Steinkreis, Ganggrab, Henge, Grabhügel, Feuersteinbergwerk und Erdwerk im Rechteck sowie nach Zeitabschnitten (P2348). Dazu kamen Namenssuchen für bekannte Orte, die in keiner Klasse standen (Hohle Fels, Pincevent, Solutré, Creswell Crags und weitere). Bei Megalithen sind nur Orte mit mindestens 4 Wikipedia-Sprachen dabei, sonst wären es Tausende Dolmen. Ausgeschlossen wurden römische, eisen- und bronzezeitliche Grabhügel (Hochdorf, Vix, Magdalenenberg, belgische Römerhügel) und Fehltreffer.

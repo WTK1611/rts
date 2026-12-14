@@ -110,7 +110,7 @@ Bei Jägern und Sammlern gab es **kaum feste Ämter**. Jeder konnte fast alles, 
 
 ### Vorschlag: Erkundung auf der Wanderkarte
 
-Die [[Wanderkarte]] hat 1 Feld = 2,5 km. Der Stamm schafft 25 km am Tag, also 10 Felder. Ein Gebiet von etwa 100 km² sind 16 Felder (4 × 4).
+Die [[Wanderkarte]] hat 1 Feld = 500 m (bis 14.12.2026: 2,5 km). Der Stamm schafft 25 km am Tag, also 50 Felder. Ein Gebiet von etwa 100 km² sind 400 Felder (20 × 20).
 
 | Regel | Vorschlag |
 |---|---|

@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Wanderkarte Frankreich vor 21 000 Jahren: 1 Einheit = 2,5 km, 640 × 700 Felder (1600 × 1750 km).
+"""Wanderkarte Frankreich vor 21 000 Jahren: 1 Feld = 500 m, 3 200 × 3 500 Felder (1600 × 1750 km).
+
+Seit dem 14.12.2026 fünfmal feiner (vorher 1 Feld = 2,5 km, 640 × 700 Felder). Gerechnet wird in zwei Durchgängen:
+  grob (2,5 km): Gletscher (Schneegrenze und Eisgefälle), Abfluss und Flussläufe, Rauschen der Zonen. Daraus entsteht wie bisher
+                 der Flicken für den Erdball (Erdball_Flicken_Frankreich.*) und das Kartenbild.
+  fein (500 m):  Höhen aus ETOPO (2 Stichproben je Feld und Achse), Meer, Eisschild, Eis (die grobe Eisoberfläche, mit dem feinen
+                 Gelände verschnitten: Talgletscher folgen den Tälern), Zonen, heutige Küste; die Flüsse aus dem groben Durchgang,
+                 fünffach vergrößert und in die feinen Täler gelegt.
 
 Seit dem 14.12.2026 nach Westen und Norden vergrößert (vorher 440 × 416, Mittelmeridian 2° O): mit der trockenen Keltischen
 Ebene zwischen Bretagne und Cornwall, Südengland, Doggerland, der Nordsee bis Jütland und dem Britisch-Irischen Eisschild bis 58° N.
@@ -9,7 +16,7 @@ Dazu wie beim Erdball: Meer 120 m tiefer, Gletscher aus Schneegrenze und Eisgef�
 aus dem Umriss EURASIEN von erde_eiszeit.py, Zonen nach Höhe und Breite,
 Flüsse aus dem Gelände (Priority-Flood, mit eingebrannten Natural-Earth-Flüssen), Fundorte aus erde_eiszeit.py.
 
-Ausgabe nach Assets/Landschaft/Erde:
+Ausgabe nach Assets/Landschaft/Erde (die Erdball_Flicken_Frankreich.* gleich aufgebaut, nur grob):
   Wanderkarte_Frankreich.bytes  gzip: int32 W, H; int16 Eckhöhen (H+1)·(W+1) in m (heutiger Meeresspiegel = 0, Eis = Eisoberfläche),
                                 uint8 Zone H·W, uint8 Stufe H·W; Zeilen von Süden nach Norden, Spalten von Westen nach Osten
   Wanderkarte_Frankreich.json   Flüsse, Namen, Fundorte, Startpunkt des Stammes, Projektion, heutige Küste (Linienzüge)
@@ -33,11 +40,18 @@ DEM = os.path.join(HIER, "ETOPO2022")
 QUELLE = "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/15s/15s_surface_elev_gtif/"
 KACHELN = ["N60W015", "N60E000", "N45W015", "N45E000"]   # obere linke Ecke, je 15° × 15°
 
-KM = 2.5                 # km je Einheit (ein Feld = eine Bodenplatte)
-W, H = 640, 700          # Felder Ost–West, Süd–Nord (Westrand bei 50° N: 12,5° W hinter der Schelfkante, Nordrand 58° N)
+GROB = (2.5, 640, 700, 6)    # km je Feld, Felder Ost–West, Süd–Nord, Stichproben je Feld und Achse (Erdball-Flicken, Gletscher, Flüsse)
+FEIN = (0.5, 3200, 3500, 2)  # die Wanderkarte (Westrand bei 50° N: 12,5° W hinter der Schelfkante, Nordrand 58° N)
+F = 5                        # fein je grob
+KM, W, H, S = GROB
 LON0, LAT0 = -1.3, 42.2  # Mittelmeridian, Südrand
 MEER = -120.0
-S = 6                    # Stichproben je Feld und Achse
+
+
+def setze(raster):
+    """Raster wechseln (grob oder fein): alle Funktionen rechnen mit KM, W, H, S."""
+    global KM, W, H, S
+    KM, W, H, S = raster
 
 # ---------------------------------------------------------------- Projektion (sinusförmig: Nord–Süd und Flächen stimmen)
 def breite(z): return LAT0 + z * KM / 110.6
@@ -60,13 +74,16 @@ def lade_dem():
 
 
 def stichproben(dem):
-    """Feines Raster (H·S × W·S) der Höhen, Zeile 0 im Süden."""
-    zs = (np.arange(H * S) + 0.5) / S; xs = (np.arange(W * S) + 0.5) / S
-    X, Z = np.meshgrid(xs, zs)
-    lon, lat = nach_lonlat(X, Z)
-    r = np.clip(((60.0 - lat) * 240).astype(int), 0, dem.shape[0] - 1)
-    c = np.clip(((lon + 15.0) * 240).astype(int), 0, dem.shape[1] - 1)
-    return dem[r, c]
+    """Feines Raster (H·S × W·S) der Höhen, Zeile 0 im Süden (in Streifen, damit der Speicher reicht)."""
+    aus = np.empty((H * S, W * S), np.float32); xs = (np.arange(W * S) + 0.5) / S
+    for z0 in range(0, H * S, 400):
+        zs = (np.arange(z0, min(z0 + 400, H * S)) + 0.5) / S
+        X, Z = np.meshgrid(xs, zs)
+        lon, lat = nach_lonlat(X, Z)
+        r = np.clip(((60.0 - lat) * 240).astype(np.int32), 0, dem.shape[0] - 1)
+        c = np.clip(((lon + 15.0) * 240).astype(np.int32), 0, dem.shape[1] - 1)
+        aus[z0:z0 + len(zs)] = dem[r, c]
+    return aus
 
 
 def hoehen(fein):
@@ -154,7 +171,7 @@ def eisschild(hm, lon, lat):
     return maske, np.where(maske, np.maximum(flaeche, grund + 120.0), hm)
 
 # ---------------------------------------------------------------- heutige Küste (zur Orientierung)
-def heutige_kueste(fein, k=2, tol=0.25):
+def heutige_kueste(fein, k=2, tol=0.25, mindest=10.0):
     """Höhenlinie 0 m (heutiger Meeresspiegel) als Linienzüge in Feldkoordinaten (Marching Squares auf dem Raster
     der Stichproben, je k × k gemittelt). Vor 21 000 Jahren lag hier Land, die Linie hilft nur beim Wiedererkennen."""
     n = S // k
@@ -191,21 +208,21 @@ def heutige_kueste(fein, k=2, tol=0.25):
             if not weiter: break
             p = weiter[0]; besucht.add(p); zug.append(p)
         a = np.array([xy(q) for q in zug])
-        if np.ptp(a[:, 0]) + np.ptp(a[:, 1]) >= 10.0:   # kleine Ringe (Polder unter 0 m, Seen, Inselchen) weglassen
+        if np.ptp(a[:, 0]) + np.ptp(a[:, 1]) >= mindest:   # kleine Ringe (Polder unter 0 m, Seen, Inselchen) weglassen
             pk = E.vereinfache([list(v) for v in a], tol)
             if len(pk) >= 2: zuege.append({"p": [round(v, 2) for xz in pk for v in xz]})
     return zuege
 
 # ---------------------------------------------------------------- Zonen
 def rauschen(seed, sigma):
-    r = ndimage.gaussian_filter(np.random.default_rng(seed).standard_normal((H, W)), sigma)
+    r = ndimage.gaussian_filter(np.random.default_rng(seed).standard_normal((H, W), dtype=np.float64 if W * H < 1_000_000 else np.float32), sigma)
     return r / r.std()
 
 
-def zonen(hf, hm, meer, eis, ela, lat, lon):
+def zonen(hf, hm, meer, eis, ela, lat, lon, n1, n2, rel=5, kies_breite=3):
+    """n1, n2: Rauschen (rauschen(1, 9), rauschen(2, 4) des groben Rasters, für das feine vergrößert); rel, kies_breite in Feldern."""
     z = np.full((H, W), E.STEPPE, np.uint8)
-    n1, n2 = rauschen(1, 9), rauschen(2, 4)
-    relief = ndimage.maximum_filter(hm, 5) - ndimage.minimum_filter(hm, 5)
+    relief = ndimage.maximum_filter(hm, rel) - ndimage.minimum_filter(hm, rel)
     nordtundra = (lat > 49.2 + 0.5 * n1) | ((lat > 48.0 + 0.4 * n1) & (lon < -1.0 + 1.2 * n2))     # atlantischer Norden: Tundra (Ostrand verrauscht, keine gerade Linie)
     z[nordtundra] = E.TUNDRA
     z[(hm > ela - 750) | ((hm > 550) & (lat > 46.5))] = E.TUNDRA
@@ -214,7 +231,7 @@ def zonen(hf, hm, meer, eis, ela, lat, lon):
     z[(lat < 43.9 + 0.3 * n1) & (hm < 450) & (n2 > 0.35)] = E.WALD                       # Rückzugsgebiete der Bäume
     z[(lat < 43.6) & (lon > 2.8) & (lon < 6.0) & (hm < 300) & (n2 < -0.6)] = E.STEPPE    # trockene Ebenen am Golfe du Lion
     z[(hf > ela - 200) | ((relief > 1000) & (hm > 800))] = E.GEBIRGE
-    kies = ndimage.binary_dilation(eis, iterations=3) & ~eis & (hm < ela - 150)
+    kies = ndimage.binary_dilation(eis, iterations=kies_breite) & ~eis & (hm < ela - 150)
     z[kies] = E.KIES
     z[eis] = E.EIS
     z[meer] = E.MEERZ
@@ -406,54 +423,33 @@ def bild(zone, ecke, fluesse, orte, pfad, kueste=()):
     img.convert("RGB").save(pfad, quality=88)
 
 
-def main():
-    dem = lade_dem()
-    fein = stichproben(dem); del dem
-    hf, hm, ecke = hoehen(fein)
-    kueste = heutige_kueste(fein)
-    zc = (np.arange(H) + 0.5)[:, None] * np.ones((1, W)); xc = np.ones((H, 1)) * (np.arange(W) + 0.5)[None, :]
-    lon, lat = nach_lonlat(xc, zc)
-    tief = hm < MEER
-    lab, n = ndimage.label(tief)
-    rand_ids = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-    meer = np.isin(lab, list(rand_ids))
-    schild, schild_s = eisschild(hm, lon, lat)
-    meer &= ~schild
-    eis, eis_s, ela = gletscher(hm, meer, lon, lat)
-    eis_s = np.where(schild, np.maximum(np.where(eis, eis_s, -1e9), schild_s), eis_s); eis |= schild
-    zone = zonen(hf, hm, meer, eis, ela, lat, lon)
-    # Stufe (dunkel, mittel, hell) in groben Flecken
-    st = rauschen(7, 2.2); stufe = np.where(st < -1.0, 0, np.where(st > 1.0, 2, 1)).astype(np.uint8)
-    # Eisoberfläche in die Ecken: jede Ecke an einem Eisfeld bekommt das Mittel der Eisoberflächen ringsum
-    pad = np.pad(np.where(eis, eis_s, np.nan), 1, constant_values=np.nan)
+def eis_in_ecken(ecke, eis, eis_s):
+    """Eisoberfläche in die Ecken: jede Ecke an einem Eisfeld bekommt das Mittel der Eisoberflächen ringsum."""
+    pad = np.pad(np.where(eis, eis_s, np.nan).astype(np.float32), 1, constant_values=np.nan)
     stapel = np.stack([pad[:-1, :-1], pad[:-1, 1:], pad[1:, :-1], pad[1:, 1:]])
     with np.errstate(all="ignore"):
         import warnings; warnings.simplefilter("ignore", RuntimeWarning); eis_ecke = np.nanmean(stapel, axis=0)
-    ecke = np.where(np.isnan(eis_ecke), ecke, np.maximum(ecke, eis_ecke))
-    # Flüsse
-    linien = ne_linien()
-    hr, _ = einbrennen(hm + 4.0 * rauschen(5, 1.5), linien)   # etwas Rauschen: in Ebenen keine schnurgeraden Läufe        # Abfluss über das Felsbett: Schmelzwasser verlässt den Gletscher am Tor, keine Eisstauseen
-    menge, unten = abfluss(hr, meer, eis, zone)
-    laeufe = flusslaeufe(menge, unten, meer, eis)
-    fluesse = []
-    for l in laeufe:
-        pk = l["pk"]; b = flussbreite(l["menge"])
-        fluesse.append({"breite": round(b, 3), "p": [round(v, 2) for xz in pk for v in xz]})
+    return np.where(np.isnan(eis_ecke), ecke, np.maximum(ecke, eis_ecke))
+
+
+def meer_von(hm):
+    """Meer: tiefer als 120 m unter heute und mit dem Kartenrand verbunden (Senken im Land bleiben Land)."""
+    lab, _ = ndimage.label(hm < MEER)
+    rand_ids = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    return np.isin(lab, list(rand_ids))
+
+
+def gitter():
+    t = np.float64 if W * H < 1_000_000 else np.float32   # fein: halber Speicher
+    zc = (np.arange(H, dtype=t) + 0.5)[:, None] * np.ones((1, W), t); xc = np.ones((H, 1), t) * (np.arange(W, dtype=t) + 0.5)[None, :]
+    return nach_lonlat(xc, zc)
+
+
+def namen_und_orte(flussnamen):
     namen = []
     for art, name, lo, la in NAMEN:
         x, z = nach_xz(lo, la); namen.append({"art": art, "name": name, "x": round(x, 2), "z": round(z, 2)})
-    # Flussnamen: Mitte des längsten Natural-Earth-Stücks auf eisfreiem Land, nahe an einem gezogenen Lauf
-    flusspkt = np.array([(f["p"][i], f["p"][i + 1]) for f in fluesse for i in range(0, len(f["p"]), 2)])
-    beste = {}
-    for name, pk in linien:
-        if not name: continue
-        ok = [(x, z) for x, z in pk if 0 <= x < W and 0 <= z < H and not eis[int(z), int(x)] and not meer[int(z), int(x)]]
-        if len(ok) > len(beste.get(name, [])): beste[name] = ok
-    for name, ok in beste.items():
-        if len(ok) < 4: continue
-        x, z = ok[len(ok) // 2]
-        dmin = np.min(np.hypot(flusspkt[:, 0] - x, flusspkt[:, 1] - z))
-        if dmin < 3.0: namen.append({"art": "Fluss", "name": name, "x": round(float(x), 2), "z": round(float(z), 2)})
+    namen += flussnamen
     orte = []
     gross = {o[0] for o in FUNDORTE}
     for name, lo, la, alter, fund in FUNDORTE + [m for m in E.MENSCHEN if m[0] not in gross]:
@@ -466,21 +462,132 @@ def main():
         x, z = nach_xz(lo, la)
         orte.append({"art": "Jungsteinzeit", "name": name, "x": round(x, 2), "z": round(z, 2), "alter": alter,
                      "fund": SPAET_FUND.get(name) or spaet_fund.get(name, "")})
+    return namen, orte
+
+
+def schreibe(name, ecke, zone, stufe, fluesse, namen, orte, kueste):
     sx, sz = nach_xz(START[1], START[2])
     meta = {"breite": W, "hoehe": H, "km": KM, "lon0": LON0, "lat0": LAT0, "meer": MEER,
             "quelle": "ETOPO 2022 15″ (NOAA), Natural Earth 1:10 Mio.; Eiszeit-Regeln wie Erde_Eiszeit",
             "start": {"name": START[0], "x": round(sx, 2), "z": round(sz, 2)},
             "fluesse": fluesse, "namen": namen, "orte": orte, "kueste": kueste}
     os.makedirs(AUS, exist_ok=True)
-    with gzip.open(os.path.join(AUS, "Wanderkarte_Frankreich.bytes"), "wb") as f:
+    with gzip.open(os.path.join(AUS, name + ".bytes"), "wb") as f:
         f.write(struct.pack("<ii", W, H))
         f.write(np.clip(np.round(ecke), -32000, 32000).astype("<i2").tobytes())
-        f.write(zone.astype(np.uint8).tobytes()); f.write(stufe.tobytes())
-    json.dump(meta, open(os.path.join(AUS, "Wanderkarte_Frankreich.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+        f.write(zone.astype(np.uint8).tobytes()); f.write(stufe.astype(np.uint8).tobytes())
+    json.dump(meta, open(os.path.join(AUS, name + ".json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    anteil = {E.ZONEN[c][1]: round(float((zone == c).mean() * 100), 1) for c in np.unique(zone)}
+    print(name, json.dumps({"felder": [W, H], "km": KM, "küste": len(kueste), "flüsse": len(fluesse), "namen": len(namen), "orte": len(orte), "zonen": anteil}, ensure_ascii=False), flush=True)
+
+
+def grob_karte(dem):
+    """Grober Durchgang (2,5 km): alles wie bisher; schreibt den Erdball-Flicken und das Kartenbild."""
+    setze(GROB)
+    fein = stichproben(dem)
+    hf, hm, ecke = hoehen(fein)
+    kueste = heutige_kueste(fein)
+    del fein
+    lon, lat = gitter()
+    meer = meer_von(hm)
+    schild, schild_s = eisschild(hm, lon, lat)
+    meer &= ~schild
+    eis, eis_s, ela = gletscher(hm, meer, lon, lat)
+    eis_s = np.where(schild, np.maximum(np.where(eis, eis_s, -1e9), schild_s), eis_s); eis |= schild
+    n1, n2 = rauschen(1, 9), rauschen(2, 4)
+    zone = zonen(hf, hm, meer, eis, ela, lat, lon, n1, n2)
+    # Stufe (dunkel, mittel, hell) in groben Flecken
+    st = rauschen(7, 2.2); stufe = np.where(st < -1.0, 0, np.where(st > 1.0, 2, 1)).astype(np.uint8)
+    ecke = eis_in_ecken(ecke, eis, eis_s)
+    # Flüsse
+    linien = ne_linien()
+    hr, _ = einbrennen(hm + 4.0 * rauschen(5, 1.5), linien)   # etwas Rauschen: in Ebenen keine schnurgeraden Läufe; Abfluss über das Felsbett
+    menge, unten = abfluss(hr, meer, eis, zone)
+    laeufe = flusslaeufe(menge, unten, meer, eis)
+    fluesse = []
+    for l in laeufe:
+        pk = l["pk"]; b = flussbreite(l["menge"])
+        fluesse.append({"breite": round(b, 3), "p": [round(v, 2) for xz in pk for v in xz]})
+    # Flussnamen: Mitte des längsten Natural-Earth-Stücks auf eisfreiem Land, nahe an einem gezogenen Lauf
+    flusspkt = np.array([(f["p"][i], f["p"][i + 1]) for f in fluesse for i in range(0, len(f["p"]), 2)])
+    beste = {}; flussnamen = []
+    for name, pk in linien:
+        if not name: continue
+        ok = [(x, z) for x, z in pk if 0 <= x < W and 0 <= z < H and not eis[int(z), int(x)] and not meer[int(z), int(x)]]
+        if len(ok) > len(beste.get(name, [])): beste[name] = ok
+    for name, ok in beste.items():
+        if len(ok) < 4: continue
+        x, z = ok[len(ok) // 2]
+        dmin = np.min(np.hypot(flusspkt[:, 0] - x, flusspkt[:, 1] - z))
+        if dmin < 3.0: flussnamen.append({"art": "Fluss", "name": name, "x": round(float(x), 2), "z": round(float(z), 2)})
+    namen, orte = namen_und_orte(flussnamen)
+    schreibe("Erdball_Flicken_Frankreich", ecke, zone, stufe, fluesse, namen, orte, kueste)
     os.makedirs(DOCS, exist_ok=True)
     bild(zone, ecke, fluesse, orte, os.path.join(DOCS, "Wanderkarte_Frankreich_Karte.jpg"), kueste)
-    anteil = {E.ZONEN[c][1]: round(float((zone == c).mean() * 100), 1) for c in np.unique(zone)}
-    print(json.dumps({"felder": [W, H], "küste": len(kueste), "flüsse": len(fluesse), "namen": len(namen), "orte": len(orte), "zonen": anteil}, ensure_ascii=False))
+    return {"hm": hm, "eis": eis, "eis_s": eis_s, "ela": ela, "n1": n1, "n2": n2, "st": st, "fluesse": fluesse, "flussnamen": flussnamen}
+
+
+def vergroessere(a):
+    """Grobes Feld → feines (F-fach, Feldmitten deckungsgleich, linear dazwischen)."""
+    return ndimage.zoom(np.asarray(a, np.float32), F, order=1, grid_mode=True, mode="nearest")
+
+
+def in_taeler(fluesse, hm, meer, r=3):
+    """Flüsse des groben Rasters F-fach vergrößert und jeden Punkt in die tiefste Stelle seiner Umgebung (r Felder) gelegt:
+    so folgen sie den feinen Tälern. Breite in feinen Feldern (140 m bis 750 m)."""
+    tief = np.where(meer, 1e9, hm).astype(np.float32)
+    aus = []
+    for f in fluesse:
+        p = f["p"]; pk = []
+        for i in range(0, len(p), 2):
+            x, z = p[i] * F, p[i + 1] * F
+            j0, i0 = int(np.clip(x, 0, W - 1)), int(np.clip(z, 0, H - 1))
+            a, b = max(0, i0 - r), min(H, i0 + r + 1); c, d = max(0, j0 - r), min(W, j0 + r + 1)
+            blk = tief[a:b, c:d]; k = int(np.argmin(blk)); ii, jj = divmod(k, blk.shape[1])
+            if blk[ii, jj] < 1e8 and blk[ii, jj] < tief[i0, j0] - 5.0: x, z = c + jj + 0.5, a + ii + 0.5
+            pk.append((x, z))
+        pk = glaette(pk, 1)
+        aus.append({"breite": round(float(np.clip(f["breite"] * F * 0.4, 0.28, 1.5)), 3), "p": [round(v, 2) for xz in pk for v in xz]})
+    return aus
+
+
+def fein_karte(dem, g):
+    """Feiner Durchgang (500 m): die Wanderkarte."""
+    setze(FEIN)
+    fein = stichproben(dem)
+    hf, hm, ecke = hoehen(fein)
+    kueste = heutige_kueste(fein, k=2, tol=1.0, mindest=50.0)
+    del fein
+    lon, lat = gitter()
+    meer = meer_von(hm)
+    schild, schild_s = eisschild(hm, lon, lat)
+    meer &= ~schild
+    # Eis: die grobe Eisoberfläche (ohne Eis 500 m unter dem Boden) über das feine Gelände gelegt
+    flaeche = vergroessere(np.where(g["eis"], g["eis_s"], g["hm"] - 500.0)); ela = vergroessere(g["ela"])
+    flaeche = ndimage.gaussian_filter(flaeche, 2.0)
+    # die grobe Eismaske gilt; nur Grate, die deutlich über das Eis ragen, bleiben als Nunatakker frei
+    eis = (vergroessere(g["eis"].astype(np.float32)) > 0.5) & ~meer
+    frei = eis & (hm > flaeche + 150.0) & (hm < ela + 1400.0)
+    frei = ndimage.binary_opening(frei, iterations=2)
+    eis &= ~frei
+    eis_s = np.where(eis, np.maximum(flaeche, hm + 20.0), hm)
+    eis_s = np.where(schild, np.maximum(np.where(eis, eis_s, -1e9), schild_s), eis_s); eis |= schild
+    del flaeche
+    zone = zonen(hf, hm, meer, eis, ela, lat, lon, vergroessere(g["n1"]), vergroessere(g["n2"]), rel=5 * F, kies_breite=3 * F)
+    # Stufe (dunkel, mittel, hell) in Flecken von etwa 3 km: feiner als früher (5,5 km), aber fern kein Flimmern
+    st = rauschen(7, 6.0); stufe = np.where(st < -1.0, 0, np.where(st > 1.0, 2, 1)).astype(np.uint8)
+    del st
+    ecke = eis_in_ecken(ecke, eis, eis_s)
+    fluesse = in_taeler(g["fluesse"], hm, meer)
+    flussnamen = [dict(n, x=round(n["x"] * F, 2), z=round(n["z"] * F, 2)) for n in g["flussnamen"]]
+    namen, orte = namen_und_orte(flussnamen)
+    schreibe("Wanderkarte_Frankreich", ecke, zone, stufe, fluesse, namen, orte, kueste)
+
+
+def main():
+    dem = lade_dem()
+    g = grob_karte(dem)
+    fein_karte(dem, g)
 
 
 if __name__ == "__main__":

@@ -128,7 +128,7 @@ Spalten der Tabellen: **Buch** = was Harari sagt (Kapitel); **Spiel heute** = wi
 
 | Buch | Spiel heute | Vorschlag |
 |---|---|---|
-| Eine Gruppe nutzte ein Gebiet von **einigen Dutzend bis einigen Hundert km²** und zog mit Jahreszeiten, Tierwanderungen und Pflanzen darin umher (Kap. 3, 6) | [[Wanderkarte]]: 1 Feld = 2,5 km = 6,25 km² | Heimatgebiet etwa 8–50 Felder um das Lager; Herden ziehen jahreszeitlich |
+| Eine Gruppe nutzte ein Gebiet von **einigen Dutzend bis einigen Hundert km²** und zog mit Jahreszeiten, Tierwanderungen und Pflanzen darin umher (Kap. 3, 6) | [[Wanderkarte]]: 1 Feld = 500 m = 0,25 km² (bis 14.12.2026: 2,5 km = 6,25 km²) | Heimatgebiet etwa 200–1 200 Felder um das Lager; Herden ziehen jahreszeitlich |
 | Ins Unbekannte brach man auf nach Katastrophen, Streit, wegen zu vieler Menschen oder einem mitreißenden Anführer (Kap. 3) | Klick auf die Karte | Ereignisse, die einen weiten Umzug auslösen |
 | Spaltet sich eine Gruppe alle 40 Jahre und zieht 100 km weiter, erreicht sie in 10 000 Jahren China (Kap. 3) | – | Abspaltung: die Tochtergruppe sucht sich 100 km weiter ein Gebiet |
 | An sehr reichen Orten, besonders an fischreichen Flüssen und Seen, blieb man länger; dort entstanden lange vor dem Ackerbau erste feste Dörfer (Kap. 3) | Fischer am See | am Fluss (Dordogne, Rhône, Loire) darf das Lager länger bleiben |

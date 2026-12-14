@@ -25,8 +25,8 @@ namespace Landschaft.Tests
             erde.Fluesse = AssetDatabase.LoadAssetAtPath<TextAsset>(Dir + "Erde_Eiszeit_Fluesse.json");
             erde.Seen = AssetDatabase.LoadAssetAtPath<TextAsset>(Dir + "Erde_Eiszeit_Seen.json");
             erde.Namen = AssetDatabase.LoadAssetAtPath<TextAsset>(Dir + "Erde_Eiszeit_Namen.json");
-            erde.FlickenDaten = AssetDatabase.LoadAssetAtPath<TextAsset>(Dir + "Wanderkarte_Frankreich.bytes");
-            erde.FlickenInfo = AssetDatabase.LoadAssetAtPath<TextAsset>(Dir + "Wanderkarte_Frankreich.json");
+            erde.FlickenDaten = AssetDatabase.LoadAssetAtPath<TextAsset>(Dir + "Erdball_Flicken_Frankreich.bytes");
+            erde.FlickenInfo = AssetDatabase.LoadAssetAtPath<TextAsset>(Dir + "Erdball_Flicken_Frankreich.json");
             erde.Aufloesung = 64; erde.Jahr = jahr; erde.Farben = EditorTools.ErdballSzene.Palette();
             go.SetActive(true);
             // zum Vergleich die Wanderkarte selbst (nur Daten, nicht gebaut)

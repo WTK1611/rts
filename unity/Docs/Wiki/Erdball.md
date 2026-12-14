@@ -139,7 +139,7 @@ Die Spielwelt ist auf dem Globus also kleiner als ein Pixel. Einbinden ließe si
 
 ### Beispiel: in 10 Bildschirmseiten durch Frankreich
 
-Daraus ist die [[Wanderkarte]] geworden: 1 Einheit = 2,5 km (genau 1 000 × größer als im Lager), Höhen aus ETOPO 2022 mit 15″, Dünkirchen bis Pyrenäen in 10 Bildschirmseiten. Das ergibt drei Stufen: **Erdball** (Überblick) → **Wanderkarte** (der Stamm zieht als Gruppe über Steppe, Flüsse und an den Eisrand) → **Lager** (die Sammel-Testszene, 1 Einheit = 2,5 m). Mit dem Mausrad geht es durch alle drei hindurch: [[Zoomkette]].
+Daraus ist die [[Wanderkarte]] geworden: erst 1 Einheit = 2,5 km (genau 1 000 × größer als im Lager, Dünkirchen bis Pyrenäen in 10 Bildschirmseiten), seit dem 14.12.2026 fünfmal feiner mit 1 Einheit = 500 m (200 × größer als im Lager, 50 Bildschirmseiten). Die Höhen stammen aus ETOPO 2022 mit 15″. Das ergibt drei Stufen: **Erdball** (Überblick) → **Wanderkarte** (der Stamm zieht als Gruppe über Steppe, Flüsse und an den Eisrand) → **Lager** (die Sammel-Testszene, 1 Einheit = 2,5 m). Mit dem Mausrad geht es durch alle drei hindurch: [[Zoomkette]].
 
 ### Warum die Küsten anders aussehen als heute
 
@@ -154,12 +154,12 @@ Damit man trotzdem weiß, wo man ist, zeigt der Flicken die **heutige Küste als
 
 ### Flicken: die Wanderkarte auf dem Erdball
 
-Über Frankreich liegt die [[Wanderkarte]] als feiner **Flicken** auf der Kugel. Dort ist jedes Viereck 2,5 km breit statt rund 39 km, also etwa 15-mal feiner. Die Höhen stammen aus ETOPO 2022 (15″) statt ETOPO5. Ein Flicken für die ganze Erde in dieser Auflösung bräuchte rund 100 Millionen Vierecke und etwa 10 GB Höhendaten, deshalb gibt es ihn nur dort, wo die Wanderkarte schon gerechnet ist.
+Über Frankreich liegt die [[Wanderkarte]] als feiner **Flicken** auf der Kugel. Dort ist jedes Viereck 2,5 km breit statt rund 39 km, also etwa 15-mal feiner. Seit die Wanderkarte 500 m je Feld hat (14.12.2026), liest der Erdball eine eigene, grobe Fassung derselben Karte (`Erdball_Flicken_Frankreich.*`, 640 × 700 Felder), die `wanderkarte.py` im ersten Durchgang rechnet. Die feine Karte hätte 25-mal so viele Vierecke. Die Höhen stammen aus ETOPO 2022 (15″) statt ETOPO5. Ein Flicken für die ganze Erde in dieser Auflösung bräuchte rund 100 Millionen Vierecke und etwa 10 GB Höhendaten, deshalb gibt es ihn nur dort, wo die Wanderkarte schon gerechnet ist.
 
 | | grobe Kugel | Flicken |
 |---|---|---|
 | Fläche | ganze Erde | Pyrenäen bis Schottland und Jütland, Atlantik (12,5° W) bis Alpen (1 600 × 1 750 km) |
-| Viereck | rund 39 km | 2,5 km (ein Feld der Wanderkarte) |
+| Viereck | rund 39 km | 2,5 km (5 × 5 Felder der Wanderkarte) |
 | Vierecke | 6 × 256 × 256 = 393 216 | 640 × 700 = 448 000 |
 | Höhendaten | ETOPO5 (5′) | ETOPO 2022 (15″) |
 
@@ -204,7 +204,7 @@ So passt der Flicken auf die Kugel:
 ![Westrand: Keltische Ebene vor Cornwall, Sandrücken am Schelfrand, dahinter der Atlantik; oben der Rand des Eisschilds über Irland](../Erde/Erdball_Flicken_westen.jpg)
 ![Westeuropa von weiter weg: der Flicken in der groben Kugel](../Erde/Erdball_Flicken_europa.jpg)
 
-Die Daten liest der Erdball mit derselben Funktion wie die Wanderkarte (`Wanderkarte.LeseRaster`). Ändert sich die Wanderkarte (`python3 wanderkarte.py`), ändert sich der Flicken mit.
+Die Daten liest der Erdball mit derselben Funktion wie die Wanderkarte (`Wanderkarte.LeseRaster`) aus `Erdball_Flicken_Frankreich.bytes`. `python3 wanderkarte.py` schreibt Flicken und Wanderkarte zusammen; ein Test prüft, dass beide dieselbe Projektion, dieselben Flüsse und zu mehr als 85 % dieselben Zonen haben.
 
 ## Dateien
 

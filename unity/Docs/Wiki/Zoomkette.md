@@ -5,7 +5,7 @@ Vom Erdball bis ins Lager des Stamms und zurück, wie ein durchgehender Zoom. Se
 | Stufe | Szene | Maßstab | Zoom (Mausrad) |
 |---|---|---|---|
 | **Erdball** | `Erdball_Eiszeit.unity` | 1 Einheit = 100 km | über Frankreich bis 2,2 Einheiten (220 km) über den Boden |
-| **Wanderkarte** | `Wanderkarte_Frankreich.unity` | 1 Einheit = 2,5 km | Abstand 6 … 260 (15 … 650 km) |
+| **Wanderkarte** | `Wanderkarte_Frankreich.unity` | 1 Einheit = 500 m (bis 14.12.2026: 2,5 km) | Abstand 6 … 1 300 (3 … 650 km) |
 | **Lager** | `Sammeltest_Gross.unity` | wie im Spiel (siehe [[Welt]]) | Abstand 6,5 … 90 |
 
 ## So geht es
@@ -47,6 +47,10 @@ Alle drei Stufen zeigen **denselben Stamm im Vézère-Tal bei Les Eyzies** (44,9
 Der Weg hinein und wieder hinaus, im Play-Modus aufgenommen:
 
 ![1. Erdball ganz nah über dem Vézère-Tal: Stamm mit dem Ring für einen Tag zu Fuß](../Erde/Zoomkette_1_erdball.jpg)
+Die Bilder 2, 3, 5 und 6 zeigen noch die Wanderkarte mit 2,5 km je Feld. Seit dem 14.12.2026 hat sie 500 m je Feld, die Kamera reicht von Abstand 6 (3 km) bis 1 300 (650 km). Die Ankunft vom Erdball sieht jetzt so aus:
+
+![Ankunft vom Erdball auf der Wanderkarte mit 500 m je Feld: Vézère und Dordogne aus 85 km](../Erde/Wanderkarte500_Ankunft.jpg)
+
 ![2. Weiter hinein: die Wanderkarte im selben Maßstab, der Stamm am Lagerfeuer zwischen Vézère und Dordogne](../Erde/Zoomkette_2_wanderkarte.jpg)
 ![3. Wanderkarte ganz nah (Abstand 6, 15 km)](../Erde/Zoomkette_3_wanderkarte_nah.jpg)
 ![4. Weiter hinein: das Lager von oben, bei Regenwetter](../Erde/Zoomkette_4_lager.jpg)

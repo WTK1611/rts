@@ -26,7 +26,7 @@ namespace Landschaft
         public int Tag = 1;
         public float GewandertKm;
         [Tooltip("Strecke Nord–Süd, für die die Kamera eingestellt ist (Dünkirchen bis Pyrenäen)")] public float NordSuedKm = 945f;
-        public float Seiten = 10f;
+        [Tooltip("So viele Bildschirmseiten von Dünkirchen bis zu den Pyrenäen in der Startansicht (seit der Karte mit 500 m je Feld 50 statt 10)")] public float Seiten = 50f;
 
         readonly List<Vector3> weg = new List<Vector3>();
         int wegIndex;
@@ -80,16 +80,28 @@ namespace Landschaft
             return z == Wanderkarte.GEBIRGE ? 3f : z == Wanderkarte.WALD ? 1.4f : z == Wanderkarte.TAIGA ? 1.2f : z == Wanderkarte.KIES ? 1.3f : z == Wanderkarte.TUNDRA ? 1.1f : 1f;
         }
 
-        /// <summary>A* über die Felder (8 Nachbarn). Liefert die Feldmitten vom Start bis zum Ziel oder null.</summary>
+        /// <summary>Felder je Block der Wegsuche: gesucht wird auf Blöcken zu etwa 2,5 km (bei 500 m je Feld 5 × 5 Felder), sonst wären es 11 Mio. Knoten.</summary>
+        public int Raster => Karte == null ? 1 : Mathf.Max(1, Mathf.RoundToInt(2.5f / Karte.Km));
+
+        /// <summary>A* über Blöcke von <see cref="Raster"/> × <see cref="Raster"/> Feldern (8 Nachbarn; ein Block ist begehbar, wenn sein mittleres Feld es ist).
+        /// Liefert Felder vom Start über die Blockmitten bis zum Ziel oder null.</summary>
         public List<Vector2Int> SucheWeg(Vector2Int von, Vector2Int nach)
         {
             if (Karte == null || !Karte.Begehbar(nach.x, nach.y) || !Karte.Begehbar(von.x, von.y)) return null;
-            int w = Karte.Breite, h = Karte.Tiefe, n = w * h;
+            int r = Raster, w = (Karte.Breite + r - 1) / r, h = (Karte.Tiefe + r - 1) / r, n = w * h;
+            System.Func<int, int, Vector2Int> Mitte = (bj, bi) => new Vector2Int(Mathf.Min(bj * r + r / 2, Karte.Breite - 1), Mathf.Min(bi * r + r / 2, Karte.Tiefe - 1));
+            var vb = new Vector2Int(von.x / r, von.y / r); var nb = new Vector2Int(nach.x / r, nach.y / r);
+            System.Func<int, int, bool> Frei = (bj, bi) =>
+            {
+                if (bj < 0 || bi < 0 || bj >= w || bi >= h) return false;
+                if ((bj == vb.x && bi == vb.y) || (bj == nb.x && bi == nb.y)) return true;
+                var m = Mitte(bj, bi); return Karte.Begehbar(m.x, m.y);
+            };
             var g = new float[n]; var vor = new int[n]; var zu = new bool[n];
             for (int k = 0; k < n; k++) { g[k] = float.MaxValue; vor[k] = -1; }
             var heap = new Haufen();
-            int s = von.y * w + von.x, ziel = nach.y * w + nach.x;
-            g[s] = 0f; heap.Rein(s, H(von, nach));
+            int s = vb.y * w + vb.x, ziel = nb.y * w + nb.x;
+            g[s] = 0f; heap.Rein(s, H(vb, nb));
             int[] dj = { 1, -1, 0, 0, 1, 1, -1, -1 }, di = { 0, 0, 1, -1, 1, -1, 1, -1 };
             while (heap.Anzahl > 0)
             {
@@ -98,22 +110,28 @@ namespace Landschaft
                 if (k == ziel) break;
                 zu[k] = true;
                 int i = k / w, j = k % w;
-                float hk = Karte.HoeheM(j + 0.5f, i + 0.5f);
-                for (int r = 0; r < 8; r++)
+                var mk = Mitte(j, i); float hk = Karte.HoeheM(mk.x + 0.5f, mk.y + 0.5f);
+                for (int q = 0; q < 8; q++)
                 {
-                    int jj = j + dj[r], ii = i + di[r];
-                    if (!Karte.Begehbar(jj, ii)) continue;
+                    int jj = j + dj[q], ii = i + di[q];
+                    if (!Frei(jj, ii)) continue;
                     int kk = ii * w + jj; if (zu[kk]) continue;
-                    float d = r < 4 ? 1f : 1.4142f;
-                    float steig = Mathf.Abs(Karte.HoeheM(jj + 0.5f, ii + 0.5f) - hk) / 150f;
-                    float ng = g[k] + d * Kosten(jj, ii) * (1f + steig);
-                    if (ng < g[kk]) { g[kk] = ng; vor[kk] = k; heap.Rein(kk, ng + H(new Vector2Int(jj, ii), nach)); }
+                    // diagonal nur, wenn keine Ecke abgeschnitten wird
+                    if (q >= 4 && (!Frei(jj, i) || !Frei(j, ii))) continue;
+                    var mm = Mitte(jj, ii);
+                    float d = q < 4 ? 1f : 1.4142f;
+                    float steig = Mathf.Abs(Karte.HoeheM(mm.x + 0.5f, mm.y + 0.5f) - hk) / (150f * r * Karte.Km / 2.5f);   // je 2,5 km wie früher je Feld
+                    float ng = g[k] + d * Kosten(mm.x, mm.y) * (1f + steig);
+                    if (ng < g[kk]) { g[kk] = ng; vor[kk] = k; heap.Rein(kk, ng + H(new Vector2Int(jj, ii), nb)); }
                 }
             }
             if (vor[ziel] < 0 && ziel != s) return null;
-            var aus = new List<Vector2Int>();
-            for (int k = ziel; k >= 0; k = vor[k]) { aus.Add(new Vector2Int(k % w, k / w)); if (k == s) break; }
-            aus.Reverse();
+            var bloecke = new List<int>();
+            for (int k = ziel; k >= 0; k = vor[k]) { bloecke.Add(k); if (k == s) break; }
+            bloecke.Reverse();
+            var aus = new List<Vector2Int> { von };
+            for (int b = 1; b + 1 < bloecke.Count; b++) aus.Add(Mitte(bloecke[b] % w, bloecke[b] / w));
+            if (nach != von) aus.Add(nach);
             return aus;
         }
         static float H(Vector2Int a, Vector2Int b) => Vector2Int.Distance(a, b);

@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Landschaft.Tests
 {
     /// <summary>
-    /// Wanderkarte Frankreich vor 21 000 Jahren (Wiki: Wanderkarte): Maßstab (1 Feld = 2,5 km, 10 Bildschirmseiten Nord–Süd),
+    /// Wanderkarte Frankreich vor 21 000 Jahren (Wiki: Wanderkarte): Maßstab (1 Feld = 500 m, 50 Bildschirmseiten Nord–Süd, Kacheln mit Detailstufen),
     /// Geografie (Gebirge, Meer 120 m tiefer, trockener Ärmelkanal, Gletscher), Flüsse, Fundorte, Wegsuche des Stammes und die Szene.
     /// </summary>
     [TestFixture, Category("Wanderkarte")]
@@ -33,10 +33,10 @@ namespace Landschaft.Tests
         int Zone(float lon, float lat) { var p = karte.Punkt(lon, lat); return karte.ZoneBei(p.x, p.z); }
 
         [Test]
-        public void Massstab_EinFeldZweieinhalbKilometer()
+        public void Massstab_EinFeldFuenfhundertMeter()
         {
-            Assert.AreEqual(2.5f, karte.Km, 1e-4f);
-            Assert.AreEqual(640, karte.Breite); Assert.AreEqual(700, karte.Tiefe);
+            Assert.AreEqual(0.5f, karte.Km, 1e-4f);
+            Assert.AreEqual(3200, karte.Breite); Assert.AreEqual(3500, karte.Tiefe);
             Assert.AreEqual(Wanderkarte.MEERZ, Zone(-12f, 50f), "Westrand hinter der Schelfkante im Atlantik");
             // seit 14.12.2026 mit der Keltischen Ebene, Cornwall, Südengland, Doggerland und Jütland; im Norden bis 58° N die Eisschilde
             Assert.AreNotEqual(Wanderkarte.MEERZ, Zone(-6.6f, 49.6f), "Keltische Ebene trocken");
@@ -69,7 +69,7 @@ namespace Landschaft.Tests
             Assert.AreNotEqual(Wanderkarte.EIS, Zone(4.84f, 45.6f), "Lyon knapp vor dem Gletscher");
             Assert.AreNotEqual(Wanderkarte.EIS, Zone(-0.58f, 44.84f), "Bordeaux eisfrei");
             int eis = 0, meer = 0, land = 0;
-            for (int i = 0; i < karte.Tiefe; i += 2) for (int j = 0; j < karte.Breite; j += 2)
+            for (int i = 0; i < karte.Tiefe; i += 10) for (int j = 0; j < karte.Breite; j += 10)
                 { int z = karte.ZoneFeld(j, i); if (z == Wanderkarte.EIS) eis++; else if (z == Wanderkarte.MEERZ) meer++; else land++; }
             float n = eis + meer + land;
             Assert.That(eis / n, Is.InRange(0.06f, 0.35f), "Anteil Gletscher (seit der Karte bis 58° N liegt das obere Drittel unter den Eisschilden)"); Assert.That(meer / n, Is.InRange(0.06f, 0.3f), "Anteil Meer (der Westrand liegt seit dem 14.12.2026 im Atlantik hinter der Schelfkante)");
@@ -95,14 +95,37 @@ namespace Landschaft.Tests
             {
                 Assert.AreNotEqual(Wanderkarte.MEERZ, karte.ZoneBei(o.x, o.z), o.name + " im Meer");
                 // jüngere Fundorte (nach 18 000 Jahren) durften dort liegen, wo das Eis schon geschmolzen war
-                // bei 2,5 km je Feld darf ein Fundort am Gletscherrand (Gargas bei Montréjeau) im Eis liegen, wenn höchstens 2 Felder (5 km)
-                // weiter eisfreies Land beginnt: die Eisränder sind von Hand gesetzt, das Raster verschiebt sie um ein Feld
-                bool eisfrei = false;
-                for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) eisfrei |= karte.ZoneBei(o.x + a, o.z + b) != Wanderkarte.EIS;
+                // ein Fundort am Gletscherrand (Gargas bei Montréjeau) darf im Eis liegen, wenn höchstens 5 km weiter eisfreies Land beginnt:
+                // die Eisränder sind von Hand gesetzt und auf 2,5 km gerechnet, das Raster verschiebt sie um ein grobes Feld
+                bool eisfrei = false; int r = Mathf.RoundToInt(5f / karte.Km);
+                for (int a = -r; a <= r; a++) for (int b = -r; b <= r; b++) eisfrei |= karte.ZoneBei(o.x + a, o.z + b) != Wanderkarte.EIS;
                 if (o.alter >= 18000) Assert.IsTrue(eisfrei, o.name + " unter dem Eis");
             }
             Assert.IsTrue(karte.Orte.Any(o => o.art == "Jungsteinzeit" && o.name == "Carnac"), "Carnac in der Ebene J");
             Assert.IsTrue(karte.Begehbar((int)karte.Start.x, (int)karte.Start.z), "Start im Vézère-Tal");
+        }
+
+        [Test]
+        public void ErdballFlicken_GrobeFassungDerselbenKarte()
+        {
+            var fgo = new GameObject("Flicken_Vergleich"); fgo.SetActive(false);
+            try
+            {
+                var grob = fgo.AddComponent<Wanderkarte>();
+                grob.Daten = AssetDatabase.LoadAssetAtPath<TextAsset>(Dir + "Erdball_Flicken_Frankreich.bytes");
+                grob.Info = AssetDatabase.LoadAssetAtPath<TextAsset>(Dir + "Erdball_Flicken_Frankreich.json");
+                grob.Lade(true);
+                Assert.AreEqual(2.5f, grob.Km, 1e-4f); Assert.AreEqual(640, grob.Breite); Assert.AreEqual(700, grob.Tiefe);
+                Assert.AreEqual(karte.Lon0, grob.Lon0, 1e-4f); Assert.AreEqual(karte.Lat0, grob.Lat0, 1e-4f);
+                // gleiche Orte, gleiche Gegend: 5 feine Felder je grobes, Zonen stimmen meist überein
+                var pf = karte.Punkt(1.01f, 44.94f); var pg = grob.Punkt(1.01f, 44.94f);
+                Assert.AreEqual(pg.x * 5f, pf.x, 0.05f); Assert.AreEqual(pg.z * 5f, pf.z, 0.05f);
+                int gleich = 0, n = 0;
+                for (int i = 0; i < grob.Tiefe; i += 7) for (int j = 0; j < grob.Breite; j += 7) { n++; if (grob.ZoneFeld(j, i) == karte.ZoneFeld(j * 5 + 2, i * 5 + 2)) gleich++; }
+                Assert.Greater(gleich / (float)n, 0.85f, "Zonen grob und fein");
+                Assert.AreEqual(karte.AnzahlFluesse, grob.AnzahlFluesse, "dieselben Flüsse");
+            }
+            finally { Object.DestroyImmediate(fgo); }
         }
 
         [Test]
@@ -115,8 +138,10 @@ namespace Landschaft.Tests
                 var w = st.SucheWeg(new Vector2Int((int)a.x, (int)a.z), new Vector2Int((int)b.x, (int)b.z));
                 Assert.IsNotNull(w, "Weg Vézère–Pincevent");
                 foreach (var f in w) Assert.IsTrue(karte.Begehbar(f.x, f.y), "Weg über Meer oder Eis");
-                float luft = karte.AbstandKm(a, b) / karte.Km;
+                float luft = karte.AbstandKm(a, b) / karte.Km / st.Raster;   // gesucht wird auf Blöcken zu 2,5 km
+                Assert.AreEqual(5, st.Raster, "Blöcke zu 5 × 5 Feldern");
                 Assert.That(w.Count, Is.InRange(luft * 0.7f, luft * 1.6f), "Weg nicht viel länger als die Luftlinie");
+                Assert.AreEqual(new Vector2Int((int)a.x, (int)a.z), w[0]); Assert.AreEqual(new Vector2Int((int)b.x, (int)b.z), w[w.Count - 1]);
                 // auf den Mont Blanc kommt niemand: das nächste begehbare Feld liegt vor dem Eis
                 var mb = karte.Punkt(6.865f, 45.833f);
                 Assert.IsFalse(karte.Begehbar((int)mb.x, (int)mb.z));
@@ -131,7 +156,7 @@ namespace Landschaft.Tests
         }
 
         [Test]
-        public void Szene_ZehnBildschirmseitenVonNordNachSued()
+        public void Szene_FuenfzigBildschirmseitenVonNordNachSued()
         {
             if (Application.isPlaying) Assert.Ignore("spielt");
             EditorTools.WanderkarteSzene.Build();
@@ -139,6 +164,8 @@ namespace Landschaft.Tests
             var k = Object.FindFirstObjectByType<Wanderkarte>(); Assert.IsNotNull(k, "Wanderkarte");
             Assert.IsTrue(k.Geladen); Assert.IsNotNull(k.Boden); Assert.IsNotNull(k.Meer); Assert.IsNotNull(k.Fluss);
             Assert.Greater(k.AnzahlBaeume, 1000, "Bäume in Wald und Kiefern-Birken-Gebieten");
+            foreach (var m in k.Nadelbaum.Concat(k.Laubbaum))
+                foreach (var mf in m.GetComponentsInChildren<MeshFilter>()) Assert.IsTrue(mf.sharedMesh.isReadable, m.name + ": im Spiel nur lesbare Meshes zusammenfassbar");
             Assert.IsNotNull(Object.FindFirstObjectByType<Jahresverlauf>(), "Jahresverlauf");
             var st = Object.FindFirstObjectByType<Wanderstamm>(); Assert.IsNotNull(st, "Stamm");
             Assert.GreaterOrEqual(st.transform.Cast<Transform>().Count(t => t.name.StartsWith("Figur")), 5, "Figuren des Stammes");
@@ -146,7 +173,18 @@ namespace Landschaft.Tests
             var cam = kam.GetComponent<Camera>(); Assert.AreEqual("MainCamera", cam.tag);
             float seite = Wanderstamm.Seitentiefe(kam.Abstand, kam.Neigung, cam.fieldOfView);
             float strecke = k.AbstandKm(k.Punkt(2.37f, 51.03f), k.Punkt(2.86f, 42.46f)) / k.Km;
-            Assert.AreEqual(10f, strecke / seite, 0.3f, "Dünkirchen bis Pyrenäen in 10 Bildschirmseiten");
+            Assert.AreEqual(50f, strecke / seite, 1.5f, "Dünkirchen bis Pyrenäen in 50 Bildschirmseiten");
+            Assert.AreEqual(1300f, kam.MaxAbstand, 1f, "weit heraus: ganz Frankreich");
+            // Kacheln mit Detailstufen: am Stamm jedes Feld, weit weg grob; Bäume nur nah
+            cam.transform.rotation = Quaternion.Euler(kam.Neigung, 0, 0); cam.transform.position = st.transform.position - cam.transform.forward * kam.Abstand;
+            k.Verfeinere(cam, true);
+            Assert.AreEqual(25 * 28, k.AnzahlKacheln, "Kacheln zu 128 × 128 Feldern");
+            Assert.AreEqual(0, k.StufeBei(st.transform.position.x, st.transform.position.z), "am Stamm jedes Feld");
+            Assert.GreaterOrEqual(k.StufeBei(3100f, 3400f), 3, "Nordostecke grob (8 × 8 Felder und mehr je Viereck)");
+            Assert.Greater(k.BaeumeGebaut, 50, "Bäume nahe dem Stamm"); Assert.Less(k.BaeumeGebaut, k.AnzahlBaeume / 4, "nicht alle Bäume gebaut");
+            cam.transform.position = new Vector3(k.Breite / 2f, 0, k.Tiefe / 2f) - cam.transform.forward * kam.MaxAbstand;
+            k.Verfeinere(cam, true);
+            Assert.GreaterOrEqual(k.FeinsteStufe, 1, "von ganz weit oben nirgends jedes Feld");
             // die Rechnung stimmt mit der Kamera: Strahlen durch oberen und unteren Bildrand treffen den Boden so weit auseinander
             cam.transform.rotation = Quaternion.Euler(kam.Neigung, 0, 0); cam.transform.position = new Vector3(200, 0, 200) - cam.transform.forward * kam.Abstand;
             var boden = new Plane(Vector3.up, Vector3.zero); cam.aspect = 16f / 9f;

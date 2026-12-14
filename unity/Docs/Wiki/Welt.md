@@ -121,7 +121,7 @@ Der Stamm sieht nur, was seine Mitglieder gerade sehen; was er einmal gesehen ha
 | Lager | das Lager sieht im `Lagerradius` nur, solange sein Feuer steht, und dort, wo es gerade steht: beim Umzug (Taste U, [[Strategien]]) sieht es nichts, bis es am neuen Platz aufgebaut ist | | `Lagerumzug.Mitte`, `Lagerumzug.Gepackt` |
 | Abfragen | `Entdeckt(welt)` und `Sichtbar(welt)` 0 … 1 für Auswahl und Minikarte | | |
 
-Die **ganze Erde** zur Zeit der Jäger und Sammler (vor 21 000 Jahren, mit Eiszeit, Klimazonen und Wetter) zeigt eine eigene Szene: [[Erdball]]. Frankreich in dieser Zeit, 1 000-mal gröber als das Lager (1 Feld = 2,5 km), ist die [[Wanderkarte]].
+Die **ganze Erde** zur Zeit der Jäger und Sammler (vor 21 000 Jahren, mit Eiszeit, Klimazonen und Wetter) zeigt eine eigene Szene: [[Erdball]]. Frankreich in dieser Zeit, 200-mal gröber als das Lager (1 Feld = 500 m, bis 14.12.2026 2,5 km), ist die [[Wanderkarte]].
 
 ## Bodenplatten
 

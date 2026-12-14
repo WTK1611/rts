@@ -14,8 +14,8 @@ namespace Landschaft
     public sealed partial class Erdball
     {
         [Header("Flicken (Wanderkarte, 2,5 km je Feld)")]
-        [Tooltip("Wanderkarte_Frankreich.bytes; leer = kein Flicken")] public TextAsset FlickenDaten;
-        [Tooltip("Wanderkarte_Frankreich.json (Projektion, Flüsse, Fundorte)")] public TextAsset FlickenInfo;
+        [Tooltip("Erdball_Flicken_Frankreich.bytes (die Wanderkarte grob, 2,5 km je Feld); leer = kein Flicken")] public TextAsset FlickenDaten;
+        [Tooltip("Erdball_Flicken_Frankreich.json (Projektion, Flüsse, Fundorte)")] public TextAsset FlickenInfo;
         [Tooltip("Überhöhung der feinen Täler und Grate (die Kugel: Land 25)")] public float FlickenUeberhoehung = 8f;
         [Tooltip("Felder am Rand, auf denen die Einzelheiten in die grobe Kugel übergehen")] public int FlickenRand = 20;
         [Tooltip("Feine Fundorte zeigen, wenn die Kamera näher als so viele Erdradien ist")] public float FlickenNah = 1.25f;

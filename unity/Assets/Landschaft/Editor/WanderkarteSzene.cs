@@ -60,15 +60,18 @@ namespace Landschaft.EditorTools
             karte.KuestenLinie = ErdballSzene.Mat("Wanderkarte_Kueste", "Landschaft/Himmel", new Color(0.96f, 0.95f, 0.88f));
             for (int s = 0; s < 4; s++)
             {
+                // die Bäume werden im Spiel je Kachel zusammengefasst (CombineMeshes): das geht nur mit lesbaren Meshes
+                foreach (var pfad in new[] { $"{Root}/Baeume/Nadelbaum_01_{Jz[s]}.fbx", $"{Root}/Baeume/Laubbaum_02_{Jz[s]}.fbx" })
+                    if (AssetImporter.GetAtPath(pfad) is ModelImporter imp && !imp.isReadable) { imp.isReadable = true; imp.SaveAndReimport(); }
                 karte.Nadelbaum[s] = AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Baeume/Nadelbaum_01_{Jz[s]}.fbx");
                 karte.Laubbaum[s] = AssetDatabase.LoadAssetAtPath<GameObject>($"{Root}/Baeume/Laubbaum_02_{Jz[s]}.fbx");
             }
             karteGo.SetActive(true);   // baut Gelände, Flüsse, Bäume, Namen
 
-            // Kamera: 10 Bildschirmseiten von Nord nach Süd
+            // Kamera: 50 Bildschirmseiten von Nord nach Süd (bis 1300 Einheiten = 650 km heraus)
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
-            cam.fieldOfView = Sichtwinkel; cam.nearClipPlane = 0.3f; cam.farClipPlane = 1500f; cam.clearFlags = CameraClearFlags.Skybox;
+            cam.fieldOfView = Sichtwinkel; cam.nearClipPlane = 0.3f; cam.farClipPlane = 6000f; cam.clearFlags = CameraClearFlags.Skybox;
             camGo.AddComponent<AudioListener>();
             var k = camGo.AddComponent<Spielkamera>();
             var start = new Vector3(karte.Start.x, 0, karte.Start.z); start.y = karte.OberflaecheBei(start);
@@ -77,7 +80,7 @@ namespace Landschaft.EditorTools
             float seite = stamm.NordSuedKm / karte.Km / stamm.Seiten;
             k.Mitte = new Vector3(karte.Breite / 2f, 0, karte.Tiefe / 2f); k.Grenze = Mathf.Max(karte.Breite, karte.Tiefe) / 2f;
             k.Neigung = Neigung; k.Abstand = Wanderstamm.AbstandFuerSeite(seite, Neigung, Sichtwinkel);
-            k.MinAbstand = 6f; k.MaxAbstand = 260f; k.Tempo = 110f; k.MinHoehe = 1.5f; k.Ziel = start; k.Zoomstufe = Zoomkette.Stufe.Wanderkarte;
+            k.MinAbstand = 6f; k.MaxAbstand = 1300f; k.Tempo = 550f; k.MinHoehe = 1.5f; k.Ziel = start; k.Zoomstufe = Zoomkette.Stufe.Wanderkarte;
             camGo.transform.rotation = Quaternion.Euler(Neigung, 0, 0); camGo.transform.position = start - camGo.transform.forward * k.Abstand;
 
             // Stamm: vergrößerte Figuren im Kreis, Lagerfeuer in der Mitte
