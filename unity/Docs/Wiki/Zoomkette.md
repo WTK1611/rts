@@ -1,6 +1,6 @@
 # Zoomkette
 
-Vom Erdball bis ins Lager des Stamms und zurück, wie ein durchgehender Zoom. Seit 14.12.2026 (`Scripts/Zoomkette.cs`).
+Vom Erdball bis ins Lager des Stamms und zurück, wie ein durchgehender Zoom. Seit 14.12.2026 (`Scripts/Zoomkette.cs`). Das Lager bleibt dabei erhalten und wartet pausiert, bis man zurückkommt.
 
 | Stufe | Szene | Maßstab | Zoom (Mausrad) |
 |---|---|---|---|
@@ -24,7 +24,13 @@ Alle drei Stufen zeigen **denselben Stamm im Vézère-Tal bei Les Eyzies** (44,9
 - Im Lager lebt er.
 
 ## Technik
-- **Laden:** Jede Szene wird neu geladen (`LoadSceneMode.Single`, im Editor `EditorSceneManager.LoadSceneAsyncInPlayMode`). Damit **beginnt das Lager jedes Mal von vorn**: Vorräte und Tageszeit werden nicht mitgenommen.
+- **Laden:** Erdball und Wanderkarte werden jedes Mal neu geladen (im Editor mit `EditorSceneManager.LoadSceneAsyncInPlayMode`).
+- **Das Lager bleibt erhalten** (seit 14.12.2026):
+  - **Parken:** Beim Herauszoomen wird es geparkt (`Zoomkette.ParkeLager`). Die Szene bleibt geladen, alle ihre Wurzelobjekte werden ausgeschaltet: Menschen, Tiere, Tageszeit, Wetter, Licht, Kamera und Oberfläche. Solange man auf Karte oder Erdball ist, **steht die Zeit im Lager still**.
+  - **Nachladen:** Karte und Erdball werden dann dazugeladen (`Additive`), die vorige Szene wird entladen, das Lager nie.
+  - **Wecken:** Zurück im Lager wird die Karte entladen und das Lager geweckt (`WeckeLager`). Es läuft genau dort weiter, wo es stand: gleicher Tag, gleiche Uhrzeit, gleiche Vorräte, alle Menschen an ihrem Platz, die Kamera über derselben Stelle. Sein Zeitraffer kommt zurück.
+  - **Pausen überstehen:** Animationen laufen mit dem letzten Clip weiter (`ClipSpieler`). Ein Begräbnis, das beim Parken noch ausstand, wird nachgeholt (`Koerper`).
+  - **Neustart:** Wer das Spiel auf dem Erdball startet, lädt das Lager beim ersten Hineinzoomen frisch, ab dann bleibt es.
 - **Zeitraffer:** Der Zeitraffer des Erdballs (`Time.timeScale`) wird beim Wechsel auf 1 zurückgesetzt.
 - **Build-Liste:** Die drei Szenen stehen in der Build-Liste. Die Szenenbauer tragen sie ein (`ZoomketteEditor.InBuildListe`, auch im Menü *Landschaft → Zoomkette*).
 - **Kamera:**
@@ -47,12 +53,14 @@ Der Weg hinein und wieder hinaus, im Play-Modus aufgenommen:
 ![5. Aus dem Lager heraus: zurück beim Stamm auf der Wanderkarte](../Erde/Zoomkette_5_zurueck_stamm.jpg)
 ![6. Wanderkarte ganz weit (Abstand 260, 650 km)](../Erde/Zoomkette_6_wanderkarte_weit.jpg)
 ![7. Weiter hinaus: zurück auf dem Erdball, über derselben Stelle](../Erde/Zoomkette_7_zurueck_erdball.jpg)
+![Das Lager vor dem Ausflug zum Erdball (links) und danach (rechts): derselbe Stand, es läuft weiter](../Erde/Zoomkette_8_lager_erhalten.jpg)
 
 ## Tests
 - `ZoomketteTests`:
   - Reihenfolge der Stufen.
   - Die Szenen sind vorhanden und in der Build-Liste.
   - `Spielkamera.AmRand` bei nah, weit und dazwischen.
+  - `Lager_ParkenUndWecken`: Geparkt ist alles aus. Geweckt ist wieder an, was vorher an war, das Lager ist die aktive Szene, und sein Zeitraffer ist zurück.
 - `ErdballFlickenTests.Zoomkette_ErdballUndWanderkarte`:
   - `AmFlickenRand` nah über dem Stamm, nicht hoch oben und nicht über der Sahara.
   - Der Stamm des Erdballs steht am Startpunkt der Wanderkarte.

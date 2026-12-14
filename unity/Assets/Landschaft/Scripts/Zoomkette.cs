@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,7 +10,8 @@ namespace Landschaft
     /// Erdball → Wanderkarte → Lager: Wer am nächsten Abstand weiter hineinscrollt, fliegt weiter hinunter, das Bild blendet ab
     /// und die nächste Szene beginnt an derselben Stelle, von oben. Herauszoomen am größten Abstand führt eine Stufe zurück.
     /// Auf der Wanderkarte gleitet die Kamera vorher zum Stamm (Vézère-Tal), denn das Lager ist das Lager dieses Stamms.
-    /// Jede Szene wird neu geladen; das Lager beginnt dabei von vorn.
+    /// Erdball und Wanderkarte werden jedes Mal neu geladen. Das Lager bleibt geladen: Beim Herauszoomen wird es geparkt
+    /// (alle Wurzelobjekte aus, die Zeit steht), beim Hineinzoomen läuft es genau dort weiter, wo es stand.
     /// </summary>
     public sealed class Zoomkette : MonoBehaviour
     {
@@ -41,6 +43,36 @@ namespace Landschaft
         static float hoeheKm;          // Abstand der Kamera am Ende des Flugs in km: die nächste Szene beginnt im selben Maßstab
         static string hinweis; static float hinweisBis;
         static Zoomkette instanz;
+        static Scene lager;                    // geparktes Lager (bleibt geladen, solange man auf Karte oder Erdball ist)
+        static List<GameObject> lagerAn;       // Wurzelobjekte, die beim Parken an waren
+        static float lagerZeitraffer = 1f;
+
+        /// <summary>Wartet ein geparktes Lager im Hintergrund?</summary>
+        public static bool LagerGeparkt => lagerAn != null && lager.IsValid() && lager.isLoaded;
+
+        /// <summary>Beim Start des Play-Modus alles zurücksetzen (ohne Domain-Reload bleiben statische Felder sonst stehen).</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Zuruecksetzen()
+        {
+            Laeuft = false; Deckung = 0f; Von = Nach = Stufe.Keine; hinweis = null; instanz = null;
+            lager = default; lagerAn = null; lagerZeitraffer = 1f;
+        }
+
+        /// <summary>Lager parken: alle Wurzelobjekte aus (Menschen, Tiere, Zeit, Licht, Kamera, Oberfläche). Nichts läuft weiter.</summary>
+        public static void ParkeLager(Scene s)
+        {
+            lager = s; lagerZeitraffer = Time.timeScale; lagerAn = new List<GameObject>();
+            foreach (var go in s.GetRootGameObjects()) if (go.activeSelf) { lagerAn.Add(go); go.SetActive(false); }
+        }
+
+        /// <summary>Geparktes Lager wieder einschalten und zur aktiven Szene machen.</summary>
+        public static void WeckeLager()
+        {
+            if (!LagerGeparkt) return;
+            SceneManager.SetActiveScene(lager);
+            foreach (var go in lagerAn) if (go != null) go.SetActive(true);
+            lagerAn = null; Time.timeScale = lagerZeitraffer;
+        }
 
         static Zoomkette Instanz
         {
@@ -116,15 +148,38 @@ namespace Landschaft
                 flug?.Invoke(t); Deckung = Mathf.SmoothStep(0f, 1f, t); yield return null;
             }
             Deckung = 1f; yield return null;
-            // 2) nächste Szene laden (Zeitraffer der alten Szene nicht mitnehmen)
+            // 2) nächste Szene: das Lager parken bzw. wecken, sonst laden (Zeitraffer der alten Szene nicht mitnehmen)
+            var alt = SceneManager.GetActiveScene();
+            if (von == Stufe.Lager) ParkeLager(alt);
             Time.timeScale = 1f;
-            AsyncOperation lade;
+            if (nach == Stufe.Lager && LagerGeparkt)
+            {   // zurück ins Lager: Karte entladen, Lager läuft weiter, wo es stand
+                var weg = SceneManager.UnloadSceneAsync(alt);
+                while (weg != null && !weg.isDone) yield return null;
+                WeckeLager();
+            }
+            else
+            {
+                bool behalten = LagerGeparkt;   // ein geparktes Lager darf nicht mit entladen werden
+                var modus = new LoadSceneParameters(behalten ? LoadSceneMode.Additive : LoadSceneMode.Single);
+                AsyncOperation lade;
 #if UNITY_EDITOR
-            lade = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(Pfade[(int)nach], new LoadSceneParameters(LoadSceneMode.Single));
+                lade = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(Pfade[(int)nach], modus);
 #else
-            lade = SceneManager.LoadSceneAsync(Pfade[(int)nach], LoadSceneMode.Single);
+                lade = SceneManager.LoadSceneAsync(Pfade[(int)nach], modus);
 #endif
-            while (lade != null && !lade.isDone) yield return null;
+                while (lade != null && !lade.isDone) yield return null;
+                if (behalten)
+                {
+                    var neu = SceneManager.GetSceneByPath(Pfade[(int)nach]);
+                    if (neu.IsValid()) SceneManager.SetActiveScene(neu);
+                    if (von != Stufe.Lager && alt.IsValid() && alt.isLoaded && alt != lager)
+                    {
+                        var weg = SceneManager.UnloadSceneAsync(alt);
+                        while (weg != null && !weg.isDone) yield return null;
+                    }
+                }
+            }
             yield return null; yield return null;   // alle Start() der neuen Szene sind gelaufen
             // 3) ankommen: dieselbe Stelle, von oben bzw. von nah
             float sollAb = Ankommen(von, nach);

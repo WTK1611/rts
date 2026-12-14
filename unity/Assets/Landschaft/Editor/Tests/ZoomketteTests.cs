@@ -3,6 +3,8 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEditor.SceneManagement;
+using UnityEngine.SceneManagement;
 
 namespace Landschaft.Tests
 {
@@ -47,6 +49,29 @@ namespace Landschaft.Tests
                 k.Setze(Vector3.zero, 30f, 6f); Assert.AreEqual(0, k.AmRand, "erst ankommen, dann weiter");
             }
             finally { Spielkamera.Bodenhoehe = alt; Object.DestroyImmediate(k.gameObject); }
+        }
+
+        [Test]
+        public void Lager_ParkenUndWecken()
+        {
+            var alt = SceneManager.GetActiveScene();
+            var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            try
+            {
+                var an = new GameObject("Lager_An"); SceneManager.MoveGameObjectToScene(an, s);
+                var aus = new GameObject("Lager_Aus"); SceneManager.MoveGameObjectToScene(aus, s); aus.SetActive(false);
+                float zeit = Time.timeScale; Time.timeScale = 3f;
+                Zoomkette.ParkeLager(s);
+                Assert.IsTrue(Zoomkette.LagerGeparkt); Assert.IsFalse(an.activeSelf, "geparkt: alles aus, nichts läuft");
+                Time.timeScale = 1f;
+                if (alt.IsValid()) SceneManager.SetActiveScene(alt);
+                Zoomkette.WeckeLager();
+                Assert.IsFalse(Zoomkette.LagerGeparkt);
+                Assert.IsTrue(an.activeSelf, "geweckt: wieder an"); Assert.IsFalse(aus.activeSelf, "was vorher aus war, bleibt aus");
+                Assert.AreEqual(s, SceneManager.GetActiveScene(), "Lager ist wieder die aktive Szene (Licht, Nebel)");
+                Assert.AreEqual(3f, Time.timeScale, 0.001f, "Zeitraffer des Lagers zurück"); Time.timeScale = zeit;
+            }
+            finally { if (alt.IsValid()) SceneManager.SetActiveScene(alt); EditorSceneManager.CloseScene(s, true); }
         }
     }
 }

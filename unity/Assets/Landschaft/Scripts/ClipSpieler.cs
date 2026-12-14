@@ -28,6 +28,7 @@ namespace Landschaft
         string aktuell;
 
         public string Aktuell => aktuell;
+        string zuletzt;
 
         void OnEnable()
         {
@@ -41,11 +42,14 @@ namespace Landschaft
             output.SetSourcePlayable(mixer);
             graph.Play();
             aktiv = -1; aktuell = null;
-            if (!string.IsNullOrEmpty(Start)) Spiele(Start, 0f);
+            // nach einer Pause (Lager geparkt, Zoomkette) mit dem letzten Clip weitermachen, sonst mit dem Start-Clip
+            string weiter = !string.IsNullOrEmpty(zuletzt) ? zuletzt : Start; zuletzt = null;
+            if (!string.IsNullOrEmpty(weiter)) Spiele(weiter, 0f);
         }
 
         void OnDisable()
         {
+            zuletzt = aktuell;
             if (graph.IsValid()) graph.Destroy();
             slot[0] = default; slot[1] = default; aktiv = -1; aktuell = null;
         }

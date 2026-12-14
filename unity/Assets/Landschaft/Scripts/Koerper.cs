@@ -61,7 +61,12 @@ namespace Landschaft
         int gemeldet; bool liegt; float stillPruefung;
 
         void Awake() { Richte(); }
-        void OnEnable() { if (!Alle.Contains(this)) Alle.Add(this); }
+        void OnEnable()
+        {
+            if (grab != null) { if (Application.isPlaying) StartCoroutine(ZumGrab(grab.Value.wer, grab.Value.grund, grab.Value.tag)); return; }   // Lager war geparkt: Begräbnis nachholen
+            if (!Alle.Contains(this)) Alle.Add(this);
+        }
+        (string wer, string grund, int tag)? grab;   // gestorben, Grabhügel steht noch aus
         void OnDisable() { Alle.Remove(this); }
 
         /// <summary>Körpermaße aus Alter, Geschlecht und Name; füllt alle Speicher.</summary>
@@ -281,6 +286,7 @@ namespace Landschaft
             Stamm.Aktiv?.Melde(wer + " ist " + grund);
             Stamm.Aktiv?.ZaehleMenschen();
             Alle.Remove(this);
+            grab = (wer, grund, tagNr);
             if (Application.isPlaying) StartCoroutine(ZumGrab(wer, grund, tagNr));
         }
 
